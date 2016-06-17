@@ -1,0 +1,97 @@
+.ZebraDialog {
+    font-size: 13px;
+    background: #FFF;
+    padding: 0px;
+    width: 298px;
+    color: #222;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    border-radius: 6px;
+    -webkit-box-shadow: 0px 0px 12px  #888;
+    -moz-box-shadow: 0px 0px 12px  #888;
+    box-shadow: 0px 0px 12px #888;
+    border:1px solid #c4c4c4;
+    background-color:#f8f8f8;
+}
+
+.ZebraDialog .ZebraDialog_Title {
+    margin: 0;
+    padding: 5px 10px;
+    font-weight: bold;
+    font-size: 14px;
+    background: #222;
+    color: #FFF;
+    text-align: left;
+    -webkit-border-top-left-radius: 4px;
+    -webkit-border-top-right-radius: 4px;
+    -moz-border-radius-topleft: 4px;
+    -moz-border-radius-topright: 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    *padding: 7px 10px;     /* IE6 & 7 */
+    padding: 7px 10px\9;    /* IE8 */
+}
+
+.ZebraDialog .ZebraDialog_Body              { background-repeat: no-repeat; background-position: 10px 10px; padding: 10px; text-align: left ;margin-top:21px;}
+
+.ZebraDialog .ZebraDialog_Icon              { padding: 0px; }
+
+.ZebraDialog .ZebraDialog_Confirmation      { background-image: url('confirmation.png') }
+.ZebraDialog .ZebraDialog_Error             { background-image: url('error.png') }
+.ZebraDialog .ZebraDialog_Information       { text-align:center;}
+.ZebraDialog .ZebraDialog_Question          { text-align:center;}
+.ZebraDialog .ZebraDialog_Warning           { background-image: url('warning.png') }
+
+.ZebraDialog .ZebraDialog_Buttons {
+    background: #EEEEEE;
+    padding: 5px 5px 25px 10px;
+    -webkit-border-bottom-left-radius: 5px;
+    -webkit-border-bottom-right-radius: 5px;
+    -moz-border-radius-bottomleft: 5px;
+    -moz-border-radius-bottomright: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    background-color:#f8f8f8;
+    text-align:center;
+}
+
+.ZebraDialog .ZebraDialog_Buttons a {
+    outline: none;
+    width:52px;
+    
+    position: relative;
+	font-weight: bold;
+	text-align: center;
+	text-decoration: none;
+	line-height: normal;
+	color: #fff;
+	display: inline-block;
+	
+	cursor: pointer;
+	-moz-border-radius: 3px;
+	-webkit-border-radius: 3px;
+	border-radius: 3px;
+	border: 1px solid #BBB;
+	font-size: 12px;
+	padding: 7px 30px;
+	background: #7090c8;
+	
+}
+.zebra_confirm .ZebraDialog_Buttons a{
+	width:45px;
+	margin:0 6px;
+	padding:7px 20px;
+}
+.zebra_confirm .ZebraDialog_Button1{
+	color:#000;
+	background-color:#f5f5f5;
+}
+.ZebraDialogOverlay                         { background: #666 }
+.ZebraDialog_Body>div{
+	width:220px;
+	line-height:20px;
+	margin:0 auto;
+	overflow:visible;
+	margin-bottom:10px;
+	word-break:break-all;
+}

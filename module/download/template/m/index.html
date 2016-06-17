@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <title>掌柜端APP下载|合伙人APP下载</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+    <meta content="telephone=no" name="format-detection" />
+    <meta content="email=no" name="format-detection" />
+    <!-- <link rel="stylesheet" href="../../css/base.css">
+    <script type="text/javascript" src="../../js/altone/flexible.js"></script>
+    <link rel="stylesheet" href="../../css/altone/main.css"> -->
+    {load_css file="css/base.css"}
+    {load_css file="css/altone/main.css"}
+    {load_js file="jquery-1.11.1.min.js"}
+    {load_js file="jquery.qrcode.min.js"}
+    {load_js file="altone/flexible.js"}
+    
+    <!-- <meta charset="UTF-8">
+    <title>抱抱堂App下载</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+    <link rel="stylesheet" href="../../css/base.css">
+    <script type="text/javascript" src="../../js/altone/flexible.js"></script>
+    <link rel="stylesheet" href="../../css/altone/main.css">
+    {load_css file="css/base.css"}
+    {*load_css file="css/mic.css"*}
+    <script type="text/javascript">
+        ~function () {
+            // Gets a high and sets the visual window
+            var width = document.getElementsByTagName('html')[0].getBoundingClientRect().width,
+                    fontSize = document.getElementsByTagName("html")[0];
+            fontSize.style.fontSize = width * 0.05 + "px";
+        }();
+    </script>
+    {load_js file="jquery-1.11.1.min.js"}
+    {load_js file="jquery.qrcode.min.js"} -->
+</head>
+<body>
+<div class="download">
+    <div class="div-list">
+        <h3>掌柜端|影院端APP</h3>
+        <ul class="iphone">
+            <li class="tit">
+                iPhone版下载
+            </li>
+            <li class="img js_store_ios_qrcode"></li>
+            <li class="btn">
+                <a href="{$download_store_url['ios']}">点击下载</a>
+                <span></span>
+            </li>
+        </ul>
+
+        <ul class="android">
+            <li class="tit">
+                Android版下载
+            </li>
+            <li class="img js_store_ad_qrcode"></li>
+            <li class="btn">
+                <a href="{$download_store_url['android']}">点击下载</a>
+                <span></span>
+            </li>
+        </ul>
+    </div>
+    <div class="div-list" >
+        <h3>合伙人APP</h3>
+        <ul class="iphone">
+            <li class="tit">
+                iPhone版下载
+            </li>
+            <li class="img js_manage_ios_qrcode"></li>
+            <li class="btn">
+                <a href="{$download_manage_url['ios']}">点击下载</a>
+                <span></span>
+            </li>
+        </ul>
+
+        <ul class="android">
+            <li class="tit">
+                Android版下载
+            </li>
+            <li class="img js_manage_ad_qrcode"></li>
+            <li class="btn">
+                <a href="{$download_manage_url['android']}">点击下载</a>
+                <span></span>
+            </li>
+        </ul>
+    </div>
+    <div class="bottom">
+<!--         <img src="../../images/bot-loago.png" alt="">-->
+        <img src="{$smarty.const.STATIC_URL}/images/bot-loago.png" alt="">
+    </div>
+</div>
+
+<!-- <div class="warp">
+    <ul class="nav js_nav_list">
+        <li class="cur">商户端App</li>
+        <li>合伙人端App</li>
+    </ul>
+    <div class="inner">
+        <div class="logo">
+            <img src="{$smarty.const.STATIC_URL}/images/logo.png" alt="logo"/>
+        </div>
+        商家端
+        <div class="download">
+            <ul class="dow_left">
+                <li class="iphone_txt">iPhone版下载</li>
+                <li class="mic_img js_store_ios_qrcode"></li>
+                <li class="down_btn"><a href="{$download_store_url['ios']}" class="BtnDownload">点击下载</a></li>
+            </ul>
+            <ul class="dow_right">
+                <li class="android_txt">Android版下载</li>
+                <li class="mic_img js_store_ad_qrcode"></li>
+                <li class="down_btn"><a href="{$download_store_url['android']}" class="BtnDownload">点击下载</a></li>
+            </ul>
+        </div>
+        管理端
+        <div class="download hidden">
+            <ul class="dow_left">
+                <li class="iphone_txt">iPhone版下载</li>
+                <li class="mic_img js_manage_ios_qrcode"></li>
+                <li class="down_btn"><a href="{$download_manage_url['ios']}" class="BtnDownload">点击下载</a></li>
+            </ul>
+            <ul class="dow_right">
+                <li class="android_txt">Android版下载</li>
+                <li class="mic_img js_manage_ad_qrcode"></li>
+                <li class="down_btn"><a href="{$download_manage_url['android']}" class="BtnDownload">点击下载</a></li>
+            </ul>
+        </div>
+    </div>
+</div> -->
+<script type="text/javascript">
+    $(function(){
+        $('.js_store_ios_qrcode').qrcode({ correctLevel:0, text: "{$download_store_url['ios']}" });
+        $('.js_store_ad_qrcode').qrcode({ correctLevel:0, text: "{$download_store_url['android']}" });
+        $('.js_manage_ios_qrcode').qrcode({ correctLevel:0, text: "{$download_manage_url['ios']}" });
+        $('.js_manage_ad_qrcode').qrcode({ correctLevel:0, text: "{$download_manage_url['android']}" });
+        $('.js_store_ios_qrcode').find('canvas').css({ width: "100%", height: "100%" });
+        $('.js_store_ad_qrcode').find('canvas').css({ width: "100%", height: "100%" });
+        $('.js_manage_ios_qrcode').find('canvas').css({ width: "100%", height: "100%" });
+        $('.js_manage_ad_qrcode').find('canvas').css({ width: "100%", height: "100%" });
+        /* $('.js_nav_list li').click(function(){
+            $(this).addClass('cur').siblings().removeClass('cur');
+            var boxIndex = $(this).index();
+            $('.download').hide().eq(boxIndex).show();
+        }); */
+    })
+</script>
+</body>
+</html>

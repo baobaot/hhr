@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+    <link rel="stylesheet" href="../css/base.css"/>
+    <link rel="stylesheet" href="../css/mic.css"/>
+</head>
+<body>
+<script type="text/javascript">
+    ~function () {
+        // Gets a high and sets the visual window
+        var width = document.getElementsByTagName('html')[0].getBoundingClientRect().width,
+                fontSize = document.getElementsByTagName("html")[0];
+        fontSize.style.fontSize = width * 0.05 + "px";
+    }();
+</script>
+<div class="warp">
+    <ul class="nav">
+        <li class="cur">商户</li>
+        <li>管理</li>
+    </ul>
+    <div class="inner">
+        <div class="logo">
+            <img src="../images/logo.png" alt="logo"/>
+        </div>
+        <div class="download">
+                <ul class="dow_left">
+                    <li class="iphone_txt">iphone版下载</li>
+                    <li class="mic_img"><img src="../images/mic.png" alt=""/></li>
+                    <li class="down_btn"><a href="javascript:void (0);">点击下载</a></li>
+                </ul>
+                <ul class="dow_right">
+                    <li class="android_txt">Android版下载</li>
+                    <li class="mic_img"><img src="../images/mic.png" alt=""/></li>
+                    <li class="down_btn"><a href="javascript:void (0);">点击下载</a></li>
+                </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

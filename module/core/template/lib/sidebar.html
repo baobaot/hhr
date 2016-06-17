@@ -1,0 +1,74 @@
+{$tmp_value = define('in_user_center', 2)}
+            <div class="up">
+              <a href="{AnUrl()}">首页</a>　/　
+              {if $crumbs_1 == 'center'}
+                <a href="javascript:void(0);">个人中心</a>　/　
+              {elseif $crumbs_1 == 'service'}
+                <a href="javascript:void(0);">售后服务</a>　/　
+              {elseif $crumbs_1 == 'account'}
+                <a href="javascript:void(0);">账户管理</a>　/　
+              {/if}
+
+              {if $crumbs_2 == 'fav'}
+                <a href="javascript:void(0);">我的收藏</a>
+              {elseif $crumbs_2 == 'order'}
+                <a href="javascript:void(0);">我的订单</a>
+              {elseif $crumbs_2 == 'refund'}
+                <a href="javascript:void(0);">我的退款单</a>
+              {elseif $crumbs_2 == 'address'}
+                <a href="javascript:void(0);">收货地址</a>
+              {elseif $crumbs_2 == 'user_info'}
+                <a href="javascript:void(0);">修改基本资料</a>
+              {elseif $crumbs_2 == 'account_safety'}
+                <a href="javascript:void(0);">帐号安全</a>
+              {elseif $crumbs_2 == 'account_bind'}
+                <a href="javascript:void(0);">帐号绑定</a>
+              {elseif $crumbs_2 == 'user'}
+                <a href="javascript:void(0);">个人中心</a>
+              {elseif $crumbs_2 == 'bespeak'}
+                <a href="javascript:void(0);">我的预约</a>
+              {elseif $crumbs_2 == 'barter'}
+                <a href="javascript:void(0);">我的换货单</a>
+              {elseif $crumbs_2 == 'repair'}
+                <a href="javascript:void(0);">我的维修单</a>
+              {elseif $crumbs_2 == 'integral'}
+                <a href="javascript:void(0);">我的积分</a>
+              {elseif $crumbs_2 == 'coupon'}
+                <a href="javascript:void(0);">我的优惠券</a>
+              {elseif $crumbs_2 == 'comment'}
+                <a href="javascript:void(0);">商品评价</a>
+              {elseif $crumbs_2 == 'store'}
+                <a href="javascript:void(0);">服务网点</a>
+              {elseif $crumbs_2 == 'service'}
+                <a href="javascript:void(0);">售后服务</a>
+              {/if}
+            </div>
+            <div class="sidebar">
+              <dl>
+                <dt><a href="javascript:void(0);">个人中心</a></dt>
+                <dd {if $crumbs_2 == 'user'} class="curr" {/if}><a href="{AnUrl('user/setting')}">个人中心</a></dd>
+                <dd {if $crumbs_2 == 'order'} class="curr" {/if}><a href="{AnUrl('order')}">我的订单</a></dd>
+                {*<dd {if $crumbs_2 == 'bespeak'}class="curr"{/if}><a href="{AnUrl('bespeak')}">我的预约</a></dd>
+                <dd {if $crumbs_2 == 'integral'} class="curr" {/if}><a href="{AnUrl('integral')}">我的积分</a></dd>*}
+                <dd {if $crumbs_2 == 'comment'} class="curr" {/if}><a href="{AnUrl('comment?status=0')}">商品评价</a></dd>
+                <dd {if $crumbs_2 == 'fav'}class="curr"{/if}><a href="{AnUrl('fav')}">我的收藏</a></dd>
+                {*<dd {if $crumbs_2 == 'coupon'}class="curr"{/if}><a href="{AnUrl('coupon')}">我的优惠劵</a></dd>*}
+              </dl>
+
+              <dl>
+                <dt><a href="javascript:void(0);">售后服务</a></dt>
+                {*<dd {if $crumbs_2 == 'barter'}class="curr"{/if}><a href="{AnUrl('barter')}">换货单</a></dd>*}
+                <dd {if $crumbs_2 == 'refund'}class="curr"{/if}><a href="{AnUrl('refund')}">退货单</a></dd>
+                <dd {if $crumbs_2 == 'repair'}class="curr"{/if}><a href="{AnUrl('repair')}">维修单</a></dd>
+                {*<dd {if $crumbs_2 == 'store'}class="curr"{/if}><a href="{AnUrl('store')}">服务网点</a></dd>*}
+              </dl>
+
+              <dl>
+                <dt><a href="javascript:void(0);">账户管理</a></dt>
+                <dd {if $crumbs_2 == 'address'}class="curr"{/if}><a href="{AnUrl('address')}">收货地址</a></dd>
+                <dd {if $crumbs_2 == 'user_info'}class="curr"{/if}><a href="{AnUrl('user/setting/user_info')}">基本资料</a></dd>
+                <dd {if $crumbs_2 == 'account_safety'}class="curr"{/if}><a href="{AnUrl('user/setting/account_safety')}">帐号安全</a></dd>
+                <dd {if $crumbs_2 == 'account_bind'}class="curr"{/if}><a href="{AnUrl('user/setting/account_bind')}">帐号绑定</a></dd>
+                {*<dd><a href="javascript:void(0);">服务网点</a></dd>*}
+              </dl>
+            </div>

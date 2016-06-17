@@ -1,0 +1,26 @@
+{include_core file="m/lib/header.html" type="get_success" title="设置成功" }
+<div class="find-pwd-page">
+  <div class="find-pwd">
+  	<div class="step4">
+          <h2 class="prompt prompt2"><i class="ok-icon"></i>请重设您的账户密码</h2>
+          <h2 class="prompt prompt3">请您牢记新密码，<span id="jumpTime">5</span>秒后自动返回登录页面重新登录，如
+  果没有自动跳转，请点击<a href="{AnUrl('user/login')}" class="red">手动跳转</a></h2>
+          <div class="btns"><a href="{AnUrl('user/login')}" class="btn disabled">重新登录</a></div>
+      </div>
+  </div>
+</div>
+<script>
+$(function(){
+  var time = 5;
+  var jumpInterval = setInterval(function(){
+    time--;
+    if (time < 0) time = 0;
+    $("#jumpTime").text(time);
+    if (time == 0) {
+        clearInterval(jumpInterval);
+        location.href = "{AnUrl('user/login')}";
+    }
+  }, 1000);
+})
+</script>
+{include_core file="m/lib/footer.html" type="get_success" title="设置成功" }

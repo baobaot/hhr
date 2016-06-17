@@ -1,0 +1,20 @@
+{if $list}
+<div class="main right">
+  <!--start:资讯中心-->
+  <ul class="news-center clearfix">
+    {foreach $list as $k=>$v}
+      <li class="left">
+        <div class="pic"><a href='{AnUrl("article/{$v.id}")}'><img src="{_image($v.cover)}"></a></div>
+        <div class="txt">
+          {$v.intro}
+        </div>
+      </li>
+    {/foreach}
+  </ul>
+</div>
+{else}
+<div class="tips-none">
+  <div class="txt">暂无最新资讯！</div>
+</div>
+{/if}
+{include_core file="lib/page3.html"}

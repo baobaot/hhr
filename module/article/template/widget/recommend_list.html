@@ -1,0 +1,14 @@
+{if $list}
+<div class="goods-about">
+  <h3 class="title1">推荐阅读</h3>
+  {foreach $list as $k=>$v}
+  <dl class="goods-read clearfix">
+    <dt><a href='{AnUrl("article/{$v.id}")}'><img src="{_image($v.cover, 'middle')}" width="498" height="198"></a></dt>
+    <dd>
+      <div class="title1">{$v.title}</div>
+      <div class="txt">{$v.intro}</div>
+    </dd>
+  </dl>
+  {/foreach}
+</div>
+{/if}

@@ -1,0 +1,132 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="属性展示"}
+{if empty($search_filter) && empty($property_list) && $status != 0}
+  <div class="search-none search-none-bg">
+    <p>还没有属性发布，点击<a href="{AnUrl('property/admin/add')}" class="search-none-add">添加属性</a></p>
+  </div>
+{else}
+  <div class="page-header border-bottom clearfix">
+    <h2 class="left">属性管理<span>在这里对属性进行管理</span></h2>
+    <a href="{AnUrl('property/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加属性</a>
+  </div>
+  <div class="search-level1 clearfix">
+    <form action="property/admin" method="get">
+      <input type="hidden" name="is_advenced" value="0">
+      <input type="hidden" name="status" value="{$status}">
+      <input {if $is_advenced == 1}style="display:none;"{/if} type="text" class="left" name="search_filter[title]" value="{$search_filter.title}">
+      <button {if $is_advenced == 1}style="display:none;"{/if} type="submit" class="btn btn-success btn-sm left">搜索</button>
+    </form>
+  </div>
+  <!--start:列表-->
+  <table class="list-table">
+    <caption>按状态：
+      <a href='{AnUrl("property/admin?status=1")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
+      <a href='{AnUrl("property/admin?status=0")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a>
+    </caption>
+    <thead><tr>
+      {if $status == 1}
+      <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
+      {/if}
+      <th style="width:130px;">属性标题</th>
+      <th style="width:230px;">属性值</th>
+      <th style="width:60px;">操作</th>
+    </tr></thead>
+    <tbody>
+      {foreach $property_list as $k=>$v}
+        <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+          {if $status == 1}
+          <td><input type="checkbox" class="listSelect"></td>
+          {/if}
+          <td>{$v.title}</td>
+          <td>
+            {$property_value_list = property_helper::get_property_value_list_by_property_id($v.id)}
+            {foreach $property_value_list as $key=>$value}
+              <span class="btn btn-default btn-xs">{$value.value}</span>
+            {/foreach}
+          </td>
+          <td>
+            {if $status == 1}
+              <a href="{AnUrl("property/admin/edit?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              <a href="{AnUrl("property/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
+            {elseif $status == 0}
+              <a href="{AnUrl("property/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复</a>
+            {/if}
+          </td>
+        </tr>
+      {foreachelse}
+          <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
+      {/foreach}
+    </tbody>
+    {if $status == 1}
+    <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="5"><a href="{AnUrl("property/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量删除</a></td></tr></tfoot>
+    {/if}
+  </table>
+  {include_core file="admin/lib/pager.html"}
+{/if}
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+<script>
+var resName = 'property';
+var jspropertyId = "{$search_filter.property_id}";
+$('.js_propertyId').load(siteUrl+'/property/load_property_option?res_name='+resName,function(){
+  $('.js_propertyId').find('option').each(function(){
+    if ($(this).attr('value') == jspropertyId) {
+      $(this).attr('selected','selected');
+    }
+  });
+});
+$(function(){
+  // 高级搜索
+  $('.js_advanced').click(function(e){
+    e.preventDefault();
+    var thisObj = $(this);
+    var outBox  = thisObj.closest('form');
+    if (thisObj.hasClass('js_isOpen')) {
+      thisObj.removeClass('js_isOpen open');
+      outBox.find('input').show();
+      outBox.find('button').show();
+      $('.js_advancedForm').hide();
+    } else {
+      thisObj.addClass('js_isOpen open');
+      outBox.find('input').hide();
+      outBox.find('button').hide();
+      $('.js_advancedForm').show();
+    }
+  });
+  
+  // 高级搜索时间验证
+  $('.js_searchBtn').click(function(e){
+    e.preventDefault();
+    var thisObj   = $(this);
+    var startDate = $.trim($('#startDate').val());
+    var stopDate  = $.trim($('#stopDate').val());
+    if (startDate > stopDate) {
+      showMsg('结束时间应大于等于开始时间');
+      return;
+    }
+    thisObj.closest('form').submit();
+  });
+
+  // 页面复制
+  var clip = new ZeroClipboard( $('.js_copyList'), {
+    moviePath: "../../../../js/zclip/ZeroClipboard.swf"
+  });
+  clip.on( 'complete', function(client, args) {
+    showMsg("复制成功，复制内容为："+ args.text, 1);
+  });
+  
+  // 查看预览效果
+  $('.js_previewBtn').each(function(i){
+    $(this).click(function(e){
+      e.preventDefault();
+      var thisObj = $(this);
+      var resName = 'property';
+      var resId = thisObj.closest('tr').attr('data-id');
+      
+      showPreviewDialog(resName, resId);
+    });
+  });
+});
+</script>
+{include_core file="admin/lib/footer.html"}

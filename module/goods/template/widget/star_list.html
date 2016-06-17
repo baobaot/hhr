@@ -1,0 +1,51 @@
+{if $list && 1 != 1}
+<style>
+  @media only screen and (min-width: 1280px) {
+    .con-botm .shift{ padding: 7px; width: 282px; height: 454px; margin-right: 0px; border:solid 1px #fff; }
+    .con-botm .shift:hover{ border:solid 1px #cccccc; }
+    .con-botm .shift dl dt{ width: 282px; height: 320px; }
+    .con-botm .shift dl dt img{ width: auto; height: auto; max-width: none; }
+    .con-botm .shift .add{ border:0; }
+    .con-botm .shift dl dd{ padding:5px 0px 0px 0px; }
+    .con-botm .shift .add a{ bottom: 50px; }
+  }
+  @media only screen and (max-width: 1280px) {
+    .con-botm .shift{ padding: 7px; width: 236px; height: 400px; margin-right: 0px; border:solid 1px #fff; }
+    .con-botm .shift:hover{ border:solid 1px #cccccc; }
+    .con-botm .shift dl dt{ width: 236px; height: 270px; }
+    .con-botm .shift dl dt img{ width: auto; height: auto; max-width: none; }
+    .con-botm .shift .add{ border:0; }
+    .con-botm .shift dl dd{ padding:5px 0px 0px 0px; }
+    .con-botm .shift .add a{ bottom: 50px; }
+  }
+</style>
+<div class="con-botm clearfix">
+  <h1>明星商品</h1>
+  {foreach $list as $k=>$v}
+  {$cover = goods_helper::get_goods_cover($v.id)}
+  {$sku_id = goods_helper::get_only_sku_id($v.id)}
+  <div class="shift">
+    <dl>
+      <dt class="js_hotGoodsList"><img src="{_image($cover, 'big')}"/></dt>
+      <dd class="unlike not-line">{$v.title}</dd>
+      <dd class="unlike2">{number_format($v.price, 2)}元</dd>
+    </dl>
+    <div class="add clearfix">
+      <a href="javascript:void(0);" class="js_openLink" data-href="{AnUrl("goods/{$v.id}")}" data-sku_id="{$sku_id}" data-goods_num="1">查看详情</a>
+    </div>
+  </div>
+  {/foreach}
+</div>
+<script>
+  $(function(){
+    var maxW = $('.js_hotGoodsList').width();
+    var maxH = $('.js_hotGoodsList').height();
+    imageCenters($('.js_hotGoodsList'), maxW, maxH);
+    $(window).resize(function(){
+      var maxW = $('.js_hotGoodsList').width();
+      var maxH = $('.js_hotGoodsList').height();
+      imageCenters($('.js_hotGoodsList'), maxW, maxH);
+    });
+  });
+</script>
+{/if}

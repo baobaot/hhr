@@ -1,0 +1,412 @@
+body {
+  font-family: "Microsoft yahei";
+  font-size: 12px;
+}
+.warp {
+  width: 100%;
+  height: auto;
+  background: #eee;
+}
+/*
+
+ personal.html
+
+*/
+.warp_inner {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.29rem;
+  overflow: hidden;
+  clear: both;
+}
+.warp_inner .slide_line {
+  width: 1.15%;
+  height: 5.346rem;
+  float: left;
+  background: #361e4e;
+}
+.warp_inner dl {
+  display: inline-block;
+  width: 98.85%;
+  height: auto;
+  overflow: hidden;
+  clear: both;
+  vertical-align: top;
+}
+.warp_inner dl dt {
+  width: 24.51%;
+  height: 5.346rem;
+  float: left;
+  background: #fff;
+  text-align: center;
+}
+.warp_inner dl dt span {
+  display: inline-block;
+}
+.warp_inner dl dt .hea {
+  width: 1.578rem;
+  height: 1.578rem;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+  margin-top: 0.7rem;
+  background-color: #361e4e;
+}
+.warp_inner dl dt .hea img {
+  width: 100%;
+  height: 100%;
+}
+.warp_inner dl dt .tit {
+  display: block;
+  height: 1.804rem;
+  line-height: 1.804rem;
+  font-size: 12px;
+  color: #361e4e;
+}
+.warp_inner dl dt a {
+  display: block;
+  font-size: 10px;
+  color: #999;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.warp_inner dl .ico1 {
+  background-image: url(../images/perioc/ico1.png);
+}
+.warp_inner dl .ico2 {
+  background-image: url(../images/perioc/ico2.png);
+}
+.warp_inner dl .ico3 {
+  background-image: url(../images/perioc/ico3.png);
+}
+.warp_inner dl .ico4 {
+  background-image: url(../images/perioc/ico4.png);
+}
+.warp_inner dl .ico5 {
+  background-image: url(../images/perioc/ico5.png);
+}
+.warp_inner dl .ico6 {
+  background-image: url(../images/perioc/ico6.png);
+}
+.warp_inner dl .ico7 {
+  background-image: url(../images/perioc/ico7.png);
+}
+.warp_inner dl .ico8 {
+  background-image: url(../images/perioc/ico8.png);
+}
+.warp_inner dl .ico9 {
+  background-image: url(../images/perioc/ico9.png);
+}
+.warp_inner dl .ico1,
+.warp_inner dl .ico2,
+.warp_inner dl .ico3,
+.warp_inner dl .ico4,
+.warp_inner dl .ico5,
+.warp_inner dl .ico6,
+.warp_inner dl .ico7,
+.warp_inner dl .ico8,
+.warp_inner dl .ico9 {
+  background-size: 100%;
+  background-repeat: no-repeat;
+}
+.warp_inner dl dd {
+  font-size: 11px;
+  float: left;
+  background: #ffffff;
+  width: 37.2%;
+  height: 2.678rem;
+  line-height: 2.657rem;
+  border-left: 1px solid #eee;
+  color: #404040;
+  position: relative;
+}
+.warp_inner dl dd a {
+  display: inline-block;
+  padding-left: 0.4rem;
+  height: 100%;
+  width: auto;
+  color: #404040;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.warp_inner dl dd .videoBtn {
+  display: inline-block;
+  position: absolute;
+  width: 1.25603865rem;
+  height: 0.93397746rem;
+  text-align: center;
+  right: 0.32206119rem;
+  top: 50%;
+  margin-top: -0.46698873rem;
+  background: url(../images/perioc/videoBtn.png) no-repeat;
+  background-size: 100%;
+  background-position: center;
+}
+.warp_inner dl ul {
+  width: 74.6%;
+  height: 100%;
+  vertical-align: top;
+  float: left;
+}
+.warp_inner dl ul li {
+  font-size: 13px;
+  background: #ffffff;
+  width: 100%;
+  height: 2.657rem;
+  line-height: 2.657rem;
+  border-left: 1px solid #eee;
+  color: #404040;
+  text-indent: 0.5rem;
+}
+.warp_inner dl ul li a {
+  display: block;
+  color: #404040;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.warp_inner dl ul li:nth-child(2) {
+  border-top: 1px solid #eee;
+}
+.warp_inner dl dd:nth-of-type(3),
+.warp_inner dl dd:nth-of-type(4) {
+  border-top: 1px solid #eee;
+}
+/* l
+
+ist.html
+
+*/
+.warp_list {
+  width: auto;
+  height: auto;
+  background: #fff;
+}
+.warp_list ul {
+  width: 19rem;
+  margin: 0 auto;
+}
+.warp_list ul li {
+  width: 100%;
+  height: 2.678rem;
+  line-height: 2.678rem;
+  font-size: 0.8373591rem;
+  color: #626769;
+  border-bottom: 1px solid #eee;
+  background: url("../images/list.jpg") no-repeat right;
+  background-size: 0.45088567rem 0.80515298rem;
+}
+.warp_list ul a {
+  display: block;
+  color: #626769;
+  width: 100%;
+  height: 100%;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+/*
+
+help -per.html
+
+*/
+.help {
+  background: #f0f0f0;
+}
+a {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.divs {
+  width: 100%;
+  height: auto;
+}
+.divs h2 {
+  width: auto;
+  height: 1.965rem;
+  padding-left: 0.998rem;
+  line-height: 1.965rem;
+  background-color: #f6f6f6;
+  font-size: 13px;
+}
+.divs ul {
+  padding-left: 0.998rem;
+  border-top: 1px solid #d1d1d1;
+  border-bottom: 1px solid #d1d1d1;
+  background-color: #fff;
+}
+.divs ul li {
+  width: 100%;
+  height: 1.626rem;
+  line-height: 1.626rem;
+  border-bottom: 1px solid #d1d1d1;
+  color: #646464;
+  background-image: url(../images/perioc/helpyou.png);
+  background-repeat: no-repeat;
+  background-size: 0.38647343rem 0.61191626rem;
+  background-position: 95% center;
+}
+.divs ul li a {
+  display: block;
+  color: #646464;
+}
+.divs ul li:nth-last-child(1) {
+  border: 0 none;
+}
+.divs .lists {
+  height: 3.253rem;
+  overflow: hidden;
+}
+.divs .open_btn {
+  width: 100%;
+  height: 2.174rem;
+  display: block;
+  background-color: #fff;
+  background-image: url(../images/perioc/helpxia.png);
+  background-repeat: no-repeat;
+  background-size: 0.61191626rem 0.40257649rem;
+  background-position: center;
+}
+.divs .btn_top {
+  transform: rotateZ(180deg);
+  -webkit-transform: rotateZ(180deg);
+}
+.help_list {
+  width: 100%;
+  height: auto;
+  margin-top: 0.354rem;
+  background-color: #fff;
+}
+.help_list ul {
+  width: 100%;
+  height: auto;
+  padding-top: 0.193rem;
+  overflow: hidden;
+  clear: both;
+}
+.help_list ul li {
+  width: 49.5%;
+  height: 5.717rem;
+  float: left;
+  border-top: 1px solid #d1d1d1;
+  text-align: center;
+}
+.help_list ul li span {
+  display: block;
+  width: 1.61rem;
+  height: 1.61rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: #352049;
+  margin-top: 1.03059581rem;
+  overflow: hidden;
+}
+.help_list ul li span img {
+  width: 100%;
+  height: 100%;
+}
+.help_list ul li a {
+  display: inline-block;
+  color: #111111;
+  width: auto;
+  height: 1.61rem;
+  line-height: 1.61rem;
+  margin-top: 0.644rem;
+}
+.help_list ul li:nth-child(even) {
+  border-left: 1px solid #d1d1d1;
+}
+.help_list ul li:nth-child(1),
+.help_list ul li:nth-child(2) {
+  border-top: 0;
+}
+.help_list ul .help1 {
+  background-image: url("../images/perioc/help1.png");
+}
+.help_list ul .help2 {
+  background-image: url("../images/perioc/help2.png");
+}
+.help_list ul .help3 {
+  background-image: url("../images/perioc/help3.png");
+}
+.help_list ul .help4 {
+  background-image: url("../images/perioc/help4.png");
+}
+.help_list ul .help5 {
+  background-image: url("../images/perioc/help5.png");
+}
+.help_list ul .help6 {
+  background-image: url("../images/perioc/help6.png");
+}
+.help_list ul .help1,
+.help_list ul .help2,
+.help_list ul .help3,
+.help_list ul .help4,
+.help_list ul .help5,
+.help_list ul .help6 {
+  background-size: 100%;
+  background-repeat: no-repeat;
+}
+/*
+ vodeo.html 
+*/
+video {
+  margin: 0;
+  padding: 0;
+}
+.video_inner {
+  padding-top: 0.612rem;
+  padding-right: 0.386rem;
+  padding-left: 0.386rem;
+  background-color: #fff;
+}
+.video_inner h2 {
+  width: 100%;
+  height: 1.288rem;
+  line-height: 1.288rem;
+  color: #4a4a4a;
+  font-size: 0.77294686rem;
+}
+.video_inner p {
+  width: 100%;
+  height: 1.127rem;
+  line-height: 1.127rem;
+  color: #4a4a4a;
+  font-size: 0.48309179rem;
+}
+.video_inner p .type {
+  color: #352049;
+  margin-left: 0.51529791rem;
+}
+.video_inner .video {
+  width: 100%;
+  height: 11.079rem;
+  padding-top: 0.306rem;
+  padding-bottom: 0.467rem;
+  border-bottom: 1px solid #e6e6e6;
+  position: relative;
+}
+.video_inner .video img {
+  width: 100%;
+  height: 100%;
+}
+.video_inner .video video {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 11.06280193rem;
+  background: #000;
+  margin: auto;
+}
+.video_inner .brief {
+  width: 100%;
+  height: 2.174rem;
+  line-height: 2.174rem;
+  font-size: 0.64412238rem;
+  color: #4a4a4a;
+}
+.video_inner .course {
+  width: 100%;
+  height: auto;
+  padding-top: 0.258rem;
+}
+.video_inner .course img {
+  width: 100%;
+  height: auto;
+}

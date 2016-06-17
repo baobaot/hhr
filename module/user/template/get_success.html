@@ -1,0 +1,38 @@
+{include file="lib/header.html" type="get_success" title="验证成功" }
+  <div id="container">
+    <div class="look-for-pwd">
+      <div class="top">
+        <ul class="clearfix">
+          <li class="actived"><a href="javascript:void(0);"><span class="num">1</span>填写用户名<i class="arrow"></i></a></li>
+          <li class="actived"><a href="javascript:void(0);"><span class="num">2</span>验证身份<i class="arrow"></i></a></li>
+          <li class="actived"><a href="javascript:void(0);"><span class="num">3</span>设置新密码<i class="arrow"></i></a></li>
+          <li class="curr"><a href="javascript:void(0);"><span class="num">4</span>完成</a></li>
+        </ul>
+      </div>
+      <div class="steps">
+        <div class="step5">
+          <h2 class="title">密码修改成功</h2>
+          <p class="p1">请您牢记新密码，<span id="jumpTime">5</span>秒后返回登录页面重新登录，如果没有请<a href="{AnUrl('user/login')}" class="link">点击手动跳转</a></p>
+          <p><a href="{AnUrl('user/login')}" class="btn2 again-btn">重新登录</a></p>
+        </div>
+      </div>
+        <!--end step3-->
+      <!--end steps-->
+    </div>
+  </div>
+</div>
+<script>
+$(function(){
+  var time = 5;
+  var jumpInterval = setInterval(function(){
+    time--;
+    if (time < 0) time = 0;
+    $("#jumpTime").text(time);
+    if (time == 0) {
+        clearInterval(jumpInterval);
+        location.href = "{AnUrl('user/login')}";
+    }
+  }, 1000);
+})
+</script>
+{include file="lib/footer.html"}

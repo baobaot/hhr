@@ -1,0 +1,19 @@
+<div>
+  <div id="preview" class="spec-preview">
+    <span class="jqzoom"><img jqimg="{_image($goods_info.cover, 'big')}" src="{_image($goods_info.cover, 'big')}" /></span>
+  </div>
+  <!--缩图开始-->
+  <div class="spec-scroll">
+    <a class="prev"></a> <a class="next"></a>
+    <div class="items">
+      <ul>
+        {foreach $list as $k=>$v}
+          <li class="cover {if $v == $goods_info.cover}curr{/if}"><a href="javascript:void(0)"><img alt="" bimg="{_image($v, 'big')}" src="{_image($v, 'big')}" onmousemove="preview(this);"></a></li>
+        {/foreach}
+      </ul>
+    </div>
+  </div>
+  <!--缩图结束-->
+  <script>
+  </script>
+</div>

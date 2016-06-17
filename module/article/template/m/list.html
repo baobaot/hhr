@@ -1,0 +1,43 @@
+{include_core file="m/lib/header.html" title="{$title}"}
+<link rel="stylesheet" href="{$smart.const.STATIC_URL}/css/personal.css"/>
+</head>
+<body>
+<script type="text/javascript">
+    ~function () {
+        // Gets a high and sets the visual window
+        var width = document.getElementsByTagName('html')[0].getBoundingClientRect().width,
+                fontSize = document.getElementsByTagName("html")[0];
+        fontSize.style.fontSize = width * 0.05 + "px";
+    }();
+</script>
+<div class="warp">
+<div class="warp_list">
+    <ul>
+    	{foreach $article_list as $k => $v}
+    		<li><a href="{$v.link}">{$v.alias}</a></li>
+    	{foreachelse}
+    		此分类下暂无帮助信息
+    	{/foreach}
+        <!-- <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li>
+        <li><a href="javascript:;">如何购买机票？</a></li>
+        <li><a href="javascript:;">姓名中包含生僻字该怎么办？</a></li> -->
+    </ul>
+</div>
+</div>
+</body>
+</html>

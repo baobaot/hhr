@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+{include_core file="lib/seoinfo.html" title="$title" keywords="" description=""}
+{*<title>{if !$title}NBD官网-首页{else}{$title}{/if}</title>*}
+  {load_css file="css/base.css"}
+  {load_css file="css/common.css?v=9"}
+  {if $center == 'center'}
+    {load_css file="css/center.css?time={time()}"}
+    {load_css file="css/idangerous.swiper.css"}
+    {load_css file="css/mediaqueries.css?v=3"}
+  {else}
+    {load_css file="css/style.css?v=7"}
+  {/if}
+  
+
+  {*检测代码*}
+  {load_js file="s_code.js"}
+
+  {*高级浏览器特性检测库http://modernizr.com/*}
+  {load_js file="modernizr.custom.82850.js"}
+
+  {load_js file="jquery-1.8.2.min.js"}
+  {load_js file="jquery.transit.min.js"}
+  {load_js file="jquery.scrollTo.min.js"}
+  {load_js file="jquery.carouFredSel-6.2.1-packed.js"}
+
+  {*load_js file="app/actLo.js"*}
+  {load_js file="common.js"}
+  {load_js file="placeholder.js"}
+  {load_js file="app/common.js?time={time()}"}
+  {load_js file="fav_common.js"}
+  {load_js lib='jquery-ui'}
+  {if $center == 'center'}
+    {load_js file="idangerous.swiper-2.1.min.js"}
+    {load_js file="center.js"}
+  {else}
+    {load_js file="style.js"}
+  {/if}
+  {include_core file="lib/lenovoSSO.html"}
+  <!--[if lt IE 9]>
+  {load_js file="css3-mediaqueries.js"}
+  <![endif]-->
+</head>
+<div id="lenovoSSOscript" style="display:none;"></div>
+<script>
+  var siteUrl = "{$smarty.const.SITE_URL}";
+</script>
+<body>
+  <div id="wrap" class="{if $class}{$class}{/if}">

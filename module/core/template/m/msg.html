@@ -1,0 +1,27 @@
+{include_core file="m/lib/header.html" title="温馨提醒"}
+{$redirect_str = '直接跳转'}
+{if empty($redirect_url)}
+  {$redirect_url = "{AnUrl('')}"}
+  {$redirect_str = '返回首页'}
+{/if}
+<div class="find-pwd">
+  <div class="step4">
+    <h2 class="prompt prompt2">{$msg}</h2>
+    <h2 class="prompt prompt3 txtcenter" style="text"><span id="jumpTime">4</span>秒后自动跳转，如果没有自动跳转，<br/>请点击<a href="{$redirect_url}" class="red">手动跳转</a></h2>
+    <div class="btns"><a href="{$redirect_url}" class="btn disabled">{$redirect_str}</a></div>
+  </div>
+  <!--end step4-->
+</div>
+<script type="text/javascript">
+  var time = 4;
+  var jumpInterval = setInterval(function(){
+    time--;
+    if (time < 0) time = 0;
+    $("#jumpTime").text(time);
+    if (time == 0) {
+        clearInterval(jumpInterval);
+        location.href = "{$redirect_url}";
+    }
+  }, 1000);
+</script>
+{include_core file="m/lib/footer.html"}

@@ -1,0 +1,39 @@
+{include_core file="m/lib/header.html" center="center" title="帐号安全"}
+
+<div class="sale">
+  <div class="sale-list">
+    <div class="repair-list clearfix">
+      {if $user_info.password != ''}
+      <a class="repair-wary" href="{AnUrl('user/setting/edit_account?edit_type=edit_password')}">
+      {else}
+      <a class="repair-wary" href="{AnUrl('user/setting/edit_account?edit_type=set_password')}">
+      {/if}
+      <p>账号密码</p>
+      <span class="repair-arrow"></span>
+      </a>
+    </div>
+    <div class="repair-list clearfix">
+      {if $user_info.email != ''}
+      <a class="repair-wary" href="{AnUrl('user/setting/send_edit_email')}">
+      {else}
+      <a class="repair-wary" href="{AnUrl('user/setting/edit_account?edit_type=set_email')}">
+      {/if}
+      <p>安全邮箱</p>
+      <span class="repair-arrow"></span>
+      </a>
+    </div>
+	<div class="repair-list clearfix">
+      {if $user_info.mobile != ''}
+      <a class="repair-wary" href="{AnUrl('user/setting/edit_account?edit_type=edit_mobile')}">
+      {else}
+      <a class="repair-wary" href="{AnUrl('user/setting/edit_account?edit_type=set_mobile')}">
+      {/if}
+      <p>安全手机</p>
+      <span class="repair-arrow"></span>
+      </a>
+    </div>
+  </div>
+</div>
+
+
+{include_core file="m/lib/footer.html"}

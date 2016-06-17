@@ -1,0 +1,92 @@
+<?php
+/**
+ * alltosun.com 添加助理
+ * ============================================================================
+ * 版权所有 (C) 2009-2011 北京互动阳光科技有限公司，并保留所有权利。
+ * 网站地址: http://www.alltosun.com
+ * ----------------------------------------------------------------------------
+ * 许可声明：这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
+ * ============================================================================
+ * $Author: 高昂 (gaoa@alltosun.com) $
+ * $Date: 2016-2-1 下午5:24:26 $
+ * $Id: $
+ */
+
+class Action
+{
+    /**
+     * 添加大区经理
+     */
+    public function add()
+    {
+        $id = Request::Get('id', 0);
+        if ($id) {
+
+            $user_info          = _uri('user', $id);
+            $director_user_info = _model('user_director')->read(array('user_id'=>$id));
+
+            if ($director_user_info) {
+                $user_info['director_id'] = $director_user_info['director_id'];
+            }
+
+            Response::assign('info', $user_info);
+        }
+
+        Response::assign('role', '大区经理');
+        Response::assign('role_id', user_config::AREA_MANAGER);
+
+        $director_list = user_helper::get_director_list();
+        if ($director_list) {
+            $director_list = array_to_option($director_list,'realname');
+            Response::assign('director_list', $director_list);
+        }
+
+        Response::display('admin/add_area_manager.html');
+    }
+
+
+
+    /**
+     * 保存大区经理
+     */
+    public function save()
+    {
+        $id          = Request::getParam('id', 0);
+        $info        = Request::getParam('info', array());
+        $hash        = user_helper::random_hash(6);
+
+        $role_id     = $info['role_id'];
+        $password    = $info['password'];
+        $director_id = $info['director_id'];
+
+        // 检查用户手机号和邮箱
+        $result = $this->common_check_save($info);
+        if ($result[0] !== true) {
+            return $result;
+        } else {
+            $info = $result[1];
+        }
+
+        unset($info['director_id']);
+
+        if ($id) {
+            $result = $this->common_update_user_info($info, $password, $hash, $id);
+            if ($result[0] === true) {
+                _model('user_director')->update(array('user_id' => $id), array('director_id'=>$director_id));
+            } else {
+                return $result;
+            }
+        } else {
+
+            $result = $this->common_create_user_info($info, $password, $role_id, $hash, $director_id);
+            if ($result[0] === true) {
+                $user_id = $result[1];
+                _model('user_director')->create(array('user_id' => $user_id, 'director_id'=>$director_id));
+            } else {
+                return $result;
+            }
+        }
+        Response::redirect(AnUrl('user/admin'));
+    }
+}
+?>

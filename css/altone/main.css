@@ -1,0 +1,105 @@
+.white {
+  background-color: #fff;
+}
+/*
+ @name:下载 alt-html-1.html;
+ @less:    alt-less-1.less;
+*/
+a {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.download {
+  padding: 0rem 1.185rem;
+  background-color: #fff;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.download .div-list {
+  width: 100%;
+  height: auto;
+  margin-top: 0.463rem;
+  padding-bottom: 0.185rem;
+  font-size: 0rem;
+}
+.download .div-list h3 {
+  width: 100%;
+  height: 1.481rem;
+  line-height: 1.481rem;
+  text-align: center;
+  font-size: 0.556rem;
+  color: #342049;
+  font-weight: bold;
+}
+.download .div-list ul {
+  width: 50%;
+  display: inline-block;
+  font-size: 0.37rem;
+  vertical-align: top;
+}
+.download .div-list .iphone .tit {
+  background-image: url('../../images/iphone_ico.png');
+  background-repeat: no-repeat;
+  background-size: 0.39814815rem 0.5rem;
+  background-position: 0.2962963rem center;
+  text-indent: 1.0462963rem;
+}
+.download .div-list .android .tit {
+  background-image: url('../../images/android_ico.png');
+  background-repeat: no-repeat;
+  background-size: 0.39814815rem 0.5rem;
+  background-position: 0.2962963rem center;
+  text-indent: 1.0462963rem;
+}
+.download .div-list .tit {
+  width: 100%;
+  height: 0.5rem;
+  line-height: 0.5rem;
+  color: #342049;
+}
+.download .div-list .img,
+.download .div-list .mic-img {
+  width: 2.907rem;
+  height: 2.972rem;
+  margin: 0.27777778rem auto;
+}
+.download .div-list .btn {
+  width: 100%;
+  height: 0.435rem;
+  margin-top: 0.093rem;
+  position: relative;
+}
+.download .div-list .btn a {
+  display: block;
+  width: 2.796rem;
+  height: 0.435rem;
+  line-height: 0.435rem;
+  text-align: center;
+  font-size: 0.296rem;
+  background: #8acfd4;
+  color: #fff;
+  margin: 0 auto;
+  border-radius: 5px;
+}
+.download .div-list .btn span {
+  width: 0;
+  height: 0;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  -webkit-transform: translate(-50%, 0);
+  transform: translate(-50%, 0);
+  top: -0.12037037rem;
+  border-left: 0.16666667rem solid transparent;
+  border-right: 0.16666667rem solid transparent;
+  border-bottom: 0.16666667rem solid #8acfd4;
+}
+.download .bottom {
+  width: 100%;
+  height: 2.667rem;
+}
+.download .bottom img {
+  width: 100%;
+  height: 100%;
+}

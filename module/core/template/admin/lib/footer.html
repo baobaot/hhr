@@ -1,0 +1,100 @@
+      </div>
+      <div class="inner-footer">
+          <p>©2015 抱抱堂 版权所有，并保留所有权利。</p>
+          <p>Technical support by Alltosun</p>
+          <!-- <p><a href="http://www.miitbeian.gov.cn/" target="_blank">{setting_helper::get_value('record_code')}</a></p> -->
+      </div>
+    </div>
+  </div>
+  {*链接弹层*}
+  <div class="linkpop js_menuSetBox" style="display:none;">
+    <div class="inner-linkpop">
+      <span>
+        <i class="arrowpop"></i>
+        <b class="arrowpop2"></b>
+      </span>
+      <p class="options-list">
+        <a class="js_menuIndexBtn" href="javascript:void(0);">关联到微官网</a>
+        <a class="js_menuLinkBtn" href="javascript:void(0);">跳转到网页</a>
+        <a class="js_menuTextBtn" href="javascript:void(0);">纯文字回复</a>
+        <a class="js_menuSingleBtn" href="javascript:void(0);">单条图文信息</a>
+        <a class="js_menuMultiBtn" href="javascript:void(0);">多条图文信息</a>
+        <a class="js_menuCustomBtn" href="javascript:void(0);">智能回复</a>
+      </p>
+    </div>
+  </div>
+  {if $company_id && $module == 'open_card' && $action != 'add'}
+    {$open_card_ids = open_card_helper::get_open_card_ids($company_id)}
+    {if !$open_card_ids}
+      <div class="float-bg"></div>
+      <div class="float-guide clearfix">
+        <div class="float-guide-box left">
+          <div class="title">还没有公众账号</div>
+          <p class="txtcenter"><a href="http://mp.weixin.qq.com/" target="_blank" class="btn btn-success">前往公众平台申请</a></p>
+          <div class="float-guide-txt">
+            说明：前往微信公众平台申请账号审核通过后即可使用微品牌优秀的智能服务。
+          </div>
+        </div>
+        <div class="float-guide-box right">
+          <div class="title">已有公众账号</div>
+          <p class="txtcenter"><a href="{AnUrl('open_card/admin/add')}" class="btn btn-success">前往绑定微品牌</a></p>
+          <div class="float-guide-txt">
+            说明：微信公众账号与微品牌绑定马上即可在线体验无编程创作，瞬间建立品牌移动微官网。
+          </div>
+        </div>
+      </div>
+    {/if}
+  {/if}
+</div>
+<span class="goTop go-top-box" style="display:none;"></span>
+<script>
+$(function(){
+  // to-top
+  goTopEx($(".goTop")[0]);
+  // 点击其他地方隐藏弹层
+  $(document).click(function(e){
+    var s=e.target || e.srcElement;
+    // 隐藏图文信息的编辑框
+    if (!$(s).is('.js_showSetBoxBtn') && !$(s).is('.js_setBox') && $(s).parents(".js_setBox").size()<1) {
+      $(".js_setBox").addClass('hidden');
+    }
+    
+    // 隐藏个人设置弹框
+    if (!$(s).is('.js_userSetBtn') && !$(s).is('.js_userSetBox') && $(s).parents(".js_userSetBox").size()<1) {
+      $(".js_userSetBox").addClass('hidden');
+    }
+    
+    // 隐藏个人设置弹框
+    if (!$(s).is('.js_cardSetBtn') && !$(s).is('.js_cardSetBox') && $(s).parents(".js_cardSetBox").size()<1) {
+      $(".js_cardSetBox").addClass('hidden');
+    }
+    
+    // 隐藏菜单设置弹框
+    if (!$(s).is('.js_setBtn') && !$(s).is('.js_menuSetBox') && $(s).parents(".js_menuSetBox").size()<1 && !$(s).is('.js_addNewContent') && $(s).parents(".js_addNewContent").size()<1) {
+      $(".js_menuSetBox").hide();
+    }
+    
+    // 隐藏表情弹框
+    if (!$(s).is('#weiboface') && $(s).parents("#weiboface").size()<1 && !$(s).is('.js_faceBtn') && $(s).parents(".js_faceBtn").size()<1) {
+      $("#weiboface").hide();
+    }
+    
+    // 隐藏首页二维码
+    if (!$(s).is('.js_mPreviewBtn') && $(s).parents(".js_mPreviewBtn").size()<1 && !$(s).is('.js_mPreviewBox') && $(s).parents(".js_mPreviewBox").size()<1) {
+      $(".js_mPreviewBox").hide();
+    }
+    
+    // 隐藏颜色框
+    if (!$(s).is('.js_selectColorBtn') && $(s).parents(".js_selectColorBtn").size()<1 && !$(s).is('.js_selectColorBox') && $(s).parents(".js_selectColorBox").size()<1) {
+      $(".js_selectColorBox").hide();
+    }
+    
+    // 隐藏图标框
+    if (!$(s).is('.js_selectIconBtn') && $(s).parents(".js_selectIconBtn").size()<1 && !$(s).is('.js_selectIconBox') && $(s).parents(".js_selectIconBox").size()<1) {
+      $(".js_selectIconBox").hide();
+    }
+  });
+});
+</script>
+</body>
+</html>

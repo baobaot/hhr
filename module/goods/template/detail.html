@@ -1,0 +1,245 @@
+{include_core file="lib/header.html" title="商品详情"}
+{include_core file="lib/top_nav.html"}
+{load_js file="base.js"}
+{load_js file="jquery.jqzoom.js"}
+{load_js file="app/goods.js"}
+<script>
+  var goodsId = {$goods_id};
+  var skuList = {$sku_list|json_encode};
+  if (skuList.length == 1) {
+    var checkedSkuId = skuList[0].id
+  } else {
+    var checkedSkuId = 0;
+  }
+  var propertyIds = {$property|json_encode};
+  var stock  = "{$stock}";
+  var flagship = {$goods_info.flagship};
+  var flagship_link = '{$goods_info.flagship_link}';
+
+  $(function(){
+        //product-menu吸顶
+    $(window).scroll(function() {
+      var scrollTop = $(window).scrollTop();
+      var product_menu_top;
+      if ($('.product-menu1').css('visibility', 'visible')) {
+        product_menu_top = $('.product-menu1').offset().top;
+      } else {
+        product_menu_top = $('.product-menu-blank').offset().top;
+      }
+      //document.title=scrollTop+' '+product_menu_top;
+      if (scrollTop >= product_menu_top) {
+        $('.product-menu1').css('visibility', 'hidden');
+        $('.product-menu2').fadeIn();
+        $('.product-menu-blank').hide();
+      } else {
+        $('.product-menu1').css('visibility', 'visible');
+        $('.product-menu2').fadeOut();
+        $('.product-menu-blank').hide();
+      }
+    });
+
+        // 根据滚动条判断tab标签
+    $(window).scroll(function(){
+      var contentTop = $('#content').position().top;
+      var parametersTop = $('#parameters').position().top;
+      // var commentTop = $('#comment').position().top;
+      // var askTop = $('#ask').position().top;
+      // var serversTop = $('#servers').position().top;
+
+      if (getScrollTop() < parametersTop - 100) {
+        var p = '.content';
+      } else  {
+        var p = '.parameters';
+      }
+      $(p).parent().addClass('curr').siblings().removeClass('curr');
+    });
+
+    scrolTo('.content', '#content', 400);
+    scrolTo('.parameters', '#parameters', 400);
+    // scrolTo('.ask', '#ask', 400);
+    // scrolTo('.comment', '#comment', 400);
+    // scrolTo('.servers', '#servers', 400);
+  })
+</script>
+<div id="container" class="inner">
+  <div class="crumbs"><a href="{AnUrl()}">首页</a>&nbsp;&nbsp;/&nbsp;&nbsp;<a href="javascript:void(0);">{$goods_info.title}</a></div>
+  <div class="product-display clearfix">
+    <div class="right-extra">
+      <!--产品参数开始-->
+      {widget model="goods" func='get_image_list' file="image_list.html" goods_id=$goods_id}
+      <!--产品参数结束-->
+    </div>
+    <div class="other-choose">
+      <div class="part1">
+        <h2 class="title">{$goods_info.title}</h2>
+        <p class="prompt">{$goods_info.intro}</p>
+        <p class="price"><span class="now js_price"> ￥{$goods_info.price}</span>{if $goods_info.market_price != 0.00}<span class="old"> ￥{$goods_info.market_price}</span>{/if}</p>
+        {* @todo @chess 2015-01-15 19:46:26 *}
+        <div class="review">
+          <span class="star-num">
+            {$star = comment_helper::get_comment_star($goods_info.id)}
+            {for $var = 1 to 5}<a href="javascript:void(0);" {if $var > $star}class="star star_disabled"{else}class="star"{/if}></a>{/for}
+          </span>
+          {$count_comment = comment_helper::get_count_comment($goods_id)}
+          {$count_ask = goods_helper::get_count_ask($goods_id)}
+          {if $count_comment >= 50}<span><em>{$count_comment}</em>人评价&nbsp;&nbsp;&nbsp;{*|&nbsp;&nbsp;&nbsp;<em>{$count_ask}</em>个提问*}</span>{/if}
+        </div>
+      </div>
+      <!--end part1-->
+      {if $is_snapshot == 1}
+        <div class="part2"></div>
+        <div class="part3">
+          <div style="font-size:20px;margin-bottom:20px;">
+            <p>该商品信息已经发生改变</p><br>
+            <a style="color:#f3ba58" href='{AnUrl("goods/$goods_id")}'>点击查看最新商品信息</a>
+          </div>
+        </div>
+      {else}
+        {if $goods_info.is_sale}
+          {widget model="goods" func='get_sku_list' file="sku_list.html" goods_id=$goods_id}
+          {if goods_helper::get_stock_by_id($goods_info.id) == 0}
+          <div class="part3">
+            <p class="btns"><a href="javascript:return false;" class="buy-btn error-btn" >立即购买</a></p>
+          </div>
+          {else}
+            <div class="part3">
+                <p><span class="name hidden">已选择：</span><span class="red js_checkSku hidden"></span></p>
+                <p class="gift">{if $goods_info.gift}<i class="gift-icon">赠品</i><span class="gift-name">赠送{$goods_info.gift}</span>{/if}</p>
+                <p class="btns">
+                  <a href="javascript:void(0);" class="buy-btn" data-is_direct_buy="{$goods_info.is_direct_buy}">立即购买</a>
+                  {if cart_helper::can_add_cart($goods_info.id) === true}
+                    <a href="javascript:void(0);" class="car-btn">+加入购物车</a>
+                  {/if}
+                </p>
+            </div>
+          {/if}
+        {else}
+          <div class="part2">
+            <div style="font-size:20px;margin:20px;">该商品已下架</div><br />
+          </div>
+          <div class="part3"></div>
+        {/if}
+      <!--end part3-->
+      {/if}
+    </div>
+  </div>
+  <!--end product-display-->
+  <div class="social-box">
+    {$goods_fav = fav_helper::get_fav_by_user($goods_id, $user_id)}
+    {if $goods_fav == true}
+      <a href="javascript:void(0);" class="collect curr-collect {if !$user_id}checkLoginBox{/if}"><i class="icon"></i>已收藏商品</a>
+    {else}
+      <a href="javascript:void(0);" class="collect {if !$user_id}checkLoginBox{/if}"><i class="icon"></i>收藏商品</a>
+    {/if}
+    <div class="share-wraps">
+      <a href="javascript:void(0);" class="share"><i class="icon"></i>分享商品</a>
+      <div id="newbd_share_menu" class="social-wrap hidden">
+        <div class="bdsharebuttonbox social">
+          <a href="#" class="bds_qzone" data-cmd="qzone" title="分享到QQ空间">QQ空间</a>
+          <a href="#" class="bds_tsina" data-cmd="tsina" title="分享到新浪微博">新浪微博</a>
+          <a href="#" class="bds_tqq" data-cmd="tqq" title="分享到腾讯微博">腾讯微博</a>
+          <a href="#" class="bds_renren" data-cmd="renren" title="分享到人人网">人人网</a>
+          <a href="#" class="bds_weixin" data-cmd="weixin" title="分享到微信">微信</a>
+          <a href="#" class="bds_tieba" data-cmd="tieba" title="分享到百度贴吧">百度贴吧</a>
+        </div>
+        <script>window._bd_share_config={ "common":{ "bdSnsKey":{},"bdText":"","bdMini":"2","bdMiniList":false,"bdPic":"","bdStyle":"0","bdSize":"16" },"share":{ "bdSize":16 }};with(document)0[(getElementsByTagName('head')[0]||body).appendChild(createElement('script')).src='http://bdimg.share.baidu.com/static/api/js/share.js?v=89860593.js?cdnversion='+~(-new Date()/36e5)];</script>
+      </div>
+    </div>
+  </div>
+  <div class="product-detail">
+    <div class="product-menu1 ">
+      <ul class="clearfix">
+        <li class="curr"><a href="javascript:void(0)" class="content">商品详情</a></li>
+        {if $goods_info.technical}<li class="curr"><a href="javascript:void(0)" class="parameters">规格参数</a></li>{/if}
+        {*<li><a href="javascript:void(0)" class="comment">评价晒单</a></li>
+        <!-- <li><a href="javascript:void(0)" class="ask">常见问题</a></li> -->
+        <li><a href="javascript:void(0)" class="servers">服务保障</a></li>*}
+      </ul>
+    </div>
+    <div class="product-menu-blank"></div>
+    <div class="product-menu2 clearfix hidden">
+      <div class="inner">
+        <dl class="curr-product">
+          <dt><img src="{_image($goods_info.cover, 'small')}" width="58" height="58"></span>
+          <dd>
+            <h2 class="tit not-line" style="width:150px;">{$goods_info.title}</h2>
+            <p class="price"><span class="now js_price">￥{$goods_info.market_price}</span> <span class="old">￥{$goods_info.price}</span></p>
+          </dd>
+        </dl>
+        <ul class="product-nav clearfix">
+          <li class="curr"><a href="javascript:void(0)" class="content">商品详情</a></li>
+          {if $goods_info.technical}<li class="curr"><a href="javascript:void(0)" class="parameters">规格参数</a></li>{/if}
+          {*<li><a href="javascript:void(0)" class="comment">评价晒单</a></li>
+          <!-- <li><a href="javascript:void(0)" class="ask">常见问题</a></li> -->
+          <li><a href="javascript:void(0)" class="servers">服务保障</a></li>*}
+        </ul>
+        {if goods_helper::get_stock_by_id($goods_info.id) != 0}
+        <p class="btns">
+          <a href="javascript:void(0);" class="buy-btn" data-is_direct_buy="{$goods_info.is_direct_buy}">立即购买</a>
+          {if cart_helper::can_add_cart($goods_info.id) === true}
+            <a href="javascript:void(0);" class="car-btn">+加入购物车</a>
+          {/if}
+        </p>
+        {/if}
+      </div>
+    </div>
+    <div class="list">
+      <div class="big-picture" id="content">{$goods_info.content}</div>
+      {if $goods_info.technical}
+      <div class="parameter" id="parameters">
+        <div class="list-top">规格参数</div>
+        {$goods_info.technical}
+      </div>
+      {/if}
+      <!--end parameter-->
+      {*<div class="section-block clearfix">
+        {widget model="goods" func='get_related_goods_list' file="related_goods_list.html" goods_id=$goods_id goods_num="2"}
+        <!--end ad-goods-->
+        <div class="section-right">
+          {widget model="goods" func='get_comment_list' file="comment_list.html" goods_id=$goods_id}
+          <!--end comments-->
+          {widget model="goods" func='get_ask_list' file="ask_list.html" goods_id=$goods_id}
+          <!--end question-->
+          {widget model="goods" func='get_servers_list' file="servers_list.html" goods_id=$goods_id}
+          <!--end servers-->
+        </div>
+        <!--end section-right-->
+      </div>*}
+      <!--end section-block-->
+    </div>
+    <!--end list-->
+  </div>
+  <!--end product-detail-->
+</div>
+<!--end container-->
+<script language="JavaScript" type="text/javascript"><!--
+/* You may give each page an identifying name, server, and channel on
+the next lines. */
+s.pageName="Nbd:商品详情:{$goods_info.title}";
+s.server=""
+s.channel="Nbd"
+s.pageType=""
+s.prop1="Nbd:商品详情";
+s.prop2="Nbd:商品详情:{$goods_info.title}";
+s.prop3="Nbd:商品详情:{$goods_info.title}";
+s.prop4="Nbd:商品详情:{$goods_info.title}";
+/* Conversion Variables */
+s.campaign=""
+s.state=""
+s.zip=""
+s.events="prodView,event27";
+s.products=";{$goods_info.id}";
+s.purchaseID=""
+s.eVar1=""
+s.eVar2=""
+s.eVar3=""
+s.eVar4=""
+s.eVar5=""
+/************* DO NOT ALTER ANYTHING BELOW THIS LINE ! **************/
+var s_code=s.t();if(s_code)document.write(s_code)//--></script>
+<script language="JavaScript" type="text/javascript"><!--
+if(navigator.appVersion.indexOf('MSIE')>=0)document.write(unescape('%3C')+'\!-'+'-')
+//--></script><noscript><img src="http://lenovochina.122.2o7.net/b/ss/lenovo-nbd-prd/1/H.26.2--NS/0"
+height="1" width="1" border="0" alt="" /></noscript><!--/DO NOT REMOVE/-->
+<!-- End SiteCatalyst code version: H.26.2. -->
+{include_core file="lib/footer.html"}

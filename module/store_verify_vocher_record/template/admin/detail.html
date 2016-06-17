@@ -1,0 +1,79 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="核销记录显示"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">核销记录管理<span>查看记录的详细信息</span></h2>
+  <a href="{AnUrl('store_verify_vocher_record/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回核销记录列表</a>
+</div>
+<!--start:核销记录新增-->
+<div class="add-form">
+  <table class="table" cellpadding="0" cellspacing="0">
+    <tr>
+      <th><label for="" class="add-f-label">优惠码：</label></th>
+      <td>
+        {$info['discount_code']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">平台名称：</label></th>
+      <td>
+        {$info['group_platform_name']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">商店名称：</label></th>
+      <td>
+        {$info['store_name']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">商品名称：</label></th>
+      <td>
+        {$info['goods_name']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">用户名称：</label></th>
+      <td>
+        {$info['user_name']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">抵价：</label></th>
+      <td>
+        {$info['worth']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">优惠码&nbsp;&nbsp;>>：</label></th>
+      <td>
+         
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">->生成时间：</label></th>
+      <td>
+         {$info['add_time']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">->使用时间：</label></th>
+      <td>
+         {$info['exchange_time']}
+      </td>
+    </tr>
+    <tr>
+      <th><label for="" class="add-f-label">->过期时间：</label></th>
+      <td>
+         {$info['expired_time']}
+      </td>
+    </tr>
+  </table>
+</div>
+<!--end:核销记录新增-->
+<script>
+$(function(){    
+  
+});
+
+</script>
+{include_core file="admin/lib/footer.html"}

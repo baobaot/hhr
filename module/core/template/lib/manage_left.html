@@ -1,0 +1,16 @@
+{*组织管理的侧边栏*}
+<!--start:左侧-->
+<div class="col-l left">
+  <div class="manage-sidenav">
+    <ul>
+      <li {if $select_left == 'company'}class="curr"{/if}><a href="{AnUrl('company/set')}"><em class="icon-set4"></em>企业设置</a></li>
+      <li {if $select_left == 'department'}class="curr"{/if}><a href="{AnUrl('department/set')}"><em class="icon-structure"></em>组织架构</a></li>
+      <li {if $select_left == 'user'}class="curr"{/if}><a href="{AnUrl('user/set')}"><em class="icon-users"></em>用户管理</a></li>
+      <li {if $select_left == 'role'}class="curr"{/if}><a href="{AnUrl('role/set')}"><em class="icon-user"></em>用户角色</a></li>
+      <li><a href="javascript:void(0);"><em class="icon-jobs"></em>职位管理</a></li>
+      <li><a href="javascript:void(0);"><em class="icon-web"></em>应用设置</a></li>
+      <li><a href="javascript:void(0);"><em class="icon-outs"></em>企业外部成员</a></li>
+    </ul>
+  </div>
+</div>
+<!--end:左侧-->

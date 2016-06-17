@@ -1,0 +1,112 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="配置展示"}
+  <div class="page-header border-bottom clearfix">
+    <h2 class="left">配置管理<span>在这里对配置进行管理</span></h2>
+    <a href="{AnUrl('setting/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加配置</a>
+  </div>
+  <div class="search-level1 clearfix">
+    <form action="setting/admin" method="get">
+      <input type="hidden" name="is_advenced" value="0">
+      <input type="hidden" name="status" value="{$status}">
+      <input {if $is_advenced == 1}style="display:none;"{/if} type="text" class="left" name="search_filter[title]" value="{$search_filter.title}">
+      <button {if $is_advenced == 1}style="display:none;"{/if} type="submit" class="btn btn-success btn-sm left">搜索</button>
+      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
+    </form>
+  </div>
+  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
+    <form action="setting/admin" method="get" class="js_settingSearchForm">
+      <input type="hidden" name="is_advenced" value="1">
+      <input type="hidden" name="status" value="{$status}">
+      <p>
+        <label for="" class="search-f-label">配置标题：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">添加时间：</label>
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <span class="search-f-line"></span>
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+      </p>
+      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+  </div>
+  <!--start:列表-->
+  <table class="list-table">
+    <caption>按状态：
+      <a href='{AnUrl("setting/admin?status=1")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
+      <a href='{AnUrl("setting/admin?status=0")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a>
+    </caption>
+    <thead><tr>
+      <th style="">配置标题</th>
+      <th style="">配置字段名</th>
+      <th style="">配置字段值</th>
+      <th style="">操作</th>
+    </tr></thead>
+    <tbody>
+      {foreach $setting_list as $k=>$v}
+        <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+          <td>{$v.title}</td>
+          <td>{$v.field}</td>
+          <td>{$v.value}</td>
+          <td>
+            {if $status == 1}
+              <a href="{AnUrl("setting/admin/edit?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              <a href="{AnUrl("setting/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
+            {elseif $status == 0}
+              <a href="{AnUrl("setting/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复</a>
+            {/if}
+          </td>
+        </tr>
+      {foreachelse}
+          <tr><td class="txtleft" colspan="4">暂无数据</td></tr>
+      {/foreach}
+    </tbody>
+  </table>
+  {include_core file="admin/lib/pager.html"}
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+<script>
+var resName = 'setting';
+$(function(){
+  // 高级搜索
+  $('.js_advanced').click(function(e){
+    e.preventDefault();
+    var thisObj = $(this);
+    var outBox  = thisObj.closest('form');
+    if (thisObj.hasClass('js_isOpen')) {
+      thisObj.removeClass('js_isOpen open');
+      outBox.find('input').show();
+      outBox.find('button').show();
+      $('.js_advancedForm').hide();
+    } else {
+      thisObj.addClass('js_isOpen open');
+      outBox.find('input').hide();
+      outBox.find('button').hide();
+      $('.js_advancedForm').show();
+    }
+  });
+  
+  // 高级搜索时间验证
+  $('.js_searchBtn').click(function(e){
+    e.preventDefault();
+    var thisObj   = $(this);
+    var startDate = $.trim($('#startDate').val());
+    var stopDate  = $.trim($('#stopDate').val());
+    if (startDate > stopDate) {
+      showMsg('结束时间应大于等于开始时间');
+      return;
+    }
+    thisObj.closest('form').submit();
+  });
+
+  // 页面复制
+  var clip = new ZeroClipboard( $('.js_copyList'), {
+    moviePath: "../../../../js/zclip/ZeroClipboard.swf"
+  });
+  clip.on( 'complete', function(client, args) {
+    showMsg("复制成功，复制内容为："+ args.text, 1);
+  });
+});
+</script>
+{include_core file="admin/lib/footer.html"}

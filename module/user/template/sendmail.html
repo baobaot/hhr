@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>nbd官网-用户邮箱激活</title>
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="common.js"}
+{load_js file="style.js"}
+{load_css file="css/base.css"}
+{load_css file="css/common.css"}
+{load_css file="css/style.css"}
+</head>
+
+<body>
+<div id="wrap" class="wrap1">
+  <div id="header">
+    <div class="login-head-inner clearfix">
+      <h1 class="logo"><a href="{AnUrl('')}"><img src="{$smarty.const.STATIC_URL}/images/logo.png" width="112" height="36"></a></h1>
+      <a href="{AnUrl('user/register')}" class="link">注册NBD账号</a>
+      <div class="head-right"><p class="p1">如果您已拥有NBD帐号，则可 <a href="{AnUrl('user/login')}" class="login-link">在此登录</a></p></div>
+    </div>
+  </div>
+  <div id="container">
+    <!--end register-box-->
+    <div class="active-account">
+      <h2 class="title">就差一步，请激活您的账号</h2>
+      <p class="p1">系统已发送了一份激活邮件到您的邮箱</p>
+      <p class="p1">请访问您的邮箱：<a href="javascript:void(0);" class="email-link">{$email}</a>，点击邮件中的链接便可激活您的账号</p>
+      <p><a href="{AnUrl('user/setting')}" class="btn2 active-btn">立即进入</a></p>
+      <p><a href="{AnUrl('user/register/send_email')}?type={$type}" class="qestion-link">没有收到邮件？</a></p>
+    </div>
+
+    {include_core file="lib/bottom_copy.html"}
+  </div>
+</div>
+{include file="lib/footer.html"}

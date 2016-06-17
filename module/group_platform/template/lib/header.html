@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>NBD官网-{$title}</title>
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="common.js"}
+{load_js file="placeholder.js"}
+{load_js file="style.js"}
+{load_css file="css/base.css"}
+{load_css file="css/common.css"}
+{load_css file="css/style.css"}
+</head>
+<body>
+<div id="wrap" class="wrap1">
+  <div id="header">
+    <div class="login-head-inner clearfix">
+      <h1 class="logo"><a href="{AnUrl('')}"><img src="{$smarty.const.SITE_URL}/images/icon-x1/logo-x1.png" style="width:112px;height:36px;"></a></h1>
+      <a href="javascript:void(0);" class="link">{$title}</a>
+      {if $type == 'register'}
+        <div class="head-right"><p class="p1">如果您已拥有NBD帐号，则可 <a href="{AnUrl('user/login')}" class="login-link">在此登录</a></p></div>
+      {/if}
+    </div>
+  </div>

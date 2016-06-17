@@ -1,0 +1,89 @@
+{include_core file="lib/header.html" title="商品详情"}
+{include_core file="lib/top_nav.html"}
+{load_js file="base.js"}
+{load_js file="jquery.jqzoom.js"}
+{load_js file="app/goods.js"}
+<script>
+var goodsId = {$goods_id};
+var skuList = {$sku_list|json_encode};
+if (skuList.length == 1) {
+  var checkedSkuId = skuList[0].id
+} else {
+  var checkedSkuId = 0;
+}
+var propertyIds = {$property|json_encode};
+var stock  = {$stock};
+</script>
+<div id="container" class="sku-page">
+    <div class="inner">
+      <div class="crumbs"><a href="###">首页</a>&nbsp;&nbsp;/&nbsp;&nbsp;<a href="###">我的购物车</a>&nbsp;&nbsp;/&nbsp;&nbsp;<a href="###"></a></div>
+      <input type="hidden" class="js_skuNum" value="1">
+      {foreach $list as $k=>$v}
+        {$count = $v.property_value|count}
+        <input type="hidden" name="property{$v.id}" class="property{$v.id}" value="{if $count == 1}{$v.property_value.0.id}{/if}">
+        {if $v.title == '颜色' || $v.title == '型号'}
+          {$tmp = 'sel-colors'}
+        {else}
+          {$tmp = 'sel-model'}
+        {/if}
+        <div class="p sku-sel {$tmp} property{$v.id}" data-property_id="{$v.id}">
+          <h2>请选择{$v.title}</h2>
+          <ul class="clearfix">
+            {foreach $v.property_value as $k1=>$v1}
+              {$check_property = goods_helper::check_property($goods_id, $v1.id)}
+              <li class="a {if $check_property == 0}unable{elseif $count == 1}curr{/if} js_sku js_sku{$v.id}" data-value="{$v1.tmp_value}" data-property_value_id="{$v1.id}">
+                <a href="javascript:void(0)">
+                  {if $v1.icon}
+                    <em><div style="width:40px;height:150px;float:left" class="iconImg"><image src="{_image($v1.icon)}"></div></em>
+                  {/if}
+                  <span {if !$v1.icon}style="font-size: 35px;"{else}class="sku-img-span"{/if}>{$v1.tmp_value}</span>
+                </a>
+              </li>
+            {/foreach}
+          </ul>
+        </div>
+      {/foreach}
+      <div class="btns">
+        <a href="javascript:history.back()" class="btn1">返回专题页</a>
+        <a href="javascript:void(0)" class="btn2 buy-btn">确定</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  imageCenters($('.iconImg'), 40, 150);
+  $('.iconImg').css('overflow', 'visible');
+</script>
+<!--end container-->
+<script language="JavaScript" type="text/javascript"><!--
+/* You may give each page an identifying name, server, and channel on
+the next lines. */
+s.pageName="Nbd:sku页面:{$goods_info.title}";
+s.server=""
+s.channel="Nbd"
+s.pageType=""
+s.prop1="Nbd:sku页面";
+s.prop2="Nbd:sku页面:{$goods_info.title}";
+s.prop3="Nbd:sku页面:{$goods_info.title}";
+s.prop4="Nbd:sku页面:{$goods_info.title}";
+/* Conversion Variables */
+s.campaign=""
+s.state=""
+s.zip=""
+s.events=""
+s.products=""
+s.purchaseID=""
+s.eVar1=""
+s.eVar2=""
+s.eVar3=""
+s.eVar4=""
+s.eVar5=""
+/************* DO NOT ALTER ANYTHING BELOW THIS LINE ! **************/
+var s_code=s.t();if(s_code)document.write(s_code)//--></script>
+<script language="JavaScript" type="text/javascript"><!--
+if(navigator.appVersion.indexOf('MSIE')>=0)document.write(unescape('%3C')+'\!-'+'-')
+//--></script><noscript><img src="http://lenovochina.122.2o7.net/b/ss/lenovo-nbd-prd/1/H.26.2--NS/0"
+height="1" width="1" border="0" alt="" /></noscript><!--/DO NOT REMOVE/-->
+<!-- End SiteCatalyst code version: H.26.2. -->
+
+{include_core file="lib/footer.html"}

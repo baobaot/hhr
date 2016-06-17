@@ -1,0 +1,23 @@
+{include_core file="m/lib/header.html" title="{$article_info.title}"}
+     <script type="text/javascript" src='{$smarty.const.STATIC_URL}/js/babao/remWidth.js'></script>
+     <link rel="stylesheet" href="{$smarty.const.STATIC_URL}/css/personal-help.css">
+</head>
+<body>
+<div class="warp">
+    <div class="video_inner">
+        <h2>{$help_info.alias}</h2>
+        <p><span>更新于：</span><span>{$help_info['add_time'][0]} </span><span>{$help_info['add_time'][1]}</span><span class="type">抱抱堂</span></p>
+        {if $help_info.video_link}
+        <div class="video">
+            <video poster="{$smarty.const.STATIC_URL}/images/video_img.png" preload="none" controls="controls">
+                <source src="{$help_info.video_link}">
+            </video>
+        </div>
+        <h2 class="brief">内容简介</h2>
+        {/if}
+        <div class="course">
+            {$help_info.content|htmlspecialchars_decode}
+        </div>
+    </div>
+</div>
+{include_core file="m/lib/footer.html"}

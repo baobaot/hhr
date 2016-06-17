@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+{$web_title = setting_helper::get_title()}
+<title>{if $title}{$title}-{/if}{$web_title}</title>
+  {*var_dump($module)*}
+  {load_css file="css/base.css"}
+  {load_css file="css/admin/admin.css"}
+  {*{if in_array($module, explode(',', ',autoreply,appmsg,appmenu,appmenu_stat,key_stat,message,user'))}
+  {load_css file="css/admin/weixin.css"}
+  {/if}*}
+  
+  {load_js file='jquery-1.7.1.min.js'}
+  {load_js lib='jquery-ui'}
+  {load_js file='common.js?b=time()'}
+  {load_js file='admin.js'}
+  {*load_js file='qDialog.js'*}
+<!--[if IE 6]>
+<script src="../js/DD_belatedPNG_0.0.8a-min.js"></script>
+<script>
+  DD_belatedPNG.fix('.logo a,.n-icon');
+</script>
+<![endif]-->
+<script type="text/javascript">
+  var siteUrl = "{$smarty.const.SITE_URL}";
+  var uploadUrl = "{$smarty.const.UPLOAD_URL}";
+</script>
+</head>
+<body {if $nobg != 1}style="background:#f0f3f7;"{/if}>
+<div id="wrap">
+  <div class="header">
+    <div class="htop clearfix">
+      {$logo = setting_helper::get_logo()}
+      <h1 class="logo left"><a href="{AnUrl('admin')}" style="color:white; font-size:18px">抱抱堂管理后台</a></h1>
+      <div class="htop-login right">
+        <a href="{AnUrl('admin')}" data-id="12">登录</a>
+      </div>
+    </div>
+  </div>
+  <div class="container clearfix {if $nobg == 1}nobg{/if}">

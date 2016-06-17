@@ -1,0 +1,108 @@
+body {
+  font-size: 14px;
+}
+.warp {
+  width: 100%;
+  height: auto;
+  font-family: "Microsoft yahei";
+}
+.nav {
+  width: 100%;
+  height: 2.78125rem;
+  overflow: hidden;
+ 
+}
+.nav li {
+  float: left;
+  width: 49%;
+  height: 2.78125rem;
+  line-height: 2.78125rem;
+  text-align: center;
+  color: #342049;
+  font-size: 0.9375rem;
+  background: #ededed;
+  border-bottom: 1px solid #d9d8dd;
+}
+.nav li.cur {
+  background: #fff;
+}
+.nav li:nth-of-type(1) {
+  border-right: 1px solid #d9d8dd;
+}
+.inner {
+  width: 100%;
+  height: auto;
+}
+.inner .logo {
+  width: 100%;
+  height: 12.5rem;
+  border-bottom: 1px solid #e9e8ed;
+}
+.inner .logo img {
+  width: 100%;
+  height: 100%;
+}
+.inner .download {
+  overflow: hidden;
+  clear: both;
+  padding-top: 1.96875rem;
+}
+.inner .download ul {
+  width: 6.96875rem;
+  height: auto;
+}
+.inner .download .dow_left {
+  float: left;
+  margin-left: 2.25rem;
+}
+.inner .download .dow_right {
+  float: right;
+  margin-right: 2.25rem;
+}
+.inner .download .iphone_txt,
+.inner .download .android_txt {
+  font-size: 0.8125rem;
+  text-align: right;
+  height: 1.78125rem;
+  line-height: 1.78125rem;
+  background: url("../images/iphone_ico.png") no-repeat center left;
+  background-size: 0.84375rem, 1.0625rem;
+  color: #342049;
+}
+.inner .download .iphone_txt {
+  background: url("../images/iphone_ico.png") no-repeat center left;
+  background-size: 0.84375rem, 1.0625rem;
+}
+.inner .download .android_txt {
+  background: url("../images/android_ico.png") no-repeat center left;
+  background-size: 0.84375rem, 1.0625rem;
+}
+.inner .download .mic_img {
+  width: 6.75rem;
+  height: 6.71875rem;
+  margin: 0 auto;
+}
+.inner .download .mic_img img , .inner .download .mic_img canvas{
+  width: 100%;
+  height: 100%;
+}
+.inner .download .down_btn {
+  width: 6.15625rem;
+  height: 1.5625rem;
+  line-height: 1.5625rem;
+  text-align: center;
+  border-radius: 6px;
+  background: #8acfd4;
+  color: #fff;
+  font-size: 0.8125rem;
+  margin: 0 auto;
+  margin-top: 0.28125rem;
+}
+.inner .download .down_btn a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+/*# sourceMappingURL=mic.css.map */

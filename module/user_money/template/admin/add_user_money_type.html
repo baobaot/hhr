@@ -1,0 +1,76 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="余额类型添加"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">余额类型管理<span>添加余额类型</span></h2>
+  <a href="{AnUrl('user_money/admin/user_money_type')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回余额类型列表</a>
+</div>
+<!--start:余额类型新增-->
+<div class="add-form">
+  <form action="{if $user_money_type_info}{AnUrl('user_money/admin/user_money_type/update')}{else}{AnUrl('user_money/admin/user_money_type/create')}{/if}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="id" value="{$user_money_type_info.id}">
+    <table class="table" cellpadding="0" cellspacing="0" style="position:relative;">
+      <tr style="position:relative;">
+        <th><label for="" class="add-f-label">父级类型：</label></th>
+        <td>
+          {if $user_money_type_info}
+            <input type="hidden" name="user_money_type[parent_id]" value="{$user_money_type_info.parent_id}">
+            {$user_money_type_info.parent_res_name}
+          {else}
+            <select name="user_money_type[parent_id]" id="">
+              <option value="0" selected>顶级分类</option>
+              {foreach $parent_user_money_type_list as $k=>$v}
+                <option value="{$v.id}">{$v.res_name}</option>
+              {/foreach}
+            </select>
+          {/if}
+        </td>
+      </tr>
+      <tr style="position:relative;">
+        <th><label for="" class="add-f-label">余额类型：</label></th>
+        <td>
+          <input name="user_money_type[res_name]" style="width:490px;" type="text" class="add-f-ipt1" maxlength="50" placeholder="输入余额类型" value="{$user_money_type_info.res_name}" >
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入余额类型</div>
+        </td>
+      </tr>
+      
+      <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;{if $user_money_type_info}修改{else}添加{/if}&nbsp;&nbsp;&nbsp;</button></td></tr>
+    </table>
+  </form>
+</div>
+<!--end:余额类型新增-->
+<script>
+$(function(){    
+  // 提交验证
+  $('.js_submit').click(function(){
+    var user_money_type = $('input[name="user_money_type[res_name]"]').val();
+    //验证
+    if( !$.trim(user_money_type) ){
+      showMsg('余额类型不能为空!');
+      return false;
+    };
+
+    var checkuser_moneyType = true;
+
+    //ajax验证此类型是否已经存在
+    $.ajax({
+      url : 'user_money/admin/user_money_type/user_money_type_exists?user_money_type='+user_money_type,
+      type : 'get',
+      async : false,
+      success : function(res){
+        if ( res != 'ok' ) {
+          showMsg('此余额类型已经存在,请重新填写');
+          checkuser_moneyType = false;
+        };
+      }
+    });
+
+    if (checkuser_moneyType) {
+      return true;
+    };
+    return false;
+  });
+
+});
+
+</script>
+{include_core file="admin/lib/footer.html"}

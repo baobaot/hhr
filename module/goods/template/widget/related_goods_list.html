@@ -1,0 +1,12 @@
+<div class="ad-goods">
+  <h2 class="tit">买过的人还买了</h2>
+  <div class="goods-list">
+    {foreach $list as $k=>$v}
+    {$cover = _uri('attachment', $v.cover, 'path')}
+    <dl>
+      <dt><a href="{AnUrl("goods/{$v.id}")}"><img src="{_image($cover)}" width="204" height="204" alt=" "></a></dt>
+      <dd><a href="javascript:void(0);" class="name">{$v.title}</a><p class="prize">￥{$v.price}</p></dd>
+    </dl>
+    {/foreach}
+  </div>
+</div>

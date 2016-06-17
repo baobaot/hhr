@@ -1,0 +1,5 @@
+<ul class="level2">
+  {foreach $list as $k=>$v}
+  <li {if $article_id == $v.id}class="curr"{/if}><a href='{AnUrl("article/{$v.id}")}'>{cut_str($v.title, 8, '...')}</a></li>
+  {/foreach}
+</ul>

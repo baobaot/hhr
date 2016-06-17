@@ -1,0 +1,35 @@
+{include_core file="m/lib/header.html" type="getback" title="找回密码" }
+<script>
+$(function(){
+	$('.find-pwd-page').height($(document).height());
+	$('.find-pwd-page .foot-copy').css({
+		bottom:'200px'
+	});
+
+	$('#js_nextBtn').click(function(){
+		var username = $.trim($('#js_userName').val());
+		$.post(
+		    "{AnUrl('user/getback/check_identity')}",
+		    { username:username },
+		    function(data) {
+		      if(data.info == 'error') {
+		        mobileShowMsg(data.msg);
+		      } else {
+		        $('#js_postForm').submit();
+		      }
+    },'json');
+  });
+})
+</script>
+<div class="find-pwd-page">
+	<div class="find-pwd">
+	  <div class="step1">
+	    <h2 class="prompt">请在下面输入您要找回的账号：</h2>
+	    <form action="{AnUrl('user/getback/check_identity')}" method="post" id="js_postForm">
+	    	<p class="txt-wrap"><input type="text" name="username" id="js_userName" placeholder="手机号/邮箱" /></p>
+	    </form>
+	    <a href="javascript:void(0);" class="btn" id="js_nextBtn">下一步</a>
+	  </div>
+	</div>
+</div>
+{include_core file="m/lib/footer.html" type="getback" title="找回密码" }

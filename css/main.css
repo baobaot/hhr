@@ -1,0 +1,159 @@
+@charset "UTF-8";
+html{}
+html,body{ min-height: 100%; width: 100%; font-family: "微软雅黑"; position: relative;}
+/*body{}*/
+*{ -webkit-box-sizing:border-box; box-sizing:border-box; -moz-box-sizing:border-box;}
+.warp{ width: 100%; height:auto; left:0px; top:0px; -box-sizing:border-box; -webkit-background-size:cover; -moz-background-size: cover; background:url(../images/pc/bg.jpg) no-repeat center bottom; }/*#fed102*/ 
+.comWidth{ width: 1024px; margin:0 auto; padding-bottom:10px;/* height: 100%;*/}
+.logo{ overflow: hidden; /*height: 12.7%;*/ height: 90px; padding-top:3.2%;}
+.logo a{ display: inline-block; height: 100%;}
+.logo img{ height: 100%; /*width: 23.4%;*/}
+.logo1{ float: left; }
+.logo2{ float: right;}
+.worldMap{ /*height: 35.8%;*/ height:300px; margin-bottom:5px;}
+.chinaMap{ /*height: 35.8%;*/ height:300px; margin-bottom:5px;}
+#media{ height: 1rem; width: 1rem; background: url(../images/music.png) no-repeat center center; background-size: contain; -moz-background-size: contain; -webkit-background-size: contain;}
+/*index-page   start*/
+.index-page .seeWorld{ height:60px; width: 48%; background: url(../images/hh.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;   margin:0 auto 3.8%;}
+.index-page .index_logo{ background: url(../images/index_center.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; height:350px;  width: 100%; margin-top: -2.5%;}
+.index-page .bottom{ text-align: center; height:110px;}
+.index-page .bottom a{ display: inline-block; width: 43%; height: 100%; vertical-align: middle; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;  background-repeat: no-repeat;}
+.index-page .zuji{ background-image: url(../images/index_zj.png); background-position: right center; margin-right:  }
+.index-page .qzy{ background-image: url(../images/index_qzy.png); background-position: left center;}
+/*index-page   end*/
+
+/*country-page  start*/
+.country-page .logo{ margin-bottom: 0.26rem;}
+.country-page .countries{ width: 42.8%; /*height:25.2%;*/ height:158px; background-color: #fdd102; border:1px solid #FFF; border-radius: 5px; -moz-box-shadow: 2px 2px gray;  -webkit-box-shadow: 2px 2px gray; box-shadow: 2px 2px gray; margin:0 auto; margin-bottom: 1.6%; padding:0.7% 2% 0.5%; position: relative;}
+.country-page .countries ul{ height: 100%; width: 100%; font-size: 18px; color:#e06c0d; text-align: center;}
+.country-page .countries li{ height: 100%; width: 100%; text-align: center;}
+.country-page .countries span{ display: inline-block;/* width:17%; height: 50%;*/ border-radius: 50%; width: 70px; height: 70px; line-height: 70px; text-align: center; background: url(../images/circlebg.png) no-repeat center center; -moz-background-size: cover; -webkit-background-size: cover; background-size: cover; margin-right: 3px; margin:0 2% 1%; cursor:pointer;}
+.country-page .countries .prev,.country-page .countries .next{ display: inline-block; height: 17.4%; width: 15px; color:#FFF; position: absolute; top:50%; margin-top: -15px; font-size: 20px; -webkit-background-size: contain; -moz-background-size: contain;  background-size: contain; background-position: center cneter; background-repeat: no-repeat;}
+.country-page .countries .prev{ left: 3px; background-image: url(../images/prev.png);}
+.country-page .countries .next{ right: 3px; background-image: url(../images/next.png);}
+.country-page .countries .return{ display: inline-block; height: 25px; width: 10%; position: absolute; left: 3px; top:3px; background: url(../images/return.png) no-repeat left top; background-size: 100% 100%; display: none;}
+.country-page .views{ text-align: center; font-size: 16px; color:#FFF; height: 9.2%;margin-bottom: 2%;}
+.country-page .views div{ height: 45%; overflow: hidden;}
+.country-page .views span{ display: inline-block;  padding:1px 10px; background-color: #e06c0d; margin-right:5px; border-radius: 5px; margin-bottom:2px;}
+.country-page .views p{ height:15px; width: 100%; background: url(../images/shengluehao.png) no-repeat center center; -moz-background-size: contain;  -webkit-background-size: contain; background-size: contain; margin:5px 0;}
+.country-page .views a{ display: inline-block; /*height: 35%;*/background-color: #FFF; color: #e06c0d; border:1px solid  #e06c0d; border-radius: 5px; padding:2px 10px 2px;margin-bottom: 0.2rem;}
+.country-page .tijiao{ text-align: center; height:80px;}
+.country-page .tijiao a{ display: inline-block; height:100%; width:73.6%; background: url(../images/tijiao.png) no-repeat center center; -webkit-background-size: contain;  -moz-background-size: contain; background-size: contain;}
+/*country-page   end*/
+
+/*share-page   start*/
+.share-page,.cj-page{width: 100%; height: 100%; background:rgba(0,0,0,0.5); text-align: center; font-size: 26px; color: #FFF; display: none;}
+.share-page,.cj-page{ padding-top: 15%; position: absolute; left: 0; top:0; z-index:999;}
+.share-page .cont,.cj-page .cont{ width: 32%; height:260px; border:4px solid #e06c0d; border-radius: 8px; margin:0 auto; background-color: #FFF; position: relative; padding-top:3%;}
+.cj-page .cont em{ display: inline-block; height: 100%; width: 0; vertical-align: middle;}
+.share-page .close,.cj-page .close{ position: absolute; right: -2px; top:-2px; height: 20px; width: 20px; background: url(../images/close.png) no-repeat center center; -webkit-background-size:contain; background-size:contain;  -moz-background-size: contain;}
+.cj-page .cj{ display: inline-block; /*width: 80%;height:21%;*/ width:240px; height:52px; margin: 0 auto;  background: url(../images/fx.png) no-repeat center center; -webkit-background-size:100% 100%; background-size:100% 100%;  -moz-background-size: 100% 100%;}
+.share-page  .share{ display: inline-block; /* width: 50%;*/ margin:0 auto; background: url(../images/bt.png) no-repeat center center; -webkit-background-size:100% 100%; -moz-background-size: 100% 100%; background-size:100% 100%; color:#FFF; font-size: 18px; line-height: 1rem;text-align: center; padding:3% 3%;}
+.share-page .file{ width: 90%; border:2px solid gray; border-radius: 5px; margin:0 auto; height: 60%; margin-bottom: 20px;}
+.share-page .file textarea{ padding:10px; width: 100%; height: 100%; outline: none; border:none; color:gray; font-size: 16px;}
+/*share-page   end*/
+
+/*countryPop-page  start*/
+.countryPop-page{ font-size: 20px; height: 100%; width: 100%; background:rgba(0,0,0,0.5); text-align: center;  color: #fa4500; padding-top:15%; display: none; position: absolute; left: 0; top:0; z-index:2; }
+.countryPop-page .select { /*height: 10.6%;*/ height:auto; position: relative;width: 32.7%; /*margin:1% auto;*/ margin:0 auto; margin-bottom: 15px; }
+.countryPop-page .select  div{ height: 500%; position: absolute; left: 1px; top:83%; width: 84%;  z-index: 100; background: url(../images/ul.png) repeat-x left bottom;  display: none; margin-left: 1px;}
+.countryPop-page .select.active .list{ display: block; }
+.countryPop-page .select span{ display: inline-block; width:285px; /*height: 100%;*/ height:50px; background: url(../images/btnBg.png) no-repeat center center; -webkit-background-size: 100% 100%; -moz-background-size: 100% 100%; background-size: 100% 100%;position: relative; margin:0 auto;}
+.countryPop-page .select span.jingdian{ background-image: url(../images/add.png);}
+.countryPop-page .select a{ position: absolute; right:6%; top:50%; margin-top:-10px;height:20px; width: 20px; background: url(../images/sj.png) center center no-repeat; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; z-index: 3; }
+.countryPop-page .select a.add{ background-image: url(../images/addbtn.png);}
+.countryPop-page .select input{ width: 83%; height: 100%; color: #fa4500; background-color: transparent; border:none; outline: none; position: absolute; left: 0px; top:0px; z-index: 3; padding:0 10px; text-align: center; }
+.countryPop-page .sure{ height: 6.5%; }
+.countryPop-page .sure a{ display: inline-block; height: 100%; width: 27%; background: url(../images/sure.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;}
+.countryPop-page .select ul{ width: 100%;  height:99%;  overflow-y: scroll;}
+.countryPop-page .select.active ul{ display: block; }
+.countryPop-page .select ul li{ padding:3%; text-align: center;  background: url(../images/li.jpg) no-repeat left top; -webkit-background-size: 100% 100%; background-size: 100% 100%; -moz-background-size: 100% 100%;}
+/*countryPop-page  end*/
+
+/*seeWorld-page   start*/
+
+.seeworld-page .seeWorld{ height:70px; width: 48%; background: url(../images/hh.png) no-repeat center center; -webkit-background-size: contain; background-size: contain; -moz-background-size: contain;   margin:0 auto 1%;}
+.seeworld-page .count{ color:#e06c0d; font-size: 20px; }
+.seeworld-page .count p{ text-align: center; margin-bottom: 5px;-webkit-text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF; -moz-text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF; text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF;}
+.seeworld-page .count span{ font-size: 16px; color:#009fe6; font-weight: bold;}
+.seeworld-page .xiong{ text-align: center; height:100px; margin-bottom: 2%;}
+.seeworld-page .xiong span{ display: inline-block; width: 38%; height: 100%; background:url(../images/weini.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; position: relative;}
+.seeworld-page .xiong a{ display: inline-block; position: absolute; right: 0; bottom: 0; height: 25px; width: 65%; background: url(../images/buy.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;}
+.seeworld-page .btn{  height:80px; text-align: center;}
+.seeworld-page .btn a{ display: inline-block; height: 100%; width: 40%; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; background-repeat: no-repeat;}
+.seeworld-page .btn .phb{ background-image: url(../images/paihangbang.png); background-position: right center;  text-align: left;}
+.seeworld-page .btn .xy{ background-image: url(../images/share.png); background-position: left center; text-align: right;}
+/*seeWorld-page    end*/
+/*jingdianPop-page start*/
+.jingdianPop-page{ height: 100%; width: 100%; background:rgba(0,0,0,0.5); text-align: center; font-size: 14px; color: #FFF; padding-top: 13%; display: none; position: absolute; left: 0; top:0; z-index:999;}
+.jingdianPop-page .logo{ margin-bottom: 3.5rem;}
+.jingdianPop-page .jingdian{ /*height: 60.4%;*/ height:auto; width: 30.1%; margin:0 auto; background-color: #fff; text-align: center; position: relative; border:3px solid #e06c0d; border-radius: 10px; /*padding-top:2.6%;*/ padding:15px 0;}
+.jingdianPop-page .jingdian .cont{height: 238px; text-align: left;  width: 100%; /*padding-top: 2%; padding-left:5%; margin-bottom: 2%;*/ padding:0 15px 5px; overflow-y:scroll; }
+.jingdianPop-page .cont span{ display: inline-block; position: relative; height: 30px; line-height: 30px; padding:0 2%; text-align: center; min-width: 23%;background-color: #a1a1a1; font-size: 16px; margin-right: 8%; margin-bottom: 4%; border-radius: 5px;}
+.jingdianPop-page .cont a{ position: absolute; right: -10px; top:3px; display: inline-block; height: 8px; width: 8px; background:url(../images/error.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;}
+.jingdianPop-page .jingdian .close{ position: absolute; right: 0; top: 0; height:20px; width: 20px; background:url(../images/close.png) no-repeat center center; -webkit-background-size: contain; background-size: contain; -moz-background-size: contain; display: inline-block; }
+.jingdianPop-page .jingdian .sure { /*height: 15%;*/ height:auto;}
+.jingdianPop-page .jingdian .sure a{ display: inline-block; /*width: 31.3%; height: 80%;*/ width:90px; height:32px; background: url(../images/qr.png) no-repeat center top; -webkit-background-size: 100% 100%; -moz-background-size: 100% 100%; background-size: 100% 100%; }
+
+/*jingdianPop-page   end*/
+
+/*bang-page  start*/
+.div3{ position: relative;}
+.div1{ position: absolute; right: 0; top:0; height: 100%; width: 8px; background-color: #b2b2b2; text-align: center; padding-top: 10px;}
+.div2{ height: 20px; width: 100%; background:url(../images/wb.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; position: absolute;  }
+.bang-page ul{ position: absolute; left: 50%; margin-left: -45%; top:0px; width: 85%; padding: 0.65rem 0 0.4rem; }
+.bang-page .logo{ margin-bottom: 1.3rem;}
+.bang-page .title,.bang-page .bang, .bang-page .tijiao{ width: 450px; margin:0 auto;}
+.bang-page .title{ width: 570px;}
+.bang-page .title{ text-align: center; margin-bottom: 1%; height:60px;}
+.star-title{ display: inline-block; width: 90%; height: 100%; background:url(../images/mxbb.png) no-repeat center center; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; }
+.bang-page .bang{ color:#FFF; margin:0 auto; /*margin-bottom: 3%;*/ height: 50%;}
+.bang-page h3{ /*height: 15%;*/ text-align: center; font-size: 22px; margin-bottom: -2px;position: relative; z-index: 3;  }
+.bang-page h3 span{ display: inline-block; width: 50%;  padding:2% 0;  text-align: center; border-width: 2px; border-style: solid; cursor:pointer;}
+.bang-page h3 span:nth-of-type(1){ background:-webkit-linear-gradient(top,#78ccf2,#019fe6); background:-moz-linear-gradient(top,#78ccf2,#019fe6); border-radius:5px 5px 5px 0; border-color:#019fe6;}
+.bang-page h3 span:nth-of-type(2){ background:-webkit-linear-gradient(top,#eab487,#e06e10); background:-moz-linear-gradient(top,#eab487,#e06e10); border-color:#e06e10; border-radius:5px 5px 0 5px; }
+.bang-page .cont{ width: 100%; height:85%; background-color: #d1f8ff; border:5px solid #019fe6; border-top-width: 8px;  padding:10px 20px 10px 5%; font-size: 14px; overflow:hidden;}
+.bang-page .cont li{ margin-bottom: -0.5rem; overflow: hidden; height: 52px; padding-top:0.1rem;}
+.bang-page .mxb li span,.bang-page .phb li span{ height:50px; width: 50px; border:1px solid #019fe6; background:-webkit-linear-gradient(top,#78ccf2,#019fe6); background:-moz-linear-gradient(top,#78ccf2,#019fe6); border-radius:50%; text-align: center; line-height: 45px; position: relative; z-index:3;}
+.bang-page .mxb li span img,.bang-page .phb li span img{ height: 50px; width: 50px;  border-radius:50%; position: absolute; left: -5px; top:-1px; z-index: 5;}
+.bang-page .mxb li:nth-of-type(odd) span img,.bang-page .phb li:nth-of-type(odd) span img{ margin-left: 4px;}
+.bang-page .phb li span{ background:-webkit-linear-gradient(top,#eab487,#e06e10); background:-moz-linear-gradient(top,#eab487,#e06e10); border:1px solid #e06e10; }
+.bang-page .mxb li p,.bang-page .phb li p{ width: 60%; background:-webkit-linear-gradient(top,#5ac1ef,#009fe6); background:-moz-linear-gradient(top,#5ac1ef,#009fe6); padding-left:7%;position: relative; z-index: 2; margin-top: 3%; border:2px solid #009fe6;}
+.bang-page .phb li p{ background:-webkit-linear-gradient(top,#ea9d5e,#e06c0d); background:-moz-linear-gradient(top,#ea9d5e,#e06c0d);  border:2px solid #e06c0d;}
+.bang-page .mxb li em,.bang-page .phb li em{ display: inline-block; padding:0 5px; font-size: 16px; }
+.bang-page .mxb li a,.bang-page .phb li a{ position: absolute; height: 10px; width: 12px;  background: url(../images/xin.png) center center no-repeat; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; top:50%; margin-top: -5px; }
+.bang-page .bang li:nth-of-type(even) span{ float: right; margin-left: -4px;}
+.bang-page .bang li:nth-of-type(even) img{ left:-1px;}
+.bang-page .bang li:nth-of-type(even)  p{ float: right; border-right:none;}
+.bang-page .bang li:nth-of-type(even) a{ right: 10px;}
+.bang-page .bang li:nth-of-type(odd) span{ float: left; margin-right: -3px;}
+.bang-page .bang li:nth-of-type(odd)  p{ float: left; border-left:none;}
+.bang-page .cont li:nth-of-type(odd) a{ right: 5px;}
+.bang-page .logo{ margin-bottom: 15px;}
+.bang-page .title div{ height: 100%; }
+.bang-page .title p{ text-align: center;-webkit-text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF; -moz-text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF; text-shadow: 1px 1px #FFF,-1px -1px #FFF,1px -1px #FFF,-1px 1px #FFF; font-size: 18px; color:#2b5ea8; height: 50%;}
+.bang-page .title .up span,.bang-page .title .down span,.bang-page .title em{ display: inline-block; height: 100%;/* height: 35px; line-height: 35px;*/ background-repeat: no-repeat; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain;  vertical-align: middle; font-weight: bold; background-position: left center;}
+.bang-page .title em{ font-size:26px; vertical-align:middle; padding:0 3px;}
+.bang-page .title .up span:nth-of-type(1){
+	width:32%; background-image: url(../images/title1.png);background-position: right center;
+}
+.bang-page .title .up span:nth-of-type(2){
+	width:32%; background-image: url(../images/title2.png);background-position: left center;
+}
+.bang-page .title .down span{ width:15.2%; background-image: url(../images/title3.png);}
+.bang-page .title .down em{ font-size: 24px; margin-left: 3px;}
+.bang-page .tijiao{ text-align: center; /*height: 15%; */ height: 130px; position: relative;}
+.bang-page .tijiao a{ display: inline-block; -webkit-background-size: contain; -moz-background-size: contain; background-size: contain; background-repeat: no-repeat; background-position: center center; position: absolute;}
+.bang-page .tijiao .mine{ height: 30%; width: 28.4%; background-image: url(../images/ck.png); display: none; left: 50%; margin-left:-13.2%; top:10px;}
+.bang-page .tijiao .qqxing{ height:60%; width: 74.9%; background-image: url(../images/dsqqx.png); left: 50%; margin-left:-37.5%; bottom:0;}
+/*bang-page   end*/
+
+/*排行榜滚动条*/
+.bang-page .cont{ height:273px; padding:0;}
+#content_1,#content_2{ /*width:430px; height:220px;*/ height:260px; overflow:hidden;}
+#content_1 ul, #content_2 ul{ position:relative; left:0px; top:0px; margin:0px; padding:15px; width:auto;}
+
+.hidden{ display:none;}
+
+
+

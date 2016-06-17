@@ -1,0 +1,227 @@
+{include_core file="lib/header.html" title="商品列表"}
+{include_core file="lib/top_nav.html"}
+<style>
+@media screen and (max-width: 1280px){
+  /*search-page页面*/
+   .search-page-box .circt .circt-box{ width:23%; margin-right:2%;}
+   .search-page-box .circt .circt-box .circt-top{ margin:20px 5%;}
+   .circt-delect a.collect-btn{ margin-top:320px; margin-right:4%;}
+   .search-page-box .circt-delect a.dele2{ margin-top:340px; margin-left:5%;}
+   .search-page-box .circt-delect a.collect-btn{ margin-top:340px; margin-right:5%;}
+}
+</style>
+<script>
+window.onload=function(){
+	if(window.devicePixelRatio == 2) {
+	  $("head").append("<link>");
+	    css = $("head").children(":last");
+	    css.attr({
+	        rel: "stylesheet",
+	        type: "text/css",
+	        href: "/css/style-x1.css"
+	    });
+	}
+}
+</script>
+    <div id="container">
+      <div class="search-page-top">
+        <div class="inner">    
+          <div class="crumbs"><a href="{AnUrl()}">首页</a>&nbsp;&nbsp;/&nbsp;&nbsp;<a href="{AnUrl('goods')}">全部结果</a>{if $goods_title}&nbsp;&nbsp;/&nbsp;&nbsp;<a href="javascript:;">{$goods_title}</a>{/if}</div>
+          {if $goods_title}
+          <h2 class="result-title">搜索“{$goods_title}”的结果</h2>
+          {/if}
+          {*<div class="sort">
+            <dl class="clearfix">
+              <dt>分类：</dt>
+              <dd {if $category == 0}class="curr"{/if}><a href="{AnUrl("goods?goods_title={$goods_title}")}">全部</a></dd>
+              {$category_list = category_helper::get_category_list_by_parent_id(0, 'goods')}
+              {foreach $category_list as $k=>$v}
+                <dd {if $category == $v.id}class="curr"{/if}><a href="{AnUrl("goods?category={$v.id}&goods_title={$goods_title}&search={$search}")}">{$v.title}</a></dd>
+              {/foreach}
+            </dl>
+            <dl class="clearfix">
+              <dt>机型： </dt>
+              <dd class="curr"><a href="###">全部</a></dd>
+              <dd><a href="###">X330</a></dd>
+              <dd><a href="###">D600</a></dd>
+              <dd><a href="###">D300</a></dd>
+            </dl>
+            <div class="recommend-box clearfix">
+              <ul class="left clearfix">
+                {$search_list = goods_config::$search_list}
+                {foreach $search_list as $k=>$v}
+                <li {if $search == $k}class="curr"{/if}><a href="{AnUrl("goods?search={$k}&goods_title={$goods_title}&category={$category}")}">{$v}</a></li>
+                {/foreach}
+              </ul>
+              <P class="right choose"><label class="label1"><span class="check-wrap {if $stock}checked{/if}"><input type="checkbox" class="chechbox1 js_check" {if $stock}checked{/if}/></span>仅显示有货商品</label></P>
+            </div>
+          </div>*}
+        </div>
+      </div>
+      <div class="search-page-box inner">
+        <div class="circt clearfix">
+          {foreach $goods_list as $k=>$v}
+            <div class="circt-box">
+              <div class="circt-top clearfix">
+                {$img = _uri('attachment', $v.cover, 'path')}
+                <h4><img src="{_image($img, 'middle')}"/></h4>
+                <div class="circt-l">
+                  <h1 class="not-line">{$v.title}</h1>
+                  <div class="circt-s">
+                    {$star = comment_helper::get_comment_star($v.id)}
+                    {for $var = 1 to $star}
+                    <a href="javascript:void(0);"></a>
+                    {/for}
+                    {for $var = 1 to 5-$star}
+                    <a href="javascript:void(0);" class="disabled"></a>
+                    {/for}
+                  </div>
+                </div>
+                <div class="circt-r">
+                  <h1>{$v.price}元</h1>
+                  {$count_comment = comment_helper::get_count_comment($v.id)}
+                  <h2>{$count_comment}人评价</h2>
+                </div>
+              </div>
+              <div class="circt-delect clearfix" style="border: solid 1px #cccccc;">
+                <a class="dele2" href="{AnUrl("goods/{$v.id}")}">查看商品</a>
+                {$goods_fav = fav_helper::get_fav_by_user($v.id, $user_id)}
+                {if $goods_fav == true}
+                  <a class="collect-btn collect" href="javascript:void(0);" data-type="1" data-id="{$v.id}">已收藏</a>
+                {else}
+                  <a class="collect-btn collect" href="javascript:void(0);" data-type="0" data-id="{$v.id}">收藏</a>
+                {/if}
+              </div>
+            </div>
+          {/foreach}
+          <!--circt-box  end-->
+        </div>
+        {include_core file="lib/page_fav.html"}
+      </div>
+    </div>
+    <!--end container-->
+<script>
+$(function(){
+  var category = '{$category}';
+  var search   = '{$search}';
+  var goods_title = '{$goods_title}';
+  
+  $('.js_check').click(function(){
+    var check = $(this).attr('checked');
+    if (check == 'checked') {
+      window.location.href=siteUrl+"/goods?category="+category+"&search="+search+"&goods_title="+goods_title+"&stock=1"; 
+    } else {
+      window.location.href=siteUrl+"/goods?category="+category+"&search="+search+"&goods_title="+goods_title;
+    }
+  })  
+
+  $('.collect').click(function(){
+    var id = $(this).data('id');
+    var that = $(this);
+    var type = $(this).data('type');
+    if (type == 1) {
+      url = siteUrl+'/fav/delete';
+    } else {
+      url = siteUrl+'/fav/save';
+    }
+    $.ajax({
+      type:'post',
+      url: url,
+      async:true,
+      data:{ res_id:id, res_name:'goods', is_fav:type },
+      dataType:'json',
+      success:function(data){
+        if (data.info == 'error') {
+          showMsg(data.msg, 'error');
+        } else {
+          //showMsg('收藏成功', 'success');
+          if (type == 1) {
+            that.html('收藏').data('type', 0);
+          } else {
+            that.html('已收藏').data('type', 1);
+          }
+        }
+      }
+    })
+  })
+})
+</script>
+<script language="JavaScript" type="text/javascript"><!--
+/* You may give each page an identifying name, server, and channel on
+the next lines. */
+{if $goods_title && $goods_list}
+
+s.pageName="Nbd:搜索结果页(有结果):{$goods_title}";
+s.server=""
+s.channel="Nbd"
+s.pageType=""
+s.prop1="Nbd:搜索结果页(有结果)";
+s.prop2="Nbd:搜索结果页(有结果):{$goods_title}";
+s.prop3="Nbd:搜索结果页(有结果):{$goods_title}";
+s.prop4="Nbd:搜索结果页(有结果):{$goods_title}";
+/* Conversion Variables */
+s.campaign=""
+s.state=""
+s.zip=""
+s.events=""
+s.products=""
+s.purchaseID=""
+s.eVar1=""
+s.eVar2=""
+s.eVar3=""
+s.eVar4=""
+s.eVar5=""
+
+{elseif $goods_title && !$goods_list}
+
+s.pageName="Nbd:搜索结果页(无结果):{$goods_title}";
+s.server=""
+s.channel="Nbd"
+s.pageType=""
+s.prop1="Nbd:搜索结果页(无结果)";
+s.prop2="Nbd:搜索结果页(无结果):{$goods_title}";
+s.prop3="Nbd:搜索结果页(无结果):{$goods_title}";
+s.prop4="Nbd:搜索结果页(无结果):{$goods_title}";
+/* Conversion Variables */
+s.campaign=""
+s.state=""
+s.zip=""
+s.events=""
+s.products=""
+s.purchaseID=""
+s.eVar1=""
+s.eVar2=""
+s.eVar3=""
+s.eVar4=""
+s.eVar5=""
+
+{elseif !$goods_title}
+s.pageName="Nbd:商品列表页";
+s.server=""
+s.channel="Nbd"
+s.pageType=""
+s.prop1="Nbd:商品列表页";
+s.prop2="Nbd:商品列表页";
+s.prop3="Nbd:商品列表页";
+s.prop4="Nbd:商品列表页";
+/* Conversion Variables */
+s.campaign=""
+s.state=""
+s.zip=""
+s.events=""
+s.products=""
+s.purchaseID=""
+s.eVar1=""
+s.eVar2=""
+s.eVar3=""
+s.eVar4=""
+s.eVar5=""
+{/if}
+/************* DO NOT ALTER ANYTHING BELOW THIS LINE ! **************/
+var s_code=s.t();if(s_code)document.write(s_code)//--></script>
+<script language="JavaScript" type="text/javascript"><!--
+if(navigator.appVersion.indexOf('MSIE')>=0)document.write(unescape('%3C')+'\!-'+'-')
+//--></script><noscript><img src="http://lenovochina.122.2o7.net/b/ss/lenovo-nbd-prd/1/H.26.2--NS/0"
+height="1" width="1" border="0" alt="" /></noscript><!--/DO NOT REMOVE/-->
+<!-- End SiteCatalyst code version: H.26.2. -->
+{include_core file="lib/footer.html"}

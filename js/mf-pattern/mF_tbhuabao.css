@@ -1,0 +1,17 @@
+/*=========mF_tbhuabao========*/
+.mF_tbhuabao {/*background:#ddd;*//*border:10px solid #333;*/overflow:visible;/*margin-left:10px;*/}
+.mF_tbhuabao .pic,.mF_tbhuabao .pic ul{position:absolute;top:0;left:0;overflow:hidden;}
+.mF_tbhuabao .pic li{position:relative;float:left;overflow:hidden;}
+.mF_tbhuabao .txt li{position:absolute;z-index:2;width:100%;height:38px;line-height:38px;display:none;}/*默认标题高度*/
+.mF_tbhuabao .txt li a{display:block;position:relative;z-index:1;color:#fff;padding-left:16px;font-size:14px;font-weight:bold;text-decoration:none;}/*标题样式*/
+.mF_tbhuabao .txt li b{display:block;height:100%;width:100%;position:absolute;top:0;left:0;background:#000;filter:alpha(opacity=30);opacity:0.3;}
+.mF_tbhuabao .dot{position:absolute;bottom:55px;left:0;height:32px;line-height:28px;width:100%;text-align:center;z-index:1000;}
+.mF_tbhuabao .dot ul{position: absolute;left: 50%;margin-left: -63px;}
+.mF_tbhuabao .dot li{display:inline-block;margin:0 15px;width: 12px;height: 12px;background-image: url(../../images/m100/27.png);cursor: pointer;}
+.mF_tbhuabao .dot li a{display: inline-block;display: none;}
+.mF_tbhuabao .dot li.current {background-image: url(../../images/m100/28.png);}
+.mF_tbhuabao .prev,.mF_tbhuabao .next{display: none;font:700 53px/58px arial;width:37px;height:65px;overflow:hidden;position:absolute;z-index:4;left:0px;cursor:pointer;/*background:url(img/mF_tbhuabao/btn-bg.gif) no-repeat;*/}
+.mF_tbhuabao .next{left:auto;right:0px;}
+.mF_tbhuabao .prev a,.mF_tbhuabao .next a{display:block;color:#bbb;text-align:center;text-decoration:none;}
+.mF_tbhuabao .prev a:hover,.mF_tbhuabao .next a:hover{color:#f60;}
+.txt{display: none;}

@@ -1,0 +1,339 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="用户展示"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">用户管理<span>添加用户</span></h2>
+  <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
+</div>
+<!--start:用户新增-->
+<div class="add-form">
+  <form class="js_creatForm" action="{AnUrl('user/admin/create')}" method="post" enctype="multipart/form-data">
+    <table class="table" cellpadding="0" cellspacing="0">
+      <tr>
+        <th><label for="" class="add-f-label">所属用户组：</label></th>
+        <td>
+          <select class="add-f-slt1 js_role" name="info[role_id]">
+            <option value="0" selected>所属用户组</option>
+            {foreach $role_list as $v}
+              {if in_array($v['type'], array(1,5))}
+              <option value="{$v.id}">{$v.title}</option>
+              {/if}
+            {/foreach}
+          </select>
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请选择用户所属组</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer" style="display:none" >
+        <th><label for="" class="add-f-label">合伙人属性：</label></th>
+        <td>
+          <label><input type="radio" name="is_old" value="1" checked >&nbsp;老合伙人&nbsp;</label>
+          <label><input type="radio" name="is_old" value="0">&nbsp;新合伙人&nbsp;</label>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="" class="add-f-label">手机号码：</label></th>
+        <td>
+          <input name="info[mobile]" style="width:490px;" type="text" class="add-f-ipt1 js_mobile">
+          <div class="tips">输入手机号码</div>
+        </td>
+      </tr>
+      <!-- <tr>
+        <th><label for="" class="add-f-label">密码：</label></th>
+        <td>
+          <input style="width:490px;" type="text" class="add-f-ipt1 js_password">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入密码</div>
+        </td>
+      </tr> -->
+      <tr>
+        <th><label for="" class="add-f-label">密码：</label></th>
+        <td>
+          <input name="info[password]" style="width:490px;" type="text" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入密码</div>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="" class="add-f-label">真实姓名：</label></th>
+        <td>
+          <input name="info[realname]" style="width:490px;" type="text" class="add-f-ipt1 js_rePassword">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入真实姓名</div>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="" class="add-f-label">昵称：</label></th>
+        <td>
+          <input name="info[nickname]" style="width:490px;" type="text" class="add-f-ipt1 js_rePassword">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入昵称</div>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="" class="add-f-label">邮箱地址：</label></th>
+        <td>
+          <input name="info[email]" style="width:490px;" type="text" class="add-f-ipt1 js_email">
+          <div class="tips">输入邮箱地址</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer" style="display:none" >
+        <th><label for="" class="add-f-label">微信号：</label></th>
+        <td>
+          <input name="info[weixin]" style="width:490px;" type="text" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入微信号码</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer" style="display:none">
+        <th><label for="" class="add-f-label">银行名称：</label></th>
+        <td>
+          <input name="info[bank_name]" style="width:490px;" type="text" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入银行名称</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th><label for="" class="add-f-label">开户行：</label></th>
+        <td>
+          <input name="info[account_bank]" style="width:490px;" type="text" class="add-f-ipt1 " max-length="100">
+          <div class="tips">输入开户行名称</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th><label for="" class="add-f-label">身份证号码：</label></th>
+        <td>
+          <input name="info[id_card_no]" style="width:490px;" type="text" class="add-f-ipt1 " max-length="100">
+          <div class="tips">输入身份证号码</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th><label for="" class="add-f-label">家庭住址：</label></th>
+        <td>
+          <input name="info[address]" style="width:490px;" type="text" class="add-f-ipt1 " max-length="100">
+          <div class="tips">输入家庭住址</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer" style="display:none">
+        <th><label for="" class="add-f-label">银行卡号：</label></th>
+        <td>
+          <input name="info[bank_code]" style="width:490px;" type="text" class="add-f-ipt1 js_email">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入银行卡号</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer" style="display:none">
+        <th><label for="" class="add-f-label">选择默认助理：</label></th>
+        <td>
+          <select class="add-f-slt1" name="info[assistant_user_id]" style="width:200px;">
+            <option value="0" selected>请选择默认助理</option>
+            {foreach $assistant_list as $k=>$v}
+              <option value="{$v.id}">{$v.realname}---------{$v.mobile}</option>
+            {/foreach}
+          </select>
+          <div class="tips">请选择默认助理</div>
+        </td>
+      </tr>
+      <!-- <tr class="js_aboutDealer" style="display:none">
+        <th><label for="" class="add-f-label">下发门店目标数：</label></th>
+        <td>
+          <input name="info[store_target_num]" style="width:490px;" type="text" value="{$user_info.store_target_num}" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请填写下发门店的目标数</div>
+        </td>
+      </tr> -->
+      <tr class="js_aboutDealer">
+        <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
+        <td class="perUpOuter">
+          <div class="clearfix">
+            <div class="btn-upload left">
+              <a href="javascript:void(0);"><i class="icon-upload"></i>上传正面照</a>
+              <input type="file" class="js_upFile" name="cert_idcard_front">
+            </div>
+            <span class="tips left">&nbsp;&nbsp;&nbsp;图片比例：528*333</span>
+          </div>
+          <div class="js_upFileBox">
+              <div class="js_upFileBox">
+              {if $user_store_info.cert_idcard_front}
+              <img src="{_image($user_store_info.cert_idcard_front, 'list')}" width="270">
+              {else}
+              <!-- <img src="{$smarty.const.SITE_URL}/images/m/default/focus_default.jpg" width="270"> -->
+              {/if}
+          </div>
+          </div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th valign="top"><label class="add-f-label" for="">上传身份证背面照：</label></th>
+        <td class="perUpOuter">
+          <div class="clearfix">
+            <div class="btn-upload left">
+              <a href="javascript:void(0);"><i class="icon-upload"></i>上传背面照</a>
+              <input type="file" class="js_upFile" name="cert_idcard_back">
+            </div>
+            <span class="tips left">&nbsp;&nbsp;&nbsp;图片比例：528*333</span>
+          </div>
+          <div class="js_upFileBox">
+              <div class="js_upFileBox">
+              {if $user_store_info.cert_idcard_back}
+              <img src="{_image($user_store_info.cert_idcard_back, 'list')}" width="270">
+              {else}
+              <!-- <img src="{$smarty.const.SITE_URL}/images/m/default/focus_default.jpg" width="270"> -->
+              {/if}
+          </div>
+          </div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th valign="top"><label class="add-f-label" for="">上传合同照：</label></th>
+        <td class="perUpOuter">
+          <div class="clearfix">
+            <div class="btn-upload left">
+              <a href="javascript:void(0);"><i class="icon-upload"></i>上传合同照</a>
+              <input type="file" class="js_upFile" name="cert_company">
+            </div>
+            <span class="tips left">&nbsp;&nbsp;&nbsp;图片比例：1107*690</span>
+          </div>
+          <div class="js_upFileBox">
+              <div class="js_upFileBox">
+              {if $user_store_info.cert_company}
+              <img src="{_image($user_store_info.cert_company, 'list')}" width="270">
+              {else}
+              <!-- <img src="{$smarty.const.SITE_URL}/images/m/default/focus_default.jpg" width="270"> -->
+              {/if}
+          </div>
+          </div>
+        </td>
+      </tr>
+      
+      <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
+    </table>
+  </form>
+</div>
+<!--end:用户新增-->
+<script>
+$(function(){
+ // 初始化用户编辑页面
+    if ("{$user_info.dealer_level}" > 0) {
+        $('.js_aboutDealer').slideDown();
+    } else {
+        $('.js_aboutDealer').slideUp();
+    }
+    
+    
+  if ($('select[name="info[role_id]"]').val() == '{user_config::AGENCY}') {
+      $('.js_aboutDealer').slideDown('fast');
+      $('select[name="info[role_id]"]').change();
+      $('.js_parentDealerList').slideDown('fast');
+  }
+    
+  $('select[name="info[role_id]"]').change(function(){
+      if ($(this).val() == '{user_config::AGENCY}') {
+          $('.js_aboutDealer').slideDown('fast');
+          $('.js_parentDealerList').slideDown('fast');
+          
+      } else {
+          
+          $('select[name="info[parent_id]"]').val('0');
+          $('.js_aboutDealer').slideUp('fast');
+          $('.js_parentDealerList').slideUp('fast');
+      }
+  });
+  
+  // 提交验证
+  $('.js_submit').click(function(e){
+    e.preventDefault();
+    var userName      = $.trim($('.js_userName').val());
+    var password      = $.trim($('input[name="info[password]"]').val());
+    var email         = $.trim($('.js_email').val());
+    var role_id       = $('.js_role option:selected').val();
+    var parent_id     = $('select[name="info[parent_id]"]').val();
+    var mobile        = $.trim($('.js_mobile').val());
+    var weixin        = $.trim($('input[name="info[weixin]"]').val());
+    var bank_name     = $.trim($('input[name="info[bank_name]"]').val());
+    var bank_code     = $.trim($('input[name="info[bank_code]"]').val());
+    var store_house   = $.trim($('input[name="info[store_house]"]').val());
+    var nickname      = $.trim($('input[name="info[nickname]"]'));
+    // var realname      = $.trim($('input[name="info[realname]"]').val());
+    // var store_target_num = $('input[name="info[store_target_num]"]').val();
+
+    if(role_id == 0){
+      showMsg('请选择用户所属组');
+      return;
+    }
+    
+    // 真实姓名不能为空
+    if ($('input[name="info[realname]"]').val() == '') {
+        showMsg('真实姓名不能为空!');
+        return false;
+    }
+    
+ 	// 真实姓名不能为空
+    if ($('input[name="info[nickname]"]').val() == '') {
+        showMsg('昵称不能为空!');
+        return false;
+    }
+    
+    if(is_pwd_null(password)) {
+      showMsg('密码内不能存在空字符!');
+      return;
+    }
+    if (getStringLen(password) < 6) {
+      showMsg('密码不能少于6个字符!');
+      return;
+    }
+    
+    if (email) {
+      if (!checkStr(email, 'mail')) {
+        showMsg('邮箱格式不正确!');
+        return;
+      }
+    }
+    if(mobile) {
+      if(!checkStr(mobile, 'mobile')) {
+        showMsg('手机号码格式不正确!');
+        return false;
+      }
+    }
+    
+    if ("{user_config::AGENCY}" != $('select[name="info[role_id]"]').val()) {
+        // 清空手机号,微信等合伙人信息
+        $('input[name="info[weixin]"]').val('');
+        $('input[name="info[bank_name]"]').val('');
+        $('input[name="info[bank_code]"]').val('');
+        $('input[name="info[store_house]"]').val('');
+    } else {
+        /* if (!store_target_num) {
+            showMsg('目标门店数不能为空');
+            return false;
+        }
+        
+        if (isNaN(store_target_num)) {
+            showMsg('门店目标数必须为数字');
+            return false;
+        } */
+        
+        if (!weixin) {
+            showMsg('微信号不能为空!');
+            return false;
+        }
+        if (!mobile) {
+            showMsg('手机号不能为空!');
+            return false;
+        }
+        if (!bank_name) {
+            showMsg('银行名称不能为空!');
+            return false;
+        }
+        if (!bank_code) {
+            showMsg('银行卡号不能为空!');
+            return false;
+        }
+    }
+
+    $('.js_creatForm').submit();
+  });
+  
+//上传图片预览
+  $(".js_upFile").each(function(i){
+    $(this).change(function(e){
+      handleFileSelect($(this), 270);
+    });
+  });
+  
+  
+  
+});
+
+</script>
+{include_core file="admin/lib/footer.html"}
