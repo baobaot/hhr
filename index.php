@@ -11,12 +11,12 @@
  * $Author: 高竞竞 (gaojj@alltosun.com) $
  * $Date: 2010-12-28 下午02:38:03 $
  * $Id: index.php 24564 2013-04-19 10:38:39Z qianym $
-*/
+ */
 
 /**
  * 定义是否在开发服务器上
  */
-define('ONDEV', !!stripos($_SERVER['HTTP_HOST'], 'alltosun.'));
+define('ONDEV', -1 < strpos($_SERVER['HTTP_HOST'], 'appdev.'));
 
 /**
  * 网站根目录
@@ -31,15 +31,15 @@ define('SCRIPT_PATH', ROOT_PATH);
 /**
  * 模块根目录
  */
-define('MODULE_PATH', SCRIPT_PATH.'/module');
+define('MODULE_PATH', SCRIPT_PATH . '/module');
 /**
  * 核心模块根目录
  */
-define('MODULE_CORE', MODULE_PATH.'/core');
+define('MODULE_CORE', MODULE_PATH . '/core');
 /**
  * 网站产生的数据目录
  */
-define('DATA_PATH', SCRIPT_PATH.'/data');
+define('DATA_PATH', SCRIPT_PATH . '/data');
 /**
  * 页面执行开始时间
  */
@@ -47,7 +47,7 @@ define('START_TIME', microtime(true));
 /**
  * AnPHP框架根目录
  */
-if(ONDEV) {
+if (ONDEV) {
     // define('ANPHP_PATH', '/data/framework/trunk');
     define('ANPHP_PATH', '/data/framework/tags/1096');
 } else {
@@ -58,21 +58,21 @@ if(ONDEV) {
 // require ROOT_PATH.'/helper/PHPMailer-5.2.9/PHPMailerAutoload.php';
 
 
-
-require ANPHP_PATH.'/init.php';
-require ROOT_PATH.'/config/config.php';
+require ANPHP_PATH . '/init.php';
+require ROOT_PATH . '/config/config.php';
 
 if (D_BUG) {
-    function shutdown_debug(){
-        include_once ANPHP_PATH.'/Debug.php';
+    function shutdown_debug() {
+        include_once ANPHP_PATH . '/Debug.php';
         if (class_exists('AnDebug')) {
             AnDebug::echoMsg();
         }
     }
+
     register_shutdown_function("shutdown_debug");
 }
 
-require ROOT_PATH.'/helper/setup.php';
+require ROOT_PATH . '/helper/setup.php';
 
 /*
 if (D_BUG) {
