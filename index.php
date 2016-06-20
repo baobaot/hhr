@@ -16,7 +16,7 @@
 /**
  * 定义是否在开发服务器上
  */
-define('ONDEV', -1 < strpos($_SERVER['HTTP_HOST'], 'appdev.'));
+define('ONDEV', 1);
 
 /**
  * 网站根目录
