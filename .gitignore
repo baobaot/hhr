@@ -1,5 +1,11 @@
+# Project
 /excel
 /__DATA
+*.apk
+.git/
+!/.git/
+/data
+/images/data
 
 # Created by .ignore support plugin (hsz.mobi)
 ### Eclipse template
@@ -107,3 +113,10 @@ crashlytics-build.properties
 ### SVN template
 .svn/
 
+### Vim template
+[._]*.s[a-w][a-z]
+[._]s[a-w][a-z]
+*.un~
+Session.vim
+.netrwhist
+*~
