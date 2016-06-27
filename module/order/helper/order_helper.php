@@ -15,57 +15,7 @@
 
 class order_helper
 {
-    
-    /**
-     * 通过user_id获取订单列表(列表信息包含订单分支信息)
-     */
-    public static function get_order_list_by_user_ids($user_ids, $filter = array())
-    {
-        if (!$user_ids) {
-            return array();
-        }
-        $filter['user_id'] = $user_ids;
-        $order_ids = _model('order')->getFields('id', $filter);
-        
-        return order_helper::get_order_list($order_ids);
-    }
 
-    /**
-     * 通过order_decode_id获取订单列表(列表信息包含订单分支信息)
-     */
-    public static function get_order_list($order_ids, $filter = array())
-    {
-        if (!$order_ids) {
-            return array();
-        }
-        
-        $filter['id'] = $order_ids;
-        $order_list = _model('order')->getList($filter);
-        $order_branch_list = _model('order_branch')->getList(array('order_id'=>$order_ids));
-        $order_branch_list = api_helper::array_to_filelds_assoc('order_id', $order_branch_list);
-        
-        $list = array();
-        if ($order_list) {
-            foreach ($order_list as $k=>$v) {
-                if (!isset($order_branch_list[$v['id']])) {
-                    continue;
-                }
-                $list[] = array_merge($v, $order_branch_list[$v['id']]);
-            }
-        }
-        
-        return $list;
-        
-    }
-    
-    /**
-     * 获取订单分支信息
-     */
-    public static function get_order_branch_info($order_id)
-    {
-        return _uri('order_branch', $order_id);
-    }
-    
     /**
      * 增加订单分支信息
      * @param unknown $order_id 订单id
@@ -536,10 +486,13 @@ class order_helper
         $order_info = _uri('order', $order_id);
         $order_branch_info = _uri('order_branch', array('order_id'=>$order_id));
         if ($order_branch_info) {
-            $order_info = array_merge($order_info, $order_branch_info);
+            $order_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
+            $order_info['bbcoin']           = $order_branch_info['bbcoin'];
+            $order_info['store_type']       = $order_branch_info['store_type'];
         } else {
-            // @todo 如果没有订单分支信息.
-            return array();
+            $order_info['is_bbcoin_enable'] = 0;
+            $order_info['bbcoin']           = 0;
+            $order_info['store_type']       = 0;
         }
         
         return $order_info;

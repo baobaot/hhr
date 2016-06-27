@@ -150,7 +150,7 @@ class Action
                     } else {
                         $order_list[$k]['receiver_extra'] = '';
                     }
-
+                    
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
                                     'order_id'=>$v['id'],
                                     'status'  => 1
@@ -170,18 +170,20 @@ class Action
                             }
                         }
                     }
-
+                    
                 }
 
                 if($is_excel) {
-                    $this->export_order_excel();
+                    $this->export_excel($order_list);
                 }
                 Response::assign('count', $order_count);
             }
         }
 
+        $express_list = _model('express')->getList(array('status'=>1));
 
         Response::assign('role_id', $role_id);
+        Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
         Response::assign('status', $status);
@@ -258,30 +260,20 @@ class Action
             return '该订单不在未发货状态，不能发货';
         }
 
-        $deliver_time = time();
         $info = array(
                 'progress'=>5,
-                'deliver_time'=> date('Y-m-d H:i:s', $deliver_time),
+                'deliver_time'=> date('Y-m-d H:i:s', time()),
                 'express_no'=>$express_no,
                 'express_name' => $express_name,
                 'express_note' => $express_note
             );
-         $result = _model('order')->update($id, $info);
-        if ($result) {
+        _model('order')->update($id, $info);
 
-            // 统计流水
-            order_helper::save_order_status_log($id, 'transport', $info);
+        // 统计流水
+        order_helper::save_order_status_log($id, 'transport', $info);
 
-            // 发送短信给经销商
-            _widget('dealers.message')->transport_order_message($order_info, $express_name, $express_no);
-
-            // 添加到未处理订单
-
-            try{
-                _widget('aliymsg_queue')->add_order_queue($id, 60 * 7);
-            } catch (Exception $e) {}
-
-        }
+        // 发送短信给经销商
+        _widget('dealers.message')->transport_order_message($order_info, $express_name, $express_no);
         return 'ok';
     }
 
@@ -356,22 +348,22 @@ class Action
         if (!$order_id) {
             return '订单ID未知';
         }
-
+        
         if (!$receiver_extra) {
             return '确认到货备注不能为空';
         }
-
+        
         $order_no = order_helper::order_id_encode($order_id, 1);
-
+        
         $result = _widget('order')->confirm_order_progress($order_no, 2, $receiver_extra);
-
+        
         if ($result['flag']) {
             return 'ok';
         } else {
             return $result["info"];
         }
     }
-
+    
     /**
      * 取消订单
      * @return string
@@ -813,18 +805,18 @@ class Action
         $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
         foreach ($list as $k=>$v) {
             $mergeCells = count($v['order_relation']);
-//             if ($mergeCells > 1) {
-//                 $objActSheet->mergeCells('A'.$key.':A'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('B'.$key.':B'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('G'.$key.':G'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('H'.$key.':H'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('I'.$key.':I'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('J'.$key.':J'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('K'.$key.':K'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
-//                 $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
-//             }
+            if ($mergeCells > 1) {
+                $objActSheet->mergeCells('A'.$key.':A'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('B'.$key.':B'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('G'.$key.':G'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('H'.$key.':H'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('I'.$key.':I'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('J'.$key.':J'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('K'.$key.':K'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
+            }
 
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
@@ -924,174 +916,6 @@ class Action
     }
 
     /**
-     * 导出订单(新)
-     */
-    public function export_order_excel()
-    {
-        $enable_user_ids = user_helper::get_enable_user_ids(0, array('`dealer_level` >'=>0));
-        // 过滤掉已撤单订单
-        $order_list = order_helper::get_order_list_by_user_ids($enable_user_ids, array('`progress` !='=>15));
-        $order_list = api_helper::array_to_filelds_assoc('order_id', $order_list);
-        $order_relation_list = _model('order_relation')->getList(array(
-            'user_id' => $enable_user_ids
-        ));
-
-        $list = array();
-        $order_type_list = order_config::$order_type;
-        $cup_name_list = cup_config::$cup_type;
-        $pay_type_list = order_config::$pay_type;
-        $order_progress = order_config::$progress;
-        if ($order_relation_list) {
-            foreach ($order_relation_list as $k=>$v) {
-                if (!isset($order_list[$v['order_id']])) {
-                    continue;
-                }
-                $order_info = $order_list[$v['order_id']];
-                $store_info = store_helper::get_store($order_info['store_id']);
-                if (!$store_info) {
-                    continue;
-                }
-                $dealer_info = user_helper::get_user_info($order_info['user_id']);
-                if (!$dealer_info) {
-                    continue;
-                }
-                $goods_info = goods_helper::get_goods_info($v['goods_id']);
-                if (!$goods_info) {
-                    continue;
-                }
-
-
-                $cur_order_info = array();
-                $cur_order_info['date']            = date('Y-m-d', strtotime($order_info['add_time']));
-                $cur_order_info['time']            = date('H:i:s', strtotime($order_info['add_time']));
-                $cur_order_info['order_no']        = ' '.order_helper::order_id_encode($order_info['id']).' ';
-                // @todo 下单类型
-                $cur_order_info['order_type']      = '';
-                $cur_order_info['store_name']      = $store_info['title'].$store_info['title_branch'];
-                $cur_order_info['goods_name']      = $goods_info['title'];
-                $cur_order_info['goods_intro']     = $goods_info['intro'];
-                $cur_order_info['goods_price']     = ' '.$v['goods_price'].' ';
-                $cur_order_info['goods_num']       = $v['goods_num'];
-                $cur_order_info['total_goods_num'] = $order_info['goods_num'];
-                $cur_order_info['total_price']     = ' '.$order_info['price'].' ';
-                // 杯型信息
-                $cup_list_info = cup_helper::get_order_cup_data($order_info['id']);
-                if(!$cup_list_info) {
-                    $cur_order_info['cup_info'] = '没有散装商品';
-                } else {
-                    $cur_order_info['cup_info'] = '';
-                    foreach ($cup_list_info as $cup_k => $cup_v) {
-                        $cur_order_info['cup_info'] .= $cup_name_list[$cup_v['cup_type']].'：'.$cup_v['true_cup_num']."  ";
-                    }
-                }
-
-                $cur_order_info['dealer_id']   = $dealer_info['id'];
-                $cur_order_info['dealer_name'] = $dealer_info['realname'] ? $dealer_info['realname'] : $dealer_info['nickname'];
-
-                $dealer_address_info = dealers_helper::get_default_dealer_address($dealer_info['id']);
-                if ($dealer_address_info) {
-                    $cur_order_info['receiver_name']    = $dealer_address_info['dealer_name'];
-                    $cur_order_info['receiver_mobile']  = ' '.$dealer_address_info['dealer_mobile'].' ';
-                    $cur_order_info['receiver_address'] = $dealer_address_info['dealer_address'];
-                }
-                $cur_order_info['extra']              = $order_info['note'];
-                $cur_order_info['progress']           = $order_progress[$order_info['progress']];
-                $cur_order_info['pay_type']           = $pay_type_list[$order_info['pay_type']];
-                $cur_order_info['pay_time']           = $order_info['pay_time'];
-                $cur_order_info['confirm_money_time'] = $order_info['confirm_money_time'];
-                $cur_order_info['deliver_time']       = $order_info['deliver_time'];
-                $cur_order_info['receiver_time']      = $order_info['receiver_time'];
-
-                $list[] = $cur_order_info;
-            }
-
-        }
-
-        //初始化excel对象
-        $objPHPExcel = new PHPExcel();
-        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
-        //设置当前的sheet索引，用于后续的内容操纵
-        $objPHPExcel->setActiveSheetIndex(0);
-        $objActSheet = $objPHPExcel->getActiveSheet();
-        // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X');
-        // 第一排的标题
-        $col_title_arr = array(
-            // 下单日期	下单时间	订单编号	订单分类	店铺名称	商品名称	口味	规格/型号	单价	商品数量	总数量	总价	杯型信息(杯)	合伙人ID	合伙人姓名	收货人	收货人电话	收货地址	备注详情	订单状态	支付方式	支付时间	确认收款时间	发货时间	确认收货时间
-            '下单日期', '下单时间', '订单编号', '订单分类', '店铺名称', '商品名称', '口味,规格/型号', '单价', '商品数量', '总数量', '总价', '杯型信息(杯)', '合伙人ID', '合伙人姓名', '收货人', '收货人电话', '收货地址', '备注详情', '订单状态', '支付方式', '支付时间', '确认收款时间', '发货时间', '确认收货时间'
-        );
-        $col_content_arr = array(
-            'date', 'time', 'order_no', 'order_type', 'store_name', 'goods_name', 'goods_intro', 'goods_price', 'goods_num', 'total_goods_num', 'total_price', 'cup_info', 'dealer_id', 'dealer_name', 'receiver_name', 'receiver_mobile', 'receiver_address', 'extra', 'progress', 'pay_type', 'pay_time', 'confirm_money_time', 'deliver_time', 'receiver_time'
-        );
-        // 设置文档属性
-        foreach ($col_arr as $k => $v) {
-            //设置4个列的宽度
-            if(in_array($v, array('A', 'C', 'P', 'S', 'T'))) {
-                $objActSheet->getColumnDimension($v)->setWidth(15);
-            } else {
-                $objActSheet->getColumnDimension($v)->setWidth(20);
-            }
-            //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v."1", $col_title_arr[$k]);
-            //格式化数字为字符串，避免导致数字默认右对齐单元格
-            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
-            //设置自动换行
-            $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
-        }
-
-        // 填充单元格
-        $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
-        foreach ($list as $k=>$v) {
-            // 先将合并的信息填入excl
-            foreach ($col_arr as $k2=>$v2) {
-                $place = $v2.$key;
-                $col_content = $col_content_arr[$k2];
-//                 if (!in_array($v2, $mergeArr)) {
-//                     continue;
-//                 }
-
-                $value = '';
-                if (isset($v[$col_content_arr[$k2]])) {
-                    $value = $v[$col_content_arr[$k2]];
-                }
-
-                $objActSheet->setCellValue($place, $value);
-            }
-
-            $key++;
-
-            usleep(1000);
-        }
-
-        //设置页面类型
-        header("Content-Type: application/vnd.ms-excel");
-        //用于下载的文件头
-        header("Content-Type: application/force-download");
-        header("Content-Type: application/download");
-        header("Content-Type: application/octet-stream");
-
-        //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d')."订单信息.xls";
-        // ff正常，ie不正常，下面是从网站找到的解决方案
-        if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
-            $title = rawurlencode($title);
-        }
-        header("Content-Disposition: attachment; filename=".$title);
-        header("Content-Transfer-Encoding: binary");
-        //最后修改时间
-        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-        //不使用缓存
-        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
-        header('Cache-Control: public');
-        header("Expires: 0");
-        header("Pragma: public");
-        $objWriter->save('php://output');
-        exit;
-
-    }
-
-    /**
      * 统计订单数
      */
     public function count_order_num()
@@ -1111,29 +935,29 @@ class Action
         $payoff_money = Request::getParam('payoff_money', '');
         $payoff_time   = Request::getParam('payoff_time', '0000-00-00');
         $payoff_extra  = Request::getParam('payoff_extra', '');
-
+        
         if (!$id) {
             return '未选择订单!';
         }
-
+        
         if (!$payoff_person || !$payoff_time) {
             return '支付凭证信息不完整!';
         }
-
+        
         $reg = '/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$/';
         if (!preg_match($reg, $payoff_time)) {
             return '支付日期格式不正确!';
         }
-
+        
         if (!is_numeric($payoff_money) || !$payoff_money) {
             return '付款金额格式不正确';
         }
-
+        
         $order_info = _uri('order', $id);
         if (!$order_info) {
             return '此订单不存在';
         }
-
+        
         // 用来判断只能改一次
 //         if ($order_info['payoff_person'] || $order_info['payoff_time']) {
 //             return '不允许重复修改支付凭证';
@@ -1147,11 +971,11 @@ class Action
             'is_payoff'           => 1,
             'confirm_payoff_time' => date('Y-m-d H:i:s')
         );
-
+        
         _model('order')->update($id, $info);
-
+        
         return 'ok';
     }
-
+    
 }
 ?>

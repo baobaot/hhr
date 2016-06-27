@@ -1,0 +1,27 @@
+{* $Id *}
+{include_core file='lib/header.html' title="企业概况" sub_title="企业概况" is_admin=1}
+<div id="inner">
+    {include_core file="lib/admin_top.html" set_type="1"}
+    <div class="container-contact clearfix">
+        <div class="container nomargin noborder">
+            <!--企业概况-->
+            <div class="intro-container fs18">
+                <div class="clearfix"><span class="intro-title left">企业人数：</span><span>{$member_num}人 </span></div>
+                <div class="clearfix"><span class="intro-title left">空间使用情况：</span>
+                    <div class="process left">
+                        {$num_percent = floor($file_num/1000*100)}
+                        <p class="process-bg"><span class="process-curr" style="width:{if $num_percent>100}100{else}{$num_percent}{/if}%"></span></p>
+                        <p class="process-num"><span class="blue fs12">已有{$file_num}文件</span><i class="icon"></i></p>
+                    </div>
+                    <div class="process-count left"><span class="fs12">总共1000文件</span></div>
+                </div>
+                <div class="clearfix"><span class="intro-title left">其他汇总：</span></div>
+                <div class="h38"></div>
+                <div class="h38"></div>
+                <div class="h38"></div><div class="h38"></div><div class="h38"></div><div class="h38"></div>
+            </div> 
+        </div>
+    </div>
+</div>
+{include_core file="lib/footer.html"}
+

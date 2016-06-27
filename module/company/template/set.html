@@ -1,0 +1,25 @@
+{* $Id: set.html 24183 2013-04-18 02:12:39Z weisd $ *}
+{include_core file="lib/header.html" is_manage=1 title="企业设置"}
+<!--start:content-->
+<div class="content">
+  <div class="content-in clearfix">
+    <!--start:左侧-->
+    {include_core file="lib/manage_left.html" select_left="company"}
+    <!--end:左侧-->
+    <!--start:中间-->
+    <div class="main2 right">
+      <div class="main2-top clearfix">
+        <div class="main2-tab3 left">
+          <a href="{AnUrl('company/set')}" {if $set_action == 'info'}class="curr"{/if}>企业基本信息</a>
+          <a href="{AnUrl('company/set/level')}" {if $set_action == 'level'}class="curr"{/if}>上下级关系</a>
+          <a href="{AnUrl('company/set/auth')}" {if $set_action == 'auth'}class="curr"{/if}>企业认证</a>
+        </div>
+      </div>
+      {include file="lib/set_{$set_action}.html"}
+    </div>
+    <!--end:中间-->
+  </div>
+</div>
+<!--end:content-->
+{load_js file="module/company.js?a={time()}"}
+{include_core file="lib/footer.html"}

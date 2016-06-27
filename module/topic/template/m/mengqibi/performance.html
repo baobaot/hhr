@@ -1,0 +1,69 @@
+{include file="m/mengqibi/lib/m-header.html" title="性能" curr="performance"}
+	<div class="moon">
+	  <div><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/top.png"/></div>
+	  <div class="moon-txt">
+	    <h2>鲜艳生动，无限色彩</h2>
+		<p>可辨识色彩超过65000种，无限色彩，自由吸取。不怕你不用，只怕你用到手软。</p>
+	  </div>
+	  <div><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/pen-wary.png"/></div>
+	</div>
+	<!--moon  end-->
+	<div class="light">
+	  <div class="cable-txt">
+	    <h2>超级电池，更大续航</h2>
+		<p>350mAh锂聚合物电池，满足儿童更多次操作，并且配备萌奇笔高速充电器，充电更快，续航更久。</p>
+	  </div>
+	  <div class="proper-line">
+		<p class="proper-day"><span>60</span>天<span>80</span>天</p>
+		<p class="proper-day2"><span>续航（50/天）</span><span>待机（50/天）</span></p>
+		<div class="proper-barbox" style="width:0px;"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/line-1.png"></div>
+	  </div>
+	  <div class="light-lie"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/lie-pen2.png"/></div>
+	</div>
+	<!--light  end-->
+	<div class="proper">
+	  <div class="cable-txt">
+	    <h2>低功耗，高性能</h2>
+		<p>采用低功耗蓝牙4.0芯片，每秒传输可达1024kbps，让您操作更流畅。</p>
+	  </div>
+	  <div class="proper-tooth">
+	    <div class="tooth1">
+		  <h2><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/ly.png"/></h2>
+		  <p>蓝牙 4.0</p>
+	    </div>
+	    <div class="tooth2">
+		  <h2><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/cable.png"/></h2>
+		  <p>1024KB/s</p>
+	    </div>
+	  </div>
+	  <div class="wave animate">
+	    <a class="wave-r" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/cable-1.png"/></a>
+		<a class="wave-l" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen1.png"/></a>
+	  </div>
+	</div>
+	<!--proper  end-->
+	<div class="chip">
+	  <div class="meet-txt">
+		<h2>感色速度，快不可知</h2>
+		<p>色彩感知处理器，超强感色速度，精确计算数据，秒速色彩吸附存取，吸色快又准，只需1毫秒，就可得到想要的颜色。</p>
+	  </div>
+	  <div class="chip-box">
+	    <a class="chip1" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/cable-3.png"/></a>
+		<a class="chip2" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/cable-2.png"/></a>
+	  </div>
+	</div>
+	<!--chip  end-->
+  <script>
+  $(function(){
+    $(window).on('scroll', function(){
+      var scrollTop  = $(window).scrollTop();
+      var scrollH    = $(window).height()+scrollTop;
+      if (scrollH > $('.proper').offset().top-400) {
+        $('.proper-line').addClass('animate');
+      }
+    });
+  })
+  </script>
+   {include file="m/mengqibi/lib/top_nav.html" curr="performance" top="false"}
+   {include file="lib/detection.html" topicname="mengqibi" topichtml="性能"}
+{include_core file="m/lib/footer.html" }

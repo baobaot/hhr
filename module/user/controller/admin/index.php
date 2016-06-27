@@ -133,6 +133,12 @@ class Action
                 $user_list[$k]['role_id'] = $role_id;
                 $role_info = user_helper::get_user_role_info($role_id);
                 $user_list[$k]['role_type'] = @$role_info['title'];
+                
+                if ($role_id == user_config::MARKETING) {
+                    $user_marketing_info = _uri('user_marketing', array('marketing_id' => $v['id']));
+                    $dealer_info = user_helper::get_user_info($user_marketing_info['agency_id']);
+                    $user_list[$k]['dealer_info'] = $dealer_info;
+                }
             }
         }
 
@@ -755,7 +761,8 @@ class Action
         if ($area_list) {
             foreach ($area_list as $k=>$v) {
                 // 通过地区代码获取地区名称
-                $province_name = _uri('area', array('area_code'=>$v['province_code']))['area'];
+                $province_info = _uri('area', array('area_code'=>$v['province_code']));
+                $province_name = $province_info['area'];
                 $city_info     = _uri('area', array('area_code'=>$v['city_code']));
                 if ($city_info) {
                     $city_name = $city_info['area'];

@@ -1,0 +1,401 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
+{include_core file="lib/seoinfo.html" title="Vuzix M100设计" keywords="" description=""}
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/m100-css/m100-style2.css"}
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="jquery.featureCarousel.js"}
+{load_js file="scrollReveal.min.js?ver=2.0.3"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+{*检测代码*}
+{load_js file="s_code.js"}
+<style> 
+[data-sr] { visibility: hidden; }
+</style>
+<script type="text/javascript">
+  var siteUrl = "{$smarty.const.SITE_URL}";
+  $(function(){
+    autoAdjustChangePlay(3000);
+    allTypePlay(3000);
+    dragMove();
+
+    document.getElementById('target').onmousedown = function (e){ eDrag(this,e); }
+
+    if(navigator.userAgent.indexOf("Mac OS X")>0){
+      $(".content, .title").css({
+      'font-family': "number,'Microsoft Yahei'"
+      });
+    }
+    window.sr= new scrollReveal({
+      reset: false,
+      move: '50px',
+      mobile: true
+    });
+
+    var galssTop = $('.p4-1').offset().top;
+    var galssTowTop = $('.m-border-8 .dots').offset().top;
+    var p14_1Top    = $('.p14-1').offset().top;
+    var border4Top  = $('.m-border-4').offset().top;
+    $(document).scroll(function(){
+
+      if($(document).scrollTop() > galssTop) {
+        $('.pic5-1').parent().addClass('animate');
+      }
+
+      if($(document).scrollTop() > galssTowTop) {
+        $('.pic9-1').parent().addClass('animate');
+      }
+
+      if($(document).scrollTop() > p14_1Top) {
+        $('.pic14-1').parent().addClass('animate');
+      }
+
+      if($(document).scrollTop() > border4Top) {
+        $('.pic4-2').parent().addClass('animate');
+      }
+    });
+
+  });
+  function dragMove(){
+    var windowWidth = $(window).width();
+    $("#target").css({ "left":(windowWidth/2-50) });
+    $(".small-night").css({ "right":windowWidth/2-259 });
+    document.getElementById('target').onmousedown = function (e){ eDrag(this,e);}
+  }
+  function eDrag(target,e)
+  {
+    var e = window.event || e;
+    var _xy = parseInt(target.offsetLeft) - e.clientX;
+    document.onmouseup = function(){
+        this.onmousemove = null;
+    }
+    if(e.preventDefault){
+        e.preventDefault();
+    }
+    document.onmousemove = function(e){
+      var originNightWidth = parseInt($(".night").width()),
+          originTargetLeft = parseInt($("#target").css("left")),
+          originSmallNightWidth = parseInt($(".small-night").width()),
+          e = window.event || e,
+          newLeft = _xy + e.clientX,
+          windowWidth = $(window).width()-100;
+      if ((newLeft>0)&&(newLeft<windowWidth)){
+         target.style.left = newLeft + "px";
+        $(".night").width(originNightWidth+originTargetLeft-newLeft);
+      }
+    }
+  }
+
+  // 角度转换轮播(点击)
+  function clickAngleChange(){
+    $(".dots li").css({ "cursor":"pointer" });
+    $(".dots li").on("click",function(){
+      var index = $(this).index();
+      $(".angle").removeClass('point-img');
+      $(".angle").eq(index).addClass('point-img');
+      $(this).siblings().removeClass('point');
+      $(this).addClass('point');
+    });
+  }
+  // 角度转换轮播（自动）
+  var beginAutoNum = 0,
+      autoAngleChangePlay = "",
+      jingjiaPlay = "",
+      toujiaPlay = "";
+  function autoAdjustChange(t){
+    if (beginAutoNum>2) {
+      beginAutoNum=0;
+    }
+    if (beginAutoNum == 0) {
+      autoAngleChangePlay = setInterval(function(){
+        autoAngleChange('.angle');
+      },t);
+    }
+    else{
+      window.clearInterval(autoAngleChangePlay);
+      beginAngleNum = 0;
+      $(".angle").removeClass('point-img');
+      $(".angle1").addClass('point-img');
+    }
+    if (beginAutoNum == 1) {
+      toujiaPlay = setInterval(function(){
+        autoAngleChange(".toujia");
+      },t);
+    }
+    else{
+      window.clearInterval(toujiaPlay);
+      beginAngleNum = 0;
+      $(".toujia").removeClass('point-img');
+      $(".toujia1").addClass('point-img');
+    }
+    if (beginAutoNum == 2) {
+      jingjiaPlay = setInterval(function(){
+        autoAngleChange(".jingjia");
+      },t);
+    }
+    else{
+      window.clearInterval(jingjiaPlay);
+      beginAngleNum = 0;
+      $(".jingjia").removeClass('point-img');
+      $(".jingjia1").addClass('point-img');
+    }
+    $(".dots li").removeClass('point');
+    $(".dots li").eq(beginAutoNum).addClass('point');
+    $(".adjusts").hide();
+    $(".adjusts").eq(beginAutoNum).fadeIn(800);
+    beginAutoNum +=1;
+
+  }
+  // 第一个调节里面的动画
+  var beginAngleNum = 0;
+  function autoAngleChange(jq){
+    var jqDom = $(jq);
+    if (beginAngleNum>2) {
+      beginAngleNum=0;
+    }
+    jqDom.removeClass('point-img');
+    jqDom.eq(beginAngleNum).addClass('point-img');
+    beginAngleNum +=1;
+  }
+  // 调整转换轮播
+  function autoAdjustChangePlay(t){
+    autoAdjustChange(t/7);
+    setInterval(function(){
+      autoAdjustChange(t/7);
+    },t);
+  }
+  var ifType = true,
+      playBegin = "";
+  function typeChange(){
+    var numIfType = Number(ifType);
+    $(".peidai").hide().removeClass('jianbain');
+    $(".div1 li").removeClass('this-m');
+    $(".peidai").eq(numIfType).show().addClass('jianbian');
+    $(".div1 li").eq(numIfType).addClass('this-m');
+    ifType = !ifType;
+  }
+  function typeChangePlay(t){
+    $(".peidai").hide();
+    $(".peidai").eq(0).show();
+    $(".div1 li").removeClass('this-m');
+    $(".div1 li").eq(0).addClass('this-m');
+    playBegin = setInterval("typeChange()",t);
+  }
+  function typeClick(t){
+    $(".div1 li").on('click',function(){
+      var index = $(this).index();
+      // window.clearInterval(playBegin);
+      $(".peidai").hide().removeClass('jianbain');
+      $(".div1 li").removeClass('this-m');
+      $(".peidai").eq(index).show().addClass('jianbian');
+      $(".div1 li").eq(index).addClass('this-m');
+      // playBegin = setInterval("typeChange()",t);
+    });
+  }
+  function allTypePlay(t){
+    $(".peidai").hide();
+    $(".peidai").eq(0).show();
+    $(".div1 li").removeClass('this-m');
+    $(".div1 li").eq(0).addClass('this-m');
+    // typeChangePlay(t);
+    typeClick(t);
+  }
+</script>
+</head>
+<body>
+  {include_core file="lib/top_nav.html"}
+  <div class="m100">
+    {include file="m100/lib/bottom_nav.html"}
+    <div class="m-border m-border-1">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/17.jpg" class="pic1 peidai">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/17-2.jpg" class="pic1-2 peidai">
+        <p class="p1-1 title">自由佩戴方式</p>
+        <p class="p1-2 content">镜夹和头戴两种佩戴方式。针对行业用户提供护目镜方式，<br />佩戴近视镜的用户可选择头戴方式，真正用的起来的智能眼镜。</p>
+        <ul class="div1">
+          <li class="two">
+            <p class="li-bg"></p>
+            <p>两种佩戴方式</p>
+          </li>
+          <li class="leftRight">
+            <p class="li-bg"></p>
+            <p>左右眼佩戴</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="m-border m-border-2">
+      <div class="main">
+        <p class="p2-1 title">让舒适成为工作的一部分</p>
+        <p class="p2-2 content">高清LCD屏幕，无论在户外强光下还是黑暗的室内，<br />
+不受环境影响，带给您舒适清晰的视觉感官。</p>
+        <div class="div2-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/18.png">
+          <p class="content">白天拍摄效果</p>
+        </div>
+        <div class="div2-2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/19.png">
+          <p class="content">夜晚拍摄效果</p>
+        </div>
+      </div>
+    </div>
+    <!-- 3.10 -->
+    <div class="m-border m-border-3">
+      <div class="dayNight">
+        <div class="night">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/32.jpg">
+          <div class="small-night"></div>
+        </div>
+        <div class="drag-border" id="target">
+          <p class="drag-font">拖动</p>
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/70.png" class="arrow-left">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/71.png" class="arrow-right">
+        </div>
+        <div class="small-day"></div>
+      </div>
+    </div>
+    <!-- 3.10 -->
+    <div class="m-border m-border-4">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/21.png" class="pic4-1">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/shanxing.png" class="pic4-2">
+        <p class="p4-1 title">适宜的可视角度</p>
+        <p class="p4-2 content">更加适宜的可视角度，满足显示屏中的画面准确的投射在您的眼睛里，这不会影响你的正常视觉，<br />同时也能让信息准确的在您的眼前显示出来，即便是周围的环境非常混乱也不会让重要信息脱离你的视线。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-5">
+      <div class="shen-bg"></div>
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/22.png" class="pic5-1">
+        <p class="p5-1 title" data-sr="enter from the bottom and hustle 30px over 1s">清晰的LCD屏幕</p>
+        <p class="p5-2 content" data-sr="enter from the bottom and hustle 30px over 1s">
+          在室外当你看手机屏幕的时候会经常出现反光的问题，特别是在强烈的光线下或明亮的灯光下也会出现这种问题。<br />
+          传统的防眩光涂料是根据不同材料的折射率不同而减少眩光。<br />
+          而这一次，我们在LCD屏幕周围设计了超薄的框架，从而减少眩光。和现有的材料相比，适用范围更宽。
+        </p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/23.png" class="pic5-2">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/24.png" class="pic5-3">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/29.png" class="pic5-4 galss_1">
+        <p class="p5-3 title" data-sr="enter from the left 30px over 1s">外置降噪扬声器</p>
+        <p class="p5-4 content" data-sr="enter from the left 30px over 1s">
+          为了达到更好的通话效果，Vuzix M100 采用环境音降噪技术，<br />
+          相对普通的非入耳式耳机，信噪比更高，能有效减少背景噪音，<br />
+          在嘈杂的环境也能保证清晰的通话效果。
+        </p>
+      </div>
+    </div>
+    <div class="m-border m-border-6">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/26.png" class="pic6-1">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/34.png" class="pic6-1 galss_key">
+        <p class="p6-1 title" data-sr="enter from the top 30px over 1s">人体工程学设计的按键触感</p>
+        <p class="p6-2 content" data-sr="enter from the top 30px over 1s">
+          结合人体手部使用的按键方式，我们设计的Vuzix M100智能眼镜，采用上三下一的按键结构设计，<br />手指间的按键配合反应灵敏，大大提高操作的易用性。
+        </p>
+      </div>
+    </div>
+    <div class="m-border m-border-7">
+      <div class="main">
+        <p class="p7-1 title">三维度调节</p>
+        <p class="p7-2 content">
+          我们很明白每个眼镜佩戴者都是独特的，这是我们开发UVEX眼镜时首先想到的，适应个人的需要设计理念的核心。<br />UVEX安全佩戴的眼镜凭借其创新的特点，这花了我们很长时间去研究每一种佩戴方式，UVEX是结合了功<br />能性和舒适性与高水平的保护的最完美的范例。UVEX设定了全新的标准和佩带舒适性。
+        </p>
+      </div>
+    </div>
+    <div class="m-border m-border-8">
+      <div class="main">
+        <div class="adjusts adjust1" style="display:block;">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/lunbo1.png" class="lunbo1">
+          <!-- 三种角度 -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/72.png" class="angle angle1 point-img">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/73.png" class="angle angle2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/74.png" class="angle angle3">
+          <p class="title">镜头调节</p>
+        </div>
+        <div class="adjusts adjust2">
+          <p class="title">头夹调节</p>
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/86.png" class="toujia toujia1 point-img">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/91.png" class="toujia toujia2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/92.png" class="toujia toujia3">
+        </div>
+        <div class="adjusts adjust3">
+          <!-- 三种镜架 -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/87.png" class="jingjia jingjia1 point-img">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/88.png" class="jingjia jingjia2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/89.png" class="jingjia jingjia3">
+          <p class="title">镜架调节</p>
+        </div>
+        <!-- <p class="content">我们很明白每个眼镜佩戴者都是独特的，这是我们开发UVEX眼镜时首先想到的，适应个人的需要设计理念的核心。</p> -->
+        <ul class="dots">
+          <li class="point"></li>
+          <li></li>
+          <li></li>
+        </ul>
+      </div>
+    </div>
+    <div class="m-border m-border-9">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/35.png" class="pic9-1 glass-bottom">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/36.png" class="pic9-2 glass-top">
+        <div data-sr="enter from the bottom 20px over 1s">
+          <p class="content p9-1">显示器可环绕伸缩臂转动，伸缩臂前后可伸缩19mm，<br />
+实现三维度调节。</p>
+          <!-- <p class="content p9-2">90°</p>
+          <p class="content p9-3">19<span>mm</span></p>
+          <p class="content p9-4">可弯曲</p>
+          <p class="content p9-5">可伸缩</p> -->
+        </div>
+      </div>
+    </div>
+    <div class="m-border m-border-10">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/37.png" class="pic10-1">
+        <p class="title p10-1">入耳式耳塞</p>
+        <p class="content p10-2">如果你的工作需要更为安静的环境，Vuzix M100还为你贴心的配置了入耳式的耳塞，<br />
+        免去了外放式耳机的不便，更加保护你的隐私。<br />
+        柔软的硅胶材质让长时间佩戴也不会感到不适。</p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/38.png" class="pic10-2">
+      </div>
+    </div>
+    <div class="m-border m-border-11">
+      <div class="main">
+        <p class="title p11-1" data-sr="enter from the top 20px over 1s">手势识别的位置</p>
+        <p class="content p11-2" data-sr="enter from the top 20px over 1s">手势识别传感器在眼镜主机的侧面，在人体活动手臂的<br />最佳范围，更易操作。</p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/39.png" class="pic11-1">
+        <!-- 遮罩 -->
+        <!-- <img src="{$smarty.const.STATIC_URL}/images/m100-images/40.png" class="pic11-1 galss_led"> -->
+      </div>
+    </div>
+    <div class="m-border m-border-12">
+      <div class="main">
+        <p class="title p12-1" data-sr="enter from the top 20px over 1s">材质</p>
+        <p class="content p12-2" data-sr="enter from the top 20px over 1s">ABS+PC混合材料，优异的耐热性和抗冲击（推荐在0-40度使用）
+        <br />包覆式光机设计，有效避免磕碰带来的损伤。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-13">
+      <div class="main">
+      <!-- 蓝灯 -->
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/43.jpg" class="pic13-1">
+        <p class="title p13-1">LED灯</p>
+        <p class="content p13-2">当您的设备进行充电时，眼镜尾部的LED呼吸灯会开始闪烁提醒。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-14">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/44.png" class="pic14-1 supply-bottom">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/45.png" class="pic14-2 supply-right-bottom">
+        <p class="title p14-1">电源管理</p>
+        <p class="content p14-2">使用视频录像等高负载应用，也能保证不过热的长时间稳定运行<br />
+        更优延长电池使用时间。</p>
+      </div>
+    </div>
+  </div>
+  {include file="lib/detection.html" topicname="m100" topichtml="设计"}
+{include_core file="lib/footer.html" }

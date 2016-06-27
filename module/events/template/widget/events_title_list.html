@@ -1,0 +1,5 @@
+<ul class="level1">
+  {foreach $list as $k=>$v}
+  <li {if $events_info.id == $v.id}class="curr"{/if}><a href='{AnUrl("events/{$v.id}")}'><em></em>{$v.title}</a></li>
+  {/foreach}
+</ul>

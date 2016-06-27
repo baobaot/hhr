@@ -1,0 +1,23 @@
+{if $log_info['difference']}
+  {$batch_follower_ids = unserialize($log_info['difference'])}
+  {$follower_string = follower_helper::generate_follower_to_string($batch_follower_ids)}
+  {if $log_info['action'] == "create"}
+    {if count($batch_follower_ids) > 1}
+      <p class="task-tit margin-b15">{$operator} 提醒给
+      {$follower_string}
+      </p>
+    {else}
+      {if $log_info['op_id'] == $batch_follower_ids[0]}
+          <p class="task-tit margin-b15">{$operator} 关注了该任务</p>
+      {else}
+          <p class="task-tit margin-b15">{$operator} 提醒给 {$follower_string}</p>
+      {/if}
+    {/if}
+  {elseif $log_info['action'] == "delete"}
+    {if $log_info['op_id'] == $batch_follower_ids[0]}
+      <p class="task-tit margin-b15">{$operator} 取消了关注</p>
+    {else}
+      <p class="task-tit margin-b15">{$operator} 取消了对{$follower_string} 的提醒</p>
+    {/if}
+  {/if}
+{/if}

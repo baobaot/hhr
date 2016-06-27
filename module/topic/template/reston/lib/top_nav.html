@@ -1,0 +1,12 @@
+<div class="header-fix fix-box">
+  <ul class="inner">
+    <div class="buy"><a href="{AnUrl('goods/sku?id=13')}" target="_blank">立即购买</a></div>
+    <li><a href="http://www.newbandeng.com/forum-178-1.html" target="_blank">讨论区</a></li>
+    <li {if $sub_nav_curr == 'params' || !$sub_nav_curr}class="active"{/if}><a href="{AnUrl('topic/reston/params')}">参数</a></li>
+    <li {if $sub_nav_curr == 'app' || !$sub_nav_curr}class="active"{/if}><a href="{AnUrl('topic/reston/app')}">软件</a></li>
+    <li {if $sub_nav_curr == 'design' || !$sub_nav_curr}class="active"{/if}><a href="{AnUrl('topic/reston/design')}">设计</a></li>
+    <li {if $sub_nav_curr == 'functional' || !$sub_nav_curr}class="active"{/if}><a href="{AnUrl('topic/reston/functional')}">功能</a></li>
+    <li {if $sub_nav_curr == 'index' || !$sub_nav_curr}class="active"{/if}><a href="{AnUrl('topic/reston/index')}">概述</a></li>
+    <div class="fix-title">Sleepace RestOn  智能睡眠监测器</div>
+  </ul>
+</div>

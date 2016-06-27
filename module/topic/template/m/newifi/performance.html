@@ -1,0 +1,176 @@
+{include file="m/newifi/lib/m-header.html" title="智能路由器newifi mini性能" curr="performance" page="page5"}
+        <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec1-img1.png">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>大内存，有大智慧</h2>
+          <div class="text">
+            <p>内置128MB内存，让newifi mini有更强大的运行空间，轻松处理繁杂的网络请求和实时不断的数据流量，不要让网络不畅成为你心情不好的理由。</p>
+          </div>
+        </div>
+        <div class="imgs">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec1-img2.png">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec1-img3.png">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec1-img4.png">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec1-img5.png">
+        </div>
+      </div>
+      <div class="sec sec2">
+        <div class="imgs">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec2-img1.png?time=1" class="page5-sec2-img1">
+          <!-- <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec2-img2.png" class="page5-sec2-img2">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec2-img3.png" class="page5-sec2-img3"> -->
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec2-img4.png" class="page5-sec2-img4">
+          <!-- <span class="span1">2.4G</span>
+          <span class="span2">2.4G</span>
+          <span class="span3">5G</span> -->
+        </div>
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>1200Mbps双频</h2>
+          <div class="text">
+            <p>newifi mini同时具备2.4G和5G频段，宽广的2.4G频段可以有效覆盖150㎡的房间，5G频段则负责将需要高速传输的数据直达你的802.11ac设备。切换自如互不干涉。</p>
+          </div>
+        </div>
+        <div class="num">
+          <p class="num1"><b>2.4G</b><span>300/Mbps</span></p>
+          <p class="num2"><b>5G</b><span>867/Mbps</span></p>
+        </div>
+      </div>
+      <div class="sec sec3">
+        <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec3-img1.png" class="page5-sec3-img1">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>内置4个信号放大器</h2>
+          <div class="text">
+            <p>信号强度一直是我们关注的最重要的核心，在newifi的设计之初，既考虑了内置4个信号放大器，提升信号强度和灵敏度，让你在房间里的任何角落都可以轻松刷刷微博、朋友圈。</p>
+          </div>
+        </div>
+      </div>
+      <div class="sec sec4">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>强悍的内网数据传输</h2>
+          <div class="text">
+            <p>不可否认，即便在已经拥有众多智能设备的今天，PC依然还是你传输文件的重要设备之一，无线WI-FI网络或许不能像USB硬盘一样拥有与生俱来的超高速传输速度，但是newifi仍然可以做到让处于WI-FI环境下的各种设备之间保持高速畅通传输文件的能力。</p>
+          </div>
+        </div>
+        <div class="imgs">
+          <canvas width="501" height="430" id="rotate-canvas">
+            <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec4-img1.png" class="page5-sec4-img1">
+          </canvas>
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec4-img3.png?v=1" class="page5-sec4-img3">
+          <span class="line1"><img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec4-img4.png?v=1" class="page5-sec4-img4"></span>
+          <span class="line2"><img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec4-img5.png" class="page5-sec4-img5"></span>
+          <span class="span1">13860</span>
+          <span class="span2">KB/S</span>
+        </div>
+      </div>
+      <div class="sec sec5">
+        <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec5-img1.png" class="page5-sec5-img1">
+        <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page5-sec5-img2.png" class="page5-sec5-img2">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>高增益天线</h2>
+          <div class="text">
+            <p>稳定的信号是网络体验的基础，天线的信号强度决定了你的设备是否能始终保持与路由器之间形成稳定持续的连接，newifi mini天线提供了3dB的增益信号，纯净、稳定信号持续不断。无处不不在，始终围绕在你身边。</p>
+          </div>
+        </div>
+      </div>
+<script type="text/javascript">
+  window.sr = new scrollReveal({ mobile: true });
+  $(function(){
+    $('.sec').data('view', 0);
+    $('.sec4').data('rotate', 0);
+
+    rander(0);
+    $(window).on('scroll', function(){
+      var scrollTop  = $(window).scrollTop();
+      var scrollH    = $(window).height()+scrollTop;
+      if (scrollTop > $('.sec2').offset().top - 300) {
+        $('.sec2 .page5-sec2-img1').addClass('scale-5g').css({ opacity:1 });
+      }
+      if (scrollH > $('.sec5').offset().top-300 && $('.sec4').data('rotate') == 0) {
+        $('.sec4 .line1 img').addClass('high-1');
+        $('.sec4 .line2 img').addClass('high-2');
+        $('.sec4 .page5-sec4-img3').addClass('roate-b');
+
+        var i = Math.ceil(Math.random()*100000000%100);
+        var setp = parseInt(13680/56);
+        var overStep = 9;
+        var roateNum = setInterval(function(){
+          $('.sec4 .span1').html(i);
+          i = i + setp;
+          if (i > 13680) {
+            clearInterval(roateNum);
+            setInterval(function(){
+              console.log(i)
+              i = i + overStep;
+              if (i > 13800) {
+                overStep = - 8;
+              }
+              if (i < 13700) {
+                overStep = 7;
+              }
+              $('.sec4 .span1').html(i);
+            }, 400);
+          }
+        }, 50);
+        var colorArr = [
+          '#f1fa0d','#f1fa0d','#f4f90a','#f6f908','#f7f907','#f7f907','#f9f905','#f9f905','#f8f906','#f9f905','#f9f905','#f9f905','#f9f905','#f9f906','#f9f907','#f6f908','#f4f90a','#f2fa0c','#f0fa0e','#eefa10','#ecfa12','#e9fa15','#e6fa18','#e2fb1c','#dffb1f','#dbfb23','#d7fb27','#d3fb2b','#cffc2f','#cbfc33','#c6fc38','#c0fc3e','#bafd44','#b5fd4a','#b0fd4e','#abfe53','#a7fe57','#a3fe5b','#a0fe5e','#9ffe60','#9cff62','#9bff63','#9aff65','#99ff66','#98ff66','#94ff69','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a','#94ff6a'
+        ];
+        var viewNum = 0;
+        var drawAct = setInterval(function(){
+          rander(viewNum, colorArr);
+          if (viewNum == 56) {
+            clearInterval(drawAct);
+          }
+          viewNum++;
+        }, 50);
+        $('.sec4').data('rotate', 1);
+      }
+    });
+  });
+
+function rander(viewNum, colorArr)
+{
+  var canvas = document.getElementById('rotate-canvas');
+  var ctx    = canvas.getContext('2d');
+  var img    = "page5-sec4-img2.png";
+  var color  = "rgba(255, 255, 255, 1)";
+  var x = y  = 250;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (var i = viewNum; i < 56; i++) {
+    drawRect(ctx, x, y, color, i) 
+  }
+  for (var n = 0; n < viewNum; n++) {
+    var colors = colorArr[n];
+    drawRect(ctx, x, y, colors, n);
+  }
+}
+
+function drawRect(ctx, x, y, color, i) 
+{
+  if (i < 10) {
+    var rotate = 315+i*5;
+  } else {
+    var rotate = 0+(i-10)*5;
+  }
+  ctx.save();
+  ctx.translate(x, x);
+  ctx.rotate(rotate*Math.PI/180);
+  ctx.fillStyle = color;
+  ctx.clearRect(-x, 0, 25, 6);
+  ctx.fillRect(-x, 0, 25, 6);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawImg(ctx, x, y, img) 
+{
+  var image = new Image();
+  image.src = img;
+
+  image.onload = function() { 
+    ctx.drawImage(image, x, y);
+  }
+}
+</script>
+{include file="m/newifi/lib/top_nav.html" is_footer=1 curr="performance"}
+{include file="lib/detection.html" topicname="newifi" topichtml="性能"}
+{include_core file="m/lib/footer.html"}

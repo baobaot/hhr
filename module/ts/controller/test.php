@@ -12,18 +12,6 @@
  * $Id$
  */
 
-/**
- * 默认事务默认表
-CREATE TABLE `ts` (
-  `id` int(10) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='事务表';
-
-ALTER TABLE `ts`
-  ADD PRIMARY KEY (`id`);
-
-ALTER TABLE `ts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
- */
 class Action
 {
     public function __call($action = '', $params = array())

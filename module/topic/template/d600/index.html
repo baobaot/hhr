@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+{include_core file="lib/seoinfo.html" title="LUFTMED D600概述" keywords="" description=""}
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/d600-style.css"}
+{load_css file="css/D600_animate.css?v=9"}
+
+{load_js file="modernizr.custom.82850.js"}
+
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="pageSwitch.js"}
+{load_js file="jquery.transit.min.js"}
+{load_js file="D600.js"}
+{load_js file="{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwplayer.js"}
+{load_js file="{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwpsrv.js"}
+
+{*检测代码*}
+{load_js file="s_code.js"}
+<!--[if IE 6]>
+{load_js file="DD_belatedPNG_0.0.8a-min.js"}
+<script>
+  DD_belatedPNG.fix('*');
+  document.execCommand("BackgroundImageCache", false, true);
+</script>
+<![endif]-->
+<script type="text/javascript">
+var siteUrl = "{$smarty.const.SITE_URL}";
+</script>
+</head>
+<body style="background:#000;">
+{include_core file="lib/top_nav.html" }
+<!-- 右侧按钮 -->
+<div class="side-con">
+<ul class="buttons">
+  <li class="yes focus0" data-id="0"></li>
+  <li class="focus1" data-id="1"></li>
+  <li class="focus2" data-id="2"></li>
+  <li class="focus3" data-id="3"></li>
+  <li class="focus4" data-id="4"></li>
+  <li class="focus5" data-id="5"></li>
+  <li class="focus6" data-id="6"></li>
+</ul>
+<!-- 导航栏 -->
+  {include file="d600/lib/top_nav.html"}
+  <div id="pages">
+  <section class="screen screen1">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg1.jpg" class="bg">
+    <div class="wrap">
+      <!-- 更改 -->
+      {if $user_d_from != 'ng'}
+      <div class="div1-1 flyLeft">
+        <p class="p1-1 title">最安全的<br />空气净化器 </p>
+        <p class="p1-5 content">D600&nbsp;&nbsp;9800<em>元</em></p>
+        <p class="p1-5 content">D300&nbsp;&nbsp;5280<em>元</em></p>
+        <p class="p1-2 content">空气医生，源自德国，安全净化为全家</p>
+      </div>
+      {else}
+      <div class="div1-1 flyLeft">
+        <p class="p1-1 title">最安全的<br />空气净化器 </p>
+        <p class="p1-5 content">D600&nbsp;&nbsp;<span style="text-decoration:line-through">9800</span><em>元</em>&nbsp;&nbsp;4400<em>元</em>&nbsp;&nbsp;<span style="color:red;">限量300</span><em style="color:red;">台</em></p>
+        <p class="p1-5 content">D300&nbsp;&nbsp;<span style="text-decoration:line-through">5280</span><em>元</em>&nbsp;&nbsp;2544<em>元</em>&nbsp;&nbsp;<span style="color:red;">限量300</span><em style="color:red;">台</em></p>
+        <p class="p1-2 content">空气医生，源自德国，安全净化为全家</p>
+      </div>
+      {/if}
+      <div class="pic1-2 fadeIn delay500">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/1.png">
+          <!-- <p class="content p1-3">应用德国先进<br />空气净化科技</p>
+          <p class="content p1-4">荣获PCHOME<br />最佳智能技术<br />创新奖</p> -->
+        </div>
+      <!-- 更改 -->
+      <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic1-1.png" class="pic1-1 flyRight">
+    </div>
+  </section>
+  <section class="screen screen2">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg2.jpg" class="bg">
+    <div class="wrap">
+      <div class="div2">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic2-1.png" class="pic2-1">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic2-3.png" class="pic2-3">
+        <div class="right-p2">
+          <p class="p2-1 content flyLeft">LUFTMED</p>
+          <p class="p2-2 title flyLeft delay500">D600</p>
+          <p class="p2-2 content flyLeft delay600">CADR值≧500 m³/h</p>
+        </div>
+        <div class="left-p2">
+          <p class="p2-1 content flyRight"  style="text-align:right">LUFTMED</p>
+          <p class="p2-2 title flyRight delay500"  style="text-align:right">D300</p>
+          <p class="p2-2 content flyRight delay600">CADR值≧300 m³/h</p>
+        </div>
+      </div>
+      <p class="p2-3 title">德国医生的共同推荐</p>
+      <p class="p2-4 content">源自德国亚琛工业大学尖端空气净化科技，通过最严苛电器安全及净化性能认证，德国医生<br />共同推荐，在德国药房销售。</p>
+      <div class="div2-2">
+        <a href="javascript:;" class="pic2-2 fadeIn delay1000"></a>
+      </div>
+      <p class="p2-6 content fadeIn delay1000">观看德国医生证言</p>
+    </div>
+    <div class="play-video">
+      <!-- 透明层 -->
+      <div class="video-mayer2"></div>
+      <!-- 视频层 -->
+      <div class="video-float2" id="myVideo"></div>
+    </div>
+  </section>
+  <section class="screen screen3">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg2.jpg" class="bg">
+    <div class="wrap">
+      <div class="wrap3">
+        <p class="p3-1 title flyTop">可以看得见的袪除效果</p>
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic3-1.png?v=2" class="pic3-1 fadeIn delay600">
+        <!-- <p class="p3-2 content">在铺有地毯的客厅内使用3周后，实际过滤到的灰尘</p> -->
+        <p class="p3-3 content">3D立体环吸浮尘，有效祛除空气中99%大于等于0.3微米颗粒物，异味及TVOC※ （综合有机挥发物抑制并杀灭细菌、霉菌、病毒等过敏源）。</p>
+      </div>
+    </div>
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic3-2.png" class="pic3-2 flyBottom" >
+  </section>
+  <section class="screen screen4">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg2.jpg" class="bg">
+    <div class="wrap">
+     <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic4-1.png" class="pic4-1 flyTop">
+     <p class="p4-1 title flyBottom">给他们最安全的空气</p>
+     <p class="p4-2 content">对儿童、孕妇伤害最大的甲醛等多种有害污染物，高效祛除刻不容缓，LUFTMED净化器输出洁净而无臭氧的空气，并<br >能主动杀灭空气中的细菌为儿童、老人、免疫力低下人群隔绝流感病毒及过敏源。</p>
+    </div>
+  </section>
+  <section class="screen screen5">
+    <div class="wrap">
+      <p class="p5-1 title">全球领先5效净化程序</p>
+      <!-- <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic5-1.png" class="pic5-1"> -->
+      <div class="programs">
+        <a href="javascript:;"><img src="{$smarty.const.STATIC_URL}/images/d600-images/new/programs/1.png" class="program program1 flyMove1"></a>
+        <a href="javascript:;"><img src="{$smarty.const.STATIC_URL}/images/d600-images/new/programs/2.png" class="program program2 flyMove2"></a>
+        <a href="javascript:;"><img src="{$smarty.const.STATIC_URL}/images/d600-images/new/programs/3.png" class="program program3 "></a>
+        <a href="javascript:;"><img src="{$smarty.const.STATIC_URL}/images/d600-images/new/programs/4.png" class="program program4 flyMove4"></a>
+        <a href="javascript:;"><img src="{$smarty.const.STATIC_URL}/images/d600-images/new/programs/5.png" class="program program5 flyMove5"></a>
+        <div class="texts">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/text/1.png" class="text text1 popIn delay1000">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/text/2.png" class="text text2 popIn delay1000">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/text/3.png" class="text text3 popIn delay1000">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/text/4.png" class="text text4 popIn delay1000">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/text/5.png" class="text text5 popIn delay1000">
+        </div>
+      </div>
+    </div>
+    <!-- 12.27 -->
+    <!-- 遮罩 -->
+    <div class="mayer-float">
+      <div class="mayer"></div>
+      <div class="mayer-wrap">
+        <!-- 活性炭 -->
+        <div class="program-mayer huoxingtan">
+          <p class="mayer-text1 title">活性炭滤网</p>
+          <p class="mayer-text2 content">通过蜂窝结构活性炭材料，强力吸附氨类、醛类、硫磺类、酸类及TVOC等有害气体。</p>
+        </div>
+        <div class="program-mayer lvwang">
+          <p class="mayer-text1 title">前置滤网</p>
+          <p class="mayer-text2 content">高效的前置滤网在空气被吸入的第一层，就有效的消除大颗粒的灰尘以及漂浮在空气中的悬浮物，同
+          时可最大限度的去除人和动物的毛发。</p>
+        </div>
+        <div class="program-mayer ait">
+          <p class="mayer-text1 title">AIT 增效净化主动释放负离子</p>
+          <p class="mayer-text2 content">AIT轻离子系统根据实时侦测感知数据，选择除烟除味或者是杀菌模式进行增效净化。无气味，零颗粒和裹挟着2.8万/cm³的负离子的洁净空气输出，让您时刻沐浴在森林环境般的空气中。</p>
+        </div>
+        <div class="program-mayer gaofenzi">
+          <p class="mayer-text1 title">MakromolekülHEPA(高分子过滤网)</p>
+          <p class="mayer-text2 content">多层高分子滤网技术过滤微小的颗粒、花粉、烟雾细菌/霉菌/病毒。</p>
+        </div>
+      </div>
+    </div>
+     <!-- 12.27 -->
+  </section>
+  <section class="screen screen6">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg2.jpg" class="bg">
+    <div class="wrap">
+      <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-1.png" class="pic6-1 flyTop">
+      <div class="screen6-1">
+        <p class="p6-1 title">20分钟去除99%的PM2.5（0.3微米以上）</p>
+        <!-- 曲线 -->
+        <div class="line">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-2.png" class="pic6-2">
+          <div class="line-animate lineAnimate">
+            <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-3.png" class="pic6-3">
+          </div>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-4.png" class="pic6-4 fadeIn delay1000">
+        </div>
+      </div>
+      <div class="screen6-2" style="top:100%">
+        <p class="p6-2 title">高效去除甲醛和多种有害污染物</p>
+        <!-- 更改 -->
+        <ul class="div6">
+          <li style="left:0;">
+            <p class="p6-5 content">甲醛去除高达99%</p>
+            <div class="pic6-5">
+              <p class="content num">99%</p>
+              <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-5-1.gif" class="water">
+            </div>
+            <p class="p6-8 content">两小时</p>
+          </li>
+          <li style="right:0;">
+            <p class="p6-6 content">TVOC去除高达99%</p>
+            <div class="pic6-6">
+              <p class="content num">99%</p>
+              <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic6-6-1.gif" class="water">
+            </div>
+            <p class="p6-7 content">一小时</p>
+          </li>
+        </ul>
+        <!-- 更改 -->
+        <p class="p6-3 content flyBottom">空气中含有大量的甲醛和多种有害污染物，对儿童、孕妇伤害非常大，</p>
+        <p class="p6-4 content flyBottom">LUFTMED净化器可以高效的去除这种有害物，让您的家人安全呼吸。</p>
+      </div>
+    </div>
+  </section>
+  
+  <section class="screen screen7">
+    <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/bg2.jpg" class="bg">
+    <div class="wrap">
+      <p class="p7-0 title">产品全面取得全球多项国际安全及性能认证</p>
+      <div class="div7 div7-1">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/1.jpg" class="jiance">
+        <p class="content p7-1 jiance-text">
+          <span>臭氧净化效率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_chouyangtest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-2">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/2.jpg" class="jiance">
+        <p class="content p7-2 jiance-text">
+          <span>甲醛净化效率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_jiaquantest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-3">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/3.jpg" class="jiance">
+        <p class="content p7-3 jiance-text">
+          <span>PM2.5去除率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_PM2.5test.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-4">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/4.jpg" class="jiance pic7-4">
+        <p class="content p7-4 jiance-text">
+          <span>苯净化效率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_bentest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-5">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/5.jpg" class="jiance pic7-5">
+        <p class="content p7-5 jiance-text">
+          <span>除菌效率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_chujuntest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-6">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/6.jpg" class="jiance pic7-6">
+        <p class="content p7-6 jiance-text">
+          <span>CADR值检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_CADRtest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <div class="div7 div7-7">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance/7.jpg" class="jiance pic7-7">
+        <p class="content p7-7 jiance-text">
+          <span>TVOC去除率检查报告</span>
+          <a href="{$smarty.const.STATIC_URL}/static/topic/d600/pdf/D600_TVOCtest.pdf" target="_blank">点击查看文档</a>
+        </p>
+      </div>
+      <!-- <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/pic7-1.png" class="pic7-0"> -->
+      <p class="pic7-0">
+        <img src="{$smarty.const.STATIC_URL}/images/d600-images/bottom.png" style="width:100%;"> 
+        <!-- <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/1.png">
+          <em class="jiance-nic content" style="font-size:12px;">德国最权威认证机构颁发多项认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/2.png">
+          <em class="jiance-nic content" style="font-size:12px;">德国安全认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/3.png">
+          <em class="jiance-nic content" style="font-size:12px;">欧洲安全认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/4.png">
+          <em class="jiance-nic content" style="font-size:12px;">国际无臭氧认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/5.png">
+          <em class="jiance-nic content jiance-nic5" style="font-size:12px;">欧洲能耗认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/6.png">
+          <em class="jiance-nic content" style="font-size:12px;">中国最权威空气净化器检测认证机构<br />
+上海市环境保护产品质量监督检验总站<br />
+空气净化效率检测认证</em>
+        </span>
+        <span>
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/7.png">
+          <em class="jiance-nic content" style="font-size:12px;">中国质量认证</em>
+        </span>
+        <span style="margin-left:1%;">
+          <img src="{$smarty.const.STATIC_URL}/images/d600-images/new/jiance-img/8.png">
+          <em class="jiance-nic content" style="font-size:12px;">美国家用电器制造商（AHAM）国际上公认检测评定空气净化器性能最权威的三方独立测试机构</em>
+        </span> -->
+      </p>
+    </div>
+  </section>
+  </div>
+  </div>
+</div>
+{include file="lib/detection.html" topicname="D600" topichtml="概述"}
+</body>
+</html>

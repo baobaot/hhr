@@ -10,7 +10,7 @@
  * ============================================================================
  * $Author: 钱有明 (qianym@alltosun.com) $
  * $Date: 2015-7-3 上午10:11:24 $
- * $Id: api_helper.php 188252M 2016-05-14 06:42:24Z (local) $
+ * $Id: api_helper.php 188252 2016-05-14 06:42:24Z gaoa $
  */
 class api_helper
 {
@@ -21,13 +21,12 @@ class api_helper
      */
     public static function encode_sign($check_params)
     {
+        // 签名验证
         $params['key'] = api_config::$source_key;
         $params = array_merge($params, $check_params);
-
-        // 排序
+        // 按照屏排序
         ksort($params, SORT_STRING);
         $params_str = join($params, '');
-
         return md5($params_str);
     }
 
@@ -264,7 +263,7 @@ class api_helper
             file_put_contents($path, $str . "\n", FILE_APPEND);
         }
     }
-
+    
     /**
      * 将从数据库中取出的数据以以其中一个字段为键转化为新的数组
      * @param unknown $field
@@ -276,7 +275,7 @@ class api_helper
         if (!$data_list || !is_array($data_list)) {
             return array();
         }
-
+        
         $list = array();
         foreach ($data_list as $k=>$v) {
             if (!isset($v[$field])) {
@@ -286,7 +285,7 @@ class api_helper
         }
         return $list;
     }
-
+    
 }
 
 ?>

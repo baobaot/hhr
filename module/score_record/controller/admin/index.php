@@ -9,7 +9,7 @@
  * ============================================================================
  * $Author: 高昂 (gaoa@alltosun.com) $
  * $Date: 2014-11-17 下午6:41:46 $
- * $Id: index.php 164058 2016-01-24 06:39:20Z gaoa $
+ * $Id: index.php 160060 2016-01-06 06:32:31Z gaoa $
 */
 
 class Action
@@ -194,7 +194,7 @@ class Action
         if (!$filter) $filter['user_id >'] = 0;
 
         $table_name = 'score_record';
-        $score_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page, $this->per_page);
+        $score_list = get_data_list($table_name, $filter, ' ORDER BY `add_time` DESC ', $page, $this->per_page);
         if ($score_list) {
 
             $score_list = score_record_helper::score_record_format($score_list);

@@ -2,7 +2,6 @@
 {include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}门店展示"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{if $is_delete==0}回收{/if}门店管理<span>在这里对{if $is_delete==0}回收{/if}门店进行管理</span></h2>
-    <a style="margin-top:5px; display:block;" href="{get_url()}&is_excel=1" class="btn btn-primary btn-xs right js_downList">导出EXCEL</a>
     <!-- {if $is_delete}
     <a href="{AnUrl('store/admin?is_delete=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a>
     {else}
@@ -52,10 +51,10 @@
       {/if} -->
       <th style="min-width:60px;">店铺id</th>
       <th style="min-width:60px;">店铺头图</th>
-      <th style="min-width:60px;">店铺名称</th>
-      <th style="min-width:60px;">店长手机号</th>
-      <th style="min-width:60px;">经销商</th>
-      <th style="min-width:60px;">经销商手机号</th>
+      <th style="min-width:200px;">店铺名称</th>
+      <th style="min-width:200px;">店长手机号</th>
+      <th style="min-width:200px;">经销商</th>
+      <th style="min-width:200px;">经销商手机号</th>
       <th style="min-width:200px;">店铺地址</th>
       <th style="min-width:60px;" >{if $is_delete==0}回收{/if}门店类型</th>
       <th style="min-width:60px;">添加时间</th>
@@ -76,11 +75,13 @@
           <td>
               <img width="100" src="{_image($v['cover'], 'store-small')}" />
           </td>
-          <td>{$v.title}{$v.title_branch}</td>
-          <td>{$v.mobile}</td>
-          <td>{$v.dealer_name}</td>
-          <td>{$v.dealer_mobile}</td>
-          <td>{$v.address}</td>
+          <td>
+          店铺名称：{$v.title}{$v.title_branch}<br/>
+           店长手机号：{$v.mobile}<br/>
+          经销商：{$v.dealer_name}<br/>
+          经销商手机号：{$v.dealer_mobile}<br/>
+          店铺地址：{$v.address}
+          </td>
           <td>{$v.type_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>

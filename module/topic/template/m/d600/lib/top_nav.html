@@ -1,0 +1,26 @@
+<header {if $isheader == 'top'}style="border-bottom: solid 1px #d0d0d0;"{else}style="border-bottom: solid 1px #d0d0d0;border-top: solid 1px #d0d0d0;"{/if}>
+    <ul>
+      <li class="{if $top_nav_select == 'index'}selected{/if}">
+        <a href="{AnUrl('topic/d600/')}" >概述</a>
+      </li>
+      <li class="{if $top_nav_select == 'character'}selected{/if}">
+        <a href="{AnUrl('topic/d600/character')}" >特性</a>
+      </li>
+      <li class="{if $top_nav_select == 'capacity'}selected{/if}">
+        <a href="{AnUrl('topic/d600/capacity')}" >智能</a>
+      </li>
+      <li class="{if $top_nav_select == 'standard'}selected{/if}">
+        <a href="{AnUrl('topic/d600/standard')}">参数</a>
+      </li>
+      <li>
+        <a href="http://www.newbandeng.com/forum-93-1.html">讨论区</a>
+      </li>
+      <li class="buy">
+        {if $user_d_from != 'ng'}
+        <a href="{AnUrl('goods/sku?id=2')}">立即购买</a>
+        {else}
+        <a href="{AnUrl('goods/sku?id=20')}">立即购买</a>
+        {/if}
+      </li>
+    </ul>
+  </header>

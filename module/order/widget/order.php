@@ -164,10 +164,10 @@ class order_widget
 
             // 终端确认收货信息处理
             if($order_info['type'] == 5) {
-                _widget('order')->confirm_order_arrival($cur_user_info, $store_id, $store_info, $order_info, $agency_store_info, $agency_user_store_info, $agency_user_info, $order_id, $receiver_type);
+                _widget('order')->confirm_order_arrival($cur_user_info, $store_id, $store_info, $order_info, $agency_store_info, $agency_user_store_info, $agency_user_info, $order_id);
             } elseif ($order_info['type'] == 1) {
                 // 经销商确认收货
-                _widget('dealers')->confirm_order_arrival($store_user_info, $store_id, $store_info, $order_info, $order_id, $receiver_type);
+                _widget('dealers')->confirm_order_arrival($store_user_info, $store_id, $store_info, $order_info, $order_id);
             }
             return array('flag'=>true, 'info'=>'success');
         } else {
@@ -468,9 +468,8 @@ class order_widget
      * @param unknown_type $agency_store_info  经销商的店铺信息
      * @param unknown_type $agency_user_info   经销商的用户信息
      * @param unknown_type $order_id           订单ID
-     * @param unknown_type $receive_type       确认到货类型 1=>合伙人确认 2=>助理确认 3=>自动确认
      */
-    public function confirm_order_arrival($user_info, $store_id, $store_info, $order_info, $agency_store_info, $agency_user_store_info, $agency_user_info, $order_id, $receive_type)
+    public function confirm_order_arrival($user_info, $store_id, $store_info, $order_info, $agency_store_info, $agency_user_store_info, $agency_user_info, $order_id)
     {
         // 当前订单的积分数
         $return_score_data = _widget('score_record')->format_store_order_score($store_id, $order_info['goods_num'], $order_info['price']);

@@ -1,0 +1,77 @@
+{include file="reston/lib/header.html" sub_nav_curr="params" title="参数"}
+<div class="sleeps guise_warp">
+  <div class="guise">
+    <div class="guise-size mode2-font">尺寸外观</div>
+    <div class="guise-black"><img src="{$smarty.const.STATIC_URL}/images/m-reston/black.png"/></div>
+    {* <div class="guise-white"><img src="{$smarty.const.STATIC_URL}/images/m-reston/white.png"/></div> *}
+    <div class="guise-btn">
+      <a class="btn-1 btn-active" href="javascript:void(0);"></a>
+      {* <a class="btn-2" href="javascript:void(0);"></a> *}
+    </div>
+    <div class="guise-txt mode2-font">
+      <p>控制器：105mmX88mmX12mm</p>
+      <p>监测带：800mmX65mmX2mm</p>
+      <p>重量：165g</p>
+    </div>
+  </div>
+  <!--guise end-->
+  <div class="guise-box">
+    <div class="guise-wid mode2-font">
+      <div class="guise-list">
+        <h1>供电方式</h1>
+        <p>3.7v锂电子可充电电池</p>
+      </div>
+      <div class="guise-list">
+        <h1>通讯方式</h1>
+        <p>蓝牙4.0</p>
+      </div>
+      <div class="guise-list">
+        <h1>通讯距离</h1>
+        <p>室内10米</p>
+      </div>
+    </div>
+  </div>
+  <!--guise-box end-->
+  <div class="guise-box">
+    <div class="guise-wid mode2-font">
+      <div class="guise-list">
+        <h1>软件平台</h1>
+        <p>Android 4.3或以上，iOS7或以上</p>
+      </div>
+      <div class="guise-list">
+        <h1>工作时间</h1>
+        <p>电池续航时间超过1个月</p>
+      </div>
+      <div class="guise-list">
+        <h1>产品配件</h1>
+        <p>USB×1、说明书×1、合格证×1、保修卡×1</p>
+      </div>
+    </div>
+  </div>
+  <!--guise-box end-->
+  <div class="explain">
+    <div class="explain-size mode2-font">使用说明</div>
+    <img src="{$smarty.const.STATIC_URL}/images/m-reston/explain.png"/>
+  </div>
+</div>
+<!--sleep end-->
+<script>
+$(function(){
+  $('.btn-1').click(function(){
+    $('.guise-black').show();
+    $('.guise-white').hide();
+    $('.btn-1').addClass('btn-active');
+    $('.btn-2').removeClass('btn-active');
+  });
+
+  $('.btn-2').click(function(){
+    $('.guise-white').show();
+    $('.guise-black').hide();
+    $('.btn-2').addClass('btn-active');
+    $('.btn-1').removeClass('btn-active');
+  });
+});
+
+</script>
+{include file="lib/detection.html" topicname="reston" topichtml="参数"}
+{include_core file="lib/footer.html"}

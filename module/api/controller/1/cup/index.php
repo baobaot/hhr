@@ -92,7 +92,6 @@ class Action
 
     /**
      * 获取经销商杯子库存
-     * http://192.168.2.246:8080/workspace/myWorkspace.action?projectId=1#85
      */
     public function get_app_dealer_stock()
     {

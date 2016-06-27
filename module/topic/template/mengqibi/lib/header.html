@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> -->
+
+{include_core file="lib/seoinfo.html" title="炫彩萌奇笔{if $title}{$title}{/if}"}
+
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/mengqibi-style.css"}
+
+{load_css file="js/lightbox/css/lightbox.css"}
+
+{*检测代码*}
+{load_js file="s_code.js"}
+<style>
+  .lb-data .lb-number { display: none !important; }
+  .lightbox { top:50% !important; margin-top: -320px !important; }
+</style>
+
+<script>
+if (!Array.isArray) {
+  Array.isArray = function(arg) {
+    return Object.prototype.toString.call(arg) === '[object Array]';
+  };
+}
+</script>
+
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+<script type="text/javascript">
+  var siteUrl = "{$smarty.const.SITE_URL}";
+</script>
+</head>
+<body>
+
+  {include_core file="lib/top_nav.html"}
+  </div>
+  <div id="wrap">
+    {include file="mengqibi/lib/top_sub_nav.html" sub_nav_curr=$sub_nav_curr}

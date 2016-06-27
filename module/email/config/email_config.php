@@ -25,11 +25,10 @@ class email_config
         '2598347459@qq.com',
         'gaoa@alltosun.com',
         'wangdk@alltosun.com',
-        // '858860660@qq.com',
-        'jaysonmeng@chamerfood.com',
-        'tianpeng@chamerfood.com',
-//         'heqiuhui@chamerfood.com'
-        'sujunzhe@chamerfood.com'
+        '858860660@qq.com',
+        //'jaysonmeng@chamerfood.com',
+        //'tianpeng@chamerfood.com',
+	'sujunzhe@chamerfood.com'
     );
 }
 

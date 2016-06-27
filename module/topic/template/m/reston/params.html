@@ -1,0 +1,77 @@
+{include file="m/reston/lib/m-header.html" sub_nav_curr="params" title="参数"}
+<div class="m_sleep">
+  <div id="m-param1" class="page">
+    <div class="param-size">尺寸外观</div>
+    <div class="m-black"><img src="{$smarty.const.STATIC_URL}/images/m-reston/m-black.png"/></div> 
+    <div class="m-white"><img src="{$smarty.const.STATIC_URL}/images/m-reston/m-white.png"/></div>
+    <div class="param-btn">
+      <a class="btn-m1 m-active" href="javascript:void(0);"></a>
+      <a class="btn-m2" href="javascript:void(0);"></a>
+    </div> 
+  </div>
+  <!--m-param1 end-->
+  <div class="param-box">
+    <p>
+      <span>控制器</span>
+      <span>105mmX88mmX12mm</span>
+    </p>
+    <p>
+      <span>监测带</span>
+      <span>800mmX65mmX2mm</span>
+    </p>
+    <p>
+      <span>重量</span>
+      <span>165g</span>
+    </p>
+    <p>
+      <span>供电方式</span>
+      <span>3.7v锂电子可充电电池</span>
+    </p>
+    <p>
+      <span>通讯方式</span>
+      <span>蓝牙4.0</span>
+    </p>
+    <p>
+      <span>通讯距离</span>
+      <span>室内10米</span>
+    </p>
+    <p>
+      <span>软件平台</span>
+      <span>Android 4.3或以上，iOS7或以上</span>
+    </p>
+    <p>
+      <span>工作时间</span>
+      <span>电池续航时间超过1个月</span>
+    </p>
+    <p>
+      <span>产品配件</span>
+      <span>USB×1、说明书×1、合格证×1、保修卡×1</span>
+    </p>
+  </div>
+
+  <div class="m-explin">
+    <div class="mexplin-size">尺寸外观</div>
+    <img src="{$smarty.const.STATIC_URL}/images/m-reston/m-explain.png"/>
+  </div>
+</div>
+<!--overview end-->
+{include file="m/reston/lib/top_nav.html" sub_nav_curr="$sub_nav_curr"}
+<script type="text/javascript">
+$(function(){ 
+  $('.btn-m1').click(function(){
+    $('.m-black').show();
+    $('.m-white').hide();
+    $('.btn-m1').addClass('m-active');
+    $('.btn-m2').removeClass('m-active');
+  });
+
+  $('.btn-m2').click(function(){
+    $('.m-white').show();
+    $('.m-black').hide();
+    $('.btn-m2').addClass('m-active');
+    $('.btn-m1').removeClass('m-active');
+  });
+});
+</script>
+{include file="lib/detection.html" topicname="reston" topichtml="参数"}
+{include_core file="m/lib/footer.html"}

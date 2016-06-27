@@ -237,6 +237,7 @@ class Action
             'mobile'               => $user_info['mobile'], // 电话
             'score'                => $user_info['score'], // 积分数
             'bbcoin'               => $user_info['bbcoin'],// 抱抱币
+            'user_money'           => $user_info['user_money'].'元', // 用户余额
             'is_bbcoin_enable'     => bbcoin_helper::is_bbcoin_enable($user_id),// 是否开启抱抱币
             'store_house'          => $dealer_address, // 合伙人默认的仓库地址
             'dealer_name'          => $dealer_name, // 仓库收货人
@@ -481,6 +482,7 @@ class Action
 //             'store_score'    => $store['score'], //积分数
             'store_score'        => $score, //积分数
             'bbcoin'             => $this->user_info['bbcoin'], // 抱抱币
+            'user_money'         => $this->user_info['user_money'].'元', //用户余额
             'is_bbcoin_enable'   => bbcoin_helper::is_bbcoin_enable($this->user_id),
             'goods_baobaob_num'  => bbcoin_helper::get_goods_baobaob_num()
 

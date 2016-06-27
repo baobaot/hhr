@@ -98,13 +98,12 @@ $(function(){
       if(surplus_box_num < 0) {
         showMsg('你配备的箱数已超额');
       }
-      
       if ($.isNumeric(surplus_box_num)){
           $('.js_box_sum').html(surplus_box_num)
       } else {
           $('.js_box_sum').html('0')
       }
-      
+      //$('.js_box_sum').html(surplus_box_num);
       $.post(
           "{AnUrl('order/admin/trade/ajax_get_cup_data')}",
           { "cup_list":cup_list, 'store_id':store_id },

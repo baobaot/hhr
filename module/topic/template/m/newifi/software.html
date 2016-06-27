@@ -1,0 +1,63 @@
+{include file="m/newifi/lib/m-header.html" title="智能路由器newifi mini软件" curr="software" page="page3"}
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>定时开关机功能</h2>
+          <div class="text">
+            <p>晚上，newifi会自动关闭信号，让你无需担心辐射，安心睡眠。</p>
+          </div>
+          <div class="text">
+            <p>早上，newifi自动唤醒你得智能设备，让你一天的网络生活高速开启。</p>
+          </div>
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page3-sec1-img2.png" class="page3-sec1-img2">
+        </div>
+        <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page3-sec1-img1.png" class="page3-sec1-img1">
+      </div>
+      <div class="sec sec2">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>云查杀安全功能</h2>
+          <div class="text">
+            <p>每日病毒库实时更新、云端分布式防毒体系主动实时监控，帮助智能手机和平板都能远离多途径的病毒侵入，实时监测各类病毒入侵，防毒从源头堵起。防御点前移到病毒进入系统的入口，拦截时机更早每个文件都经受过云引擎高强度鉴定。</p>
+          </div>
+        </div>
+        <div class="imgs">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page3-sec2-img1.png" class="page3-sec2-img1">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page3-sec2-img2.png" class="page3-sec2-img2">
+          <img src="{$smarty.const.STATIC_URL}/images/m-newwifi/page3-sec2-img3.png" class="page3-sec2-img3">
+        </div>
+      </div>
+      <div class="sec sec3">
+        <div class="word-box" data-sr="scale 1px up 1px over 2s">
+          <h2>QOS宽带智能化管理</h2>
+          <div class="text">
+            <p>设备结合DPI（数据包深度内容检测）、DFI（动态流状态检测及智能识别等网络应用及数据识别技术，通过卓越的流量管理方案、凭借强大的应用识别能力、以及丰富的流量管理策略，可以实现对网络流量的全面透析与管控，优化网络带宽。</p>
+          </div>
+        </div>
+        <div class="banner">
+          <ul>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img1.png" width="224" height="399"><span class="font1">游戏</span></a></li>
+            <li class="curr"><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img2.png" width="224" height="399"><span class="font2">电影</span></a></li>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img3.png" width="224" height="399"><span class="font3">上网</span></a></li>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img4.png" width="224" height="399"><span class="font4">音乐</span></a></li>
+          </ul>
+        </div>
+      </div>
+<script>
+  window.sr = new scrollReveal({ mobile: true });
+  $(function(){
+    $('.sec1').addClass('product');
+
+    $(window).on('scroll', function(){
+      var scrollTop  = $(window).scrollTop();
+      var scrollH    = $(window).height()+scrollTop;
+      if (scrollH > $('.sec3').offset().top-300) {
+        $('.sec2').addClass('product');
+      }
+    });
+
+    $('.sec3 li').on('click', function(){
+      $(this).addClass('curr').siblings().removeClass('curr');
+    });
+  });
+</script>
+{include file="m/newifi/lib/top_nav.html" is_footer=1 curr="software"}
+{include file="lib/detection.html" topicname="newifi" topichtml="软件"}
+{include_core file="m/lib/footer.html"}

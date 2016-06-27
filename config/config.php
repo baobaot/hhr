@@ -11,17 +11,15 @@
  * $Author: 高竞竞 (gaojj@alltosun.com) $
  * $Date: 2010-12-28 下午02:38:03 $
  * $Id: config.php 13869 2012-08-23 03:59:01Z ninghx $
- */
+*/
 
 // 定义使用的协议
-define('HTTP_PROTOCOL', ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') ||
-                         (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https'))
-    ? 'https://' : 'http://');
+define('HTTP_PROTOCOL', ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://');
 
 /**
  * 定义网站url
  */
-define('SITE_URL', HTTP_PROTOCOL . $_SERVER['HTTP_HOST']);
+define('SITE_URL', HTTP_PROTOCOL.$_SERVER['HTTP_HOST']);
 
 /**
  * 定义上传文件夹，没有目录分隔符
@@ -35,17 +33,17 @@ define('UPLOAD_TMP_FOLDER', 'static/upload/uploadtmp');
 /**
  * 定义上传文件夹url
  */
-define('UPLOAD_URL', SITE_URL . '/' . UPLOAD_FOLDER);
+define('UPLOAD_URL', SITE_URL.'/'.UPLOAD_FOLDER);
 
 /**
  * 定义文件上传路径
  */
-define('UPLOAD_PATH', ROOT_PATH . '/' . UPLOAD_FOLDER);
+define('UPLOAD_PATH', ROOT_PATH.'/'.UPLOAD_FOLDER);
 
 /**
  * 静态文件url
  */
-if (ONDEV) {
+if(ONDEV) {
     define('STATIC_URL', SITE_URL);
 } else {
     define('STATIC_URL', 'http://static.baobaot.com');
@@ -84,29 +82,29 @@ if (ANPOWER && Request::Get("cache", 1) == 0) {
 
 define("REMEMBER_ME", 1);
 
-define('PROJECT_NS', 'baobaotang20160429');       // 定义项目自有的namespace（已用于MC）
+define('PROJECT_NS',    'baobaotang20160421');                            // 定义项目自有的namespace（已用于MC）
 
-define('ADMIN_EMAIL', 'ninghx@alltosun.com');      // 定义管理员邮箱
+define('ADMIN_EMAIL',   'ninghx@alltosun.com');                // 定义管理员邮箱
 
-define('SCRIPT_EMAIL', 'ninghx@alltosun.com');    // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
-define('MERGE_BG', '#ffffff');                 // 缩略图补偿背景色
+define('SCRIPT_EMAIL',   'ninghx@alltosun.com');              // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
+define('MERGE_BG',      '#ffffff');                         // 缩略图补偿背景色
 
 // 以下所有配置需要根据具体项目进行修改
 // 数据库、Smarty、Controller、Memcache配置
 Config::set(array(
-    'db' => array('mysqli', 'localhost', 'root', 'kSmgQqgvpSppVKQF7xV1hqLEqabp4Hyb', 'baobaotang_old'),
+    'db'          => array('mysqli', 'localhost', 'baobaotang', 'T3L5MausRW3wXZ6Q', 'baobaotang'),
     'head_meta_charset' => 'utf-8',
     // 短信平台接口
-    'sms' => array('mandao', 'http://sdk2.entinfo.cn/', 'SDK-BBX-010-09769', '715556', '0'),
+    'sms'=>array('mandao', 'http://sdk2.entinfo.cn/', 'SDK-BBX-010-09769', '715556', '0'),
 
     // Smarty config
     'template_dir' => ROOT_PATH . '/template/default',
-    'compile_dir' => DATA_PATH . '/smarty_compile',
+    'compile_dir'  => DATA_PATH . '/smarty_compile',
     // Controller Dir
-    'controller_dir' => ROOT_PATH . '/controller',
+    'controller_dir' => ROOT_PATH.'/controller',
 
     //for Cookie
-    'cookie_session_name' => 'BBTSESSIDV1',
+    'cookie_session_name'=>'BBTSESSIDV1',
     'remember_me_name' => 'BBTREMEMBERV1',
     'cookie_domain' => $_SERVER['HTTP_HOST'],
     'cookie_path' => '/',
@@ -114,7 +112,7 @@ Config::set(array(
     'cookie_delimiter' => "\t",
 
     // Memcache
-    'mc' => array(array('localhost', 11211, 0, 1, 10)),
+    'mc' => array(array('localhost', 11211, 0, 1, 10), array('localhost', 11212, 0, 1, 10)),
     // 设置上传图片的最大尺寸
     'image_max_size' => 2097152,
     // 允许上传的图片类型
@@ -124,31 +122,14 @@ Config::set(array(
     // 设置上传附件的最大尺寸
     'attachment_max_size' => 20971520,
     // 允许上传的附件类型
-    'allow_type' => array(
-        'jpg',
-        'png',
-        'gif',
-        'jpeg',
-        'bmp',
-        'flv',
-        'swf',
-        'rar',
-        'zip',
-        'msoffice',
-        'xls',
-        'xlsx',
-        'doc',
-        'docx',
-        'txt',
-        'psd'
-    ),
+    'allow_type' => array('jpg', 'png', 'gif', 'jpeg', 'bmp', 'flv', 'swf', 'rar', 'zip', 'msoffice', 'xls', 'xlsx', 'doc', 'docx', 'txt', 'psd'),
 ));
 
 if (!ONDEV) {
     // Mysql database
     Config::set(array(
-        'db' => array('mysqli', 'baobaotang.mysql.rds.aliyuncs.com:3306', 'baobaotang', '25SC0IDGrMid', 'baobaotang'),
-        'mc' => array(array('mc01', 11211, 0, 1, 10), array('mc02', 11212, 0, 1, 10)),
+    'db' => array('mysqli', 'baobaotang.mysql.rds.aliyuncs.com:3306', 'baobaotang', '25SC0IDGrMid', 'baobaotang'),
+    'mc' => array(array('mc01', 11211, 0, 1, 10), array('mc02', 11212, 0, 1, 10)),
     ));
 }
 
@@ -172,23 +153,23 @@ Config::set('html_static', true);
 // 验证码的配置
 Config::set('captcha', array(
     // 图片宽度
-    'image_width' => 275,
+    'image_width'      => 275,
     // 图片高度
-    'image_height' => 90,
+    'image_height'     => 90,
     // 验证码个数
-    'code_length' => 4,
+    'code_length'      => 4,
     // 图片扭曲度
-    'perturbation' => 0.5,
+    'perturbation'     => 0.5,
     // 图片背景色
-    'image_bg_color' => '#F7FEEC',
+    'image_bg_color'   => '#F7FEEC',
     // 文字颜色
-    'text_color' => '#81BA4E',
+    'text_color'       => '#81BA4E',
     // 线条数
-    'num_lines' => 4,
+    'num_lines'        => 4,
     // 线条颜色
-    'line_color' => '#81BA4E',
+    'line_color'       => '#81BA4E',
     // 是否使用多彩文字
-    'use_multi_text' => false,
+    'use_multi_text'   => false,
     // 多彩文字的随机色
     'multi_text_color' => array('#FF0000', '#FFFF00', '#00FF00'),
     // 随机的背景（绝对路径）
@@ -200,65 +181,66 @@ Config::set('captcha', array(
 // @todo 各种缩略图尺寸的确定 liw add 2014-10-22
 Config::set('res_thumb', array(
         'user' => array(
-            'tiny' => array(30, 30),
-            'small' => array(50, 50),
+            'tiny'   => array(30, 30),
+            'small'  => array(50, 50),
             'middle' => array(120, 120),
-            'big' => array(180, 180),
-            'more_big' => array(400, 400)
+            'big'    => array(180, 180),
+            'more_big'  => array(400, 400)
         ),
         'goods' => array(
-            'tiny' => array(30, 30),
-            'small' => array(100, 100),
-            'middle' => array(190, 190),
-            'list' => array(393, 294),
-            'big-middle' => array(300, 300),
-            'larger' => array(228, 268),
-            'big' => array(800, 800)
+                'tiny'  => array(30, 30),
+                'small'  => array(100, 100),
+                'middle' => array(190, 190),
+                'list'   => array(393, 294),
+                'big-middle' => array(300, 300),
+                'larger' => array(228, 268),
+                'big'    => array(800, 800)
         ),
         'comment' => array(
-            'small' => array(68, 60)
+                'small' => array(68, 60)
         ),
         'file' => array(
-            'mode' => 'max',
-            //'tiny'  => array(30, 30),
-            'small' => array(80, 80),
-            'middle' => array(300, 300),
-            'big' => array(790, 790)
+                'mode'   =>'max',
+                //'tiny'  => array(30, 30),
+                'small'  => array(80, 80),
+                'middle' => array(300, 300),
+                'big'    => array(790, 790)
         ),
         'file_cut' => array(
-            'small' => array(80, 80)
+                'small'  => array(80, 80)
         ),
         'icon' => array(
-            'tiny' => array(30, 30),
-            'small' => array(32, 33),
-            'list' => array(535, 348),
-            'big' => array(800, 800)
+                'tiny'  => array(30, 30),
+                'small' => array(32, 33),
+                'list'   => array(535, 348),
+                'big'    => array(800, 800)
         ),
         'sku' => array(
-            'tiny' => array(30, 30),
-            'small' => array(90, 90),
-            'middle' => array(190, 190),
-            'big-middle' => array(300, 300),
-            'list' => array(393, 294),
-            'larger' => array(228, 268),
-            'big' => array(800, 800)
+                'tiny'  => array(30, 30),
+                'small'  => array(90, 90),
+                'middle' => array(190, 190),
+                'big-middle' => array(300, 300),
+                'list'   => array(393, 294),
+                'larger' => array(228, 268),
+                'big'    => array(800, 800)
         ),
         'focus' => array(
-            'small' => array(160, 60),
-            'big' => array(1280, 480)
+                'small' => array(160, 60),
+                'big'  => array(1280, 480)
         ),
         'group_platform' => array(
-            'list' => array(270, 159),
-            // 'small'  => array(270, 135),
-            'middle' => array(540, 318),
-            'big' => array(540, 639)
+                'list'   => array(270, 159),
+                // 'small'  => array(270, 135),
+                'middle' => array(540, 318),
+                'big'    => array(540, 639)
         ),
         'event' => array(
             'list' => array(200, 100),
             'middle' => array(500, 250),
             'big' => array(1000, 500),
         ),
-    ));
+    )
+);
 
 if (!ONDEV) {
     Config::set('res_thumb', aliysso_config::$oss_thumbs);
@@ -270,13 +252,13 @@ Config::set('image_ext', array('jpg', 'png', 'gif', 'jpeg'));
 
 // 菜单
 Config::set('admin_menu', array(
-    '0' => 'icon-weixin',
-    '1' => 'icon-website',
-    '2' => 'icon-marketing',
-    '3' => 'icon-expand',
-    '4' => 'icon-num',
-    '5' => 'icon-reserve',
-    '6' => 'icon-member'
+    '0'=>'icon-weixin',
+    '1'=>'icon-website',
+    '2'=>'icon-marketing',
+    '3'=>'icon-expand',
+    '4'=>'icon-num',
+    '5'=>'icon-reserve',
+    '6'=>'icon-member'
 ));
 
 
@@ -284,22 +266,15 @@ define('APP_LOG_DIR', '/data/log/app_log/' . PROJECT_NS);
 
 if (ONDEV) {
     Config::set('openapi', array(
-        'weixin' => array(
-            'wx3d027692e687b847',
-            'a54ff9fb7067a32c7b093f79af09838b',
-            SITE_URL . '/openapi/weixin/callback',
-            'db'
-        ),
+    'weixin' => array('wx3d027692e687b847', 'a54ff9fb7067a32c7b093f79af09838b', SITE_URL.'/openapi/weixin/callback', 'db'),
     ));
 } else {
     // openapi配置
     Config::set('openapi', array(
-        'weixin' => array(
-            'wx7059fde8fed14681',
-            '1d420005a15b046c1cf52e7225539c01',
-            SITE_URL . '/openapi/weixin/callback',
-            'db'
-        ),
+    'weixin' => array('wx7059fde8fed14681', '1d420005a15b046c1cf52e7225539c01', SITE_URL.'/openapi/weixin/callback', 'db'),
     ));
 }
 
+
+// 写log的总体配置 liwadd 2014-11-24
+require ROOT_PATH.'/config/config_log.php';

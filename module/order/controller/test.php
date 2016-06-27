@@ -14,11 +14,6 @@
 
 class Action
 {
-//        public function get_order_sock()
-//        {
-//             $order_id = 267;
-//             var_dump(order_helper::is_order_enough_stock($order_id));
-//        }
 //     public function test_get_dealer_sale_data()
 //     {
 //         $return_data = _widget('stat.api_stat')->get_dealer_sale_data('44784', 'all', 'box');

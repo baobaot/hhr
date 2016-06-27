@@ -62,7 +62,7 @@ class Action
             if ($pager->generate($store_count)) {
                 Response::assign('pager', $pager);
             }
-            $store_list = _model('store')->getList($filter, ' order BY `id` DESC ' . $pager->getLimit($page));
+            $store_list = _model('store')->getList($filter, ' order BY `add_time` DESC ' . $pager->getLimit($page));
 
             Response::assign('count', $store_count);
         }

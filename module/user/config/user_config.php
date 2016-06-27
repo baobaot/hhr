@@ -86,6 +86,11 @@ class user_config
      * 影院事业部
      */
     const CINEMA_DIVISION = 101;
+    
+    /**
+     * 综合事业部
+     */
+    const MULTIPLE_DIVISION = 24;
 
     // 事业部
     public static $division_arr = array(
@@ -107,7 +112,8 @@ class user_config
                                 '32'  => '总监',
                                 '33'  => '大区经理',
                                 '34'  => '影院专员',
-                                '35'  => '院线管理员'
+                                '35'  => '院线管理员',
+                                '24' => '综合事业部',
                                 );
 
     // 银行类型

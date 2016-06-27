@@ -1,0 +1,68 @@
+{include file="reston/lib/header.html" sub_nav_curr="functional" title="功能"}
+<div class="sleeps">
+  {* <div class="ability1">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">始于监测，渐进改善</div>
+    </div>
+  </div>
+  <!--end: ability1--> *}
+  <div class="ability2">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">
+        <p>多维度数据采集</p>
+        <p>全方位睡眠参数监测</p>
+      </div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">监测实时心率、呼吸率，让每一次心跳和呼吸都看得见；记录入睡时长、睡眠时间、离床次数，深、中、浅睡眠各占的比列以及具体分布的时间段，量化睡眠情况；监测心跳、呼吸异常情况及问题出现的次数、时间点和时长，预警心血管、肾功能等可能的健康疾病。</div>
+      <div class="heart">
+        <div class="line2 ability2-width"><img src="{$smarty.const.STATIC_URL}/images/reston/line_2.png"/></div>
+        <div class="line1"><img src="{$smarty.const.STATIC_URL}/images/reston/line_3.png"/></div>
+        <div class="line3 ability2-width"><img src="{$smarty.const.STATIC_URL}/images/reston/line_1.png"/></div>
+      </div>
+    </div>
+  </div>
+  <!--end: ability2-->
+  {* <div class="ability3">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">睡眠质量准确评分</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">RestOn实时监测心率呼吸等生理参数之外，还通过睡眠时长、睡眠时间、清新次数、翻身离床次数、呼吸异常事件、心率异常事件等
+指标参数来综合提供睡眠质量评分，从主观判断睡眠到精确量化睡眠指标参数，RestOn的睡眠质量评分系统是衡量睡眠的秤。</div>
+    </div>
+  </div>
+  <!--end: ability3-->
+  <div class="ability4">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">个性化智能分析和激励改善</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">科学评估、智能分析每个人不同的睡眠方式和睡眠情况，从运动、饮食、睡眠习惯等方面提供指导建议，帮助用户
+制定个性化的睡眠计划，提供个性化的睡眠咨询服务。</div>
+    </div>
+  </div>
+  <!--end: ability4--> *}
+  <div class="ability5">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">家庭云，关爱全家睡眠健康</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">Sleepace App拥有家庭云账号，全家人的睡眠健康报告你都能看得见。无论距离多远，随时随地
+了解全家人睡眠情况，关爱永不缺席。</div>
+    </div>
+  </div>
+  <!--end: ability5-->
+  {* <div class="ability6">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">RestOn</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">带领您和您的家庭，充分认识人生中易被忽略的那1/3时光，领先一步，跨入睡眠健康时代。</div>
+      <div class="abil_btn" data-sr="enter from the top and hustle 30px over 1.5s"><a href="{AnUrl('topic/reston/design')}">继续了解设计  ></a></div>
+    </div>
+  </div>
+  <!--end: ability6-->*}
+</div>
+<!--end: sleeps内容-->
+<script type="text/javascript">
+  $(function(){
+    $(document).scroll(function(){
+      if($(document).scrollTop() > (($('.ability2').offset().top) - 100)) {
+        $('.ability2').addClass('animate');
+      }
+    })
+  })
+</script>
+{include file="lib/detection.html" topicname="reston" topichtml="功能"}
+{include_core file="lib/footer.html" in_index=true}

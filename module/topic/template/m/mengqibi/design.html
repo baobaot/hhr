@@ -1,0 +1,79 @@
+{include file="m/mengqibi/lib/m-header.html" title="设计" curr="design"}
+	<div class="desgin">
+	  <div class="desgin-bg"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen2.png"/></div>
+	  <div class="meet-txt">
+		<h2>笔身处理，轻盈在握</h2>
+		<p style="text-align:center;">特殊笔身设计符合儿童各种握笔模式，操作更加方便。</p>
+	  </div>
+	</div>
+	<!--desgin  end-->
+	<div class="protect">
+	  <div class="protect-txt">
+	    <h2>出众保护，使用安心</h2>
+		<p>产品特殊设计，使用上绝对安全，符合各大儿童安全认证，欧盟CE，REACH及美国FCC，且笔身采用食用级硅胶制作，使用更安心。</p>
+	  </div>
+	  <div class="protect-box">
+	    <a class="protect-bias" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen3.png"/></a>
+		<a class="protect2-bias" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen3.png"/></a>
+		<a class="protect3-bias" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/circle.png"/></a>
+		<a class="protect4-bias" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/circle-1.png"/></a>
+	  </div>
+	</div>
+	<!--protect  end-->
+	<div class="cirip">
+	  <div class="cirip-bg"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/circle-2.png"/></div>
+	  <div class="meet-txt">
+		<h2>只需一步，取色完成</h2>
+		<p style="text-align:center;">只需简易的按压在想取色的物体表面上，即可完成所有操作步骤，操作简单快捷。</p>
+	  </div>
+	</div>
+	<!--cirip  end-->
+	<div class="curve">
+	  <div class="curve-cirip">
+	    <div><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/circle-3.png"/></div>
+		<div class="curve-pen"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen4.png"/></div>
+		<div class="curve-txt">
+		  <h2>180°</h2>
+		  <p>最大尺度</p>
+		</div>
+	  </div>
+	  <div class="meet-txt">
+		<h2>专注细节</h2>
+		<p style="text-align:center;">笔身可弯曲设计，最大尺度可弯曲180°，可任意弯曲超过30000次，吸色更简易。</p>
+	  </div>
+	</div>
+	<!--curve  end-->
+	<div class="finder">
+	  <div class="meet-txt">
+		<h2>安全触控</h2>
+		<p style="text-align:center;">柔软导电布设计，不仅触感绝佳，可作画长达80km，安全又耐用。</p>
+	  </div>
+	  <div class="finder-box">
+	    <a class="finder1-bias roll-large" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen5.png"/></a>
+		<a class="finder2-bias roll-middle" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen6.png"/></a>
+		<a class="finder3-bias roll-small" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/bias-pen7.png"/></a>
+	  </div>
+	</div>
+	<!--finder  end-->
+	<div class="out-box">
+	  <div class="meet-txt">
+		<h2>亮炫彩盒子，携带方便</h2>
+		<p>轻便炫彩的收纳盒，时刻保护你的萌奇笔，小巧的尺寸让你携带方便，保证孩子随时随地的绘画。</p>
+	  </div>
+	  <div class="out-img"><img src="{$smarty.const.STATIC_URL}/images/m-mengqibi/box.png"/></div>
+	</div>
+	<!--out-box  end-->
+    <script>
+    $(function(){
+        $(window).on('scroll', function(){
+          var scrollTop  = $(window).scrollTop();
+          var scrollH    = $(window).height()+scrollTop;
+          if (scrollH > $('.cirip').offset().top-300) {
+            $('.protect-box').addClass('animate');
+          }
+        });
+    })
+    </script>
+     {include file="m/mengqibi/lib/top_nav.html" curr="design" top="false"}
+     {include file="lib/detection.html" topicname="mengqibi" topichtml="设计"}
+{include_core file="m/lib/footer.html" }

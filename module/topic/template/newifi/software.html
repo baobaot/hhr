@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+  {include_core file="lib/seoinfo.html" title="智能路由器newifi mini软件"}
+  <link href="{$smarty.const.SITE_URL}/css/base.css" rel="stylesheet" type="text/css">
+  {load_css file="css/style.css?v=9"}
+  {load_css file="css/common.css?v=9"}
+  <link href="{$smarty.const.SITE_URL}/css/newifi-style3.css?v=5" rel="stylesheet" type="text/css">
+  <script src="{$smarty.const.SITE_URL}/js/jquery-1.8.2.min.js"></script>
+  {load_js file="modernizr.custom.82850.js"}
+  {load_js file="scrollReveal.min.js?ver=2.0.3"}
+  {*检测代码*}
+  {load_js file="s_code.js"}
+  <script src="{$smarty.const.SITE_URL}/js/jquery.transit.min.js"></script>
+  <script>
+    var siteUrl = "{$smarty.const.SITE_URL}";
+  </script>
+</head>
+<body>
+  <div id="js_newbdTop" style="margin-top:0px; display:block; border-bottom:1px solid #e6e6e6;z-index:200">
+    {include_core file="lib/top_nav.html" }
+  </div>
+<div id="wrap" class="wrapper">
+  <div class="nav-bar clearfix" id="js_navBar" style="top:61px;position:absolute;z-index:100">
+    {include file="newifi/lib/top_nav.html" curr='software'}
+  </div>
+  <div id="pages" style="margin-bottom: -40px;">
+    <div class="sec sec1">
+      <div class="wrap">
+        <div class="word-box" data-sr='scale 1px up 1px over 2s'>
+          <h3 class="title">定时开关机功能</h3>
+          <div class="text">
+            <p>晚上，newifi会自动关闭信号，让你无需担心辐</p>
+            <p class="p2">射，安心睡眠。</p>
+            <p>早上，newifi会自动唤醒你的智能设备，让你一天</p>
+            <p>的网络生活高速开启。</p>
+          </div>
+        </div>
+        <div class="sec1-img1" style="bottom:-20px;"><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec1-img1.png" width="576" height="670"></div>
+        <div class="sec1-img2"><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec1-img2.png" width="243" height="51"></div>
+      </div>
+    </div>
+    <!--end sec1-->
+    <div class="sec sec2">
+      <div class="wrap">
+        <div class="word-box" data-sr='scale 1px up 1px over 2s'>
+          <h3 class="title">云查杀安全功能</h3>
+          <div class="text">
+            <p>每日病毒库实时更新、云端分布式防毒体系主动实时监控，能帮助智能手机和平板都远离</p>
+            <p>多途径的病毒侵入，实时监测各类病毒入侵，防毒从源头堵起。防御点前移到病毒进入系统的入口，拦截时机更早，</p>
+            <p>每个文件都经受过云引擎高强度鉴定。</p>
+          </div>
+        </div>
+        <div class="sec2-img1"><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec2-img1.png" width="168" height="115"></div>
+        <div class="sec2-img2"><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec2-img2.png" width="503" height="343"></div>
+        <div class="sec2-img3"><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec2-img3.png" width="66" height="45"></div>
+      </div>
+    </div>
+    <!--end sec2-->
+    <div class="sec sec3">
+       <div class="wrap">
+        <div class="word-box" data-sr='scale 1px up 1px over 2s'>
+          <h3 class="title">QOS宽带智能化管理</h3>
+          <div class="text">
+            <p>设备结合DPI（数据包深度内容检测）、DFI（动态流状态检测及智能识别等网络</p>
+            <p>应用及数据识别技术，通过卓越的流量管理方案、凭借强大的应用识别能力、以及丰富的流量管理策略，可以实现</p>
+            <p>对网络流量的全面透析与管控，优化网络带宽。</p>
+          </div>
+        </div>
+        <div class="banner">
+          <ul>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img1.png" width="224" height="399"><span class="font1">电影</span></a></li>
+            <li class="curr"><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img2.png" width="224" height="399"><span class="font2">游戏</span></a></li>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img3.png" width="224" height="399"><span class="font3">上网</span></a></li>
+            <li><a href="javascript:void(0);"><span class="layer"></span><img src="{$smarty.const.STATIC_URL}/images/newifi-images/page3-sec3-img4.png" width="224" height="399"><span class="font4">音乐</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!--end sec3-->
+</div>
+<script>
+  window.sr = new scrollReveal();
+
+  $(function(){
+    if(navigator.userAgent.indexOf("Mac OS X")>0){
+      $(".text, .font1, .font2, .font3, .font4, .title, h4, .word-box a").css({
+      'font-family': "number,'Microsoft Yahei'"
+      });
+    }
+    
+    $('.sec').data('view', 0);
+    $('.sec1').addClass('product');
+    $(window).on('scroll', function(){
+      var scrollTop  = $(window).scrollTop();
+      var scrollH    = $(window).height()+scrollTop;
+      if (scrollTop >= 61) {
+        $('#js_navBar').css({ top:0, position:'fixed' });
+      } else {
+        $('#js_navBar').css({ top:'61px', position:'absolute' });
+      }
+      
+      if (scrollH > $('.sec2 .word-box').offset().top && $('.sec2').data('view') == 0) {
+        $('.sec2').addClass('product');
+        $('.sec2').data('view', 1);
+      }
+    });
+  });
+</script>
+<script>
+$(function(){
+  var lis=$('.sec3 .banner li');
+  //alert(lis.length);
+  $('.sec3 .banner li').mouseenter(function(){
+    $(this).addClass('curr').siblings().removeClass('curr');
+  })
+});
+</script>
+{include file="lib/detection.html" topicname="newifi" topichtml="软件"}
+{include_core file="lib/footer.html" }

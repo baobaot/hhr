@@ -1,0 +1,29 @@
+{include_core file="lib/header.html" title="活动详情"}
+<div class="content">
+  <br><br>
+  <div class="container clearfix">
+    <!--start:sidecon-->
+    <div class="sidecon left">
+      <div class="sidemenu curr">
+        <div class="first"><a href="{AnUrl('events')}">所有活动</a></div>
+        {widget model="events" func="get_list" file="events_title_list.html" per_page=20}
+      </div>
+      <!--end:sidemenu-->
+    </div>
+    <!--end:sidecon-->
+    <!--start:main-->
+    <div class="main right">
+      <!--start:免责声明-->
+      <div class="lay-intro">
+        <div class="title1">{$events_info.title}</div>
+        <div class="txt">
+          {if $events_info.link}活动链接：<a href="{$events_info.link}" target="_blank">{$events_info.link}</a><br />{/if}
+          {$events_info.content|htmlspecialchars_decode}
+        </div>
+      </div>
+      <!--end:免责声明-->
+    </div>
+    <!--end:main-->
+  </div>
+</div>
+{include_core file="lib/footer.html"}

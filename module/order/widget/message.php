@@ -23,7 +23,7 @@ class message_widget
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         $role_id = user_helper::get_user_role_id($cur_user_info['id']);
         if ($role_id != user_config::MARKETING) {
             return false;
@@ -54,7 +54,7 @@ class message_widget
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         $order_id       = $order_info['id'];
 
         $store_mobile   = $store_info['mobile'];
@@ -124,7 +124,7 @@ class message_widget
             // 市场人员送货 (判断是否是其他市场人员送货)
             $assign_user_info = user_helper::get_user_info($order_info['assigned_id']);
             $default_marketing_info = user_helper::get_user_info($order_info['marketing_id']);
-
+            
             if ($default_marketing_info['mobile'] == $assign_user_info['mobile']) {
                 // 默认市场人员
                 $sms_store_res_name = 'store_confirm';
@@ -135,12 +135,12 @@ class message_widget
                 $sms_store_res_name = 'marketing_b_confirm_store';
                 $sms_dealer_res_name = 'marketing_b_confirm_dealer';
             }
-
+            
             // 发给收货人
             $replace_arr['order_id'] = $order_id;
             $replace_arr['phone_num'] = $market_mobile;
             $replace_arr['store_name'] = $store_title;
-
+            
             aliysms_helper::sms_send('抱抱堂', $replace_arr, $order_info['mobile'], $sms_store_res_name);
 
             //发推送消息以及站内信
@@ -163,12 +163,12 @@ class message_widget
     /**
      * 确认送达
      */
-    public function confirm_finished_message($cur_user_info, $store_info, $marketing_info, $dealer_info, $person_info, $order_id, $receive_type)
+    public function confirm_finished_message($cur_user_info, $store_info, $marketing_info, $dealer_info, $person_info, $order_id)
     {
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         // 店铺信息
         $store_title           = $store_info['title'].$store_info['title_branch'];
 
@@ -181,7 +181,7 @@ class message_widget
         }
         $store_owner_phone_num = $store_owner_info['mobile'];
         $store_user_phone_num  = $store_user_info['mobile'];
-
+        
         // 市场人员信息
         $marketing_phone_num = '';
         if ($marketing_info) {
@@ -201,7 +201,7 @@ class message_widget
                 'store_phone_num'     => $store_user_phone_num,
                 'phone_num'           => $cur_user_info['mobile']
         );
-
+        
         // 判断是否指派第三方人员
         if (isset($person_info['other_assigned_name']) && $person_info['other_assigned_name']) {
             // 发给第三方人员
@@ -234,7 +234,7 @@ class message_widget
             // }
 
         } elseif (user_config::MARKETING == $role_id) {
-
+            
             // 判断是否是其他市场人员(发给合伙人的可共用)
             $decode_order_id = order_helper::order_id_decode($order_id);
             $order_info = order_helper::get_order_info($decode_order_id);
@@ -257,7 +257,7 @@ class message_widget
             aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_phone_num, 'dealer_delivery_finished_dealer');
             message_center_helper::get_config_add_message('dealer_delivery_finished_dealer', $msg_arr, $dealer_info['id'], 'manage', $order_id, 1, 'arrival');
 
-
+            
 
         } elseif (user_config::STORE_MANAGER == $role_id || user_config::STORE_OWNER == $role_id) {
 
@@ -267,16 +267,16 @@ class message_widget
                 $have_marketing = true;
                 $msg_arr['name']      = $marketing_info['realname'];
                 $msg_arr['phone_num'] = $store_owner_phone_num;
-
+            
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $marketing_phone_num, 'store_confirm_delivery_finished_marketing');
                 message_center_helper::get_config_add_message('store_confirm_delivery_finished_marketing', $msg_arr, $marketing_info['id'], 'manage', $order_id, 1, 'arrival');
             }
-
+            
             // 发给合伙人(判断是否是指定人员)
             // '合伙人您好，${store_name}订单：${order_id}，已经确认到货，如有疑问请联系：第三方配送人员 ${phone_num}。',
             if (isset($other_assigned_mobile) && $other_assigned_mobile) {
 
-                // 发给总店
+                // 发给总店 
                 $msg_arr['phone_num'] = $dealer_phone_num;
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $store_user_phone_num, 'person_confirm_delivery_finished_store');
                 message_center_helper::get_config_add_message('person_confirm_delivery_finished_store', $msg_arr, $store_info['id'], 'store', $order_id, 1, 'arrival');
@@ -286,7 +286,7 @@ class message_widget
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_phone_num, 'store_stock_store_confirm_dealer');
                 message_center_helper::get_config_add_message('store_stock_store_confirm_dealer', $msg_arr, $dealer_info['id'], 'manage', $order_id, 1, 'arrival');
             } else {
-
+                
                 if ($have_marketing) {
                     // 发给合伙人
                     aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_phone_num, 'dealer_delivery_finished_dealer');
@@ -296,7 +296,7 @@ class message_widget
                     aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_phone_num, 'store_stock_store_confirm_dealer');
                     message_center_helper::get_config_add_message('store_stock_store_confirm_dealer', $msg_arr, $dealer_info['id'], 'manage', $order_id, 1, 'arrival');
                 }
-
+                
                 // 发给店长
                 $msg_arr['phone_num'] = $dealer_phone_num;
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $store_user_phone_num, 'marketing_confirm_delivery_finished_store');
@@ -320,7 +320,7 @@ class message_widget
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_phone_num, 'person_delivery_finished_dealer');
                 message_center_helper::get_config_add_message('person_delivery_finished_dealer', $msg_arr, $dealer_info['id'], 'manage', $order_id, 1, 'arrival');
             }
-
+            
 
         }
 
@@ -342,7 +342,7 @@ class message_widget
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         // 店铺信息
         $store_name       = $store_info['name'];
         $store_mobile     = $store_info['mobile'];
@@ -380,7 +380,7 @@ class message_widget
             // 发给合伙人自己
             aliysms_helper::sms_send('抱抱堂', $msg_arr, $cur_user_info['mobile'], 'dealer_cancel');
             message_center_helper::get_config_add_message('dealer_cancel', $msg_arr, $cur_user_info['id'], 'manage', '', 0);
-
+            
             // 发给市场人员
             if (isset($store_info['marketing_id']) && $store_info['marketing_id'] && $marketing_info) {
                 $msg_arr['name'] = $marketing_info['realname'];
@@ -473,11 +473,11 @@ class message_widget
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         $store_user_info = user_helper::get_user_info($store_info['user_id']);
         $owner_user_info = user_helper::get_user_info($store_info['owner_id']);
         $dealer_info     = user_helper::get_user_info($store_info['agency_id']);
-
+        
         // 给商户发短信
         $replace_arr = array(
             'order_id' => $order_id_encode,
@@ -486,33 +486,33 @@ class message_widget
             'phone_num'=>$dealer_info['mobile']
         );
         aliysms_helper::sms_send('抱抱堂', $replace_arr, $store_user_info['mobile'], 'store_stock_store');
-
+        
         // 发推送消息以及站内信
         message_center_helper::get_config_add_message('store_stock_store', $replace_arr, $store_user_info['id'], 'store',  $order_id_encode, 1, 'arrival');
         $agency_user_info = user_helper::get_user_info($store_info['agency_id']);
-
+        
         // 给合伙人发短信
         $replace_arr = array('order_id' => $order_id_encode, 'store_name' => $store_info['title'].$store_info['title_branch']);
         aliysms_helper::sms_send('抱抱堂', $replace_arr, $agency_user_info['mobile'], 'store_stock_dealer');
-
+        
         // 发推送消息以及站内信
         message_center_helper::get_config_add_message('store_stock_dealer', $replace_arr, $agency_user_info['id'], 'manage', $order_id_encode, 1, 'arrival');
-
+        
         // 如果市场人员和合伙人不是同一个人，才下发短信
         if ($store_info['marketing_id'] !== $agency_user_info['id']) {
-
+        
             $marketing_user_info = user_helper::get_user_info($store_info['marketing_id']);
-
+        
             // 给市场人员发短信
             $replace_arr = array('order_id' => $order_id_encode, 'store_name' => $store_info['title'].$store_info['title_branch'], 'name' => $marketing_user_info['realname']);
             aliysms_helper::sms_send('抱抱堂', $replace_arr, $marketing_user_info['mobile'], 'store_stock_marketing');
-
+        
             // 发推送消息以及站内信
             message_center_helper::get_config_add_message('store_stock_marketing', $replace_arr, $marketing_user_info['id'], 'manage', $order_id_encode, 1, 'arrival');
         }
     }
 
-
+    
     /**
      * 确认收款
      */
@@ -521,11 +521,11 @@ class message_widget
 //         if (ONDEV) {
 //             return false;
 //         }
-
+        
         $order_info = order_helper::get_order_info($order_id);
         $order_no = order_helper::order_id_encode($order_id);
         $dealer_user_info = user_helper::get_user_info($order_info['user_id']);
-
+        
        // 发给销售助理
        $assistant_user_info = array();
         if ($dealer_user_info['assistant_user_id']) {
@@ -537,22 +537,22 @@ class message_widget
             $assistant_name   = $assistant_user_info['realname'];
             $assistant_mobile = $assistant_user_info['mobile'];
         }
-
+        
         $msg_arr = array(
             'dealer_name'    => $dealer_user_info['realname'],
             'order_id'       => $order_no,
             'assistant_name' => $assistant_name,
             'phone_num'      => $assistant_mobile
         );
-
+        
         // 发给合伙人
         aliysms_helper::sms_send('抱抱堂', $msg_arr, $dealer_user_info['mobile'], 'financial_confirm_collection_dealer');
         message_center_helper::get_config_add_message('financial_confirm_collection_dealer', $msg_arr, $dealer_user_info['id'], 'manage', $order_no, 1, 'arrival');
-
+        
         // 发给销售助理
         aliysms_helper::sms_send('抱抱堂', $msg_arr, $assistant_mobile, 'financial_confirm_collection_assistant');
     }
-
+    
 
 }
 ?>

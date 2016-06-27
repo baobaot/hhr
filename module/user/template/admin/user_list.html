@@ -111,6 +111,11 @@
             {* 性别：{if $v.gender == 1}男{elseif $v.gender == 0}女{else}未知{/if}<br /> *}
             手机号码：{$v.mobile}<br />
             真实姓名：{$v.realname}
+            {if $v.role_id == user_config::MARKETING}
+            <br/>合伙人ID：{$v.dealer_info.id}
+            <br/>合伙人姓名：{if $v.dealer_info.realname}{$v.dealer_info.realname}{else}{$v.dealer_info.nickname}{/if}
+            <br/>合伙人手机号：{$v.dealer_info.mobile}
+            {/if}
           </td>
           <td>{time_format($v.add_time)}</td>
           {if $status == 1}
@@ -124,6 +129,10 @@
           <td>
             <a href="{AnUrl("user/admin/edit?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
 <!--             <a href="{AnUrl("user/admin/edit?id={$v.id}&status={$status}&search_filter[role_id]={$search_filter.role_id}&search_filter[realname]={$search_filter.realname}&search_filter[assistant_user_id]={$search_filter.assistant_user_id}&search_filter[user_name]=&{$search_filter.user_name}&dealer_level={$dealer_level}&only_dealer={$only_dealer}&search_filter[start_time]={$search_filter.start_time}&search_filter[end_time]={$search_filter.end_time}&is_advenced={$is_advenced}&page_no={$page_no}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a> -->
+            {if $v.role_id == user_config::MULTIPLE_DIVISION}
+                <a href="{AnUrl("user/admin/multiple/show_multiple_area_list?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>设置／查看地区</a>
+                <a href="{AnUrl("store/admin?is_multiple=1&multiple_id={$v.id}&query_string={$query_string}")}" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>查看地区门店</a>
+            {/if}
             {if $status == 1 && $v.id != 1}
               {if $v.parent_id == 0 && $v.dealer_level == 1}
                 <a href="{AnUrl("user/admin/add_second_dealer?id={$v.id}&query_string={$query_string}")}" class="btn btn-success btn-xs"><i class="icon-edit icon-white"></i>增加二级合伙人</a>

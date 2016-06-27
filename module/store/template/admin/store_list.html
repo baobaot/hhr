@@ -1,11 +1,14 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}掌柜门店展示"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $is_delete==0}回收{/if}掌柜门店管理<span>在这里对{if $is_delete==0}回收{/if}掌柜门店进行管理</span></h2>
+    <h2 class="left">{if $is_multiple}综合事业部{$multiple_user_info.realname}所属地区{/if}{if $is_delete==0}回收{/if}掌柜门店管理<span>在这里对{if $is_delete==0}回收{/if}掌柜门店进行管理</span></h2>
     {if $is_delete}
      {* <a href="{AnUrl('store/admin?is_delete=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a> *}
     {else}
     <a href="{AnUrl('store/admin?is_delete=1')}" class="btn btn-default btn-sm right">&lt; 返回掌柜门店列表</a>
+    {/if}
+    {if $is_multiple}
+        <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt; 返回用户列表</a>
     {/if}
   </div>
 

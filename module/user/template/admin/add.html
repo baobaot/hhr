@@ -78,6 +78,28 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入微信号码</div>
         </td>
       </tr>
+      <tr class="js_aboutDealer">
+        <th><label for="" class="add-f-label">仓库地址：</label></th>
+        <td>
+          <select name="province" class="js_provinceList" style="width:150px;">
+              <option value="000000" selected="selected">请选择省份</option>
+          </select>
+          <select name="city" class="js_cityList" style="width:150px;display:none">
+              <option value="000000" selected="selected">请选择城市</option>
+          </select>
+          <select name="county" class="js_countyList" style="width:150px;display:none">
+              <option value="000000" selected="selected">请选择地区</option>
+          </select>
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>选择仓库地址</div>
+        </td>
+      </tr>
+      <tr class="js_aboutDealer">
+        <th><label for="" class="add-f-label">详细仓库地址:</label></th>
+        <td>
+          <input name="info[store_house]" style="width:490px;" type="text" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入仓库地址</div>
+        </td>
+      </tr>
       <tr class="js_aboutDealer" style="display:none">
         <th><label for="" class="add-f-label">银行名称：</label></th>
         <td>
@@ -125,13 +147,6 @@
           <div class="tips">请选择默认助理</div>
         </td>
       </tr>
-      <!-- <tr class="js_aboutDealer" style="display:none">
-        <th><label for="" class="add-f-label">下发门店目标数：</label></th>
-        <td>
-          <input name="info[store_target_num]" style="width:490px;" type="text" value="{$user_info.store_target_num}" class="add-f-ipt1">
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请填写下发门店的目标数</div>
-        </td>
-      </tr> -->
       <tr class="js_aboutDealer">
         <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
         <td class="perUpOuter">
@@ -230,8 +245,118 @@ $(function(){
       }
   });
   
+//初始化省份列表
+  $.ajax({
+    url : 'area/admin/ajax_get_provinces',
+    type : 'get',
+    dataType : 'json',
+    success : function(province_list){
+      for (var i in province_list) {
+        var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
+        $('.js_provinceList').append(opt);
+      }
+
+      {if $area['province_info']}
+        $('.js_provinceList').val("{$area['province_info']['area_code']}");
+        //触发请求
+        $('.js_provinceList').change();
+      {/if}
+
+      {if $area['city_info']}
+        $('.js_provinceList').val("{$area.province_info.area_code}");
+        $('.js_cityList').val("{$area.city_info.area_code}");
+        $('.js_cityList').change();
+        $('.js_countyList').val("{$area['county_info']['area_code']}");
+      {/if}
+    }
+  });
+  
+  $('.js_provinceList').change(function(){
+    //获取值
+      if($(this).val() !== '000000'){
+        var province = $(this).val();
+        $('.js_cityList').fadeIn();
+        $('.js_countyList').fadeOut();
+        $('.js_countyList').val('000000');
+      }else{
+        $('.js_cityList').fadeOut();
+        $('.js_cityList').val('000000');
+        $('.js_countyList').fadeOut();
+        $('.js_countyList').val('000000');
+        
+        return false;
+      }
+      $('.js_cityList').empty();
+      $('.js_cityList').append('<option value="000000">请选择城市</option>');
+      $('.js_countyList').empty();
+      $('.js_countyList').append('<option value="000000">请选择区(县)</option>');
+
+      //发送ajax
+      $.ajax({
+        url : 'area/admin/ajax_get_citys?province_code='+province,
+        success : function(city_list){
+          for (var i in city_list) {
+            var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
+            $('.js_cityList').append(opt);
+          }
+
+          {if $area.city_info}
+            $('.js_cityList').val("{$area.city_info.area_code}");
+          {/if}
+        },
+        type : 'get',
+        dataType : 'json',
+        async : false,
+      });
+
+
+    });
+    //城市
+    $('.js_cityList').change(function(){
+      if ( $('.js_provinceList').val() === '000000' || $('.js_cityList').val() === '000000') {
+          
+          $('.js_countyList').val('000000');
+          $('.js_countyList').fadeOut();
+      } else {
+        $('.js_countyList').fadeIn();
+        $('.js_countyList').val('000000');
+      }
+
+      $('.js_countyList').empty();
+      $('.js_countyList').append('<option value="000000">请选择区(县)</option>');
+
+      //获取省份的key和值
+      var province_code = $('.js_provinceList').val();
+      var pro_text = $('.js_provinceList').text();
+
+      //获取城市的值
+      var city_code = $(this).val();
+
+      //发送ajax
+      $.ajax({
+        url : 'area/admin/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
+        type : 'get',
+        dataType : 'json',
+        success : function(county_list){
+          for (var i in county_list) {
+            var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
+            $('.js_countyList').append(opt);
+          }
+
+          {if $area['county_info']}
+            $('.js_countyList').fadeIn();
+            $('.js_countyList').val("{$area['county_info']['area_code']}");
+          {/if}
+        }
+      });
+      
+    });
+  
+  
+    
   // 提交验证
   $('.js_submit').click(function(e){
+      
     e.preventDefault();
     var userName      = $.trim($('.js_userName').val());
     var password      = $.trim($('input[name="info[password]"]').val());
@@ -245,8 +370,6 @@ $(function(){
     var store_house   = $.trim($('input[name="info[store_house]"]').val());
     var nickname      = $.trim($('input[name="info[nickname]"]'));
     // var realname      = $.trim($('input[name="info[realname]"]').val());
-    // var store_target_num = $('input[name="info[store_target_num]"]').val();
-
     if(role_id == 0){
       showMsg('请选择用户所属组');
       return;
@@ -282,7 +405,7 @@ $(function(){
     if(mobile) {
       if(!checkStr(mobile, 'mobile')) {
         showMsg('手机号码格式不正确!');
-        return false;
+        return;
       }
     }
     
@@ -293,16 +416,6 @@ $(function(){
         $('input[name="info[bank_code]"]').val('');
         $('input[name="info[store_house]"]').val('');
     } else {
-        /* if (!store_target_num) {
-            showMsg('目标门店数不能为空');
-            return false;
-        }
-        
-        if (isNaN(store_target_num)) {
-            showMsg('门店目标数必须为数字');
-            return false;
-        } */
-        
         if (!weixin) {
             showMsg('微信号不能为空!');
             return false;

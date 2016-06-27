@@ -1,0 +1,242 @@
+{include file="mengqibi/lib/header.html" sub_nav_curr="performance" title="性能"}
+    <div class="wrap" id="iscrollBox">
+      <div id="pages">
+        <div class="mengqibi-page proper js_page1">
+          <div class="wray">
+            <div class="proper-txt">
+              <h2 class="title">鲜艳生动，无限色彩</h2>
+              <p class="title">可辨识色彩超过65000种，无限色彩，自由吸取。不怕你不用，只怕你用到手软。</p>
+            </div>
+            <div class="star">
+              <div class="star1"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star.png"/></div>
+              <div class="star2"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-2.png"/></div>
+              <div class="star3"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-3.png"/></div>
+              <div class="star4"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-4.png"/></div>
+              <div class="star5"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-5.png"/></div>
+              <div class="star6"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-6.png"/></div>
+              <div class="star7"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-7.png"/></div>
+              <div class="star8"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-9.png"/></div>
+              <div class="star9"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-10.png"/></div>
+              <div class="star10"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/star-8.png"/></div>
+            </div>
+            <div class="proper-pen"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/wary-pen.png"/></div>
+          </div>
+        </div>
+        <!--proper-->
+
+        <div class="mengqibi-page proper2 js_page2">
+          <div class="wray">
+            <div class="proper-txt2">
+              <h2 class="title">超级电池，更大续航</h2>
+              <p class="title">350mAh锂聚合物电池，满足儿童更多次操作，并且配备萌奇笔高速充电器，充电更快，续航更久。</p>
+            </div>
+            <div class="proper-line">
+              <p class="proper-day"><span>60</span>天<span>80</span>天</p>
+              <p class="proper-day2"><span>续航（50/天）</span><span>待机（50/天）</span></p>
+              <div class="proper-barbox"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/line-3.png"></div>
+            </div>
+            <div class="proper-menu"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-6.png"/></div>
+      </div>
+        </div>
+        <!--proper2-->
+
+        <div class="mengqibi-page proper3 js_page3">
+
+          <div class="wray">
+            <div class="proper-txt3">
+              <h2 class="title">低功耗，高性能</h2>
+              <p class="title">采用低功耗蓝牙4.0芯片，每秒传输可达1024kbps，让您操作更流畅。</p>
+            </div>
+            <div class="proper-tooth">
+              <div class="tooth1">
+                <h2><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/tooth.png"/></h2>
+                <p>蓝牙 4.0</p>
+              </div>
+              <div class="tooth2">
+                <h2><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/tooth-2.png"/></h2>
+                <p>1024KB/s</p>
+              </div>
+            </div>
+            <div class="wave-pen">
+              <div class="wave"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/circle.png"/></div>
+              <img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-7.png" style="position:relative;" />
+            </div>
+          </div>
+        </div>
+        <!--proper3-->
+
+        <div class="mengqibi-page proper4 js_page4" style="height:808px;">
+          <div class="chip"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/line-4.png"/></div>
+          <div class="wray">
+            <div class="line-book">
+              <h2 class="title">感色速度，快不可知</h2>
+              <p class="title">色彩感知处理器，超强感色速度，精确计算数据，秒速色彩吸附存取，吸色快又准，</p>
+              <p class="title">只需1毫秒，就可得到想要的颜色。</p>
+              <div class="next-link">
+                <a href="{AnUrl('topic/mengqibi/app')}"><p class="title">继续了解 软件></p></a>
+              </div>
+            </div>
+            <div class="chip-con"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/tooth-3.png"/></div>
+          </div>
+          <canvas id="mask" width="1339" height="727" style="position:absolute;bottom:0;width:100%; height:100%;"></canvas>
+        </div>
+        <!--proper4-->
+
+        <div class="mqb-core-footer">
+          <div>
+          <div>
+          {include_core file="lib/footer.html" hide_html_tag="1" }
+        </div>
+
+      </div>
+      <!--pages-->
+    </div>
+
+{include file="mengqibi/lib/footer_before.html"}
+
+<script>
+
+initScroll();
+
+// 加载完web字体
+loaded(function(){
+
+  // 屏
+  (function(){
+
+    TweenMax.from('.js_page1 .star1', 1, { scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star2', 1, { delay:.1, scaleY:1.1, y:2, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.fromTo('.js_page1 .star3', 1.5, { rotation: '-2deg', transformOrigin:"0% 0%" }, { rotation: '2deg', yoyo:true, repeat:-1, ease: Power0.easeNone });
+
+    TweenMax.from('.js_page1 .star4', 1, { scaleY:1.05, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star5', 1, { delay:0.2, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star6', 1, { delay:0.4, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star7', 1, { delay:0.4, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star8', 1, { delay:0.5, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star9', 1, { delay:0.6, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+    TweenMax.from('.js_page1 .star10', 1, { delay:0.6, scaleY:1.1, yoyo:true, repeat:-1, ease: Power0.easeNone });
+
+    // var scene = new ScrollMagic.Scene({ triggerElement: '.js_page1 .line-book', duration: 300, offset: 0 }).addTo(controller);
+    // // 淡入
+    // scene.on('enter', function(){
+    //   TweenMax.to('.js_page1 .js_tion', 0.6, { rotation: '0deg', onStart:function() {
+    //       $('.js_page1 .tion-pen').removeClass('hidden');
+    //     }
+    //   })
+    // });
+
+    // // 加入到场景
+    // sceneList.push(scene);
+  })();
+
+  //屏幕
+  (function(){
+
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page2 .proper-txt2 h2', duration: 10, offset: 50 }).addTo(controller);
+
+    TweenMax.set('.js_page2 .proper-barbox', { width:'0%' });
+    TweenMax.set('.js_page2 .proper-day1, .js_page2 .proper-day2', { opacity:0 });
+
+    // var tween = new TimelineMax().add([
+    //     TweenMax.from('.js_page2 .proper-txt2 h2', 1, { x: -70, opacity:0 }),
+    //     TweenMax.from('.js_page2 .proper-txt2 p', 1, { x:70, opacity:0 }),
+    //     TweenMax.fromTo('.js_page2 .proper-barbox', 1, { width: '0%' }, { width: '100%' }),
+    //     TweenMax.fromTo('.js_page2 .proper-day1, .js_page2 .proper-day2', 1, { opacity: 0 }, { opacity: 1 })
+    //   ]);
+    // scene.setTween(tween);
+
+    var isPlayed = false;
+    scene.on('enter', function(){
+      if(isPlayed) return;
+      isPlayed = true;
+      TweenMax.fromTo('.js_page2 .proper-barbox', 1, { width: '0%' }, { width: '100%' });
+      TweenMax.fromTo('.js_page2 .proper-day1, .js_page2 .proper-day2', 1, { opacity: 0 }, { opacity: 1, delay:0.4 });
+    });
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+
+  //屏幕
+  (function(){
+
+    TweenMax.fromTo('.js_page3 .wave img', 2, { scale:0.8, opacity:0.8, transformOrigin:'53% 50%' }, { scale:1.2, opacity:0, repeat:-1 } );
+
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page3 .proper-txt3', duration: 200 }).addTo(controller);
+
+    scene.setTween(TweenMax.from('.js_page3 .wave-pen', 1, { x: -5, y:-5, opacity:0 }));
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+  //屏幕
+  (function(){
+
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page4 .line-book', duration: 300 }).addTo(controller);
+
+    var isPlayed = false;
+    var playFn = function(){
+      maskInit(function(){
+        //isPlayed = false;
+      });
+      maskHide();
+    };
+
+    scene.on('enter', function(){
+      if(!isPlayed) {
+        isPlayed = true;
+        playFn();
+      }
+    });
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+});
+
+
+(function(){
+
+var mask = document.getElementById('mask');
+var ctx  = mask.getContext('2d');
+var maxR;
+var startR;
+var maskCb = null;
+
+function maskInit(cb)
+{
+  mask.style.visibility = 'visible';
+  startR = 150;
+  maxR   = 8000;
+  maskCb = cb;
+}
+
+function maskHide(cb)
+{
+  startR *= 1.04;
+  ctx.clearRect(0, 0, 1339, 727);
+
+  var gradient = ctx.createRadialGradient(655, 300, 10, 655, 300, startR);
+  gradient.addColorStop(0, "rgba(255,255,255, 0)");
+  gradient.addColorStop(1, "rgba(255,255,255, 0.95)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1339, 727);
+
+  if(startR >= maxR) {
+    mask.style.visibility = 'hidden';
+    if(maskCb) maskCb();
+    return;
+  }
+  requestAnimationFrame(maskHide);
+}
+
+window.maskHide = maskHide;
+window.maskInit = maskInit;
+
+})();
+</script>
+{include file="lib/detection.html" topicname="mengqibi" topichtml="性能"}
+{include file="mengqibi/lib/footer.html"}

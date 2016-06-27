@@ -1,4 +1,4 @@
-<?php
+<?php 
 /**
  * alltosun.com 商家下的单列表
  * ============================================================================
@@ -15,7 +15,7 @@
 class Action
 {
     private $per_page = 30;
-
+    
     /**
      * 显示订单列表
      */
@@ -30,7 +30,7 @@ class Action
         $is_excel      = Request::getParam('is_excel', 0);
         $test          = Request::getParam('test', 0);
         $store_type    = Request::getParam('store_type', -1);
-
+    
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
@@ -41,7 +41,7 @@ class Action
             $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type'=>$store_type));
             $filter['id'] = $order_branch_ids;
         }
-
+        
         if (isset($search_filter['progress']) && $search_filter['progress'] && $search_filter['progress'] != '-1') {
             $filter['progress'] = $search_filter['progress'];
         }
@@ -60,7 +60,7 @@ class Action
                 $filter['agency_id'] = $dealer_ids;
             }
         }
-
+    
         /**
          * 过滤所有涉及到测试经销商账号的订单去掉,但是如果登陆的是测试账号的助理,则可以看到
          */
@@ -89,12 +89,12 @@ class Action
         if ($test != 1) {
             $filter['is_enable'] = 1;
         }
-
+    
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-            $user_info = user_helper::get_user_info_by_username($search_filter['user_name']);
-            $filter['user_id'] = $user_info['id'];
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+            $filter['user_id'] = $user_ids;
         }
-
+    
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'].' 00:00:00';
         }
@@ -104,18 +104,18 @@ class Action
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
         }
-
+        
         if ($status != -1) {
             $filter['status'] = $status;
         }
-
+    
         // 代理
         if ($task_user_id == 1) {
             $filter['task_user_id > '] = 0;
         } else if ($task_user_id == 0) {
             $filter['task_user_id'] = 0;
         }
-
+    
         if ($progress != '-1' || $status == 0) {
             $filter['status'] = $status;
         } else {
@@ -125,7 +125,7 @@ class Action
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }
-
+    
         $order_list = array();
         if (!$is_empty) {
             $order_count = _model('order')->getTotal($filter);
@@ -145,28 +145,32 @@ class Action
                         'status'  => 1
                     ));
                 }
-
+    
                 if($is_excel) {
                     $this->export_excel($order_list);
                 }
                 Response::assign('count', $order_count);
             }
         }
-
-
+    
+        // $express_list = _model('express')->getList(array('status'=>1));
+    
+        $express_list = array();
+        
         Response::assign('role_id', $role_id);
+        Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
         Response::assign('progress', $progress);
         Response::assign('task_user_id', $task_user_id);
-
+    
         Response::assign('type', $type);
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
-
+    
         Response::display('admin/store_order_list.html');
     }
-
+    
     /**
      * 商家订单确认送达
      */
@@ -176,18 +180,18 @@ class Action
         if (!$order_id) {
             return '订单ID未知';
         }
-
+        
         $order_no = order_helper::order_id_encode($order_id, 5);
-
+        
         $result = _widget('order')->confirm_order_progress($order_no);
-
+        
         if ($result['flag']) {
             return array('操作成功', '', AnUrl('order/admin/store_order/index'));
         } else {
             return array('$result["info"]', 'error', AnUrl('order/admin/store_order/index'));
         }
     }
-
+    
     /**
     * 用户订单表
     */
@@ -219,7 +223,7 @@ class Action
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
-
+    
         // 填充单元格
         $key = 2;
         $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M');
@@ -236,7 +240,7 @@ class Action
                 $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
                 $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
             }
-
+    
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
@@ -248,7 +252,7 @@ class Action
                 if (!in_array($v2, $mergeArr)) {
                     continue;
                 }
-
+    
                 $value = '';
                 if ($col_content == 'order_id') {
                     $value = ' '.order_helper::order_id_encode($v['id']);
@@ -281,7 +285,7 @@ class Action
                 } elseif ($col_content == 'number') {
                     $value = $k+1;
                 }
-
+    
                 $objActSheet->setCellValue($place, $value);
             }
             foreach ($v['order_relation'] as $r_k => $order_relation_info) {
@@ -296,23 +300,23 @@ class Action
                 $objActSheet->setCellValue('E'.$num, $real_price);
                 $objActSheet->setCellValue('F'.$num, $goods_num);
             }
-
+    
             if ($mergeCells > 1) {
                 $key += $mergeCells;
             } else {
                 $key++;
             }
-
+    
             usleep(1000);
         }
-
+    
         //设置页面类型
         header("Content-Type: application/vnd.ms-excel");
         //用于下载的文件头
         header("Content-Type: application/force-download");
         header("Content-Type: application/download");
         header("Content-Type: application/octet-stream");
-
+    
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
         $title = date('Y-m-d')."订单信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
@@ -331,7 +335,7 @@ class Action
         $objWriter->save('php://output');
         exit;
     }
-
+    
 }
 
 

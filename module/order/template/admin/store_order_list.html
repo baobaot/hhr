@@ -112,8 +112,27 @@
                 <p>　</p>
                 {/if}
                 {$user_info = user_helper::get_user_info($v.user_id)}
+                {$dealer_info = user_helper::get_user_info($v.agency_id)}
+                {if $dealer_info}
+                <p>合伙人：{$dealer_info.realname}</p>
+                <p>合伙人电话：{$dealer_info.mobile}</p>
+                {/if}
+                {$user_role_id = user_helper::get_user_role_id($v.user_id)}
+                    {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
+                    <br>
+                    <p>掌柜名：{$user_info.realname}</p>
+                    {$store_info = store_helper::get_store($v.store_id)}
+                    <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
+                    <p>掌柜电话：{$user_info.mobile}</p>
+                    <p>店铺地址：
+                    <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
+                    <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
+                    <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
+                    <br/>详细地址：{$store_info.address}</p>
+                    <br/>
+                    {/if}
                 <p>收货人：{$user_info.realname}</p>
-                <p>电话：{$user_info.mobile}</p>
+                <p>收货人电话：{$user_info.mobile}</p>
                 {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
                 {if $v.invoice_title}
                 <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>

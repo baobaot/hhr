@@ -1,0 +1,79 @@
+{include_core file="m/lib/header.html" title="净化器抢购"}
+{load_css file="css/m-state.css"}
+<div class="content">
+  <div class="mouth">
+    <div class="txt-warp">
+      <p class="mouth1-txt">LUFTMED X360净化器</p>
+      <p class="mouth2-txt"><span>{goods_helper::get_price_by_id($x360_goods_id, 'max')}</span><a href="javascript:void(0);">元</a></p>
+      <p class="m-purifier">3999元</p>
+      <!-- <p class="mouth3-txt"><span>使用专属码立享</span><a href="javascript:void(0);">75折</a></p> -->
+      <div class="mouth-code">
+        <h1><img src="{$smarty.const.STATIC_URL}/images/m-state/code-1.jpg"/></h1>
+        <p>关注NBD官方微信还有更多优惠惊喜</p>
+        <a class="code-box" href="http://www.newbandeng.com/thread-19043-1-1.html"><span>如何使用优惠劵</span><span class="whys"><img src="{$smarty.const.STATIC_URL}/images/m-state/pc-why.png"/></span></a>
+      </div>
+      <div class="mouth-btn"><a onclick="_hmt.push(['_trackEvent', 'events-x360-btnBuy', 'click', '活动X360立即购买按钮'])" href="{AnUrl("goods/{$x360_goods_id}")}">立即购买</a></div>
+    </div>
+    <div class="mouth-brand"><img src="{$smarty.const.STATIC_URL}/images/m-state/test-1.png"/></div>
+  </div>
+  
+  <div class="mouth-bg">
+    <div class="txt-warp">
+      <p class="mouth1-txt">new air X330净化器</p>
+      <p class="mouth2-txt"><span>{goods_helper::get_price_by_id($x330_goods_id, 'max')}</span><a href="javascript:void(0);">元</a></p>
+      <p class="m-purifier">1999元</p>
+      <!-- <p class="mouth3-txt"><span>使用专属码立享</span><a href="javascript:void(0);">88折</a></p> -->
+      <div class="mouth-code">
+        <h1><img src="{$smarty.const.STATIC_URL}/images/m-state/code-1.jpg"/></h1>
+        <p>关注NBD官方微信还有更多优惠惊喜</p>
+        <a class="code-box" href="http://www.newbandeng.com/thread-19043-1-1.html"><span>如何使用优惠劵</span><span class="whys"><img src="{$smarty.const.STATIC_URL}/images/m-state/pc-why.png"/></span></a>
+      </div>
+      <div class="mouth-btn"><a onclick="_hmt.push(['_trackEvent', 'events-x330-btnBuy', 'click', '活动X330立即购买按钮'])" href="{AnUrl("goods/{$x330_goods_id}")}">立即购买</a></div>
+    </div>
+    <div class="mouth-brand"><img src="{$smarty.const.STATIC_URL}/images/m-state/test-2.png"/></div>
+  </div>
+  
+  <div class="bom-warp"><img src="{$smarty.const.STATIC_URL}/images/m-state/test-warp.jpg"/></div>
+  <div class="foy-box">专业评测</div>
+      <div class="banner">
+        <ul class="clearfix" id="carouselBanner">
+          <li><a href="http://www.newbandeng.com/thread-15595-1-1.html"><img src="{$smarty.const.STATIC_URL}/images/m-state/m-pc-01.png"/></a></li>
+          <li><a href="http://www.newbandeng.com/thread-16931-1-1.html"><img src="{$smarty.const.STATIC_URL}/images/m-state/m-pc-02.png"/></a></li>
+          <li><a href="http://www.newbandeng.com/thread-18151-1-1.html"><img src="{$smarty.const.STATIC_URL}/images/m-state/m-pc-03.png"/></a></li>
+        </ul>
+        <div class="pagesBanner">
+          <a href="javascript:void(0);"></a>
+          <a href="javascript:void(0);"></a>
+          <a href="javascript:void(0);"></a>
+        </div>
+      </div>
+</div>
+<!--content end-->
+{load_js file="jquery.carouFredSel-6.2.1-packed.js"}
+{load_js file="jquery.touchSwipe.min2.js"}
+
+<script type="text/javascript">
+  //首页banner层轮播
+  $('#carouselBanner').carouFredSel({
+    circular: true,
+    responsive: true,
+    items: 1,
+    auto: {
+      play: Boolean,
+      pauseDuration:3500
+    },
+    pagination: ".pagesBanner",
+    mousewheel: true,
+    swipe: {
+        onMouse: true,
+        onTouch: true
+    },
+    scroll:{
+      items:1,
+      duration:400,                         
+      pauseOnHover:true
+      //fx: 'uncover'
+    }
+  });
+</script>
+{include_core file="m/lib/footer.html"}

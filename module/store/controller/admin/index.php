@@ -36,6 +36,8 @@ class Action
         $no_long_lati    = Request::getParam('no_long_lati', 0);
         $no_cert_company = Request::getParam('no_cert_company', 0);
         $no_id_card      = Request::getParam('no_id_card', 0);
+        $is_multiple     = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
+        $multiple_id     = Request::getParam('multiple_id', 0);// 综合事业部用户ID
         
         // 拼装搜索条件
         $is_empty = 0;
@@ -103,6 +105,25 @@ class Action
             $filter['province_id'] = $search_filter['province_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
             Response::assign('area', $area);
+        }
+        
+        // 查看综合事业部旗下的门店
+        if ($is_multiple) {
+            $multiple_user_info = user_helper::get_user_info($multiple_id);
+            
+            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array('user_id'=>$multiple_id, 'status' => 1));
+            if (!isset($filter['province_id'])) {
+                if ($multiple_province_codes) {
+                    $filter['province_id'] = $multiple_province_codes;
+                } else {
+                    $filter['province_id'] = 0;                }
+            } else {
+                if (!in_array($filter['province_id'], $multiple_province_codes)) {
+                    $filter['province_id'] = 0;
+                }
+            }
+            Response::assign('is_multiple', $is_multiple);
+            Response::assign('multiple_user_info', $multiple_user_info);
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {

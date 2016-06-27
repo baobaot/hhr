@@ -1,0 +1,471 @@
+{include file="mengqibi/lib/header.html" sub_nav_curr="index" title="概述"}
+
+<div class="wrap" id="iscrollBox">
+  <div id="pages">
+    <div class="mengqibi-page line js_page1">
+      <div class="wray">
+        <div class="line-txt" style="visibility:hidden;">
+          <h2 class="title" style="font-size:55px;">让你的宝贝，爱上这个宝贝</h2>
+          <p class="title" style="padding-top:13px;">全球第一支认识65000种颜色的画笔</p>
+          <p class="price title" style="padding-top:33px;">{if $is_vip || user_helper::is_lenovo_employee()}<span>内部专享：</span>{$vip_price}{else}699{/if}<span>元</span></p>
+        </div>
+        <div class="all-pen" style="opacity:0;"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/all-pen.png"/></div>
+        <!-- <div class="line-pen" style="opacity:0;">
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-1.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-2.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-3.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pen-4.png"/></a>
+        </div> -->
+      </div>
+    </div>
+    <!--line-->
+
+    <div class="mengqibi-page line2 js_page2" id="js_page2">
+      <img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/mqb.jpg" class="mqb"/>
+      <div class="shade"></div>
+      <div class="wray">
+        <div class="line-box">
+          <h2 class="title">让色彩成为认识环境的开始</h2>
+          <p class="title">当TA第一次睁开眼睛的时候，这个色彩斑斓的世界让TA充满着好奇，而这些色彩是TA刚刚认识世界的开始，</p>
+          <p class="title">通过萌奇笔，小家伙们可以把这些色彩记录下来，让这些色彩成为他们创作自己彩色世界的一部分。</p>
+        </div>
+        <div class="video"><a href="javascript:void(0);"></a></div>
+        <div class="pup-fc hidden"></div>
+        <div class="add-pup hidden" id="videoBox">
+          <div class="video" id="videoPlayer">
+
+          </div>
+          <div class="close js_videoClose"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/close.png"/></div>
+        </div>
+      </div>
+    </div>
+    <!--line2-->
+
+    <div class="mengqibi-page line3 js_page3">
+      <div class="wray">
+        <div class="line-menu">
+          <h2><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/user-1.png"/><h2>
+          <h3 class="title">天生是画家</h3>
+          <p class="title">模仿毕加索？模仿达芬奇？每一个孩子天生就是独一无二的，萌奇笔让孩子发挥属于TA无限的想象空间，</p>
+          <p class="title">画出自己对这个世界的认知，你的孩子也许就是下一个色彩大师。</p>
+        </div>
+      </div>
+    </div>
+    <!--line3-->
+
+    <div class="mengqibi-page line4 js_page4">
+      <div class="wray">
+        <div class="line-con">
+          <div class="pendan">
+            <h2 class="title">世间万物就是调色盘</h2>
+            <p class="title">色彩遍布于我们接触的每一个角落，显然有太多无法描述的色彩围绕在我们的周围，让小家伙们不局限于有限的画板颜色，生活中的一切都是TA的调色盘，只要简单的触碰，</p>
+            <p class="title">就能轻松地捕捉到细腻的色彩，让TA描绘属于自己的世界。</p>
+            <p></p>
+            <h3 class="js_mgcPoint"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/pendan-1.png"/></h3>
+          </div>
+          <div class="pendan-wary">
+            <div class="pendan-box">
+              <div class="pendan-list">
+                <a class="pendan1" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/smll-1.png"/></a>
+                <a class="pendan2" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/light-1.png"/></a>
+                <a class="pendan3" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/up-1.png"/></a>
+              </div>
+            </div>
+            <div class="pendan-box2">
+              <div class="pendan-list">
+                <a class="pendan1" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/smll-2.png"/></a>
+                <a class="pendan2" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/light-2.png"/></a>
+                <a class="pendan3" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/up-2.png"/></a>
+              </div>
+            </div>
+            <div class="pendan-box3">
+              <div class="pendan-list">
+                <a class="pendan1" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/smll-3.png"/></a>
+                <a class="pendan2" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/light-3.png"/></a>
+                <a class="pendan3" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/up-3.png"/></a>
+              </div>
+            </div>
+            <div class="pendan-box4">
+              <div class="pendan-list">
+                <a class="pendan1" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/smll-4.png"/></a>
+                <a class="pendan2" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/light-4.png"/></a>
+                <a class="pendan3" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/up-4.png"/></a>
+              </div>
+            </div>
+            <div class="pendan-box5">
+              <div class="pendan-list">
+                <a class="pendan1" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/smll-5.png"/></a>
+                <a class="pendan2" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/light-5.png"/></a>
+                <a class="pendan3" href="###"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/up-5.png"/></a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!--line4-->
+
+    <div class="mengqibi-page line5 js_page5">
+      <div class="wray">
+        <div class="line-book">
+          <h2 class="title">享受绘画乐趣</h2>
+          <p class="title">陪伴孩子共同绘制色彩纷呈的童年，让TA能画、敢画、会画！</p>
+        </div>
+
+        <div class="line-child">
+          <div class="child-1"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/fn.png"/></div>
+          <div class="child-2"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/fn2.png"/></div>
+          <div class="child-3"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/fn3.png"/></div>
+        </div>
+      </div>
+    </div>
+    <!--line5-->
+
+    <div class="mengqibi-page line6 js_page6">
+      <div class="wray">
+        <div class="line-share">
+          <h2 class="title">一键分享，让爸妈更自豪</h2>
+          <p class="title">除了基本的手绘涂色模式，我们更提供了萌奇笔的绘画模式，小朋友的画作除了储存更可以透过</p>
+          <p class="title">微博、email、上传云端等与更多人分享。</p>
+        </div>
+        <div class="line-mail">
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/mail.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/camera.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/wechat.png"/></a>
+          <a href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/sina.png" style="width:86.5px;"/></a>
+        </div>
+        <div class="line-sina"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/fn4.png"/></div>
+      </div>
+    </div>
+    <!--line6-->
+
+    <div class="mengqibi-page line7 js_page7">
+      <div class="roll">
+        <ul class="clearfix" id="imgScroll">
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x1.jpg" data-title="《黑白的餐店》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-1.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x2.jpg" data-title="《美丽的花》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-2.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x3.jpg" data-title="《秋色中得斑马》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-3.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x4.jpg" data-title="《好看的一幅画》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-4.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x5.jpg" data-title="《快乐的书》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-5.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x6.jpg" data-title="《诱人的水果》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-6.jpg"/></a></li>
+
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x1.jpg" data-title="《黑白的餐店》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-1.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x2.jpg" data-title="《美丽的花》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-2.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x3.jpg" data-title="《秋色中得斑马》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-3.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x4.jpg" data-title="《好看的一幅画》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-4.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x5.jpg" data-title="《快乐的书》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-5.jpg"/></a></li>
+          <li><a href="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x6.jpg" data-title="《诱人的水果》" data-lightbox="mengqibi"><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-6.jpg"/></a></li>
+
+        </ul>
+      </div>
+      <div class="shade hidden"></div>
+      <div class="roll-smll hidden">
+        <img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/test-x2.jpg"/>
+      </div>
+      <div class="wray">
+        <div class="roll-title">
+          <dl class="clearfix">
+            <dt>
+              <h2><img src="{$smarty.const.STATIC_URL}/images/mengqibi-img/title.png"/></h2>
+              <p class="title">作者@张心元</p>
+            </dt>
+            <dd>
+              <p class="title">张心元—小名菲菲。</p>
+              <p class="title">菲菲今年9岁了，现在在上海浦东海桐路小学读二年级。菲菲非常喜欢弹钢琴、羽毛球和画画，尤其喜爱画画！在她很小的时候就喜欢拿着画笔到处画，并把她自己“得意”的“作品”当作礼物送给爸爸、妈妈、爷爷、奶奶和她的好朋友们。菲菲6岁开始学习水粉画，鲜艳的色彩更加吸引了她对绘画的喜爱！ 她有个小小的愿望，那就是用她的画笔和鲜艳的颜色来描绘一个美丽的世界！</p>
+              <div class="next-link">
+                <a href="{AnUrl('topic/mengqibi/functional')}"><p class="title">继续了解 功能></p></a>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <!--line7-->
+
+    <div class="mqb-core-footer">
+      <div>
+      <div>
+      {include_core file="lib/footer.html" hide_html_tag="1" }
+    </div>
+
+  </div>
+  <!--pages-->
+</div>
+
+<style>
+  #videoPlayer { margin: 0 auto; }
+</style>
+
+{include file="mengqibi/lib/footer_before.html"}
+
+<script type="text/javascript">
+$(function(){
+  // 图片滚动
+  imgScroll.rolling({
+    name:'roll',
+    width:'310px',
+    height:'367px',
+    direction:'left',
+    speed:10,
+    addcss:true
+  });
+
+  // $('#imgScroll li').css({
+  //   width: '310px',
+  //   height: '367px',
+  //   float: 'left'
+  // })
+
+  // $('#imgScroll').carouFredSel({
+  //   circular    : true,
+  //   responsive: true,
+  //   direction   : "left",
+  //   items: {
+  //     start: 0
+  //   },
+  //   scroll: {
+  //     fx: 'scroll'
+  //   },
+  //   auto: {
+  //     play: true
+  //   }
+  // })
+});
+
+initScroll();
+
+// 加载完web字体
+loaded(function(){
+
+
+  // 第一屏动画
+  (function(){
+
+    TweenMax.set('.js_page1 .all-pen', { opacity: 0 });
+    TweenMax.set('.js_page1 .line-txt p', { scale: 1.5, opacity:0 });
+
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page1 .line-txt', duration: function(){
+      // 649 -> 200
+      var wh = $(window).height();
+      return wh / 649*200*1.2;
+    }, offset: 0 })
+    .addTo(controller);
+    // 淡入
+    scene.on('enter', function(){
+
+      TweenMax.fromTo('.js_page1 .line-txt h2', 0.7, { scale:1 }, { scale:0.9, onStart:function(){
+        TweenMax.set('.js_page1 .line-txt', { visibility: 'visible', opacity:1 });
+      } });
+      TweenMax.fromTo('.js_page1 .line-txt p', 0.9, { scale:1.5, opacity:0 }, { scale:1, opacity:1 });
+
+      // TweenMax.fromTo('.js_page1 .line-txt', 0.8, { y:0, scale:1.0, opacity:0 }, { y:-10, scale:1, opacity:1, onStart:function(){
+      //     TweenMax.set('.js_page1 .line-txt', { visibility: 'visible' });
+      //   }
+      // });
+      TweenMax.fromTo('.js_page1 .all-pen', 1, { y:150, opacity:0}, { y:-20, opacity:1,delay:0.6  });
+
+      // TweenMax.from('.js_page1 .line-txt h2', .8, { opacity:0, delay:.8, scale:1.1, y: -5, ease: Power3.easeIn, onStart: function(){
+      //     TweenMax.set('.js_page1 .line-txt', { visibility: 'visible' });
+      //     TweenMax.set('.js_page1 .line-txt h2', { opacity: 1 });
+      // }});
+      // TweenMax.set('.js_page1 .line-txt p', { opacity: 1, visibility: 'hidden' });
+      // TweenMax.from('.js_page1 .line-txt p', .8, { delay:0.8, opacity:0, scale:1.1, y: 5, ease: Power3.easeIn, onStart: function(){
+      //     TweenMax.set('.js_page1 .line-txt p', { visibility: 'visible' });
+      // }});
+    });
+
+    // 淡出
+    scene.on('leave', function(){
+      TweenMax.to('.js_page1 .line-txt', .6, { opacity:0 });
+    });
+    // 加入到场景
+    sceneList.push(scene);
+
+  })();
+
+
+
+  // 第二屏动画
+  (function(){
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page2 .shade', duration: 300, offset: -100 })
+    .addTo(controller);
+
+    // var tween = new TimelineMax().add([
+    //     //TweenMax.from('.js_page2 .mqb', 1, { y: -100 }),
+    //     TweenMax.from('.js_page2 .wray', 1, { y: -20, scale:0.8 }),
+    //     TweenMax.from('.js_page2 .video a', 1, { opacity: 0 }),
+    //   ]);
+    // scene.setTween(tween);
+
+    scene.on('enter', function(){
+    });
+
+    // 加入到场景
+    sceneList.push(scene);
+
+    setupVideo();
+    //mqbVideo.play(true);
+
+  })();
+
+
+  // 第三屏动画
+  (function(){
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page3 h3.title', duration: 200, offset:-150 })
+    .addTo(controller);
+
+    // var tween = new TimelineMax().add([
+    //     TweenMax.from('.js_page3 .title', 3, { opacity:0 })
+    //   ]);
+    // scene.setTween(tween);
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+
+  // 第四屏动画
+  (function(){
+
+    TweenMax.set('.js_page4 .pendan-list .pendan1 img, .js_page4 .pendan-list .pendan2', { y:100 });
+    $('.js_page4 .pendan-list .pendan2').css('opacity', 0);
+
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page4 .pendan-list', duration: 500, offset:-140 })
+    .addTo(controller);
+
+    // var tween = new TimelineMax().add([
+    //     TweenMax.from('.js_page4 .pendan-list .pendan1 img, .js_page4 .pendan-list .pendan2', 1, { y:80, ease:Power3.easeIn, onComplete:function(){
+    //         $('.js_page4 .pendan-list .pendan2').css('opacity', 1);
+    //       },
+    //       onStart: function(){
+    //         $('.js_page4 .pendan-list .pendan2').css('opacity', 0);
+    //       }
+    //       })
+    //   ]);
+    // scene.setTween(tween);
+    //
+
+    var isPlayed = false;
+
+    scene.on('enter', function(){
+
+      if(isPlayed) return;
+      isPlayed = true;
+
+      TweenMax.fromTo('.js_page4 .pendan-list .pendan1 img, .js_page4 .pendan-list .pendan2', 1, { y:100 }, { y:0, onComplete:function(){
+        $('.js_page4 .pendan-list .pendan2').css('opacity', 1);
+      },
+      onStart: function(){
+        $('.js_page4 .pendan-list .pendan2').css('opacity', 0);
+      }
+      });
+    });
+
+    // scene.on('leave', function(){
+    //   TweenMax.fromTo('.js_page4 .pendan-list .pendan1 img, .js_page4 .pendan-list .pendan2', .4, { y:0 }, { y:100, onComplete:function(){
+    //   },
+    //   onStart: function(){
+    //     $('.js_page4 .pendan-list .pendan2').css('opacity', 1);
+    //     $('.js_page4 .pendan-list .pendan2').css('opacity', 0);
+    //   }
+    //   });
+    // });
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+
+  // 第5屏动画
+  (function(){
+    TweenMax.set('.js_page5 .line-child', { y:120 });
+    var scene = new ScrollMagic.Scene({ triggerElement: '.js_page5 .line-book p', duration: 10})
+    .addTo(controller);
+
+    // var tween = new TimelineMax().add([
+    //     TweenMax.from('.js_page5 .child-1', 1, { x:-30 }),
+    //     TweenMax.from('.js_page5 .child-2', 1, { y:50 }),
+    //     TweenMax.from('.js_page5 .child-3', 1, { rotation: '-15deg', transformOrigin:"100% 100%" })
+    //   ]);
+    // scene.setTween(tween);
+
+
+    var isPlayed = false;
+    scene.on('enter', function(e){
+      if(isPlayed) return;
+      isPlayed = true;
+      TweenMax.fromTo('.js_page5 .line-child', .9, { y:120 }, { y:0, opacity:1 });
+
+      // if(e.scrollDirection == 'REVERSE') {
+      //   TweenMax.fromTo('.js_page5 .line-child', .6, { y:0 }, { y:120, opacity:1 });
+      // } else {
+      //   TweenMax.fromTo('.js_page5 .line-child', .6, { y:120 }, { y:0, opacity:1 });
+      // }
+
+    });
+
+    // scene.on('leave', function(){
+    //   //TweenMax.fromTo('.js_page5 .line-child', 1, { y:0 }, { opacity:0 });
+    // });
+
+    // 加入到场景
+    sceneList.push(scene);
+  })();
+
+
+});
+
+
+// 视频播放
+var mqbVideo;
+function setupVideo(){
+  //jwplayer.key="7F+jemkfvJE6Zl/3VCFHIdeIvtsVWrUBAiszNA==";
+  window.mqbVideo = jwplayer("videoPlayer").setup({
+      flashplayer: "{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwplayer.flash.swf",
+      html5player:"{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwplayer.html5.js",
+      file: "{$smarty.const.STATIC_URL}/static/topic/mengqibi/video/mengqibi.mp4",
+      //width: $(window).height()/700*1280,
+      //height: $(window).height()
+      //"controlbar.idlehide": true
+      width:868,
+      height:489
+  });
+  mqbVideo.onReady(function(){
+    //...
+    $('.js_videoClose').unbind('click').bind('click', function(e){
+      e.stopPropagation();
+      mqbVideo.pause();
+      completeFn();
+    });
+
+  });
+
+  var completeFn = function(){
+    TweenMax.set('#videoBox', { opacity:0 });
+    $('#videoBox').hide();
+    $('.line2 .shade').removeClass('shade-weight');
+    TweenMax.to('.js_page2 .line-box', 0.8, { opacity:1, onComplete: function(){
+      TweenMax.to('.js_page2 .video a', 0.5, { opacity:1 });
+    } });
+    $('#js_mqbNav').css('z-index', 999);
+    //pageScroll.enable();
+  };
+
+  $('.js_page2 .video a').on("click", function(){
+    TweenMax.to('.js_page2 .video a', 0.4, { opacity:0 });
+    TweenMax.to('.js_page2 .line-box', 0.4, { opacity:0 });
+    $('#videoBox').show();
+    $('.line2 .shade').addClass('shade-weight');
+    TweenMax.to('#videoBox', 0.4, { opacity:1 });
+    mqbVideo.play(true);
+    $('#js_mqbNav').css('z-index', 0);
+    //pageScroll.disable();
+  });
+
+  mqbVideo.onComplete(completeFn);
+}
+</script>
+{include file="lib/detection.html" topicname="mengqibi" topichtml="概述"}
+{include file="mengqibi/lib/footer.html"}
