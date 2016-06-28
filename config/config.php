@@ -94,7 +94,7 @@ define('MERGE_BG', '#ffffff');                         // 缩略图补偿背景�
 // 以下所有配置需要根据具体项目进行修改
 // 数据库、Smarty、Controller、Memcache配置
 Config::set(array(
-    'db' => array('mysqli', 'localhost', 'root', 'kSmgQqgvpSppVKQF7xV1hqLEqabp4Hyb', 'baobaotang_old'),
+    'db' => array('mysqli', 'localhost', 'root', 'kSmgQqgvpSppVKQF7xV1hqLEqabp4Hyb', 'baobaotang'),
     'head_meta_charset' => 'utf-8',
     // 短信平台接口
     'sms' => array('mandao', 'http://sdk2.entinfo.cn/', 'SDK-BBX-010-09769', '715556', '0'),
