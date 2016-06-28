@@ -2,7 +2,7 @@
 {include_core file="admin/lib/header.html" title="门店设备绑定记录"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">审核门店</h2>
-    <a href="{AnUrl('store/admin')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>取消审核</a>
+    <a href="{if $store_type == 100}{AnUrl('store/admin/movie_store')}{else}{AnUrl('store/admin')}{/if}" class="btn btn-success btn-sm right"><i class="icon-add"></i>取消审核</a>
   </div>
 
 <!--   <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>

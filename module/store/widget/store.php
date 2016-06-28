@@ -18,7 +18,7 @@ class store_widget
      * 返回抱抱币规则
      * @return string
      */
-    public function get_baobaob_rule_text($type, $is_bbcoin_enable='')
+    public function get_baobaob_rule_text($type, $is_bbcoin_enable)
     {
         if (strtolower($type) == 'store') {
             return <<<EOT
@@ -81,56 +81,6 @@ Q:抱抱币解释权
 EOT;
         }
 
-    }
-
-    /**
-     * 返回抱抱币规则
-     * @return string
-     */
-    public function get_baobaob_rule_text2()
-    {
-       return <<<EOT
-Q:积分能为我带来什么?
-在抱抱堂，您累积的积分可以为你的经验值获取货真价实的福利,比如兑换各种超值物料、领取抱抱堂合作伙伴定期派发的奖品、参与抽奖获取抱抱堂赠送的电影相关礼品。
-
-Q:如何获取更多的积分？
-在抱抱堂，您的日常经营如进货、核销都可以获得相应的积分。积分将在未来成为抱抱堂奖励及优惠下发的判定标准、赶紧储备你的积分吧！
-
-Q:哪些情况会导致积分减扣?
-1) 终端在巡店时未参与张贴海报或不开视频 扣10分；2) 跨区销售 扣100分 3) 价格违规 扣10分 4)其它违反抱抱堂终端协议约定的事项 ；提醒：为了严格执行全国网点的统一巡店策略和随机取样，我们十分遗憾会出现以上情况积分减扣的发生，请务必留意。
-
-Q:积分何时到账?
-1) 在系统上完成的核销积分会立即生成到账户 2) 进货获得的相应积分将在确认到货时到账 3) 参与特殊活动执行如海报及展架等需要经销商拍照验证后到账。温馨提示：所有积分记录都可以在积分板块里查询、积分到账时会有系统及短信提示。
-
-Q:积分解释权
-积分不可转让、不设上限；若发生退换货积分将被退回。抱抱堂保留对积分规则的最终解释权。
-
-其它问题请在工作时间拨打：400-865-0003
-EOT;
-    }
-
-    /**
-     * 删除门店伪删除，手机号保留
-     * 用户登录禁用
-     * 解绑设备
-     */
-    public function del_user_store2($user_id, $owner_id)
-    {
-        $user_store_info = store_helper::get_user_store_info($owner_id);
-        if (!$user_store_info) {
-            return false;
-        }
-
-        if ($user_store_info['agency_id'] != $user_id) {
-            return false;
-        }
-
-        $result = _model('user_store')->update(array('user_id'=>$owner_id), array('status'=>0, 'is_delete'=>0));
-        if ($result) {
-           return user_helper::update_user_status($owner_id, 0);
-        }
-
-        return false;
     }
 
     /**

@@ -60,6 +60,7 @@ class Action
         }
     
         $agency_id_filter = array(0);
+        $filter['`agency_id` != '] = 0;
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
@@ -70,7 +71,11 @@ class Action
         }
     
         $store_list = array();
-        $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
+        if ($is_execl) {
+            $store_list = _model('store')->getList($filter, ' ORDER BY `id` DESC');
+        } else {
+            $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
+        }
         if ($store_list) {
             $type_arr = store_config::$type_arr;
             foreach ($store_list as $k => $v) {
@@ -101,12 +106,11 @@ class Action
                 // 是否进货及进货额度
                 $store_list[$k]['is_ever_stock'] = store_helper::get_store_stock_money($v['id'], 10);;
                 $store_list[$k]['store_stock_money'] = store_helper::get_store_stock_money($v['id']);
-                
             }
         }
         
         if ($is_execl) {
-            $this->export_excel($store_list);
+           $this->export_excel($store_list);
         }
     
         Response::assign('store_list', $store_list);
@@ -121,8 +125,9 @@ class Action
     /**
      * 用户订单表
      */
-    public function export_excel($list = array())
+    public function export_excel($list)
     {
+        
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -130,10 +135,10 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L');
         // 第一排的标题
-        $col_title_arr = array('店铺id', '店铺头图', '店铺信息', '门店类型', '添加时间', '门店状态', '签约人(角色)', '是否进过货', '进货额度', '杯型信息(杯)', '订单类型', '订单状态', '支付方式');
-        $col_content_arr = array('store_id', 'store_cover', 'store_info', 'store_type', 'add_time', 'sign_user', 'is_ever_stock', 'stock_money', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type');
+        $col_title_arr = array('店铺id', '店铺名称', '店长手机号', '经销商', '经销商手机号', '店铺地址', '门店类型', '添加时间', '门店状态', '签约人(角色)', '是否进过货', '进货额度');
+        $col_content_arr = array('store_id', 'store_name', 'store_mobile', 'dealer_name', 'dealer_mobile', 'store_address', 'store_type', 'add_time', 'store_status', 'sign_user', 'is_ever_stock', 'stock_money', 'price', 'store_info');
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
             //设置4个列的宽度
@@ -148,13 +153,15 @@ class Action
             $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
+            // 标题字体加粗
+            $objActSheet->getStyle($v.'1')->getFont()->setBold(true);
         }
     
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M');
+      //  $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L');
         foreach ($list as $k=>$v) {
-            $mergeCells = 1;
+            // $mergeCells = 1;
 //             if ($mergeCells > 1) {
 //                 $objActSheet->mergeCells('A'.$key.':A'.($key+$mergeCells-1));
 //                 $objActSheet->mergeCells('B'.$key.':B'.($key+$mergeCells-1));
@@ -166,37 +173,58 @@ class Action
 //                 $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
 //                 $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
 //             }
-    
-//             $order_type_list = order_config::$order_type;
-//             $cup_name_list = cup_config::$cup_type;
-//             $pay_type_list = order_config::$pay_type;
-//             $order_progress = order_config::$progress;
+
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2=>$v2) {
                 $place = $v2.$key;
                 $col_content = $col_content_arr[$k2];
-                if (!in_array($v2, $mergeArr)) {
-                    continue;
-                }
+//                 if (!in_array($v2, $mergeArr)) {
+//                     continue;
+//                 }
     
                 $value = '';
                 if ($col_content == 'store_id') {
+                    // 店铺id
                     $value = $v['id'];
-                } elseif ($col_content == 'store_info') {
-                    $value = '阿迪发送到';
+                } elseif ($col_content == 'store_name') {
+                    // 店铺名称
+                    $value = $v['title'].$v['title_branch'];
                     // 店铺名称：$v['title']\n 店长手机号：$v['mobile']\n经销商：$v['dealer_name']\n经销商手机号：$v['dealer_mobile']\n 店铺地址：$v['address']";
+                } elseif ($col_content == 'store_mobile') {
+                    $value = $v['mobile'];
+                } elseif ($col_content == 'dealer_name') {
+                    $value = $v['dealer_name'];
+                } elseif ($col_content == 'dealer_mobile') {
+                    $value = $v['dealer_mobile'];
                 } elseif ($col_content == 'store_type') {
-                    //订单总商品数
-                    $value = ' '.$v['type_name'];
+                    $value = $v['type_name'];
+                } elseif ($col_content == 'store_address') {
+                    $value = $v['address'];
+                } elseif ($col_content == 'store_status') {
+                    //门店类型
+                    if (isset($v['status'])) {
+                        if (1 == $v['status']) {
+                            $value = '未审核';
+                        } elseif (2 == $v['status']) {
+                            $value = '正常';
+                        } else {
+                            $value = '撤店';
+                        }
+                    } else {
+                        $value = '无';
+                    }
+                    
                 } elseif ($col_content == 'add_time') {
-                    // 商家信息
+                    // 添加时间
                     $value = time_format($v['add_time']);
                 } elseif ($col_content == 'sign_user') {
                     // 签约人(角色)
-                    $value = $v['sign_user_info']['realname'].'('.$v['sign_user_type'].')';
+                    if (isset($v['sign_user_info'])) {
+                        $value = $v['sign_user_info']['realname'].'('.$v['sign_user_type'].')';
+                    }
+                    
                 } elseif ($col_content == 'is_ever_stock') {
                     // 是否进过货
-                    
                     if (isset($v['is_ever_stock']) && $v['is_ever_stock'] > 0) {
                         $value = '是';
                     } else {
@@ -228,13 +256,14 @@ class Action
 //                 $objActSheet->setCellValue('F'.$num, $goods_num);
 //             }
     
-            if ($mergeCells > 1) {
-                $key += $mergeCells;
-            } else {
-                $key++;
-            }
+//             if ($mergeCells > 1) {
+//                 $key += $mergeCells;
+//             } else {
+//                 $key++;
+//             }
+            $key ++;
     
-            usleep(1000);
+            // usleep(1000);
         }
     
         //设置页面类型
@@ -245,7 +274,7 @@ class Action
         header("Content-Type: application/octet-stream");
     
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d')."订单信息.xls";
+        $title = date('Y-m-d')."门店统计信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);

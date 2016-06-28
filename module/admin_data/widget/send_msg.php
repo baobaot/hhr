@@ -88,8 +88,6 @@ class send_msg_widget
                 $msg_arr['phone_num'] = '400-865-0003';
                 $msg_arr['turn_to'] = '6';
                 
-		//echo $v['mobile'];
-		//echo "\n";
                 aliysms_helper::sms_send('抱抱堂', $msg_arr, $v['mobile'], $sms_res_name);
                 message_center_helper::get_config_add_message($sms_res_name, $msg_arr, $v['id'], 'manage', '', 0, 'arrival');
                 

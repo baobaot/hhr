@@ -13,42 +13,15 @@
  */
 class Action
 {
-    public function test_order()
-   {
-
-
-	echo '<pre>';
-	$order_info['id'] = 1416;
-	$store_id = 413;
-	$addon_price = 1;
-	$goods_info['id']= 36;
-	$goods_id = 36;
-	$store_id = 413;
-	///print_r(goods_helper::get_sku_list($goods_id));
-	#print_r(_widget('order')->get_order_detail($order_info, $store_id, $addon_price));
-}
-
+    public function test()
+    {
+        var_dump(dealers_helper::get_unset_price_store_list(45123, 0));
+    }
 
     public function update()
     {
-//         $update_user = array(
-//                     '15518896299',
-//                     '15236594555',
-//                     '15738709023',
-//                     '18939397826',
-//                     '18039362433',
-//                     '15838902801',
-//                     '13782642291',
-//                     '13462856672',
-//                     '13608633689',
-//                     '13513815076',
-//                     '13806734149',
-//                     '15804748760',
-//                      '13701347656'
-//                 );
-
         $update_user = array(
-                'xxx'
+                '15555555556'
         );
 
         echo '<pre>';
@@ -58,31 +31,34 @@ class Action
                 // 经销商
                 $role_id = user_helper::get_user_role_id($info['id']);
                  if ($role_id == user_config::AGENCY) {
-		    echo 'AGENCY';
-                     var_dump(_model('user_store')->delete(array('user_id'=>$info['id'])));
-                     var_dump(_model('store')->delete(array('user_id'=>$info['id'])));
-                    var_dump(_model('user')->delete($info['id']));
+
+                      echo 'AGENCY';
+                      var_dump(_model('user_store')->delete(array('user_id'=>$info['id'])));
+                      var_dump(_model('store')->delete(array('user_id'=>$info['id'])));
+                      var_dump(_model('user')->delete($info['id']));
+
                   // 市场人员
                  } else if ($role_id == user_config::MARKETING) {
-		    echo 'MARKETING';
+
+                     echo 'MARKETING';
                      var_dump(_model('user_marketing')->delete(array('marketing_id'=>$info['id'])));
                      var_dump(_model('user')->delete($info['id']));
+
                  } else {
-		    echo 'STORE';
                      // 门店
+                     echo 'STORE';
 
                      // 01店铺
-		    
                      $parent_list = _model('user')->getList(array('store_parent_id'=>$info['id']));
                      if ($parent_list) {
                          foreach ($parent_list as $parent_info) {
                              echo "******\n";
-                             //an_dump(_model('store')->getList(array('user_id'=>$parent_info['id'])));
+                             an_dump(_model('store')->delete(array('user_id'=>$parent_info['id'])));
                              an_dump(_model('user')->delete(array('store_parent_id'=>$info['id'])));
                          }
                      }
-                     // 删除总店
 
+                     // 删除总店
                      an_dump(_model('user_store')->delete(array('user_id'=>$info['id'])));
 
                      // 删除分店

@@ -254,7 +254,7 @@ class api_stat_widget
             $count_box += $value['box'];
         }
         if($get_type == 'price') {
-            return $count_price;
+            return (string)round($count_price, 1);
         } elseif ($get_type == 'box') {
             return $count_box;
         } else {

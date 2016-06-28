@@ -43,6 +43,8 @@ class Action
             }
         }
 
+        $filter['status'] = array(1,2,3);
+
         if ((isset($filter['agency_id']) && $filter['agency_id']) ||  (isset($filter['user_id']) && $filter['user_id']) ) {
             $store_list = get_data_list('user_store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
             if ($store_list) {
@@ -56,6 +58,7 @@ class Action
         }
 
         Response::assign('search_filter', $search_filter);
+
         Response::display('admin/store_move/search_list.html');
     }
 

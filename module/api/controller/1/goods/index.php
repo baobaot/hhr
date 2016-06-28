@@ -43,7 +43,7 @@ class Action
      */
     public function get_store_goods_list()
     {
-        $page        = an_request('page_no');
+        $page        = an_request('page_no', 1);
         $store_id    = an_request('store_id');
         $app_version = an_request('v', 0);
 
@@ -52,11 +52,14 @@ class Action
                     'store_id' => $store_id
          );
 
+
         $per_num = 70;
         if ($app_version > 1.6) {
             $per_num = 10;
         }
-	if (!$page) $page =1; 
+
+        // 兼容1.5接口
+        if (!$page) $page =1;
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);

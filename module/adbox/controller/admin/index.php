@@ -24,6 +24,7 @@ class Action
         $page          = Request::Get('page_no', 1);
         $status        = Request::getParam('status', -1);
         $search_filter = Request::getParam('search_filter', array());
+        $res_name      = Request::getParam('res_name', 'machine');
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -33,8 +34,13 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        if (isset($search_filter['adbox_no']) && $search_filter['adbox_no']) {
-            $filter['adbox_no'] = $search_filter['adbox_no'];
+        if (isset($search_filter['device_no']) && $search_filter['device_no']) {
+            $device_type = machine_helper::get_device_type($search_filter['device_no']);
+            $filter[$device_type.'_no'] = $search_filter['device_no'];
+        }
+        
+        if (!in_array($res_name, machine_config::$type_list)) {
+            return '设备类型不存在';
         }
         
         if (-1 != $status) {
@@ -44,14 +50,14 @@ class Action
         }
         
 
-        $machine_list = array();
-        $machine_list = get_data_list('adbox', $filter, 'ORDER BY id DESC', $page);
+        $device_list = array();
+        $device_list = get_data_list($res_name, $filter, 'ORDER BY id DESC', $page);
 
-        Response::assign('adbox_list', $machine_list);
+        Response::assign('device_list', $device_list);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
-        Response::display('admin/adbox_list.html');
+        Response::display('admin/device_list.html');
     }
 
     /**

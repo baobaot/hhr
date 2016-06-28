@@ -21,6 +21,14 @@ class Action
     private $enable_store_ids = array();
     
     
+    /**
+     * 测试
+     */
+    public function test_get_store_data_list()
+    {
+        var_dump(_widget('admin_data.data')->get_store_data_list());
+    }
+    
     public function get_data()
     {
         $data = _model('admin_dealer_store_device_data_day')->getList(array(1=>1));

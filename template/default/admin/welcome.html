@@ -18,9 +18,9 @@
     <tbody>
       <tr>
         <td>合伙人数量</td>
-        <td><span class="red">{$admin_data_list.dealer_data.dealer_num}</span></td>
+        <td><a href="{AnUrl('user/admin?status=1&dealer_level=-1&only_dealer=1')}" class="red">{$admin_data_list.dealer_data.dealer_num}</a></td>
         <td>今日新增</td>
-        <td><span class="red">{$admin_data_list.dealer_data.today_add_dealer_num} / {$admin_data_list.dealer_data.dealer_growth_rate}%</span></td>
+        <td><a href="{AnUrl("user/admin")}?is_advenced=1&status=1&search_filter[user_name]=&search_filter[realname]=&search_filter[role_id]=0&assistant_user_id=0&search_filter[start_date]={date('Y-m-d')}&search_filter[end_date]=" class="red">{$admin_data_list.dealer_data.today_add_dealer_num} / {$admin_data_list.dealer_data.dealer_growth_rate}%</a></td>
       </tr>
       <tr>
         <td>成交订单数/已收到款项</td>
@@ -38,7 +38,7 @@
         <td>合伙人库存数据</td>
         <td><a href="{AnUrl('dealers/admin/show_dealer_store_goods_list')}" class="red">{$admin_data_list.dealer_data.all_dealer_stock}箱</a></td>
         <td>合伙人总员工</td>
-        <td><span class="red">{$admin_data_list.dealer_data.marketing_num}</span></td>
+        <td><a href="{AnUrl('user/admin')}?is_advenced=1&status=1&search_filter[user_name]=&search_filter[realname]=&search_filter[role_id]=10&assistant_user_id=0&search_filter[start_date]=&search_filter[end_date]=" class="red">{$admin_data_list.dealer_data.marketing_num}</a></td>
       </tr>
     </tbody>
   </table>
@@ -51,9 +51,9 @@
     <tbody>
       <tr>
         <td>终端店铺数量</td>
-        <td><span class="red">{$admin_data_list.store_data.store_num}</span></td>
+        <td><a href="{AnUrl('store/admin')}" class="red">{$admin_data_list.store_data.store_num}</a></td>
         <td>今日新增</td>
-        <td><span class="red">{$admin_data_list.store_data.today_add_store_num} / {$admin_data_list.store_data.store_growth_rate}%</span></td>
+        <td><a href="{AnUrl('store/admin')}?is_advenced=1&is_delete=1&status=-1&search_filter[dealer_name]=&search_filter[title]=&search_filter[title_branch]=&search_filter[realname]=&search_filter[mobile]=&search_filter[province_id]=0&search_filter[city_id]=0&search_filter[district_id]=0&search_filter[start_date]={date('Y-m-d')}&search_filter[end_date]=" class="red">{$admin_data_list.store_data.today_add_store_num} / {$admin_data_list.store_data.store_growth_rate}%</a></td>
       </tr>
       <tr>
         <td>已进货门店数量</td>
@@ -63,9 +63,9 @@
       </tr>
       <tr>
         <td>门店订单总量</td>
-        <td><span class="red">{$admin_data_list.store_data.store_order_num}</span></td>
+        <td><a href="{AnUrl('order/admin/store_order')}" class="red">{$admin_data_list.store_data.store_order_num}</a></td>
         <td>今日新增订单量</td>
-        <td><span class="red">{$admin_data_list.store_data.store_new_order_num}</span></td>
+        <td><a href="{AnUrl('order/admin/store_order')}?status=1&type=5&search_filter[order_code]=&search_filter[user_name]=&search_filter[progress]=-1&search_filter[start_date]={date('Y-m-d')}&search_filter[end_date]={date('Y-m-d')}" class="red">{$admin_data_list.store_data.store_new_order_num}</a></td>
       </tr>
     </tbody>
   </table>

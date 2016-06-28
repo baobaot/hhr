@@ -667,154 +667,154 @@ AAA;
      */
     public function filter_data()
     {
-        $str = '';
-        $arr = explode("\n", $this->store_list);
-        // 序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,账号是否生成,是否完成进货,是否托管
-        //   0, 1, 2,    3,   4,     5,    6,       7,        8,         9,  10,      11,      12,              13,    14,      15,      16
+//         $str = '';
+//         $arr = explode("\n", $this->store_list);
+//         // 序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,账号是否生成,是否完成进货,是否托管
+//         //   0, 1, 2,    3,   4,     5,    6,       7,        8,         9,  10,      11,      12,              13,    14,      15,      16
         
-        // 数据格式不正确的
-        $wrong_data = array();
-        // 经销商信息不正确
-        $wrong_dealer_data = array();
-        // 门店信息不正确
-        $wrong_store_data = array();
-        // 已存在信息
-        $exist_data = array();
+//         // 数据格式不正确的
+//         $wrong_data = array();
+//         // 经销商信息不正确
+//         $wrong_dealer_data = array();
+//         // 门店信息不正确
+//         $wrong_store_data = array();
+//         // 已存在信息
+//         $exist_data = array();
         
-        $total_num = count($arr);
+//         $total_num = count($arr);
         
-        foreach ($arr as $k=>$v) {
-            $store = explode(',', $v);
+//         foreach ($arr as $k=>$v) {
+//             $store = explode(',', $v);
             
-            $name          = $store[6];
-            $mobile        = $store[7];
-            $dealer_name   = $store[11];
-            $dealer_mobile = $store[12];
-            $province      = $store[1];
-            $city          = $store[2];
-            $title         = $store[4];
-            $title_branch  = ' ';
-            if ($store[5]) {
-                $address = $store[5];
-            } else {
-                $address = $store[3];
-            }
-            $cover             = '';
-            $cert_idcard_front = '/2016/04/21/14612356369888.png';
-            $cert_idcard_back  = '/2016/04/21/14612356369888.png';
-            $cert_company      = '/2016/04/21/14612356369888.png';
-            $type              = 100;
-            $cert_type         = 0;
-            // 处理地区编码
-            $first_city = array('北京', '上海', '天津', '重庆');
-            if (in_array($province, $first_city)) {
-                $area_code = area_helper::get_area_code_by_area($province, 1);
-            } else {
-                if ($city) {
-                    $city_code = area_helper::get_area_code_by_area($city, 2);
-                    if (!$city_code) {
-                        $province_code = area_helper::get_area_code_by_area($province, 1);
-                        if (!$province_code) {
-                            $store[14] = '未找到此省份对应的地区编码';
-                            array_push($wrong_data, $store);
-                            continue;
-                        } else {
-                            $area_code = $province_code;
-                        }
-                    } else {
-                        $area_code = $city_code;
-                    }
+//             $name          = $store[6];
+//             $mobile        = $store[7];
+//             $dealer_name   = $store[11];
+//             $dealer_mobile = $store[12];
+//             $province      = $store[1];
+//             $city          = $store[2];
+//             $title         = $store[4];
+//             $title_branch  = ' ';
+//             if ($store[5]) {
+//                 $address = $store[5];
+//             } else {
+//                 $address = $store[3];
+//             }
+//             $cover             = '';
+//             $cert_idcard_front = '/2016/04/21/14612356369888.png';
+//             $cert_idcard_back  = '/2016/04/21/14612356369888.png';
+//             $cert_company      = '/2016/04/21/14612356369888.png';
+//             $type              = 100;
+//             $cert_type         = 0;
+//             // 处理地区编码
+//             $first_city = array('北京', '上海', '天津', '重庆');
+//             if (in_array($province, $first_city)) {
+//                 $area_code = area_helper::get_area_code_by_area($province, 1);
+//             } else {
+//                 if ($city) {
+//                     $city_code = area_helper::get_area_code_by_area($city, 2);
+//                     if (!$city_code) {
+//                         $province_code = area_helper::get_area_code_by_area($province, 1);
+//                         if (!$province_code) {
+//                             $store[14] = '未找到此省份对应的地区编码';
+//                             array_push($wrong_data, $store);
+//                             continue;
+//                         } else {
+//                             $area_code = $province_code;
+//                         }
+//                     } else {
+//                         $area_code = $city_code;
+//                     }
                     
-                } else {
-                    $province_code = area_helper::get_area_code_by_area($province, 1);
-                    if (!$province_code) {
-                        $store[14] = '未找到此省份对应的地区编码';
-                        array_push($wrong_data, $store);
-                        continue;
-                    } else {
-                        $area_code = $province_code;
-                    }
-                }
-            }
+//                 } else {
+//                     $province_code = area_helper::get_area_code_by_area($province, 1);
+//                     if (!$province_code) {
+//                         $store[14] = '未找到此省份对应的地区编码';
+//                         array_push($wrong_data, $store);
+//                         continue;
+//                     } else {
+//                         $area_code = $province_code;
+//                     }
+//                 }
+//             }
             
-            // 过滤非法数据及补全
-            $reg = '/^1[3|4|5|7|8]\d{9}$/';
-            if (!preg_match($reg, $store[7]) || !$store[7]) {
-                $store[14] = '影院负责人为空或影院负责人手机号不正确';
-                array_push($wrong_store_data, $store);
-                continue;
-            }
+//             // 过滤非法数据及补全
+//             $reg = '/^1[3|4|5|7|8]\d{9}$/';
+//             if (!preg_match($reg, $store[7]) || !$store[7]) {
+//                 $store[14] = '影院负责人为空或影院负责人手机号不正确';
+//                 array_push($wrong_store_data, $store);
+//                 continue;
+//             }
             
-            if (!$store[12] || $store[11] == '公司直发') {
-                $store_list[$k][11] = '李丹';
-//                 $store_list[$k][11] = '五阿哥';
-                $store_list[$k][12] = '18868801578';
-//                 $store_list[$k][12] = '15555555555';
-//                 $dealer_name = '五阿哥';
-                $dealer_name = '李丹';
-//                 $dealer_mobile = '15555555555';
-                $dealer_mobile = '18868801578';
-            } else {
-                if (!preg_match($reg, $store[12])) {
-                    $store[14] = '合伙人手机号格式不正确';
-                    array_push($wrong_dealer_data, $store);
-                    continue;
-                }
-            }
+//             if (!$store[12] || $store[11] == '公司直发') {
+//                 $store_list[$k][11] = '李丹';
+// //                 $store_list[$k][11] = '五阿哥';
+//                 $store_list[$k][12] = '18868801578';
+// //                 $store_list[$k][12] = '15555555555';
+// //                 $dealer_name = '五阿哥';
+//                 $dealer_name = '李丹';
+// //                 $dealer_mobile = '15555555555';
+//                 $dealer_mobile = '18868801578';
+//             } else {
+//                 if (!preg_match($reg, $store[12])) {
+//                     $store[14] = '合伙人手机号格式不正确';
+//                     array_push($wrong_dealer_data, $store);
+//                     continue;
+//                 }
+//             }
             
-            // 获取合伙人信息
-            $dealer_info = $this->get_user_info($dealer_mobile, $dealer_name);
-            if (!$dealer_info) {
-                $store[14] = '合伙人信息未找到';
-                array_push($wrong_dealer_data, $store);
-                continue;
-            } else {
-                $role_id = user_helper::get_user_role_id($dealer_info['id']);
-                if ($role_id == user_config::AGENCY) {
-                    $dealer_info['role_type'] = user_config::AGENCY;
-                } else {
-                    $store[14] = '不是经销商';
-                    array_push($wrong_dealer_data, $store);
-                    continue;
-                }
-            }
+//             // 获取合伙人信息
+//             $dealer_info = $this->get_user_info($dealer_mobile, $dealer_name);
+//             if (!$dealer_info) {
+//                 $store[14] = '合伙人信息未找到';
+//                 array_push($wrong_dealer_data, $store);
+//                 continue;
+//             } else {
+//                 $role_id = user_helper::get_user_role_id($dealer_info['id']);
+//                 if ($role_id == user_config::AGENCY) {
+//                     $dealer_info['role_type'] = user_config::AGENCY;
+//                 } else {
+//                     $store[14] = '不是经销商';
+//                     array_push($wrong_dealer_data, $store);
+//                     continue;
+//                 }
+//             }
             
-            $user_info = user_helper::get_user_info_by_mobile($mobile);
-            if ($user_info) {
-                $store[14] = '此用户已存在';
-                array_push($exist_data, $store);
-                continue;
-            }
-        }
+//             $user_info = user_helper::get_user_info_by_mobile($mobile);
+//             if ($user_info) {
+//                 $store[14] = '此用户已存在';
+//                 array_push($exist_data, $store);
+//                 continue;
+//             }
+//         }
         
-        $real_num = $total_num - count($exist_data) - count($wrong_data) -count($wrong_dealer_data) - count($wrong_store_data);
+//         $real_num = $total_num - count($exist_data) - count($wrong_data) -count($wrong_dealer_data) - count($wrong_store_data);
         
-        $data = array();
-        $data['wrong_data']        = json_encode($wrong_data);
-        $data['wrong_dealer_data'] = json_encode($wrong_dealer_data);
-        $data['wrong_store_data']  = json_encode($wrong_store_data);
-        $data['exist_data']        = json_encode($exist_data);
-        $data['add_time']          = date('Y-m-d H:i:s');
-        _model('wrong_data')->create($data);
-        // 序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,账号是否生成,是否完成进货,是否托管,失败原因
+//         $data = array();
+//         $data['wrong_data']        = json_encode($wrong_data);
+//         $data['wrong_dealer_data'] = json_encode($wrong_dealer_data);
+//         $data['wrong_store_data']  = json_encode($wrong_store_data);
+//         $data['exist_data']        = json_encode($exist_data);
+//         $data['add_time']          = date('Y-m-d H:i:s');
+//         _model('wrong_data')->create($data);
+//         // 序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,账号是否生成,是否完成进货,是否托管,失败原因
 
-        echo  '<pre>';
-        $info_str = "序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,失败原因,是否完成进货,是否托管\n";
-        unset($data['add_time']);
-        foreach ($data as $k=>$v) {
-            if ($k == 'exist_data') {
-                continue;
-            }
-            $data_list = json_decode($v, true);
-            if ($data_list) {
-//                 $info_str .= implode("\\n", $data_list);
-//                 var_dump($data_list);
-                foreach ($data_list as $kk => $vv) {
-                    $info_str .= implode(',', $vv)."\n";
-                }
-            }
-        }
-        echo $info_str;
+//         echo  '<pre>';
+//         $info_str = "序号,省份,城市,影院全称,影院简称,影院地址,影院负责人,影院联系人电话,是否业务员签回,归属部门,业务员,对应城市合伙人,对应城市合伙人手机号,业务员是否知晓,失败原因,是否完成进货,是否托管\n";
+//         unset($data['add_time']);
+//         foreach ($data as $k=>$v) {
+//             if ($k == 'exist_data') {
+//                 continue;
+//             }
+//             $data_list = json_decode($v, true);
+//             if ($data_list) {
+// //                 $info_str .= implode("\\n", $data_list);
+// //                 var_dump($data_list);
+//                 foreach ($data_list as $kk => $vv) {
+//                     $info_str .= implode(',', $vv)."\n";
+//                 }
+//             }
+//         }
+//         echo $info_str;
         
 //         var_dump($real_num);
     }
@@ -1075,147 +1075,77 @@ AAA;
 //         echo '执行成功';
     }
     
-   /**
-     * 批量发送短信密码
-     */
-    public function send_msg_store($is_send = 0)
-    {
-        //$is_send = Request::getParam('is_send', 0);
-        if ($is_send) {
-            $user_list = _model('user')->getList(array('is_auto'=>1));
-        } else {
-            $user_list = _model('user')->getList(array('mobile'=>array('18101386264','15210865898')));
-//             $user_list = _model('user')->getList(array('mobile'=>array('15555555113')));
-        }
-        
-        if (!$user_list) {
-            return false;
-        }
-        $dealer_list = array();
-        $store_list  = array();
-        foreach ($user_list as $k=>$v) {
-            $role_id = user_helper::get_user_role_id($v['id']);
-            if ($role_id != user_config::STORE_OWNER) {
-                continue;
-            }
-            $user_info  = user_helper::get_user_info_by_mobile($v['mobile']);
-            if (!$user_info) {
-                continue;
-            }
-        
-            $store_info = store_helper::get_store_ids_by_owner_id($user_info['id']);
-            if (!$store_info) {
-                continue;
-            }
-            $store_info = $store_info[0];
-            $store_info['mobile']   = $user_info['mobile'];
-            $store_info['realname'] = $user_info['realname'];
-            array_push($store_list, $store_info);
-        }
-        
-        // 发给门店
-        if ($store_list) {
-            foreach ($store_list as $k=>$v) {
-                
-                $mobile = $v['mobile'];
-                $marketing_user_info = user_helper::get_user_info($v['marketing_id']);
-                $agency_user_info    = user_helper::get_user_info($v['agency_id']);
-    
-                // 店铺的完整标题
-                $sms_store_info['store_title'] = $v['title'].$v['title_branch'];
-                // 店铺的名字
-                $sms_store_info['user_name']   = $mobile;
-                // 店铺的密码
-                $sms_store_info['passowrd']    = substr($mobile, -6);
-                // 发给谁，总店的号码
-                $sms_store_info['mobile']      = $mobile;
-    
-                // 下发短信，市场人员信息
-                $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
-                $sms_market_info['market_user_id']   = $marketing_user_info['id'];
-                $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
-    
-                // 下发短信，经销商信息
-                $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
-                $sms_agency_info['agency_id']     = $v['agency_id'];
-                $sms_agency_info['user_name']     = $agency_user_info['realname'];
-    
-                _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
-                
-            }
-        }
-        
-        echo '执行成功';
-    }
     /**
      * 批量发送短信密码
      */
-    public function send_msg_store1()
+    public function send_msg_store()
     {
-        echo '<pre>';
-        // $record_list = _model('create_stores_record')->getList(array(1=>1));
-        $test = Request::getParam('test', 0);
-        if ($test) {
-            $user_list = _model('user')->getList(array('is_auto'=>1));
-        } else {
-            $user_list = _model('user')->getList(array('mobile'=>array('18101386264','15210865898')));
-        }
+//         $is_send = Request::getParam('is_send', 0);
+//         if ($is_send) {
+//             $user_list = _model('user')->getList(array('is_auto'=>1));
+//         } else {
+//             $user_list = _model('user')->getList(array('mobile'=>array('18101386264','15210865898')));
+// //             $user_list = _model('user')->getList(array('mobile'=>array('15555555113')));
+//         }
         
-        if (!$user_list) {
-            return false;
-        }
-        $dealer_list = array();
-        $store_list  = array();
-        foreach ($user_list as $k=>$v) {
-            
-            $user_info  = user_helper::get_user_info_by_mobile($v['mobile']);
-            if (!$user_info) {
-                continue;
-            }
+//         if (!$user_list) {
+//             return false;
+//         }
+//         $dealer_list = array();
+//         $store_list  = array();
+//         foreach ($user_list as $k=>$v) {
+//             $role_id = user_helper::get_user_role_id($v['id']);
+//             if ($role_id != user_config::STORE_OWNER) {
+//                 continue;
+//             }
+//             $user_info  = user_helper::get_user_info_by_mobile($v['mobile']);
+//             if (!$user_info) {
+//                 continue;
+//             }
         
-            $store_info = store_helper::get_store_ids_by_owner_id($user_info['id']);
-            if (!$store_info) {
-                continue;
-            }
-            $store_info = $store_info[0];
-            $store_info['mobile']   = $user_info['mobile'];
-            $store_info['realname'] = $user_info['realname'];
-            array_push($store_list, $store_info);
-        }
+//             $store_info = store_helper::get_store_ids_by_owner_id($user_info['id']);
+//             if (!$store_info) {
+//                 continue;
+//             }
+//             $store_info = $store_info[0];
+//             $store_info['mobile']   = $user_info['mobile'];
+//             $store_info['realname'] = $user_info['realname'];
+//             array_push($store_list, $store_info);
+//         }
         
-        // 发给门店
-        if ($store_list) {
-            foreach ($store_list as $k=>$v) {
+//         // 发给门店
+//         if ($store_list) {
+//             foreach ($store_list as $k=>$v) {
                 
-                $mobile = $v['mobile'];
-                $marketing_user_info = user_helper::get_user_info($v['marketing_id']);
-                $agency_user_info    = user_helper::get_user_info($v['agency_id']);
+//                 $mobile = $v['mobile'];
+//                 $marketing_user_info = user_helper::get_user_info($v['marketing_id']);
+//                 $agency_user_info    = user_helper::get_user_info($v['agency_id']);
     
-                // 店铺的完整标题
-                $sms_store_info['store_title'] = $v['title'].$v['title_branch'];
-                // 店铺的名字
-                $sms_store_info['user_name']   = $mobile;
-                // 店铺的密码
-                $sms_store_info['passowrd']    = substr($mobile, -6);
-                // 发给谁，总店的号码
-                $sms_store_info['mobile']      = $mobile;
+//                 // 店铺的完整标题
+//                 $sms_store_info['store_title'] = $v['title'].$v['title_branch'];
+//                 // 店铺的名字
+//                 $sms_store_info['user_name']   = $mobile;
+//                 // 店铺的密码
+//                 $sms_store_info['passowrd']    = substr($mobile, -6);
+//                 // 发给谁，总店的号码
+//                 $sms_store_info['mobile']      = $mobile;
     
-                // 下发短信，市场人员信息
-                $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
-                $sms_market_info['market_user_id']   = $marketing_user_info['id'];
-                $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
+//                 // 下发短信，市场人员信息
+//                 $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
+//                 $sms_market_info['market_user_id']   = $marketing_user_info['id'];
+//                 $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
     
-                // 下发短信，经销商信息
-                $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
-                $sms_agency_info['agency_id']     = $v['agency_id'];
-                $sms_agency_info['user_name']     = $agency_user_info['realname'];
+//                 // 下发短信，经销商信息
+//                 $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
+//                 $sms_agency_info['agency_id']     = $v['agency_id'];
+//                 $sms_agency_info['user_name']     = $agency_user_info['realname'];
     
-                _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
+//                 _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
                 
-            }
-        }
+//             }
+//         }
         
-        echo '执行成功';
+//         echo '执行成功';
     }
     
 }

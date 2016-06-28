@@ -482,7 +482,11 @@ class Action
         $marketing_id = an_request('marketing_id', 0);
 
         // t 代表迁移数据的列表，要组装好合伙人的信息, 0,1,2
-        // 0,不显示合伙人， 1 显示合伙人，2显示经销要，并且不限解约的人
+        // 0,不显示合伙人， 1 显示合伙人，2显示经销商，并且不限解约的人
+        // 0、订单指派不显示当前合伙人
+        // 1、迁移门店的时候，迁移市场人员下的门店触发，可以签给自己或着其他市场人员
+        // 2、迁移门店的时候，不在指定市场人员列表下显示合伙人，迁移合伙人自己签约门店时，市场人员列表不显示合伙人自己
+
         $is_move_store_data = an_request('t', 0);
 
         // 验证密钥
@@ -806,6 +810,7 @@ class Action
     public function get_goods_list()
     {
         $page = an_request('page_no', 1);
+        // init_stock  盘点库存
         $type = an_request('type', '');
 
         $app_version = an_request('v', 0);
@@ -1163,6 +1168,7 @@ class Action
     {
         $page          = an_request('page', 1);
         $progress      = an_request('progress');
+        // 暂时未用到
         $user_store_id = an_request('user_store_id');
         $app_version   = an_request('v', 0);
         $pre_num       = 100;
@@ -1272,7 +1278,19 @@ class Action
                     }
                 }
 
+                // 获取订单分支信息
+                $order_branch_info = order_helper::get_order_branch_info($v['id']);
+                if ($order_branch_info) {
+                    $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
+                    $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
+                } else {
+                    $order_tmp_info['bbcoin']           = 0;
+                    $order_tmp_info['is_bbcoin_enable'] = 0;
+                }
+
                 $order_tmp_list[] = $order_tmp_info;
+
+
             }
         }
 
@@ -1519,7 +1537,7 @@ class Action
 
         // 订单备注
         $app_version   = an_request('v', 0);
-        
+
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {

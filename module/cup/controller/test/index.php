@@ -13,6 +13,24 @@
  */
 class Action
 {
+    public function wangdk()
+    {
+//         print _widget('cup')->get_app_dealer_stock(1);
+    }
+
+    public function save_init_cup_more()
+    {
+//         $store_id = 22;
+//         $data = array(
+//                     1 => 0,
+//                     2 => 0,
+//                     3 => 0,
+//                     4 => 0
+//                 );
+
+//         cup_helper::init_store_cup_more($store_id, $data);
+    }
+
     public function __call($action = '', $params = array())
     {
         echo '<pre>';

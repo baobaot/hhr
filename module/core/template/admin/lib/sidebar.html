@@ -3,11 +3,15 @@
   <ul class="sidenav">
     {$admin_menu = Config::get('admin_menu')}
     {foreach $sidebar_menu_list as $k=>$v}
-    <li class="js_topMenu"><a href="javascript:void(0);">{*<i class="n-icon {$admin_menu.$k}"></i>*}{$v.title}<em></em></a>
+    <li class="js_topMenu"><a href="javascript:void(0);">{*<i class="n-icon {$admin_menu.$k}"></i>*}{$v.title}{if $v.title == "订单管理" && $role_id == user_config::ASSISTANT}<span class="js_newOrder" style="color:#fff;font-weight:bold;background-color:red;display:none;width:18px;height:18px;line-height:18px;border-radius:50%;position:relative;top:-10px;font-size:10px;text-align:center;margin-left:10px;">9</span>{/if}<em></em></a>
       <ul class="sidenav2" style="display:none;">
       {if $v.children}
       {foreach $v.children as $key=>$value}
-        <li {if $module == $value.module}{if $controller == $value.controller}class="curr"{/if}{/if}>
+        <li {if $module == $value.module}
+                {if $controller == $value.controller}
+                    class="curr"
+                {/if}
+           {/if}>
           <a href="{AnUrl("{$value.module}{if $value.module}/{/if}admin{if $value.action}/{/if}{$value.action}")}">{$value.title}</a>
         </li>
       {/foreach}
@@ -18,7 +22,48 @@
   </ul>
 </div>
 <script>
+{if "{$role_id}" == "{user_config::ASSISTANT}"}
+var order_num = "{$order_num}";
+var queryTimer = null;
+{/if}
 $(function(){
+    
+    {if "{$role_id}" == "{user_config::ASSISTANT}"}
+        // 执行轮询,查看新的订单数
+        queryTimer = setInterval(function (){
+            $.ajax({
+                url : "{AnUrl("order/admin/count_order_num")}",
+                dataType : 'json',
+                type : 'post',
+                success : function (data) {
+                    if (data.info != '0') {
+                        // 有新的订单
+                        new_order_num = data.info;
+                        $('.js_newOrder').css('display','inline-block');
+                        if (new_order_num >= 100) {
+                            new_order_num = '99+';
+                        }
+                        $('.js_newOrder').html(new_order_num);
+                        
+                        if (new_order_num > order_num) {
+                            var timer = setInterval(function(){
+                                // 此处用来全角空格
+                                if ($('head').find('title').html() != '　') {
+                                    $('head').find('title').html('　');
+                                } else {
+                                    $('head').find('title').html('【新订单】你有新的订单等待处理。。。');
+                                }
+                            }, 100);
+                            clearInterval(queryTimer);
+                        }
+                    } else {
+                        $('.js_newOrder').css('display','none');
+                    }
+                }
+            });
+        }, 5000);
+    {/if}
+    
   $('.js_topMenu').click(function(e){
     var s=e.target || e.srcElement;
     if ($(s).parents(".sidenav2").size()>0) {

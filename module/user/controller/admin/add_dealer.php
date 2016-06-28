@@ -1,6 +1,6 @@
-<?php 
+<?php
 /**
- * alltosun.com 添加经销商
+ * alltosun.com 添加合伙人
  * ============================================================================
  * 版权所有 (C) 2009-2011 北京互动阳光科技有限公司，并保留所有权利。
  * 网站地址: http://www.alltosun.com
@@ -15,20 +15,20 @@
 class Action
 {
     /**
-     * 添加经销商
+     * 添加合伙人
      */
     public function index()
     {
         $role_list = _model('role')->getList(array(1=>1));
-        // 获取父级经销商列表
+        // 获取父级合伙人列表
         $filter = array();
         $filter['dealer_level'] = 1;
         $filter['parent_id']    = 0;
         $filter['status']       = 1;
         $father_dealer_list = _model('user')->getList($filter, 'ORDER BY `id` DESC');
-        
+
         /**
-         * 获取助理列表 (@todo 多个经销商是否允许共用同一个助理?)
+         * 获取助理列表 (@todo 多个合伙人是否允许共用同一个助理?)
         */
         // 助理id是21
         $user_ids = array();
@@ -38,9 +38,9 @@ class Action
                 $user_ids[$k] = user_helper::get_user_info($v);
             }
         }
-        
+
         Response::assign('assistant_list', $user_ids);
-        Response::assign('role', '经销商');
+        Response::assign('role', '合伙人');
         Response::assign('role_id', user_config::AGENCY);
         Response::assign('role_list', $role_list);
         Response::assign('father_dealer_list', $father_dealer_list);

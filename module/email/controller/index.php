@@ -16,12 +16,12 @@ class Action
 {
     public function __call($action = '', $params = array())
     {
-//          $path = '/data/svn_data/outsourcing2014/web/baobaotang/web/excel/tongji20160409164256.xls';
-//          $mails = array(
-//                      'wangdk@alltosun.com',
-//                      'gaoa@alltosun.com'
-//                  );
-//         var_dump(_widget('email')->mail('测试附件', '我要发附件', $path));
+         $path = '/data/svn_data/outsourcing2014/web/baobaotang/web/excel/tongji20160409164256.xls';
+         $mails = array(
+                     'wangdk@alltosun.com',
+                     'gaoa@alltosun.com'
+                 );
+        var_dump(_widget('email')->mail($mails, '测试附件', '我要发附件', ''));
     }
 }
 ?>

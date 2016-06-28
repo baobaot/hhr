@@ -134,6 +134,13 @@
           <div class="tips">请选择默认助理</div>
         </td>
       </tr>
+      <!-- <tr class="js_aboutDealer" style="display:none">
+        <th><label for="" class="add-f-label">下发门店目标数：</label></th>
+        <td>
+          <input name="info[store_target_num]" style="width:490px;" type="text" value="{$user_info.store_target_num}" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请填写下发门店的目标数</div>
+        </td>
+      </tr> -->
       <tr class="js_aboutDealer">
         <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
         <td class="perUpOuter">
@@ -333,6 +340,8 @@ $(function(){
     var nickname      = $.trim($('input[name="info[nickname]"]'));
     // var realname      = $.trim($('input[name="info[realname]"]').val());
     var province      = $.trim($('select[name="province"]').val());
+    // var store_target_num = $('input[name="info[store_target_num]"]').val();
+
     if(role_id == 0){
       showMsg('请选择用户所属组');
       return;
@@ -376,6 +385,16 @@ $(function(){
         return;
       }
     }
+    
+    /* if (!store_target_num) {
+        showMsg('目标门店数不能为空');
+        return false;
+    }
+    
+    if (isNaN(store_target_num)) {
+        showMsg('门店目标数必须为数字');
+        return false;
+    } */
     
     if (!weixin) {
         showMsg('微信号不能为空!');

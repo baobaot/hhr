@@ -100,9 +100,7 @@ try {
     // 加载所有模块
     AnModule::loadAll();
 
-    //_widget('admin_data.execl')->execl();
-    //_widget('admin_data.execl')->filter_data();
-    _widget('admin_data.execl')->send_msg_store(1);
+    _widget('admin_data.execl')->execl();
 
 } catch (Exception $e) {
     $logs[] = $e;

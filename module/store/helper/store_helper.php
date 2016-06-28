@@ -9,7 +9,7 @@
  * ============================================================================
  * $Author: 刘德洪 (Liudh@alltosun.com) $
  * $Date: $
- * $Id: store_helper.php 189434 2016-05-20 07:22:19Z wangdk $
+ * $Id: store_helper.php 190206 2016-05-24 13:10:09Z gaoa $
  */
 class store_helper
 {
@@ -522,10 +522,7 @@ class store_helper
     {
         // 获取门店信息
         $store_info = self::get_store($store_id);
-
-        if (!$store_info) {
-	return false;
-}
+        if (!$store_info) return false;
 
         // 获取门店店长的用户信息
         $store_user_info = user_helper::format_user_info($store_info['user_id']);
@@ -675,6 +672,17 @@ class store_helper
         }
     }
 
+    /**
+     * 获取单独一个分店绑定的设备总数
+     */
+    public static function get_store_bind_device_num($store_id)
+    {
+        if (!$store_id) {
+            return 0;
+        }
+        
+        return _model('store_device_relation')->getTotal(array('store_id'=>$store_id, 'status'=>2));
+    }
 
     /**
      * 查看门店的绑定设备列表
@@ -900,7 +908,7 @@ class store_helper
     }
 
     /**
-     * 统计指定的经销商(们)下所有的门店列表
+     * 统计指定的经销商(们)下所有的门店列表 @TODO 此方法有问题
      * @wangdk 如果总店被删除，注意分店
      */
     public static function get_store_list_by_dealer_id($dealer_id, $filter = array())
@@ -913,6 +921,31 @@ class store_helper
         $filter['status'] = array(1,2,3);
         $filter['is_delete'] = 1;
         return _model('store')->getList($filter);
+    }
+    
+    /**
+     * 统计门店的进货箱数
+     */
+    public static function get_store_stock_goods_num($store_id, $order_progress_filter = array(5, 10))
+    {
+        if (!$store_id) {
+            return 0;
+        }
+        $filter = array(
+            'progress' => $order_progress_filter,
+            'type'     => 5,
+            'is_enable'=> 1,
+            'status'   => 1
+        );
+        
+        $store_order_list = order_helper::get_store_order_list($store_id, $filter);
+        $goods_num = 0;
+        if ($store_order_list) {
+            foreach ($store_order_list as $k=>$v) {
+                $goods_num += $v['goods_num'];
+            }
+        }
+        return $goods_num;
     }
 
     /**

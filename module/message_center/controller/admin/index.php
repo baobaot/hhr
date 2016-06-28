@@ -14,18 +14,6 @@
 
 require_once MODULE_PATH.'/message_center/helper/vendor/autoload.php';
 
-use JPush\Model as M;
-use JPush\JPushClient;
-use JPush\JPushLog;
-use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
-
-use JPush\Exception\APIConnectionException;
-use JPush\Exception\APIRequestException;
-
-
-
-
 class Action
 {
     private $per_page = 20;
@@ -48,8 +36,8 @@ class Action
             
             if (!in_array($v['msg_id'], $all_msg_id)) {
                 var_dump(in_array($v['msg_id'], $all_msg_id));die;
-            	_model('message_user')->delete(array('id'=>$v['id']));
-            	continue;
+                _model('message_user')->delete(array('id'=>$v['id']));
+                continue;
             }
             
             $user_id = $v['user_id'];
@@ -57,28 +45,28 @@ class Action
             $msg_id  = $v['msg_id'];
             $msg_info = _uri('message_center', $msg_id);
             switch ($role_id) {
-            	case user_config::AGENCY:
-            	    if ($msg_info['push_range'] != 8) {
-            	       if (!in_array($msg_info['push_range'], array(0, 1, 3, 5, 7))) {
-            	    	  _model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
-            	       }
-            	    }
-            	    break;
-            	case user_config::MARKETING:
-            	    if ($msg_info['push_range'] != 8) {
-            	    	if (!in_array($msg_info['push_range'], array(0, 2, 3, 6, 7))) {
-            	    		_model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
-            	    	}
-            	    }
-            	    break;
-            	case user_config::STORE_MANAGER:
-            	case user_config::STORE_OWNER:
-            	    if ($msg_info['push_range'] != 8) {
-            	    	if (!in_array($msg_info['push_range'], array(0, 4, 5, 6, 7))) {
-            	    		_model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
-            	    	}
-            	    }
-            	    break;
+                case user_config::AGENCY:
+                    if ($msg_info['push_range'] != 8) {
+                       if (!in_array($msg_info['push_range'], array(0, 1, 3, 5, 7))) {
+                          _model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
+                       }
+                    }
+                    break;
+                case user_config::MARKETING:
+                    if ($msg_info['push_range'] != 8) {
+                        if (!in_array($msg_info['push_range'], array(0, 2, 3, 6, 7))) {
+                            _model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
+                        }
+                    }
+                    break;
+                case user_config::STORE_MANAGER:
+                case user_config::STORE_OWNER:
+                    if ($msg_info['push_range'] != 8) {
+                        if (!in_array($msg_info['push_range'], array(0, 4, 5, 6, 7))) {
+                            _model('message_user')->delete(array('msg_id'=>$msg_id, 'user_id'=>$user_id));
+                        }
+                    }
+                    break;
             }
         }
         
@@ -117,16 +105,19 @@ class Action
         $message_list = array();
 
         
-        $message_list = get_data_list('message_center', $filter, ' ORDER BY `add_time` DESC ', $page, $per_page = 20);
+        $message_list = get_data_list('message_center', $filter, ' ORDER BY `id` DESC ', $page, $per_page = 20);
         
         foreach ($message_list as $k => $v) {
             if (8 == $v['push_range']) {
-            	// 如果是个人的则获取消息用户关系表对应的用户id,进而获取用户名
-            	$message_user_info = array();
-            	$message_user_info = _uri('message_user', array('msg_id'=>$v['id']));
-            	$user_info = array();
-            	$user_info = _uri('user', array('id'=>$message_user_info['user_id']));
-            	$message_list[$k]['user_name'] = $user_info['user_name'];
+                // 如果是个人的则获取消息用户关系表对应的用户id,进而获取用户名
+                $message_user_info = array();
+                $message_user_info = _uri('message_user', array('msg_id'=>$v['id']));
+                $user_info = array();
+                $user_info = _uri('user', array('id'=>$message_user_info['user_id']));
+                if (!$user_info) {
+                    $user_info['user_name'] = '';
+                }
+                $message_list[$k]['user_name'] = $user_info['user_name'];
             }
         }
         
@@ -171,11 +162,11 @@ class Action
         $url = '';
         
         if (!$id) {
-        	return '消息保存失败!';
+            return '消息保存失败!';
         } else {
             if (trim($message['url'], ' ') == '') {
-            	$url = AnUrl('message_center/notice_detail?id='.$id);
-            	_model('message_center')->update($id, array('url'=>$url));
+                $url = AnUrl('message_center/notice_detail?id='.$id);
+                _model('message_center')->update($id, array('url'=>$url));
             }
         }        
 
@@ -185,7 +176,7 @@ class Action
         $msg['res_id']   = $id;
         $msg['res_name'] = $message['res_name'];
         if ($msg['res_name'] == 'notice' || $msg['res_name'] == 'event') {
-        	$msg['url'] = $url;
+            $msg['url'] = $url;
         }
         // easy push
         switch ($push_range) {
@@ -206,7 +197,7 @@ class Action
                 $num = count($dealer_ids);
                 $cycle_num = ceil($num/1000);
                 if ($num <= 1000) {
-                	_widget('push')->send($msg, $dealer_ids, 'manage');
+                    _widget('push')->send($msg, $dealer_ids, 'manage');
                 } else {
                     for ($i = 0; $i < $cycle_num; $i+=1000) {
                         $tmp_dealer_ids = array_slice($dealer_ids, $i, 1000);
@@ -216,7 +207,6 @@ class Action
                     
                 }
                 
-                //var_dump($dealer_ids);die;
                 break;
             //市场人员 10
             case 2:
@@ -284,13 +274,13 @@ class Action
         $id = Request::getParam('id', 0);
         $message = Request::getParam('message', array());
         if (!$id) {
-        	return '没有选择公告!';
+            return '没有选择公告!';
         }
 //         an_dump($message);
         if ($message['url'] == '') {
-        	//自动生成url
-        	$url = AnUrl('message_center/notice_detail?id='.$id);
-        	$message['url'] = $url;
+            //自动生成url
+            $url = AnUrl('message_center/notice_detail?id='.$id);
+            $message['url'] = $url;
         }
         _model('message_center')->update($id, $message);
         

@@ -21,9 +21,9 @@ class Action
      */
 public function index()
     {
-        $page = Request::getParam('page_no', 1);
-        $status = Request::getParam('status', -1);
-        $progress = Request::getParam('progress', '-1');
+        $page          = Request::getParam('page_no', 1);
+        $status        = Request::getParam('status', -1);
+        $progress      = Request::getParam('progress', '-1');
         $search_filter = Request::getParam('search_filter', array());
 
         // 拼装搜索条件
@@ -34,7 +34,7 @@ public function index()
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
-            $filter['`title` LIKE '] = ' %'.$search_filter['title'].'% ';
+            $filter['`title` LIKE '] = '%'.$search_filter['title'].'%';
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {

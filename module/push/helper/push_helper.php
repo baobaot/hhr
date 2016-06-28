@@ -41,7 +41,6 @@ class push_helper
     {
         # @wangdk 2016-04-30
         $back_list_config = array('18171adc030e33b9c8a', '160a3797c806eab4f55', '170976fa8a83bc2a841');
-        #$back_list_config = array('170976fa8a83bc2a841');
         if (in_array($reg_id, $back_list_config)) {
             return false;
         }

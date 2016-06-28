@@ -1,4 +1,4 @@
-<?php 
+<?php
 /**
  * alltosun.com 数据统计widget
  * ============================================================================
@@ -20,7 +20,7 @@ class data_widget
     private $enable_store_ids = array();
     private $dir = '';
     private $path = '';
-    
+
     public function __construct()
     {
         if (ONDEV) {
@@ -29,8 +29,8 @@ class data_widget
             $this->dir = '/data/www/baobaotang_link/images/data/';
         }
     }
-    
-    
+
+
     /**
      * worksheet(工作表)和title_list(标题)和data_list(数据)的个数一一对应
      */
@@ -41,7 +41,7 @@ class data_widget
         // set_time_limit(60);
         $this->enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
-        
+
         $file_name = Request::getParam('file_name', 'tongji');
         $worksheet_list = array(
             '合伙人&掌柜版订单统计',
@@ -187,7 +187,7 @@ class data_widget
                 )
             )
         );
-        
+
         // 数据列表
         $data_list = array(
             array(
@@ -203,25 +203,25 @@ class data_widget
                 'data' => $this->get_device_record_list(),
             ),
         );
-        
+
         // 执行导出execl
         return $this->exec_export($file_name, $worksheet_list, $title_list, $data_list, $is_export);
-        
+
     }
-    
-    
+
+
     /**
      * 获取合伙人明细
      */
     public function get_dealer_info_list()
     {
         $time = strtotime('-1 day');
-        
+
         $data_list = _uri('admin_dealer_store_device_data_day', array('date'=>date('Y-m-d', $time)), 'dealer_data');
         $dealer_list = json_decode($data_list, true);
         return $dealer_list;
     }
-    
+
     /**
      * 获取商家明细
      */
@@ -229,11 +229,11 @@ class data_widget
     {
         $time = strtotime('-1 day');
         $data_list = _uri('admin_dealer_store_device_data_day', array('date'=>date('Y-m-d', $time)), 'store_data');
-        
+
         $store_list = json_decode($data_list, true);
         return $store_list;
     }
-    
+
     /**
      * 获取经销商订单信息
      */
@@ -241,7 +241,7 @@ class data_widget
     {
         // 先执行添加记录操作
         // _widget('admin_data.data')->save_dealer_store_data();
-        
+
         $data_list = array();
         // 只导出昨天的
         $data_list = _model('admin_dealer_store_data_day')->getList(array(1=>1), ' ORDER BY `id` DESC LIMIT 0, 1');
@@ -255,11 +255,11 @@ class data_widget
                 array_push($data_list, admin_data_helper::get_admin_data($cur_time));
             }
         }
-        
+
         return $data_list;
     }
-    
-    
+
+
     /**
      * 获取设备绑定信息
      */
@@ -268,12 +268,12 @@ class data_widget
         $time = strtotime('-1 day');
         $data_list = _uri('admin_dealer_store_device_data_day', array('date'=>date('Y-m-d', $time)), 'device_data');
         $device_list = json_decode($data_list, true);
-        
+
         return $device_list;
-        
+
     }
-    
-    
+
+
     /**
      * 执行导出execl
      * @param $file_name 文件名
@@ -284,16 +284,16 @@ class data_widget
         if (!$file_name || !$worksheet_list || !$title_list || !$data_list) {
             return false;
         }
-    
+
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
-    
+
         $objPHPExcel->getDefaultStyle()->getFont()->setName('宋体');
         // 建立循环索引
         $k = 0;
         foreach ($worksheet_list as $worksheet) {
-    
+
             if ($k) {
                 //添加一个新的worksheet
                 $objPHPExcel->createSheet();
@@ -310,9 +310,9 @@ class data_widget
                     if ($kk == 'property') {
                         continue ;
                     }
-    
+
                     $col_num += count($title_list[$k][$kk]['content']) - 1;
-    
+
                     array_push($col_title_alias_arr, array_slice(array_keys($v['content']), 1));
                     foreach ($v['content'] as $kkk => $vv) {
                         if ($kkk == 'property') {
@@ -322,7 +322,7 @@ class data_widget
                     }
                 }
                 $start_row = 2;
-    
+
             } else {
                 $col_num = count($title_list[$k][0]) - 1;
                 $col_title_alias_arr = array_slice(array_keys($title_list[$k][0]), 1);
@@ -335,13 +335,13 @@ class data_widget
                 $start_row = 1;
             }
             $col_arr = array_slice($this->col_arr, 0, $col_num);
-    
+
             // 设置单元格属性
             if ($start_row == 2 && 0 == $k) {
                 // 合并单元格
                 $objPHPExcel->getSheet($k)->mergeCells("A1:M1");
                 $objPHPExcel->getSheet($k)->mergeCells("N1:Y1");
-    
+
                 // 设置单元格的高度
                 $objPHPExcel->getSheet($k)->getRowDimension(1)->setRowHeight(35);
                 //设置单位格内容
@@ -365,19 +365,19 @@ class data_widget
                 $objPHPExcel->getSheet($k)->getStyle('N1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('N1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-    
+
                 // 设置填充颜色
                 //设置填充颜色
                 $objPHPExcel->getSheet($k)->getStyle('N1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('N1')->getFill()->getStartColor()->setARGB('FF00B0F0');
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->getStartColor()->setARGB('FF92D050');
-    
+
             } elseif (3 == $k) {
                 // 合并单元格
                 $objPHPExcel->getSheet($k)->mergeCells("A1:F1");
                 $objPHPExcel->getSheet($k)->mergeCells("G1:L1");
-    
+
                 // 设置单元格的高度
                 $objPHPExcel->getSheet($k)->getRowDimension(1)->setRowHeight(35);
                 //设置单位格内容
@@ -401,7 +401,7 @@ class data_widget
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-    
+
                 // 设置填充颜色
                 //设置填充颜色
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
@@ -409,7 +409,7 @@ class data_widget
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->getStartColor()->setARGB('FF00B0F0');
             }
-    
+
             $i = 0;
             // 设置文档属性
             foreach ($col_arr as $key => $val) {
@@ -449,7 +449,7 @@ class data_widget
                         $objPHPExcel->getSheet($k)->getColumnDimension($val)->setWidth(22);
                     }
                 }
-    
+
                 // $objPHPExcel->getSheet($k)->getColumnDimension($val)->setWidth(12);
                 //自动设置单元格宽度   例：
                 // $objPHPExcel->getSheet($k)->getColumnDimension($val)->setAutoSize(true);
@@ -466,7 +466,7 @@ class data_widget
                 $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-    
+
                 // 设置边框
                 if ($k == 0) {
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
@@ -474,7 +474,7 @@ class data_widget
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getLeft()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getRight()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                 }
-    
+
                 $i++;
                 if ($start_row == 2) {
                     // 设置背景色
@@ -483,7 +483,7 @@ class data_widget
                     //                         $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                     //                         $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getFill()->getStartColor()->setARGB('FF92D050');
                     //                     }
-    
+
                     // 设置完成后冻结行(冻结前两行则设置为A3(只冻结行))
                     $objPHPExcel->getSheet($k)->freezePane('A3');
                 } else {
@@ -492,7 +492,7 @@ class data_widget
                 }
             }
             $start_row ++;
-    
+
             if (isset($col_title_alias_arr[1]) && is_array($col_title_alias_arr[1])) {
                 $col_title_alias_arr = array_merge($col_title_alias_arr[0], $col_title_alias_arr[1]);
             }
@@ -500,26 +500,26 @@ class data_widget
                 foreach ($col_arr as $col_key => $col) {
                     $place = $col.$start_row;
                     $col_content = $col_title_arr[$col_key];
-    
+
                     $value = '';
-    
+
                     $val_keys = @array_keys($val) ? array_keys($val) : array();
                     if (in_array($col_title_alias_arr[$col_key], $val_keys)) {
                         $value = $val[$col_title_alias_arr[$col_key]];
                     }
-    
+
                     $objPHPExcel->getSheet($k)->setCellValue($place, $value);
-    
+
                 }
                 $start_row++;
             }
-    
+
             $k++;
         }
-    
+
         //设置当前的sheet索引
         $objPHPExcel->setActiveSheetIndex(0);
-    
+
         $title = trim($file_name).date('YmdHis').".xls";
         if ($is_export) {
             //设置页面类型
@@ -528,7 +528,7 @@ class data_widget
             header("Content-Type: application/force-download");
             header("Content-Type: application/download");
             header("Content-Type: application/octet-stream");
-            
+
             // ff正常，ie不正常，下面是从网站找到的解决方案
             if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
                 $title = rawurlencode($title);
@@ -551,19 +551,19 @@ class data_widget
         }
 //         $objWriter->save('/data/svn_data/outsourcing2014/web/baobaotang/web/excel/'.$title);
     }
-    
-    
+
+
     /**
-     * 
+     *
      * 存入数据表
      */
     public function save_dealer_store_data()
     {
 	//var_dump('save_dealer_store_data');
         $data_list = admin_data_helper::get_admin_data();
-    
+
         $date = date('Y-m-d', strtotime($data_list['add_time']));
-    
+
         $time = strtotime('-1 day');
         $list = array();
         $list['day']   = $data_list;
@@ -572,7 +572,7 @@ class data_widget
         $list['day']['date']   = $this->get_date('day', $time);
         $list['week']['date']  = $this->get_date('week', $time);
         $list['month']['date'] = $this->get_date('month', $time);
-    
+
         foreach ($list as $k=>$v) {
             $data_info = _uri('admin_dealer_store_data_'.$k, array('date'=>$list[$k]['date']));
             if ($data_info) {
@@ -583,7 +583,7 @@ class data_widget
                 _model('admin_dealer_store_data_'.$k)->create($v);
             }
         }
-        
+
         // 存入合伙人,门店,设备绑定统计信息表
         $dealer_data_list = admin_data_helper::get_dealer_info_list();
         $store_data_list  = admin_data_helper::get_store_data_list();
@@ -594,7 +594,7 @@ class data_widget
         $data['device_data'] = json_encode($device_data_list);
         $data['date'] = $this->get_date('day', $time);
         $data['add_time'] = date('Y-m-d H:i:s');
-        
+
         $info = _uri('admin_dealer_store_device_data_day', array('date'=>$data['date']));
         if ($info) {
             // 更新
@@ -603,15 +603,15 @@ class data_widget
             // 添加
             _model('admin_dealer_store_device_data_day')->create($data);
         }
-        
+
         // 给自己发一封邮件
         _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '昨天数据已保存!', '');
-        
+
 	/*
         _widget('admin_data.data')->export_list(0);
 	//var_dump('export');
-        
-        
+
+
         // 给客户发一封
         if (ONDEV) {
             _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '数据见附件', $this->path);
@@ -619,9 +619,8 @@ class data_widget
             _widget('email')->mail(email_config::$user_email_list, '抱抱堂运营数据', '数据见附件', $this->path);
         }
 	*/
-         
-    }
 
+    }
     /**
      * 导出excel发送邮件
      */
@@ -632,24 +631,11 @@ class data_widget
         $url = STATIC_URL .'/images/data/'.basename($this->path);
         // 给客户发一封
         if (ONDEV) {
-            _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '下载地址： '.$url);
+            _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '下载地址: '.$url);
         } else {
-            _widget('email')->mail(email_config::$user_email_list, '抱抱堂运营数据', '下载地址： '.$url);
+            _widget('email')->mail(email_config::$user_email_list, '抱抱堂运营数据', '下载地址: '.$url);
         }
     }
-	/*
-    public function export_list_email2()
-    {
-        // 导出
-        _widget('admin_data.data')->export_list(0);
-
-        // 给客户发一封
-        if (ONDEV) {
-            _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '数据见附件', $this->path);
-        } else {
-            _widget('email')->mail(email_config::$user_email_list, '抱抱堂运营数据', '数据见附件', $this->path);
-        }
-    }*/
 
     /**
      * 按照时间返回对应的日，周，月，统计用
@@ -660,7 +646,7 @@ class data_widget
     private function get_date($type, $time = '')
     {
         if (!$time)  $time = time();
-    
+
         if ($type == 'day') {
             $date = date('Y-m-d', $time);
         } else if ($type == 'week') {
@@ -671,7 +657,7 @@ class data_widget
         }
         return $date;
     }
-    
-    
+
+
 }
 ?>

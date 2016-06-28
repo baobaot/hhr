@@ -36,9 +36,7 @@
       {foreach $store_list as $k=>$v}
         {if $v.agency_id != 0}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
-
          <td><input type="checkbox" class="listSelect" value="{$v.user_info.id}"></td>
-  
           <td>
           店铺名称：{$v.title}{$v.title_branch}<br/>
           店长手机号：{$v.user_info.mobile}<br/>
@@ -92,8 +90,8 @@
           $.each(selectStore, function(k, v) {
               params.owner_ids.push($(v).val())
           })
-
-	  $.post(url, params, function(json){
+          
+          $.post(url, params, function(json){
               if (json.info == 'ok') {
                   showMsg(json.msg, 1, 1, 1, function(){
                       selectStore.closest("tr").fadeOut(function(){
@@ -104,6 +102,7 @@
                   showMsg(json.info, 0);
               }
           }, 'json');
+          
       })
   });
   </script>

@@ -9,7 +9,7 @@
 <div class="add-form">
   <form class="js_creatForm" action="{AnUrl('user/admin/create_area')}" method="post" enctype="multipart/form-data">
     <table class="table" cellpadding="0" cellspacing="0">
-		<input type="hidden" name="id" value="{$id}"/>
+        <input type="hidden" name="id" value="{$id}"/>
       <tr>
         <th><label for="" class="add-f-label">省份：</label></th>
         <td>
@@ -92,14 +92,14 @@ $(function(){
     //获取值
     if($(this).val() !== '000000'){
       var province = $(this).val();
-      $('.js_cityList').fadeOut();
+      $('.js_cityList').parents('tr').show();
       $('.js_countyList').val('000000');
-      $('.js_countyList').fadeIn();
+      $('.js_countyList').parents('tr').hide();
       
     }else{
-      $('.js_cityList').fadeIn();
+      $('.js_cityList').parents('tr').hide();
       $('.js_cityList').val('000000');
-      $('.js_countyList').fadeIn();
+      $('.js_countyList').parents('tr').hide();
       $('.js_countyList').val('000000');
       
       return false;
@@ -132,11 +132,11 @@ $(function(){
   //城市
   $('.js_cityList').change(function(){
     if ( $('.js_provinceList').val() === '000000' || $('.js_cityList').val() === '000000') {
-      $('.js_countyList').fadeIn();
+      $('.js_countyList').hide();
       $('.js_countyList').val('000000');
       return false;
     } else {
-      $('.js_countyList').fadeOut();
+      $('.js_countyList').parents('tr').show();
     }
 
     $('.js_countyList').empty();
@@ -161,7 +161,7 @@ $(function(){
         }
 
         {if $area['county']}
-          $('.js_countyList').fadeOut();
+          $('.js_countyList').parents('tr').show();
           $('.js_countyList').val("{$area['county']}");
         {/if}
       }
@@ -172,56 +172,24 @@ $(function(){
 //提交验证
   $('.js_submit').click(function(e){
     e.preventDefault();
-    var password      = $.trim($('input[name="info[password]"]').val());
-    var email         = $.trim($('.js_email').val());
-    var nickname      = $.trim($('input[name="info[nickname]"]').val());
-    var mobile        = $.trim($('.js_mobile').val());
-    var weixin        = $.trim($('input[name="info[weixin]"]').val());
-    var bank_name     = $.trim($('input[name="info[bank_name]"]').val());
-    var bank_code     = $.trim($('input[name="info[bank_code]"]').val());
-    var store_house   = $.trim($('input[name="info[store_house]"]').val());
+    var province = $('.js_provinceList').val();
+    var city     = $('.js_cityList').val();
+    var county   = $('.js_countyList').val();
+    var detail   = $('input[name=detail]').val();
     
-    if(password){
-      if(is_pwd_null(password)) {
-        showMsg('密码内不能存在空字符');
-        return;
-      }
-      if (getStringLen(password) < 6) {
-        showMsg('密码不能少于6个字符');
-        return;
-      }
-      
-    }
-    
-    if(mobile) {
-      if(!checkStr(mobile, 'mobile')) {
-        showMsg('手机号码格式不正确');
-        return;
-      }
-    }
-    
-    if (!nickname) {
-        showMsg('昵称不能为空!');
+    if (!province || province == '000000') {
+        showMsg('请选择省份');
         return false;
     }
     
-     if (!weixin) {
-         showMsg('微信号不能为空!');
-         return false;
-     }
-     if (!mobile) {
-         showMsg('手机号不能为空!');
-         return false;
-     }
-     if (!bank_name) {
-         showMsg('银行名称不能为空!');
-         return false;
-     }
-     if (!bank_code) {
-         showMsg('银行卡号不能为空!');
-         return false;
-     }
+    if (!detail) {
+        showMsg('请填写详细地址');
+        return  false;
+    }
+    
+    $('.js_creatForm').submit();
 });
+
 });
 </script>
 {include_core file="admin/lib/footer.html"}

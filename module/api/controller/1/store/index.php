@@ -9,7 +9,7 @@
  * ============================================================================
  * $Author: 刘德洪 (Liudh@alltosun.com) $
  * $Date: 20151124 $
- * $Id: index.php 197630 2016-06-16 05:01:44Z gaoa $
+ * $Id: index.php 197630M 2016-06-16 05:01:44Z (local) $
  */
 class Action
 {
@@ -1563,7 +1563,7 @@ class Action
         }
 
         if ($is_unset) {
-            if (!$user_store_ids) {
+            if (!$user_store_ids && !$unset_device_store_ids ) {
                 api_helper::return_data(1, '暂无门店信息');
             }
             $filter['id'] = array_unique(array_merge($user_store_ids, $unset_device_store_ids));

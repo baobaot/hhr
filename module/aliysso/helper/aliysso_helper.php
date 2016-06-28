@@ -85,6 +85,8 @@ class aliysso_helper
      */
     public static function sso_upload_file($name, $path)
     {
+        if (!$name || !$path) return false;
+
         $bucket = aliysso_config::OSS_BUCKET;
         $ossClient = self::get_SSOClient();
 
@@ -112,6 +114,7 @@ class aliysso_helper
      */
     public static function upload_file($file_info, $is_attachment = false, $res_name = '')
     {
+
         // php.ini限制的post大小
         $POST_MAX_SIZE = ini_get('post_max_size');
         $unit = strtoupper(substr($POST_MAX_SIZE, -1));

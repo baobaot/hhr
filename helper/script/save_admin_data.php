@@ -86,8 +86,7 @@ require ROOT_PATH.'/config/config.php';
 if (defined('CRON_QUEUE_SMS_LOG')) $log_file = RUN_LOG;
 if (defined('SCRIPT_EMAIL')) $log_email = SCRIPT_EMAIL;
 // 连接MC
-//$mc_wr = MemcacheWrapper::connect('mc');
-
+$mc_wr = MemcacheWrapper::connect('mc');
 // 加载公用函数库
 require_once MODULE_CORE.'/helper/common.php';
 require_once ROOT_PATH.'/helper/common.php';
@@ -101,8 +100,7 @@ try {
     // 加载所有模块
     AnModule::loadAll();
 
-    _widget('admin_data.data')->save_dealer_store_data(); 
-    //_widget('admin_data.data')->export_list(0); 
+    _widget('admin_data.data')->save_dealer_store_data();
 
 } catch (Exception $e) {
     $logs[] = $e;

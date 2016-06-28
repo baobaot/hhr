@@ -34,12 +34,16 @@ class ts_helper
 
     public static function commit()
     {
-       if (self::$ns_table_array) {
-           foreach(self::$ns_table_array as $table_name) {
-               _model($table_name)->mc_delete_ns();
-           }
-       }
-       return self::$model->commit();
+        $result = self::$model->commit();
+
+        if (self::$ns_table_array) {
+            foreach(self::$ns_table_array as $table_name) {
+                self::$model->setTable($table_name);
+                self::$model->mc_delete_ns();
+            }
+        }
+
+        return $result;
     }
 
     public static function rollback()

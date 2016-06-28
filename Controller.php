@@ -32,7 +32,7 @@ abstract class Controller
         }
         */
         // 解析文章的访问地址
-        article_helper::rewrite_url();
+        // article_helper::rewrite_url();
 
         // 定义路由规则
         // @TODO 移动到配置文件中
@@ -429,7 +429,7 @@ class adminController implements controllerInterface
                        if ($val == $admin_menu_id) {
                            return true;
                        }
-                       if ($admin_menu_info['parent_id'] == $admin_menu_id) {
+                       if (isset($admin_menu_info['parent_id']) && $admin_menu_info['parent_id'] == $admin_menu_id) {
                            return true;
                        }
                    }

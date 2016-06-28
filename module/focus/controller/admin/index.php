@@ -104,8 +104,7 @@ class Action
         // 上传图片
         if ($_FILES['cover']['name']) {
             try {
-                $return_data = upload_file($_FILES['cover'], false);
-                $info['cover'] = $return_data['file_path'];
+                $info['cover'] = upload_file($_FILES['cover'], false);
             } catch (Exception $e) {
                 return $e->getMessage();
             }
