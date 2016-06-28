@@ -1279,14 +1279,14 @@ class Action
                 }
 
                 // 获取订单分支信息
-                $order_branch_info = order_helper::get_order_branch_info($v['id']);
-                if ($order_branch_info) {
-                    $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
-                    $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
-                } else {
-                    $order_tmp_info['bbcoin']           = 0;
-                    $order_tmp_info['is_bbcoin_enable'] = 0;
-                }
+//                $order_branch_info = order_helper::get_order_branch_info($v['id']);
+                //                if ($order_branch_info) {
+                //                    $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
+                //                    $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
+                //                } else {
+                //                    $order_tmp_info['bbcoin']           = 0;
+                //                    $order_tmp_info['is_bbcoin_enable'] = 0;
+                //                }
 
                 $order_tmp_list[] = $order_tmp_info;
 
