@@ -180,10 +180,10 @@ class Action
             }
         }
 
-        $express_list = _model('express')->getList(array('status'=>1));
+        // $express_list = _model('express')->getList(array('status'=>1));
 
         Response::assign('role_id', $role_id);
-        Response::assign('express_list', $express_list);
+        // Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
         Response::assign('status', $status);
