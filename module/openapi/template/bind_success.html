@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+{include_core file="lib/seoinfo.html" title="第三方帐号绑定" keywords="" description=""}
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="common.js"}
+{load_js file="style.js"}
+{load_css file="css/base.css"}
+{load_css file="css/common.css"}
+{load_css file="css/style.css"}
+</head>
+<body>
+<div id="wrap" class="wrap1">
+  <div id="header">
+    <div class="login-head-inner clearfix">
+      <h1 class="logo"><a href="{AnUrl('')}"><img src="{$smarty.const.SITE_URL}/images/logo.png" width="112" height="36"></a></h1>
+      <a href="javascript:void(0);" class="link">第三方绑定帐号</a>
+    </div>
+  </div>
+<div id="container">
+  <div class="associate4">
+	<div class="associate-head">
+		<h2><i class="ok"></i>成功关联NBD帐号</h2>
+	</div>
+	<div class="infor">
+		<div class="pic-box clearfix">
+		  <div class="left"><span class="pic"><img src="{$connect_info['user_info']['avatar']}" width="79" height="78"></span><p class="name">{$connect_info['user_info']['user_name']}</p></div>
+		  <p class="arrow"></p>
+		  <span class="right"><span class="pic"><img src="{user_helper::avatar($user_info['id'])}" width="79" height="78"></span><p class="name">{$user_info['user_name']}</p></span>
+		</div>
+
+		<p class="prompt">您可以使用{$user_form}帐号快速登录NBD官网</p>
+		<p><a href="{AnUrl('index')}" class="btn2 clearfix">继续登录</a></p>
+	</div>
+	</div>
+	{include_core file="lib/bottom_copy.html"}
+</div>
+
+  </div>
+  </body>
+</html>
