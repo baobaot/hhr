@@ -49,7 +49,8 @@ define('START_TIME', microtime(true));
  */
 if (ONDEV) {
     // define('ANPHP_PATH', '/data/framework/trunk');
-    define('ANPHP_PATH', '/data/framework/tags/1096');
+    // define('ANPHP_PATH', '/data/framework/tags/1096');
+    define('ANPHP_PATH', ROOT_PATH . '/Core');
 } else {
     define('ANPHP_PATH', '/data/framework/tags/1097');
 }
