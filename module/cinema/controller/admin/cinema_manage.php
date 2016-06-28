@@ -31,6 +31,7 @@ class Action
         $search_filter   = Request::getParam('search_filter', array());
         $is_delete       = Request::getParam('is_delete', 1);
         $test            = Request::getParam('test', 0);
+        $type            = Request::getParam('type', -1);
         $movie_type      = Request::getParam('movie_type', -1);
         $no_long_lati    = Request::getParam('no_long_lati', 0);
         $no_cert_company = Request::getParam('no_cert_company', 0);
@@ -45,11 +46,11 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        $filter['type'] = [];
-        foreach (cinema_config::$type_arr as $k => $v) {
-            array_push($filter['type'], $k);
-        }
+        $filter['type'] = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
 
+        if ($type != -1) {
+            $filter['type'] = $type;
+        }
 
         if ($movie_type != -1) {
             $filter['movie_type'] = $movie_type;
@@ -179,7 +180,8 @@ class Action
         $store_list = array();
         $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
         if ($store_list) {
-            $type_arr = cinema_config::$type_arr;
+            $type_arr = store_config::$type_arr;
+
             foreach ($store_list as $k => $v) {
                 $user_info = _uri('user', @$v['owner_id']);
                 if ($user_info) {
@@ -201,10 +203,10 @@ class Action
 
         Response::assign('store_list', $store_list);
         Response::assign('status', $status);
-        Response::assign('type', $type);
         Response::assign('movie_type', $movie_type);
         Response::assign('is_delete', $is_delete);
-
+        Response::assign('type', $type);
+        Response::assign('type_list', $filter['type']);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
         Response::display('admin/cinema_list.html');
