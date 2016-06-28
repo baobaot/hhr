@@ -305,4 +305,4 @@ if (ONDEV) {
 
 
 // 写log的总体配置 liwadd 2014-11-24
-require ROOT_PATH . '/config/config_log.php';
+// require ROOT_PATH . '/config/config_log.php';
