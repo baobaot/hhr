@@ -6,6 +6,7 @@
 !/.git/
 /data
 /images/data
+/module/_*
 
 # Created by .ignore support plugin (hsz.mobi)
 ### Eclipse template
