@@ -37,7 +37,8 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        $filter['type'] = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
+
+        $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
 
         if ($type != -1) {
             $filter['type'] = $type;
@@ -197,7 +198,7 @@ class Action
         Response::assign('movie_type', $movie_type);
         Response::assign('is_delete', $is_delete);
         Response::assign('type', $type);
-        Response::assign('type_list', $filter['type']);
+        Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
         Response::display('admin/cinema_list.html');

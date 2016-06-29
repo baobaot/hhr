@@ -72,7 +72,7 @@ class Action
 
         // 角色过滤
         $user_ids = user_helper::get_role_user_ids($role_id, '');
-        
+
         if ($user_ids) {
             $filter['id'] = $user_ids;
         }
