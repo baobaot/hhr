@@ -25,18 +25,18 @@
         <label for="" class="search-f-label">姓名：</label>
         <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
       </p>
-      <p class="js_roleChange">
-        <label for="" class="search-f-label">角色：</label>
-          <select name="search_filter[role_id]" class="search-f-slt1">
-            <option value="0">全部</option>
-            <option value="{user_config::AGENCY}" {if $search_filter.role_id == user_config::AGENCY}selected{/if} >合伙人</option>
-            <option value="{user_config::MARKETING}" {if $search_filter.role_id == user_config::MARKETING}selected{/if} >市场人员</option>
-            <option value="{user_config::STORE_OWNER}" {if $search_filter.role_id == user_config::STORE_OWNER}selected{/if} >总店店长</option>
-            <option value="{user_config::STORE_MANAGER}" {if $search_filter.role_id == user_config::STORE_MANAGER}selected{/if} >分店店长</option>
-            <option value="{user_config::ASSISTANT}" {if $search_filter.role_id == user_config::ASSISTANT}selected{/if} >助理</option>
-            <option value="{user_config::FINANCIAL_MANAGEMENT}" {if $search_filter.role_id == user_config::FINANCIAL_MANAGEMENT}selected{/if} >财务</option>
-         </select>
-      </p>
+      <!--<p class="js_roleChange">-->
+        <!--<label for="" class="search-f-label">角色：</label>-->
+          <!--<select name="search_filter[role_id]" class="search-f-slt1">-->
+            <!--<option value="0">全部</option>-->
+            <!--<option value="{user_config::AGENCY}" {if $search_filter.role_id == user_config::AGENCY}selected{/if} >合伙人</option>-->
+            <!--<option value="{user_config::MARKETING}" {if $search_filter.role_id == user_config::MARKETING}selected{/if} >市场人员</option>-->
+            <!--<option value="{user_config::STORE_OWNER}" {if $search_filter.role_id == user_config::STORE_OWNER}selected{/if} >总店店长</option>-->
+            <!--<option value="{user_config::STORE_MANAGER}" {if $search_filter.role_id == user_config::STORE_MANAGER}selected{/if} >分店店长</option>-->
+            <!--<option value="{user_config::ASSISTANT}" {if $search_filter.role_id == user_config::ASSISTANT}selected{/if} >助理</option>-->
+            <!--<option value="{user_config::FINANCIAL_MANAGEMENT}" {if $search_filter.role_id == user_config::FINANCIAL_MANAGEMENT}selected{/if} >财务</option>-->
+         <!--</select>-->
+      <!--</p>-->
       <p class="js_assistant" style="display:none">
         <label for="" class="search-f-label">选择助理：</label>
           <select name="assistant_user_id" class="search-f-slt1">
@@ -60,16 +60,22 @@
   
   <!--start:列表-->
   <table class="list-table">
-    <caption style="margin-bottom:25px;">
-      <span style="margin-bottom:5px;">按状态：
+    <caption style="margin-bottom:25px;height: auto">
+      <p style="margin-bottom:5px;">按状态：
         <a href='{AnUrl("user/admin?status=1&dealer_level=$dealer_level&only_dealer=0")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
         <a href='{AnUrl("user/admin?status=0&dealer_level=$dealer_level&only_dealer=0")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已禁用</a>
-      </span><br/>
-      <span>按条件：
-        <a href='{AnUrl("user/admin?status=$status&dealer_level=-1&only_dealer=1")}' {if $dealer_level == -1 && $only_dealer == 1} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
+      </p>
+      <p style="margin-bottom:5px;">按条件：
+        <a href='{AnUrl("user/admin?status=$status&dealer_level=-1&only_dealer=1")}' {if $dealer_level == -1 or !$dealer_level} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         <a href='{AnUrl("user/admin?status=$status&dealer_level=1&only_dealer=1")}' {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
         <a href='{AnUrl("user/admin?status=$status&dealer_level=2&only_dealer=1")}' {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
-      </span><br/>
+      </p>
+        <p style="margin-bottom:5px;">按类型：
+            <a href='{AnUrl("user/admin?status=$status&dealer_level=$dealer_level&only_dealer=$only_dealer&role_id=-1")}' {if $role_id == -1 or !$role_id} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            {foreach user_config::$role_arr as $k=>$v}
+        <a href='{AnUrl("user/admin?status=$status&dealer_level=$dealer_level&only_dealer=1&role_id={$k}")}' {if $role_id == {$k}} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+            {/foreach}
+      </p>
 <!--       <a href='{AnUrl("user/admin?status=$status&dealer_level=1")}' {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
       <a href='{AnUrl("user/admin?status=$status&dealer_level=2")}' {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
        -->
@@ -102,7 +108,7 @@
           {/if}
           <td class="js_userName">{$v.id}</td>
           <td class="js_userName">{$v.user_name}</td>
-          <td>{$v.role_type}</td>
+          <td>{if $role_id <= 0 or $rold_id}{$v.role_type}{else}{user_config::$role_arr[$role_id]}{/if}</td>
           <!-- <td>
               <img width="60" src="{user_helper::avatar($v['id'])}">
           </td> -->
