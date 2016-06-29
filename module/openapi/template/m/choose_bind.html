@@ -1,0 +1,17 @@
+{include_core file="m/lib/header.html" title="关联NBD账号"}
+<div class="associated-page">
+	<div class="associate1">
+		<!-- <div class="header">
+	      <h2>关联NBD账号</h2>
+	    </div> -->
+	    <div class="infor">
+	      <span class="pic"><img src="{$connect_user_info['avatar']}" width="79" height="78"></span>
+	      <p class="name">{$connect_user_info['user_name']}</p>
+	      <p class="prompt">您的{$connect_type}帐号尚未关联NBD账号</p>
+	      <p><a href="{AnUrl('openapi/bind_new')}" class="btn2 clearfix">注册新账号</a></p>
+	      <p><a href="{AnUrl('openapi/bind')}" class="btn1 clearfix">关联到已有账号</a></p>
+	    </div>
+	</div>
+</div>
+
+{include_core file="m/lib/footer.html"}

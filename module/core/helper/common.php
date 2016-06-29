@@ -1114,42 +1114,7 @@ function an_error_handler($errno, $errstr, $errfile, $errline)
         $log .= var_export($debug, TRUE);
         error_log($log, 1, 'root@alltosun.com');
     }
-
-    // @wangdk 线上代码报错邮件提醒
-    if (!ONDEV && $errno != E_NOTICE) {
-           $log = "Error$errno:$errstr in $errfile on $errline";
-           $title = 'error:'.AnUrl('');
-           _widget('email')->mail($title, $log);
-    }
     return FALSE;
-}
-
-/**
- * 捕捉PHP系统级别错误
- */
-function shutdown_an_error_handler() {
-    if (!ONDEV) {
-        $error_info = error_get_last();
-
-        switch($error_info['type']) {
-            case E_ERROR:
-            case E_PARSE:
-            case E_CORE_ERROR:
-            case E_COMPILE_ERROR:
-            case E_USER_ERROR:
-
-                $title   = 'error:'.$_SERVER['REQUEST_URI'].$_SERVER['QUERY_STRING'];
-                $errno   = $error_info['type'];
-
-                $errstr  = $error_info['message'];
-                $errfile = $error_info['file'];
-
-                $errline = $error_info['line'];
-                $log = "Error$errno:$errstr in $errfile on $errline. 'line'";
-                _widget('email')->mail($title, $log);
-                break;
-        }
-    }
 }
 
 /**
@@ -1999,11 +1964,10 @@ function ondev_upload_file($file_info, $is_attachment = false, $res_name = '')
     // 插入数据库
     $attachment_id = 0;
     // $attachment_info = _model('file')->read(array('path'=>$file_path));
-    // if (1 != 1) {
-    if ($attachment_id) {
+    if (1 != 1) {
         // 如果同一张图片在不同模型中使用，这样处理会导致返回的缩略图比例只是第1个模型产生的
         // 可采用解决方案：图片存放名称不用md5唯一值，改为当前时间+计数，已在Uploadr.php采用该方案
-        $attachment_id = @$attachment_info['id'];
+        $attachment_id = $attachment_info['id'];
     } else {
         // 附件类型
         $attachment_type = get_attachment_type($file_path);

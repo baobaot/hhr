@@ -100,7 +100,7 @@ try {
     // 加载所有模块
     AnModule::loadAll();
 
-    _widget('admin_data.send_msg')->send_all_dealer();
+    _widget('admin_data.send_msg')->send_all_dealer(1);
 
 } catch (Exception $e) {
     $logs[] = $e;

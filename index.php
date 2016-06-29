@@ -47,14 +47,14 @@ define('START_TIME', microtime(true));
 /**
  * AnPHP框架根目录
  */
-//if (ONDEV) {
-//    // define('ANPHP_PATH', '/data/framework/trunk');
-//    // define('ANPHP_PATH', '/data/framework/tags/1096');
-//    define('ANPHP_PATH', ROOT_PATH . '/Core');
-//} else {
-//    //define('ANPHP_PATH', '/data/framework/tags/1097');
-//}
-define('ANPHP_PATH', ROOT_PATH . '/Core');
+if (ONDEV) {
+    // define('ANPHP_PATH', '/data/framework/trunk');
+    define('ANPHP_PATH', '/data/framework/tags/1096');
+    // define('ANPHP_PATH', ROOT_PATH . '/Core');
+} else {
+    define('ANPHP_PATH', '/data/framework/tags/1097');
+}
+//define('ANPHP_PATH', ROOT_PATH . '/Core/trunk');
 
 // phpmail 最新版本 在框架autoload之前
 // require ROOT_PATH.'/helper/PHPMailer-5.2.9/PHPMailerAutoload.php';
