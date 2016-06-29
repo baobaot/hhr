@@ -41,7 +41,9 @@ class Action
         $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
 
         if ($type != -1) {
-            $filter['type'] = $type;
+            $filter['type'] = [$type];
+        } else {
+            $filter['type'] = $cinema_type_list;
         }
 
         if ($movie_type != -1) {
@@ -335,7 +337,7 @@ class Action
 
 
     /**
-     * 编辑门店信息
+     * 编辑影院信息
      */
     public function edit()
     {

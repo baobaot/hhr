@@ -1,43 +1,77 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="门店展示"}
+{include_core file="admin/lib/header.html" title="影院展示"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">{$store_info.user_name}的门店管理<span>编辑门店</span></h2>
-  <a href="{if $store_type == 100}{AnUrl("store/admin/movie_store")}{else}{AnUrl("store/admin")}{/if}" class="btn btn-default btn-sm right">&lt;&nbsp;返回门店列表</a>
+  <h2 class="left">影院管理<span>编辑影院</span></h2>
+  <a href="{if $store_type == 100}{AnUrl("store/admin/movie_store")}{else}{AnUrl("cinema/admin/cinema_manage/index")}{/if}" class="btn btn-default btn-sm right">&lt;&nbsp;返回影院列表</a>
 </div>
-<!--start:门店新增-->
+<!--start:影院新增-->
 <div class="add-form">
   <form class="js_creatForm" action="{AnUrl('store/admin/update')}" method="post" enctype="multipart/form-data">
     <input type="hidden" name="info[id]" value="{$store_info.id}">
     <input type="hidden" name="store_type" value="{$store_type}">
     <table class="table" cellpadding="0" cellspacing="0">
       <tr>
-        <th><label for="" class="add-f-label">所属经销商：</label></th>
+        <th><label for="" class="add-f-label">影院负责人：</label></th>
         <td>
-        {$store_info.dealer_name}
+            <input type="text" name="info[dealer_name]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.dealer_name}">
         </td>
       </tr>
-      {if $store_info.marketing_name}
+        <tr>
+            <th><label for="" class="add-f-label">影院名称：</label></th>
+            <td>
+                <input type="text" name="info[title]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title}">
+            </td>
+        </tr>
       <tr>
-        <th><label for="" class="add-f-label">所属市场人员：</label></th>
-        <td>
-        {$store_info.marketing_name}
-        </td>
-      </tr>
-      {/if}
-      <tr  >
-        <th><label for="" class="add-f-label">主店前缀名称：</label></th>
-        <td>
-        {$store_info.title}
-        </td>
-      </tr>
-      <tr>
-        <th><label for="" class="add-f-label">门店后缀名：</label></th>
+        <th><label for="" class="add-f-label">影院后缀名：</label></th>
         <td>
           <input name="info[title_branch]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title_branch}" >
         </td>
       </tr>
+        <tr>
+            <th><label for="" class="add-f-label">专资办编码：</label></th>
+            <td>
+                <input name="info[zhuanziban]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title_branch}" >
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属合伙人：</label></th>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属影院专员：</label></th>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">私人影吧：</label></th>
+            <td>
+                <input type="checkbox" value="1" name="info[siren]">
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">影院类型:</label></th>
+            <td>
+                <select name="movie_type" class="js_movieType" style="width:150px;display:block">
+                    <option value="">请选择影院类型</option>
+                    {foreach store_config::$movie_type as $k => $v}
+                    <option value="{$k}"{if $store_info.movie_type==$k} selected{/if}>{$v}</option>
+                    {/foreach}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">是否允许赊账:</label></th>
+            <td>
+                <input type="radio" name="info[is_allow_credit]" value="1"{if $store_info.is_allow_credit==1} checked{/if}>允许</option>&nbsp;&nbsp;
+                <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许</option>
+            </td>
+        </tr>
       <tr>
-        <th><label for="" class="add-f-label">默认仓库地址：</label></th>
+        <th><label class="add-f-label">影院地址：</label></th>
         <td>
           <select name="province" class="js_provinceList" style="width:150px;">
               <option value="">请选择省份</option>
@@ -57,39 +91,6 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入详细地址</div>
         </td>
       </tr>
-      {if $store_info.type == 100}
-      <tr>
-        <th><label for="" class="add-f-label">门店类型:</label></th>
-        <td>
-          <select name="movie_type" class="js_movieType" style="width:150px;display:block">
-              <option value="">请选择门店类型</option>
-              <option value="1"{if $store_info.movie_type==1} selected{/if}>直营</option>
-              <option value="2"{if $store_info.movie_type==2} selected{/if}>加盟</option>
-              <option value="3"{if $store_info.movie_type==3} selected{/if}>私营</option>
-          </select>
-        </td>
-      </tr>
-        {if $store_info.movie_type != 3}
-        <tr>
-        <th><label for="" class="add-f-label">院线类型:</label></th>
-        <td>
-          <select name="cinema_type" class="js_cinemaType" style="width:150px;display:block">
-              <option value="">请选择院线类型</option>
-              {foreach store_config::$cinema_type as $k => $v}
-              <option value="{$k}"{if $store_info.cinema_type==$k} selected{/if}>{$v}</option>
-              {/foreach}
-          </select>
-        </td>
-      </tr>
-        {/if}
-        <tr>
-        <th><label for="" class="add-f-label">是否允许赊账:</label></th>
-        <td>
-              <input type="radio" name="info[is_allow_credit]" value="1"{if $store_info.is_allow_credit==1} checked{/if}>允许</option>&nbsp;&nbsp;
-              <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许</option>
-        </td>
-      </tr>
-      {/if}
       <tr>
         <th valign="top"><label class="add-f-label" for="">门头图：</label></th>
         <td class="perUpOuter">
@@ -112,11 +113,11 @@
     </table>
   </form>
 </div>
-<!--end:门店新增-->
+<!--end:影院新增-->
 <script>
 
 $(function(){
-    // 初始化门店编辑页面
+    // 初始化影院编辑页面
     if ("{$store_info.dealer_level}" > 0) {
         $('.js_aboutDealer').slideDown();
         // 设置默认助理

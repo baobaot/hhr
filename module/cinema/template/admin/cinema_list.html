@@ -139,11 +139,6 @@
           {/if}
           </td>
           <td>
-          <a href="{AnUrl("store/admin/verify_store?id={$v.id}&status=2&is_delete=$is_delete")}" class="btn btn-primary btn-xs"><i class="icon-trash icon-white"></i>
-          {if $v.is_delete}
-            {if $v.status == 1}审核{else}影院门店详情{/if}{else}回收影院门店详情
-          {/if}
-          </a>
           {if $v.status == 3}
              <a href="{AnUrl("store/admin/recover_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>恢复</a>
           {/if}
@@ -152,7 +147,7 @@
            {if $v.is_delete == 0}
            <a href="{AnUrl("store/admin/undelete_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs changeStatus"><i class="icon-trash icon-white"></i>还原</a>
            {else}
-           <a href="{AnUrl("store/admin/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a>
+           <a href="{AnUrl("cinema/admin/cinema_manage/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a>
            <!-- <a href="{AnUrl("store/admin/delete_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-danger btn-xs js_deleteStore"><i class="icon-trash icon-white"></i>删除影院门店</a> -->
            {/if}
           </td>
