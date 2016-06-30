@@ -49,12 +49,11 @@ define('START_TIME', microtime(true));
  */
 if (ONDEV) {
     // define('ANPHP_PATH', '/data/framework/trunk');
-    define('ANPHP_PATH', '../AppcenterFramework/trunk');
+    define('ANPHP_PATH', '/data/wwwroot/AppcenterFramework/trunk');
     // define('ANPHP_PATH', ROOT_PATH . '/Core');
 } else {
-    define('ANPHP_PATH', '../AppcenterFramework/trunk');
+    define('ANPHP_PATH', '/data/www/AppcenterFramework/trunk');
 }
-//define('ANPHP_PATH', ROOT_PATH . '/Core/trunk');
 
 // phpmail 最新版本 在框架autoload之前
 // require ROOT_PATH.'/helper/PHPMailer-5.2.9/PHPMailerAutoload.php';
