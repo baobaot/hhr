@@ -4,7 +4,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 50;
 
     public function __construct()
     {
@@ -24,6 +24,7 @@ class Action
         $test            = Request::getParam('test', 0);
         $type            = Request::getParam('type', -1);
         $movie_type      = Request::getParam('movie_type', -1);
+        $cinema_type      = Request::getParam('cinema_type', -1);
         $no_long_lati    = Request::getParam('no_long_lati', 0);
         $no_cert_company = Request::getParam('no_cert_company', 0);
         $no_id_card      = Request::getParam('no_id_card', 0);
@@ -46,8 +47,8 @@ class Action
             $filter['type'] = $cinema_type_list;
         }
 
-        if ($movie_type != -1) {
-            $filter['movie_type'] = $movie_type;
+        if ($cinema_type > 0) {
+            $filter['cinema_type'] = $cinema_type;
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
@@ -200,6 +201,7 @@ class Action
         Response::assign('movie_type', $movie_type);
         Response::assign('is_delete', $is_delete);
         Response::assign('type', $type);
+        Response::assign('cinema_type', $cinema_type);
         Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
@@ -359,14 +361,22 @@ class Action
         }
 
         $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
+        $store_info['mobile'] = $user_info['mobile'];
+
+
         $agency_info = user_helper::get_user_info($store_info['agency_id']);
-        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
-        if ($store_info['agency_id'] == $store_info['marketing_id']) {
-            $store_info['marketing_name'] = '';
-        } else {
-            $marketing_info = user_helper::get_user_info($store_info['marketing_id']);
-            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
-        }
+//        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
+
+//        if ($store_info['agency_id'] == $store_info['marketing_id']) {
+//            $store_info['marketing_name'] = '';
+//        } else {
+
+        $marketing_info = user_helper::get_user_info($store_info['marketing_id']);
+
+//            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
+//        }
+
+        
 
         if ($store_info['district_id']) {
             $area = _widget('area')->get_area_info_by_area_code($store_info['district_id']);

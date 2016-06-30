@@ -72,27 +72,29 @@
 
   <!--start:列表-->
   <table class="list-table">
-    <caption style="height:80px;">
-        按状态：
+    <caption style="height:auto;line-height:auto;">
+        <p>按状态：
       <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
       <a href='{AnUrl("cinema/admin/cinema_manage?status=1&is_delete=$is_delete")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
       <a href='{AnUrl("cinema/admin/cinema_manage?status=2&is_delete=$is_delete")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
       <a href='{AnUrl("cinema/admin/cinema_manage?status=3&is_delete=$is_delete")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>撤店</a>
-
-      <br/>按类型：
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=-1")}' {if $type == -1 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach store_config::$type_arr as $k=>$v}
-        {if in_array($k, $type_list)}
-        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-        {/if}
+        </p>
+        <p>
+            按类型：
+            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=0")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            {foreach store_config::$type_arr as $k=>$v}
+            {if in_array($k, $type_list)}
+            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+            {/if}
+            {/foreach}
+        </p>
+        <p>按院线：
+      <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+      {foreach store_config::$cinema_type as $k=>$v}
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$type&cinema_type=$k")}' {if $cinema_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
       {/foreach}
-
-       <br/>影院类型
-      <a style="display:inline-block;margin-top:5px;" href='{AnUrl("cinema/admin/cinema_manage?status=1&is_delete=$is_delete&type=$type&movie_type=-1")}' {if $movie_type == -1 || !$movie_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete&type=$type&movie_type=1")}' {if $movie_type == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete&type=$type&movie_type=2")}' {if $movie_type == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete&type=$type&movie_type=3")}' {if $movie_type == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>
-      <!-- <a href='{AnUrl("store/admin?status=$status&is_delete=0")}' {if $is_delete == 0} class="label label-primary" {else} class="label label-default" {/if}>回收站</a> -->
+          </p>
+        <!-- <a href='{AnUrl("store/admin?status=$status&is_delete=0")}' {if $is_delete == 0} class="label label-primary" {else} class="label label-default" {/if}>回收站</a> -->
     </caption>
     <thead><tr>
       <!-- {if $status == 1}
@@ -139,6 +141,7 @@
           {/if}
           </td>
           <td>
+              <a href="{AnUrl("cinema/admin/cinema_manage/show?id={$v.id}")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>查看详情</a>
           {if $v.status == 3}
              <a href="{AnUrl("store/admin/recover_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>恢复</a>
           {/if}
