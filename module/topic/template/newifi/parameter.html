@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+  {include_core file="lib/seoinfo.html" title="智能路由器newifi mini参数"}
+  <link href="{$smarty.const.SITE_URL}/css/base.css" rel="stylesheet" type="text/css">
+  {load_css file="css/style.css?v=9"}
+  {load_css file="css/common.css?v=9"}
+  <link href="{$smarty.const.SITE_URL}/css/parameter.css?v=6" rel="stylesheet" type="text/css">
+  <script src="{$smarty.const.SITE_URL}/js/jquery-1.8.2.min.js"></script>
+  {load_js file="modernizr.custom.82850.js"}
+  {*检测代码*}
+  {load_js file="s_code.js"}
+  <script src="{$smarty.const.SITE_URL}/js/jquery.transit.min.js"></script>
+  <script>
+    var siteUrl = "{$smarty.const.SITE_URL}";
+  </script>
+</head>
+<body>
+  <div id="js_newbdTop" style="margin-top:0px; display:block; border-bottom:1px solid #e6e6e6;z-index:200">
+    {include_core file="lib/top_nav.html" }
+  </div>
+<div id="wrap" class="wrapper">
+  <div class="nav-bar clearfix" id="js_navBar" style="top:61px;position:absolute;z-index:100">
+    {include file="newifi/lib/top_nav.html" curr='parameter'}
+  </div>
+  <div class="container inner" id="pages">
+    <div class="parameter-list">
+      <div class="item clearfix">
+        <h2>尺寸</h2>
+        <span class="img1"><img src="{$smarty.const.STATIC_URL}/images/parameter1.png" width="403" height="283"></span>
+        <span class="img2"><img src="{$smarty.const.STATIC_URL}/images/parameter2.png" width="322" height="302"></span>
+      </div>
+      <div class="item clearfix">
+        <h2>硬件配置</h2>
+        <ul>
+          <li><b>处理器</b><span>MT7620A 580MHz</span></li>
+          <li><b>ROM</b><span>16MB Flash</span></li>
+          <li><b>内存</b><span>128MB DDR2</span></li>
+          <li><b>硬盘存储</b><span>外接USB硬盘（需用户自行购买）</span></li>
+          <li><b>2.4GHzWiFi</b><span>2x2（最高速率300Mbps）</span></li>
+          <li><b>5GHzWiFi</b><span>2x2（最高速率867Mbps）</span></li>
+          <li><b>天线</b><span>外置双频全向天线2根</span></li>
+        </ul>
+      </div>
+      <div class="item clearfix">
+        <h2>整机接口</h2>
+        <ul>
+          <li><b>USB接口ROM</b><span>1个USB2.0接口（DC output:5V/1A）</span></li>
+          <li><b>LAN口</b><span>2个10/100M自适应LAN口</span></li>
+          <li><b>WAN口</b><span>1个10/100M自适应WAN口</span></li>
+          <li><b>Reset按键</b><span>1个</span></li>
+          <li><b>电源输入接口</b><span>1个</span></li>
+        </ul>
+      </div>
+      <div class="item clearfix">
+        <h2>工作环境</h2>
+        <ul>
+          <li><b>工作温度</b><span>0-40°C</span></li>
+          <li><b>工作湿度</b><span>10%-90%RH（不凝结）</span></li>
+          <li><b>存储温度</b><span>-40-70°C</span></li>
+          <li><b>存储湿度</b><span>5%-90%RH（不凝结）</span></li>
+        </ul>
+      </div>
+      <div class="item clearfix">
+        <h2>产品配件</h2>
+        <ul>
+          <li><b>产品配件</b><span>说明书  *1</span></li>
+          <li><b></b><span>三包卡  *1</span></li>
+          <li><b></b><span>电源(12V/1A)  *1</span></li>
+          <!-- <li><b></b><span>网线  *1根</span></li> -->
+        </ul>
+      </div>
+      <div class="item clearfix">
+        <h2>协议标准</h2>
+        <ul>
+          <li><b>协议标准</b><span>IEEE 802.11a/b/g/n/ac</span></li>
+        </ul>
+      </div>
+      <div class="item clearfix" style="border:0 none;">
+        <h2>保修信息</h2>
+        <ul>
+          <li><b>保修信息</b><span>整机保修1年</span></li>
+        </ul>
+      </div>
+    </div>
+</div>
+<script>
+  $(function(){
+    if(navigator.userAgent.indexOf("Mac OS X")>0){
+      $(".parameter-list h2, .parameter-list .item li span").css({
+      'font-family': "number,'Microsoft Yahei'"
+      });
+    } else {
+      $(".parameter-list li b").css({ fontWeight:'bold' });
+    }
+
+    $(window).on('scroll', function(){
+      var scrollTop  = $(window).scrollTop();
+      var scrollH    = $(window).height()+scrollTop;
+      if (scrollTop >= 61) {
+        $('#js_navBar').css({ top:0, position:'fixed' });
+      } else {
+        $('#js_navBar').css({ top:'61px', position:'absolute' });
+      }
+    });
+  });
+</script>
+{include file="lib/detection.html" topicname="newifi" topichtml="参数"}
+{include_core file="lib/footer.html" }

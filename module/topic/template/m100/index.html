@@ -1,0 +1,364 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+{include_core file="lib/seoinfo.html" title="Vuzix M100概述" keywords="" description=""}
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/m100-css/m100-style1.css"}
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="jquery.featureCarousel.js"}
+{load_js file="scrollReveal.min.js?ver=2.0.3"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+{load_js file="jquery.DB_rotateRollingBanner.min.js"}
+{load_js file="{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwplayer.js"}
+{load_js file="{$smarty.const.STATIC_URL}/static/topic/d600/jwplayer/jwpsrv.js"}
+{*检测代码*}
+{load_js file="s_code.js"}
+<style>
+[data-sr] { visibility: hidden; }
+</style>
+<script type="text/javascript">
+  var siteUrl = "{$smarty.const.SITE_URL}";
+  $(function() {
+      var arcTop = $('.p5-1').offset().top;
+      lunbo1();
+      lunbo2();
+      if(navigator.userAgent.indexOf("Mac OS X")>0){
+        $(".content, .title").css({
+        'font-family': "number,'Microsoft Yahei'"
+        });
+      }
+    // 大屏适配
+    // if ($(window).height()>880) {
+    //   $(window).scroll(function() {
+    //     var fromTop = $(window).scrollTop();
+    //     if (fromTop>2350) {
+    //       $(".m-border-4 .jwplayer").hide();
+    //     }
+    //     else{
+    //       $(".m-border-4 .jwplayer").show();
+    //     }
+    //     if (fromTop>6300) {
+    //       $(".m-border-8 .jwplayer").hide();
+    //     }
+    //     else{
+    //       $(".m-border-8 .jwplayer").show();
+    //     }
+    //     if (fromTop>7680) {
+    //       $(".m-border-10 .jwplayer").hide();
+    //     }
+    //     else{
+    //       $(".m-border-10 .jwplayer").show();
+    //     }
+    //   });
+    // }
+    $(document).scroll(function(){
+      if($(document).scrollTop() > (arcTop - 160)) {
+        $('.pic4-3').parent().addClass('animate');
+      }
+    });
+      document.getElementById('target').onmousedown = function (e){ eDrag(this,e); };
+      window.sr= new scrollReveal({
+        reset: false,
+        move: '50px',
+        mobile: true
+      });
+
+    //初始化视频
+    //视频操作
+    jwplayer.key="7F+jemkfvJE6Zl/3VCFHIdeIvtsVWrUBAiszNA==";
+    var jwp1 = jwplayer("js-video-border-1").setup({
+        flashplayer: "/static/topic/d600/jwplayer/jwplayer.flash.swf",
+        html5player:"/static/topic/d600/jwplayer/jwplayer.html5.js",
+        file: "/static/topic/m100/video/ycxz.mp4",
+        "image" : siteUrl+'/images/m100-images/83.jpg',
+        width: 900,
+        height: 550
+    });
+    var jwp2 = jwplayer("js-video-border-2").setup({
+        flashplayer: "/static/topic/d600/jwplayer/jwplayer.flash.swf",
+        html5player:"/static/topic/d600/jwplayer/jwplayer.html5.js",
+        file: "/static/topic/m100/video/dzsc.mp4",
+        "image" : siteUrl+'/images/m100-images/84.jpg',
+        width: 900,
+        height: 550
+    });
+    // var jwp3 = jwplayer("js-video-border-3").setup({
+    //     flashplayer: "/static/topic/d600/jwplayer/jwplayer.flash.swf",
+    //     html5player:"/static/topic/d600/jwplayer/jwplayer.html5.js",
+    //     file: "/static/topic/m100/video/sndh.mp4",
+    //     "image" : siteUrl+'/images/m100-images/85.jpg',
+    //     width: 900,
+    //     height: 550
+    // });
+  });
+  function lunbo2(){
+    var lunboBegin = 0,
+        liLength = $(".lunbo-move li").length-2;
+    $(".lunbo-right").on("click",function(){
+      if (lunboBegin<liLength) {
+        $(".lunbo-left").addClass('lunbo-left-ok');
+        $(".lunbo-move").animate({ "margin-left":"-=440px" });
+        lunboBegin+=1;
+      }
+      if (lunboBegin==2) {
+        $(this).removeClass('lunbo-right-ok');
+      }
+    });
+    $(".lunbo-left").on("click",function(){
+      if (lunboBegin>-1) {
+        $(".lunbo-right").addClass('lunbo-right-ok');
+        $(".lunbo-move").animate({ "margin-left":"+=440px" });
+        lunboBegin-=1;
+      }
+      if (lunboBegin==-1) {
+        $(this).removeClass('lunbo-left-ok');
+      }
+    });
+    $(".lunbo-origin").on("click",function(){
+      lunboBegin = 0;
+      $(".lunbo-left").addClass('lunbo-left-ok');
+      $(".lunbo-right").addClass('lunbo-right-ok');
+      $(".lunbo-move").animate({ "margin-left":"0" });
+    })
+  }
+  function lunbo1(){
+      $("#featureCarousel").featureCarousel({
+        largeFeatureWidth :     0,
+        largeFeatureHeight:  0,
+        smallFeatureWidth:      .8,
+        smallFeatureHeight:  .8,
+        // how much to pad the top of the carousel
+        topPadding:             20,
+        // spacing between the sides of the container (pixels)
+        sidePadding:            30,
+        // the additional offset to pad the side features from the top of the carousel
+        smallFeatureOffset:  50,
+        // indicates which feature to start the carousel at
+        startingFeature:        1,
+        // speed in milliseconds it takes to rotate the carousel
+        carouselSpeed:          1000,
+        // time in milliseconds to set interval to autorotate the carousel
+        // set to zero to disable it, negative to go left
+        autoPlay:               1,
+        // set to true to enable the creation of blips to indicate how many
+        // features there are
+        counterStyle:           1,
+        // true to preload all images in the carousel before displaying anything
+        preload:                true,
+        // Will only display this many features in the carousel
+        // set to zero to disable
+        displayCutoff:          0,
+        // an easing can be specified for the animation of the carousel
+        animationEasing:        'swing'
+    });
+  }
+  function eDrag(target,e)
+  {
+    target.style.position = 'absolute';
+    var e = window.event || e;
+    var _xy = parseInt(target.offsetTop) - e.clientY;
+    document.onmouseup = function(){
+        this.onmousemove = null;
+    }
+    if(e.preventDefault){
+        e.preventDefault();
+    }
+    document.onmousemove = function(e){
+        var e = window.event || e;
+        var newTop = _xy + e.clientY;
+        if ((newTop>375)&&(newTop<1550)){
+          target.style.top = _xy + e.clientY + "px";
+          $(".shen-bg").height(1710-newTop);
+        }
+        console.log(_xy + e.clientY);
+        // var newHeight = _xy + e.clientY
+    }
+  }
+</script>
+</head>
+<body>
+  {include_core file="lib/top_nav.html"}
+  <div class="m100">
+    {include file="m100/lib/bottom_nav.html"}
+    <div class="m-border m-border-1">
+      <div class="main">
+        <p class="p1-1 title" data-sr="wait 1s enter from the bottom and hustle 10px over 3s">见，前所未见</p>
+        <p class="p1-2 content" data-sr="wait 1s enter from the bottom and hustle 10px over 3s">Vuzix M100智能眼镜</p>
+        <p class="p1-3 content" data-sr="wait 1s enter from the bottom and hustle 10px over 3s">8000<em style="color:#323232;">元</em></p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/1.png" class="pic1" data-sr="enter from the bottom and hustle 15px over 1.5s">
+      </div>
+    </div>
+    <div class="m-border m-border-2">
+      <img src="{$smarty.const.STATIC_URL}/images/m100-images/95.png" class="pic95">
+      <!-- <div class="main" style="width:1200px;"> -->
+      <div class="main">
+        <p class="p2-1 title">解放双手 轻松沟通</p>
+        <p class="p2-2 content">
+          这是一部给您一种超现实体验的智能设备。它能够让您突破时间和空间的限制习得知识，<br />
+          一个崭新的数字世界实时呈现在您眼前；它解放了您的双手，<br />
+          沟通原来可以如此自然。</p>
+        <div id="featureCarousel">
+          <div class="feature">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/2-1.jpg" class="pic2">
+          </div>
+          <div class="feature">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/2-2.jpg" class="pic2">
+          </div>
+          <div class="feature">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/2-3.jpg" class="pic2">
+          </div>
+        </div>
+        <div class="mayer-left">
+
+        </div>
+        <div class="mayer-right">
+
+        </div>
+      </div>
+      <!-- 3.11-->
+    </div>
+    <div class="m-border m-border-3">
+      <div class="main">
+        <p class="p3-1 title">看你所见，远程协助近在眼前</p>
+        <p class="p3-2 content">借助实时协作系统（Real-TimeCollaboration），Vuzix M100可以获得远程视频通讯能力，<br />
+        让四面八方的工作伙伴共享实时画面，轻松交流工作细节。即使最偏远的现场也能即刻得到最专业的指导。<br />
+        <em>*此功能需单独购买服务</em>
+      </p>
+      </div>
+    </div>
+    <div class="m-border m-border-4">
+      <div class="video-border" id="js-video-border-1"></div>
+      <img src="{$smarty.const.STATIC_URL}/images/m100-images/video-border.png" class="video-mayer">
+    </div>
+    <div class="m-border m-border-5">
+      <!-- 深色背景 -->
+      <div class="qian-bg">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/qian.png">
+      </div>
+      <div class="shen-bg">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/shen.png">
+      </div>
+      <div class="main">
+        <p class="title p5-1">“芯”有灵犀</p>
+        <p class="content p5-3">挥挥手指就能达你所愿凭借近距离传感器和手势识别传感器的强大功能，<br />
+        你只需挥挥手指就能轻松控制眼镜，即使佩戴手套、手脏等不易操作按键时也可以使用。<br />
+        <em>*手势识别功能出厂默认关闭，用户定制开发可启用此功能</em></p>
+        <p class="title p5-4">语音控制</p>
+        <p class="content p5-5">科大讯飞提供全球领先在线语音识别和离线语音识别技术无需启动，<br />直接语音发布命令，离线语音0.3秒级别响应，<br />迅速且不依赖网络环境。</p>
+        <div class="main-1">
+          <div class="pic4-3"></div>
+        </div>
+        <div class="main-2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/4-4.png" class="pic4-4 radian1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/4-5.png" class="pic4-5 radian2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/4-6.png" class="pic4-6 radian3">
+        </div>
+        <a href="javascript:;" class="drag" id="target">
+          <p class="drag-font">拖动</p>
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/5-1.png" class="pic5-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/5-2.png" class="pic5-2">
+        </a>
+      </div>
+    </div>
+    <div class="m-border m-border-6">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/6.png" class="pic6">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/6-2.png" class="pic6-2 galss_2">
+        <p class="title p6-1">高触感按键</p>
+        <p class="content p6-2">更易分辨的触感按键，让你无需摘下眼镜也可操作，<br />轻微的按键凸起，让手指按键的感觉更加清晰，<br /> 不会产生误操作。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-7">
+      <div class="main">
+        <p class="title p7-1">海量信息，化繁为简</p>
+        <p class="content p7-2">如果你是一名优秀的机械师或者工程技术人员，也许你需要背下很多操作步骤和说明，但即便这样也有难免忘记的可能，<br />
+        Vuzix M100植入的各行各业电子手册操作指导，把复杂的操作步骤一一简化。并且，即时的呈现在你眼前，海量的操作产品信息。<br />
+        你无需放下手中的工具，翻看厚厚的操作说明书。我们就是这样让你的工作效率成倍提升，精确达成目标。<br />
+        <em>*操作说明书需根据企业不同需求另行定制</em>
+      </p>
+      </div>
+    </div>
+    <div class="m-border m-border-8">
+      <img src="{$smarty.const.STATIC_URL}/images/m100-images/video-border.png" class="video-mayer">
+      <div class="video-border" id="js-video-border-2"></div>
+    </div>
+    <!-- <div class="m-border m-border-9">
+      <div class="main">
+        <p class="title p9-1" data-sr="wait 0.5s enter over 1.5s">即时响应，任务清晰明确</p>
+        <p class="content p9-2" data-sr="wait 0.5s enter over 1.5s">Vuzix M100 已经在很多企业之中发挥着重大的作用。我们定制的物理仓储管理软件一些国际知名企业中<br />
+        正发挥着重大的作用。通过HUD显示屏，你可以轻松的在提示器上跟随导航线路，找到指定的货品。<br />
+        每一步动作都清晰明确，你几乎不会犯任何错误，即便是新手也能轻松操作。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-10">
+      <div class="video-border" id="js-video-border-3"></div>
+      <img src="{$smarty.const.STATIC_URL}/images/m100-images/video-border.png" class="video-mayer">
+    </div> -->
+    <div class="m-border m-border-11">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/10.png" class="pic7">
+        <p class="title p10-1">丰富的配件</p>
+        <p class="title p10-1-1">满足更多需求</p>
+        <p class="content p10-2">Vuzix M100 配有丰富的配件资源，<br />
+        这让更舒适的佩戴方式<br />
+        和更高的续航能力成为可能。<br />
+        </p>
+        <p class="content p10-2-2">
+        <em>配件包括</em><br />
+        头部夹持架<br />
+        护目镜<br />
+        左右眼适配器<br />
+        耳塞<br />
+        电源线<br />
+        保护套<br />
+        移动电源<br />
+        便携保护盒<br />
+        </p>
+      </div>
+    </div>
+    <div class="m-border m-border-12">
+      <div class="main">
+        <p class="title p12-1">专属定制的App，让你的需求成为可能</p>
+        <p class="content p12-2">结合Vuzix M100深度配合的android系统，加上完全灵活开放的API接口规则，<br />
+        Vuzix M100接受所有第三方开发者或是开发团队的自定义开发。<br />
+        你的企业也可以根据自身业务的需要自主开发合适的配套软件。</p>
+        <a href="{AnUrl('topic/m100/functional')}" class="content p12-3">继续了解  功能></a>
+      </div>
+      <div class="lunbo-border2"></div>
+      <div class="lunbo2">
+        <div class="lunbo-move">
+          <ul>
+            <li>
+              <img src="{$smarty.const.STATIC_URL}/images/m100-images/13.png" width="400">
+              <p style="top:20px;left:200px;line-height:40px;" class="content">设置<br />50%正在充电<br />wifi数据</p>
+            </li>
+            <li>
+              <img src="{$smarty.const.STATIC_URL}/images/m100-images/14.jpg" width="400">
+              <p style="top:100px;left:0;width:100%;text-align:center;font-size:85px;color:#fff;" class="content">12：20</p>
+            </li>
+            <li>
+              <img src="{$smarty.const.STATIC_URL}/images/m100-images/15.jpg" width="400">
+              <p style="bottom:20px;left:60px;color:#fff;" class="content">相册</p>
+            </li>
+            <li>
+              <img src="{$smarty.const.STATIC_URL}/images/m100-images/16.jpg" width="400">
+              <p style="bottom:10px;left:60px;color:#fff;line-height:40px;" class="content">今天夜景很棒<br />新浪微博</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <img src="{$smarty.const.STATIC_URL}/images/m100-images/12-2.png" class="lunbo-border" width="460">
+      <div class="lunbo-buttons">
+        <a href="#1" class="lunbo-left lunbo-left-ok"></a>
+        <a href="#1" class="lunbo-origin lunbo-origin-ok"></a>
+        <a href="#1" class="lunbo-right lunbo-right-ok"></a>
+      </div>
+    </div>
+  </div>
+  {include file="lib/detection.html" topicname="m100" topichtml="概述"}
+{include_core file="lib/footer.html" }

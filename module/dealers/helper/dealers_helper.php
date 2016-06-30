@@ -88,7 +88,7 @@ class dealers_helper
 
         $info = _model('last_change_record')->read($filter);
         if (!$info) {
-            return 0;
+            return false;
         }
 
         if (strtotime($info['add_time']) <= time() - 60 * 60 * 24 * 7) {

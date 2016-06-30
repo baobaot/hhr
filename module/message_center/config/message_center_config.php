@@ -398,11 +398,10 @@ class message_center_config
 
             //  区域合伙人向总部进货-确认发货（区域合伙人） ok
             'assistant_delivery_dealer' => array(
-                'res_name'     => 'assistant_delivery_dealer',
-                'title' => '{name}您好,您的订单:{order_id}已发货,请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，若未确认超过{day}天APP将自动为您确认到货，如有疑问请联系{phone_num}转{turn_to}',
+                    'res_name'     => 'assistant_delivery_dealer',
+                    'title' => '{dealer_name}您好,您的订单:{order_id}已发货,物流单号：{express_no} 公司：{express_name} 如需帮助请联系客服{assistant_name} 电话号码: {phone_num}。'
+//                     'sms_template' => '{dealer_name}您好,您的订单:{order_id}已发货,物流单号：{express_no} 公司：{express_name} 如需帮助请联系您的销售助理：{assistant_name} {phone_num}。'
             ),
-            //  【区域合伙人名】您好,您的订单:【订单号】已发货,请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，若未确认超过7天APP将自动为您确认到货，如有疑问请联系4008650003转6
-            
 
             // 经销商向总部进货-确认发货 (收货人) new
             'assistant_delivery_receiver' => array(
@@ -609,35 +608,6 @@ class message_center_config
                 'res_name'     => 'new_app_tip_for_movie_store',
                 'title' => '抱抱堂APP专用客服热线4008650003转6，手机13858140579，微信15988861092，客服MM工作时间8：30—20：30。请您惠存。抱抱堂祝您生意兴隆！'
             ),
-            
-            //  后台核发抱抱币（到账）
-            'admin_add_bbcoin' => array(
-                'res_name'     => 'admin_add_bbcoin',
-                'title' => '尊敬的合伙人{name}，系统已为您到账抱抱币{bbcoin}个{extra}，添加后总额为{total_bbcoin}抱抱币，请使用最新版APP前往首页左上角个人中心查看，如有疑问请联系客服：{phone_num}转{turn_to}'
-            ),
-            //  尊敬的合伙人【合伙人名】，系统已为您到账抱抱币0个【后台备注的添加理由】，添加后总额为【最新数量】抱抱币，请使用最新版APP前往首页左上角个人中心查看，如有疑问请联系客服：4008650003转6
-            
-            // 后台核发抱抱币（减扣）
-            'admin_minus_bbcoin' => array(
-                'res_name'     => 'admin_minus_bbcoin',
-                'title' => '尊敬的合伙人{name}，系统已为您减扣抱抱币{bbcoin}个{extra}，减少后总额为{total_bbcoin}抱抱币，请使用最新版APP前往首页左上角个人中心查看，如有疑问请联系客服：{phone_num}转{turn_to}'
-            ),
-            // 尊敬的合伙人【合伙人名】，系统已为您减扣抱抱币0个【后台备注的添加理由】，减少后总额为【最新数量】抱抱币，请使用最新版APP前往首页左上角个人中心查看，如有疑问请联系客服：4008650003转6
-            
-            //  超过7天自动确认到货时触发短信
-            'auto_confirm_order_arrival' => array(
-                'res_name'     => 'auto_confirm_order_arrival',
-                'title' => '尊敬的合伙人{name}，您的订单{order_id}已配送超过{day}日,APP已自动为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系{phone_num}转{turn_to}'
-            ),
-            //  尊敬的合伙人【合伙人名】，您的订单【订单号】已配送超过7日,APP已自动为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系4008650003转6
-            
-            // 后台手工确认自动到货
-            'admin_confirm_order_arrival' => array(
-                'res_name'     => 'admin_confirm_order_arrival',
-                'title' => '尊敬的合伙人{name}，您的订单{order_id}已由后台客服为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系{phone_num}转{turn_to}'
-            ),
-                //  尊敬的合伙人【合伙人名】，您的订单【订单号】已由后台客服为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系4008650003转6
-            
                 
                 // 后台积分
                 "score" => array(

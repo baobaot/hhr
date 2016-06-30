@@ -35,7 +35,7 @@ class machine_config
         'machine',
         'adbox',
         'game_table',
-        'ibeacon'
+         'ibeacon'
     );
     
     // 允许绑定(类型不同于表名)

@@ -1,0 +1,21 @@
+<div class="top">
+  <h2 class="title">选择产品</h2>
+  <a href="javascript:void(0);" class="close js_closeDiv" data-type="close"></a>
+</div>
+<div class="list">
+  {if $sku_list}
+  <ul class="clearfix">
+    {foreach $sku_list as $k=>$v}
+    <li class="js_sltRelationSku {if $slted_sku_id == $v.id}current{/if}" data-sku_id="{$v.id}">
+    	<label>
+    		<span class="check-wrap{if $slted_sku_id == $v.id} checked{/if}">
+    			<input type="checkbox" class="chechbox1" />
+    		</span>
+    		<img src="{_image($v.cover, 'list')}" width="200" height="160">
+    	</label>
+    </li>
+    {/foreach}
+  </ul>
+  {/if}
+</div>
+<div class="btns"><a href="javascript:;" class="add-buy-car js_addCartRelation {if !$slted_sku_id}disabled{/if}" data-sku_id="{$slted_sku_id}">加入购物车</a></div>

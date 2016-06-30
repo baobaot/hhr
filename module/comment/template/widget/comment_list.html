@@ -1,0 +1,26 @@
+<div class="comments">
+  <ul class="comments-list">
+    {foreach $list as $k=>$v}
+    <li class="clearfix">
+      <div class="user left">
+        <div class="avatar"><a href="javascript:void(0);"><img src="{_image($v.avatar, 'middle')}" width="80"></a></div>
+        <div class="name"><a href="javascript:void(0);">{$v.nick_name}</a></div>
+      </div>
+      <div class="con left">
+        <div class="top clearfix">
+          <div class="stars1 left">
+            {for $rank=1 to 5}
+            <span {if $v.rank >= $rank}class="on"{/if}></span>
+            {/for}
+          </div>
+          <span class="date right">{substr($v.add_time, 0, 10)}</span>
+        </div>
+        <div class="txt">{$v.content}</div>
+      </div>
+    </li>
+    {foreachelse}
+    暂无评论。。。
+    {/foreach}
+  </ul>
+  {include_core file="lib/page4.html"}
+</div>

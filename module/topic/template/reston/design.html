@@ -1,0 +1,107 @@
+{include file="reston/lib/header.html" sub_nav_curr="design" title="设计"}
+{load_js file="circle-progress.js"}
+<div class="sleeps">
+      <div class="design1">
+        <div class="inner_all">
+          <div class="suit1 design1-top"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_1.png"/></div>
+          <div class="suit2 design1-bottom"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_2.png"/></div>
+          <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">精致外观精湛工艺</div>
+        </div>
+      </div>
+      <!--end: design1-->
+      <div class="design2">
+        <div class="inner_all">
+          <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">纤薄，轻巧，非接触，无感监测</div>
+          <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">厚度仅2mm传感带，置于床单下，无痕融入睡眠生活，实现非接触无感监测</div>
+        </div>
+        <div class="suit3 design2-left"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_3.png"/></div>
+        <div class="suit4"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_4.png"/></div>
+      </div>
+      <!--end: design2-->
+      <div class="design3">
+        <div class="inner_all">
+          <div class="wrap_txt1" data-sr="enter from the top and hustle 30px over 1.5s">艺术磁锁</div>
+          <div class="wrap_txt2" data-sr="enter from the top and hustle 30px over 1.5s">全球独创专利的磁锁开关，无按钮设计，旋转贴合控制开关。</div>
+        </div>
+        <div class="design_emt design3-right"><img src="{$smarty.const.STATIC_URL}/images/reston/element6.png"/></div>
+      </div>
+      <!--end: design3-->
+      <div class="design4">
+        <div class="inner_all">
+          <div class="des_num1 design1-top"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_5.png"/></div>
+          <div class="des_num2 design1-bottom"><img src="{$smarty.const.STATIC_URL}/images/reston/suit_6.png"/></div>
+          <div class="des_num3 design4-bottom"><img src="{$smarty.const.STATIC_URL}/images/reston/element7.png"/></div>
+          <div class="des_txt" data-sr="enter from the top and hustle 30px over 1.5s">
+            <div class="wrap_txt1">蓝牙4.0</div>
+            <div class="wrap_txt2">通过蓝牙连接监测器与手机只需点击“开始”</div>
+            <div class="wrap_txt2">与“结束”，其它一切工作，交给APP。</div>
+            <div class="wrap_txt2 txt_width">监测过程可关闭蓝牙或直接关机，无需改变睡眠习惯。</div>
+          </div>
+        </div>
+      </div>
+      <!--end: design4-->
+      <div class="design5">
+        <div class="inner_all">
+          <div class="wrap_txt1">30天超长待机</div>
+          <div class="wrap_txt2">使用蓝牙4.0LTE技术，充电一次，使用一个月，和频繁充电、担心没电说再见。</div>
+          <div class="des_circle">
+            <div class="circle_list js_circle"></div>
+          </div>
+        </div>
+      </div>
+      <!--end: design5-->
+      <div class="design6">
+        <div class="inner_all" data-sr="enter from the left and hustle 30px over 1.5s">
+          <div class="wrap_txt1">简约精致的包装</div>
+          <div class="wrap_txt2">好产品，所有细节都是关键，</div>
+          <div class="wrap_txt2">从拿到手上的那一刻开始，我们就希望能打动你。</div>
+          <div class="desgin_txt"><a href="{AnUrl('topic/reston/app')}">继续了解软件  ></a></div>
+        </div>
+      </div>
+      <!--end: design6-->
+    </div>
+    <!--end: sleeps内容-->
+  <script type="text/javascript">
+    $(function(){
+      var circle = 0;
+      $('.design1').addClass('animate');
+      $(document).scroll(function(){
+        if($(document).scrollTop() > (($('.design2').offset().top) - 100)) {
+          $('.design2').addClass('animate');
+        }
+        if($(document).scrollTop() > (($('.design3').offset().top) - 100)) {
+          $('.design3').addClass('animate');
+        }
+        if($(document).scrollTop() > (($('.design4').offset().top) - 100)) {
+          $('.design4').addClass('animate');
+        }
+        if($(document).scrollTop() > (($('.design5').offset().top) - 100)) {
+          if(circle == 1) {
+            return;
+          }
+          $('.js_circle').circleProgress({
+                value: 1.0,
+                size: 360,
+                thickness: 100,
+                animationStartValue: 0.0,
+                startAngle: -Math.PI / 4 * 2,
+                emptyFill: "rgba(0, 0, 0, 0)",
+                fill: {
+                    color: "rgba(0, 0, 0, 0)", // fallback color when image is not loaded
+                    //color: "lime", //image: "topic/x330_1120/images/clock2.png"
+                    image: '{$smarty.const.STATIC_URL}/images/reston/suit_7.png'
+                    //image: imageInstance
+                },
+                animation: {
+                  duration: 3000,
+                  ease:'easeInQuart'
+                },
+                reverse: false
+          });
+          circle = 1;
+        }
+      })
+    })
+  </script>
+{include file="lib/detection.html" topicname="reston" topichtml="设计"}
+{include_core file="lib/footer.html" in_index=true}

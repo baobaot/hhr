@@ -9,7 +9,7 @@
 * ============================================================================
 * $Author: 高昂 (gaoa@alltosun.com) $
 * $Date: 2015-7-3 上午9:42:33 $
-* $Id: score_record.php 200203 2016-06-22 08:09:08Z gaoa $
+* $Id: score_record.php 161193 2016-01-10 12:33:57Z gaoa $
 */
 
 class score_record_widget
@@ -91,7 +91,7 @@ class score_record_widget
         $user_info = _uri('user', $user_id);
         
         if ($user_info) {
-            $new_score = $score + $user_info['score'];
+        	$new_score = $score + $user_info['score'];
             _model('user')->update($user_id, array('score'=>$new_score));
         } else {
             return '用户不存在';
@@ -119,21 +119,21 @@ class score_record_widget
     public function score_format($num, $is_dealer = 0, $dealer_level = 1, $is_same = 0)
     {
     if (!is_numeric($num)) {
-            return false;
+        	return false;
         }
         
         // 判断是否是经销商 
         if (!$is_dealer) {
             // 一块钱一个积分
-            return round($num);
+        	return round($num);
         } else {
             if ($dealer_level == 1) {
                 // 如果经销商为1级
-                return round($num)*10;
+            	return round($num)*10;
             } else {
                 // 如果进货价相同
                 if ($is_same) {
-                    return array('dealer_one'=>round($num)*2, 'dealer_two'=>round($num)*8);
+                	return array('dealer_one'=>round($num)*2, 'dealer_two'=>round($num)*8);
                 } else {
                     return array('dealer_one'=>round($num)*0.5, 'dealer_two'=>round($num)*9.5);
                 }

@@ -1195,23 +1195,23 @@ AAA;
      */
     public function order_branch()
     {
-        $order_list = _model('order')->getList(array(1=>1));
-        foreach ($order_list as $k=>$v) {
-            $order_branch_info = _uri('order_branch', array('order_id'=>$v['id']));
-            if ($order_branch_info) {
-                $order_branch_id = $order_branch_info['id'];
-            } else {
-                $order_branch_id = _model('order_branch')->create(array('order_id'=>$v['id']));
-            }
-            if ($order_branch_id) {
-                $store_info = store_helper::get_store($v['store_id']);
-                if ($store_info) {
-                    _model('order_branch')->update($order_branch_id, array('store_type'=>$store_info['type']));
-                }
-            }
-        }
+//         $order_list = _model('order')->getList(array(1=>1));
+//         foreach ($order_list as $k=>$v) {
+//             $order_branch_info = _uri('order_branch', array('order_id'=>$v['id']));
+//             if ($order_branch_info) {
+//                 $order_branch_id = $order_branch_info['id'];
+//             } else {
+//                 $order_branch_id = _model('order_branch')->create(array('order_id'=>$v['id']));
+//             }
+//             if ($order_branch_id) {
+//                 $store_info = store_helper::get_store($v['store_id']);
+//                 if ($store_info) {
+//                     _model('order_branch')->update($order_branch_id, array('store_type'=>$store_info['type']));
+//                 }
+//             }
+//         }
         
-        echo '执行成功';
+//         echo '执行成功';
     }
     
     /**

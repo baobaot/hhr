@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=640, user-scalable=no">
+    {include_core file="lib/seoinfo.html" title="Vuzix M100{$title}" keywords="" description=""}
+    {load_css file="css/base.css"}
+    {load_css file="css/m-m100/main.css"}
+    {load_css file="css/m2-style2.css"}
+    {if $curr == 'index'}
+      {load_css file="css/m-m100/home.css"}
+    {else if $curr == 'design'}
+      {load_css file="css/m-m100/design.css"}
+    {else if $curr == 'functional'}
+      {load_css file="css/m-m100/feature.css"}
+    {else if $curr == 'standard'}
+      {load_css file="css/m-m100/param.css"}
+    {/if}
+    {load_js file="topic/m-m100/viewport.js"}
+    {load_js file="topic/m-m100/jquery.js"}
+    {load_js file="topic/m-m100/plugin.js"}
+    {load_js file="topic/m-m100/main.js"}
+    {*检测代码*}
+    {load_js file="s_code.js"}
+  </head>
+  <style>
+      html,body{
+        font-size:62.5%;
+      }
+  </style>
+  <body>
+    {include_core file="m/lib/top_nav.html" nav_type="index"}
+    <div class="wrap hide">
+      {include file="m/m100/lib/top_nav.html" curr="{$curr}"}

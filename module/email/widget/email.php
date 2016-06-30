@@ -30,13 +30,12 @@ class email_widget
     /**
      * 邮件提醒
      */
-    public function mail($to, $title, $content, $path = '')
+    public function mail($to, $title, $content, $path)
     {
         $header= 'MIME-Version: 1.0' . "\r\n" . 'Content-type: text/html; charset=UTF-8' . "\r\n";
         // $content = $content."- \nIP:". Request::getClientIp();
         return $this->send_email($to, $title, $content, $path);
     }
-
 
     /**
      * 发送邮件函数
@@ -68,7 +67,7 @@ class email_widget
         // SMTP密码
         $mail->Password = "123456a";
         $mail->From = '15988861092@163.com';
-        $mail->FromName = "抱抱堂1";
+        $mail->FromName = "抱抱堂";
         if (is_array($email)) {
         	foreach ($email as $v) {
         	    $mail->AddAddress("$v", "");

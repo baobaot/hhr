@@ -18,10 +18,5 @@ class Action
     {
       Response::display('info.html');
     }
-
-    public function test()
-    {
-        Response::display('test.html');
-    }
 }
 ?>

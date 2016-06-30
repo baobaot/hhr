@@ -1,0 +1,22 @@
+<script>
+
+  // pageScroll.on('scrollEnd', function(){
+  //   console.log(this.y, this.directionY);
+  // });
+  //
+
+  $('.mqb-core-footer').height(
+    $('#footer-wrap').height() +
+    _css($('#footer-wrap .foot-top-wrap'), 'paddingTop') +
+    _css($('#footer-wrap .footer'), 'paddingTop') +
+    _css($('.paramter .param-list .param'), 'marginTop')
+
+    );
+  if(pageScroll) pageScroll.refresh();
+
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
+{include_core file="lib/seoinfo.html" title="Vuzix M100功能" keywords="" description=""}
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/m100-css/m100-style3.css"}
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="jquery.featureCarousel.js"}
+{load_js file="myfocus-2.0.1.min.js"}
+{load_js file="scrollReveal.min.js?ver=2.0.3"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+{*检测代码*}
+{load_js file="s_code.js"}
+<style> 
+[data-sr] { visibility: hidden; } 
+</style>
+<script type="text/javascript">
+var siteUrl = "{$smarty.const.SITE_URL}";
+$(function(){
+  typeSelect();
+  var chipTop = $('.m-border-3').offset().top;
+  var dingTop = $('.pic5-2').offset().top;
+  var tipTop  = $('.m-border-6 .p6-1').offset().top;
+  var sensorTop = $('.m-border-4').offset().top;
+  if(navigator.userAgent.indexOf("Mac OS X")>0){
+    $(".content, .title").css({
+    'font-family': "number,'Microsoft Yahei'"
+    });
+  }
+  window.sr= new scrollReveal({
+    reset: false,
+    move: '50px',
+    mobile: true
+  });
+  if(navigator.userAgent.match(/MSIE\s9|MSIE\s10|(msie\s|trident.*rv:)([\w.]+)/i)) {
+    $('.wire').hide();
+    $('.pic4-3').show();
+  }
+  $(document).scroll(function(){
+
+    if($(document).scrollTop() > (chipTop - 120)) {
+      $('.pic3').parent().addClass('animate');
+    }
+
+    if($(document).scrollTop() > dingTop) {
+      $('.sd').parent().addClass('animate');
+    }
+
+    if($(document).scrollTop() > tipTop) {
+      $('.m-border-7 .main').children().removeClass('animate').addClass('animate');
+    }
+
+    if($(document).scrollTop() > sensorTop) {
+      $('#linesvg').removeAttr('style').parent().addClass('animate');
+    }
+  });
+});
+  
+function typeSelect(){
+    $(".types li").eq(0).addClass('type-add');
+    $(".types li").on({
+        click : function(){
+          var index = $(this).index();
+          $(".type").hide();
+          $(".type").eq(index).show();
+          $(".type").eq(index).removeClass('animate').addClass('animate');
+          $(".types li").removeClass('type-add');
+          $(this).addClass('type-add');
+        },
+        mouseover : function(){
+          $(".types li").find('p').removeClass('type-selected');
+          $(this).find('p').addClass('type-selected');
+          // $(".types li").removeClass('type-add2');
+          $(this).addClass('type-add2');
+        },
+        mouseout : function(){
+          $(".types li").find('p').removeClass('type-selected');
+          $(".types li").removeClass('type-add2');
+        }
+      });
+  }
+</script>
+</head>
+<body>
+  {include_core file="lib/top_nav.html"}
+  <div class="m100">
+    {include file="m100/lib/bottom_nav.html"}
+    <div class="m-mayer"></div>
+    <div class="m-border m-border-1">
+      <div class="main">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/46.png" class="pic1" width="1700">
+        <p class="title p1-1" data-sr="wait 1s enter from the bottom and hustle 20px over 2s">拍照</p>
+        <p class="content p1-2" data-sr="wait 1s enter from the bottom and hustle 20px over 2s">要让第一视角的设备也拍出让人惊艳的照片，就需要精确的控制系统。<br />
+        因此，我们给前置的 500 万像素摄像头赋予了更多功能，支持高效自动对焦、优化的曝光控制。<br />
+        现在，你只需要将你看到的，轻轻一点，记录下来。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-2">
+      <div class="main">
+        <p class="p2-1 title">摄像</p>
+        <p class="p2-2 content">前置摄像头不仅在拍摄照片时操控俱佳，还能录制绚丽的 1080p HD<br />
+        高清视频，捕捉你第一时间看到的画面，此外，连续自动对焦功能可<br />
+        让你在拍摄时保持清晰对焦。</p>
+        
+        <p class="p2-3 title" data-sr="wait 0.5s enter from the top and hustle 20px over 2s">500<span>万</span></p>
+        <p class="p2-4 title" data-sr="wait 0.5s enter from the top and hustle 20px over 2s">1080<span>P</span></p>
+        <p class="p2-5 content" data-sr="wait 1s enter from the top and hustle 20px over 2s">摄像头</p>
+        <p class="p2-6 content" data-sr="wait 1s enter from the top and hustle 20px over 2s">全高清摄像</p>
+      </div>
+    </div>
+    <div class="m-border m-border-3">
+      <div class="main">
+        <p class="title p3-1">语音识别</p>
+        <p class="content p3-2">在保证准确性的前提下，资源占用做了特别的优化处理，省电且实现离线语音和在线语音的智能切换。</p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/49.png" class="pic3">
+      </div>
+    </div>
+    <div class="m-border m-border-4">
+      <div class="main">
+        <!-- <img src="{$smarty.const.STATIC_URL}/images/m100-images/51.png" class="pic4"> -->
+       <!--  <svg id="linesvg" style="visibility:hidden;" width="830" height="517" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <defs>
+        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#8c8c8c;stop-opacity:1" />
+          <stop offset="10%" style="stop-color:#02a5e7;stop-opacity:1" />
+          <stop offset="90%" style="stop-color:#049ede;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#8c8c8c;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#0676a2;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#07678f;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#0e5774;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#02a7e9;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+        <svg width="830" height="517" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <path id="svg_1" d="M355 136C355 136 282 -41 465 47" fill="none" stroke-opacity="1" stroke-width="2" xmlns="http://www.w3.org/2000/svg" stroke="url(#grad1)"/>
+        <path id="svg_2" d="M758 371C758 371 845 589 593 426" fill="none" stroke-opacity="1" stroke-width="2" xmlns="http://www.w3.org/2000/svg" stroke="url(#grad2)"/>
+        <path id="svg_3" d="M40 500C40 500 912 -91 715 176" fill="none" stroke-opacity="1" stroke-width="2" stroke="url(#grad3)" />
+      </svg> -->
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/93.png" class="pic4-2">
+        <div class="wire">
+            <ul>
+              <li>
+                <span>
+                  <img class="round" src="{$smarty.const.STATIC_URL}/images/guangdian_left.png">
+                </span>
+              </li>
+              <li>
+                <span>
+                  <img class="round" src="{$smarty.const.STATIC_URL}/images/guangdian_right.png">
+                </span>
+              </li>
+            </ul>
+        </div>
+        <div class="pic4-3 hidden"></div>
+        <p class="title p4-1">九轴传感器</p>
+        <p class="content p4-2">九轴检测传感器模块，是由一个三轴加速度传感器、三轴陀螺仪和三轴磁器/集成罗盘组成，<br />
+        M100利用积累多年的算法经验，使九轴传感器模块和运动跟踪引擎更加精准，<br />
+        能够提供精准的同步和更好的数据准确度，满足更多的使用者的需求。<br />
+        不需繁琐的设置，并且不需要让使用者停顿下来重新校准。</p>
+      </div>
+    </div>
+    <div class="m-border m-border-5">
+      <div class="main">
+        <p class="title p5-1">GPS定位系统</p>
+        <p class="content p5-2">Vuzix M100具有更好精准度的GPS定位系统，定位时间更快，捕捉卫星准确，抗干扰性能和功耗更小。</p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/53.png" class="pic5-1">
+        <!-- 定位符 -->
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/54.png" class="pic5-2">
+        <!-- 水波 -->
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/75.png" class="pic5-3 circle">
+      </div>
+    </div>
+    <div class="m-border m-border-6">
+      <div class="main">
+        <p class="title p6-1" data-sr="enter from the top and hustle 50px over 1s">支持SD存储扩展</p>
+        <p class="content p6-2" data-sr="enter from the top and hustle 50px over 1s">Vuzix M100支持最高32GB的储存扩展空间，你可以安装更多的应用软件。存储最多3000张照片，<br />
+        或者录制120分钟1080p HD视频。</p>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/sd.png" class="sd">
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/55.png" class="pic6">
+      </div>
+    </div>
+    <div class="m-border m-border-7">
+      <div class="main">
+        <div class="yuyin type">
+          <!-- <p class="content p7-3">语音控制</p> -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/57.png" class="pic7-2" height="420">
+          <!-- 三种曲线 -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/60.png" class="pic7-5 voice1" height="420">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/61.png" class="pic7-6 voice2" height="420">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/62.png" class="pic7-7 voice3" height="420">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/90.png" class="yuyin-mayer">
+        </div>
+        <div class="anjian type">
+          <!-- <p class="content p7-4">按键控制</p> -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/58.png" class="pic7-3">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/63.png" class="pic7-8 press" width="500">
+        </div>
+        <div class="shoushi type">
+          <!-- <p class="title p7-5">手势控制</p> -->
+          <!-- <p class="content p7-6">由近距离传感器辅助，第一款具有手势识别传感器的智能眼镜，<br />
+          佩戴手套、手脏等不易操作按键时也可以使用.。</p> -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/59.png" class="pic7-4">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/64.png" class="pic7-9 gestures" width="300">
+        </div>
+        <div class="app type">
+          <!-- <p class="title p7-1">专属APP设置</p> -->
+          <!-- <p class="content p7-2">可以通过专属手机app，方便的设置眼镜的各种功能并轻松的控制眼镜</p> -->
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/56.png" class="pic7-1">
+        </div>
+      </div>
+    </div>
+    <div class="m-border m-border-8">
+      <div class="main">
+        <p class="p8-1 title">4种控制方式</p>
+        <ul class="types">
+          <li class="type-yuyin">
+            <p class="content">语音控制</p>
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/65.png" class="type-normal">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/79.png" class="type-blue">
+          </li>
+          <li class="type-anjian">
+            <p class="content">按键控制</p>
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/66.png" class="type-normal">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/80.png" class="type-blue">
+          </li>
+          <li class="type-shoushi">
+            <p class="content">手势控制</p>
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/67.png" class="type-normal">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/81.png" class="type-blue">
+          </li>
+          <li class="type-app">
+            <p class="content">app控制</p>
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/82.png" class="type-normal">
+            <img src="{$smarty.const.STATIC_URL}/images/m100-images/68.png" class="type-blue">
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="m-border m-border-9">
+      <div class="main">
+        <!-- <img src="{$smarty.const.STATIC_URL}/images/m100-images/angle.gif" class="angle-gif"> -->
+        <p class="title p10-1">抬头唤醒</p>
+        <p class="content p10-2">可在系统内自定义15°/30°/45°唤醒，<br />
+        满足不同人不同的习惯要求。</p>
+        <a href="{AnUrl('topic/m100/design')}" class="content p10-3">继续了解  设计></a>
+      </div>
+    </div>
+  </div>
+  {include file="lib/detection.html" topicname="m100" topichtml="功能"}
+{include_core file="lib/footer.html" }

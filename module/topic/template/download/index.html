@@ -1,0 +1,121 @@
+{include_core file="lib/header.html"}
+{include_core file="lib/top_nav.html" }
+    <div id="container" class="download-inner">
+      <div class="crumbs"><a href="{AnUrl('')}">首页</a>&nbsp;&nbsp;/&nbsp;&nbsp;<a href="{AnUrl('topic/download/index')}">下载</a></div>
+      <div class="download-header">
+        <!-- <div class="download-top clearfix">
+          <h3>下载</h3>
+          <span class="txt-box"><input type="text" value="输入您要搜索的产品" class="txt"/></span>
+        </div> -->
+        <div class="download-nav">
+          <ul class="clearfix">                                                   
+            {$category_list = download_config::$download_category}
+            <li {if $ctype == 0}class="curr" {/if}><a href="{AnUrl('topic/download')}">全部</a></li>
+            {foreach $category_list as $k=>$v}
+            <li {if $ctype == $k}class="curr" {/if}><a href="{AnUrl('topic/download')}?ctype={$k}">{$v}</a></li>
+            {/foreach}
+          </ul>
+        </div>
+      </div>
+      <div class="download-list">
+        <ul>
+          {foreach $download_list as $k => $v}
+          <li class="cn-newifi-class clearfix">
+            <div class="img-box"><img src="{_image($v['pic'])}" ></div>
+            <div class="intro">
+              <div class="top"><h4>{$v.title}</h4><span class="time">{$v.date}</span></div>
+              <div class="btns">
+                {if $v.download}
+                  <a href="{$v.download}" class="download-btn">下载</a>
+                {/if}
+                {if $v.details}
+                  <a href="{$v.details}" class="detail-btn" target="_blank">详情</a>
+                {/if}
+              </div>
+              <div class="con">
+                {$v.intro}
+              </div>
+              <a href="javascript:void(0);" class="all-link all_down">全部</a>
+            </div>
+            <div class="download-type">
+            {if $v.ios_download}
+              <dl>
+                <dt><a href="{$v.ios_download}" target="_blank" class="apple-icon"></a></dt>
+                <dd><a href="javascript:void(0);">苹果版下载</a><i class="code" data-er="{$v.ios_er}"></i></dd>
+              </dl>
+            {/if}
+            {if $v.android_download}
+              <dl>
+                <dt><a href="{$v.android_download}" class="android-icon"></a></dt>
+                <dd><a href="javascript:void(0);">安卓版下载</a><i class="code" data-er="{$v.android_er}"></i></dd>
+              </dl>
+            {/if}
+            </div>
+          </li>
+          {/foreach}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="float-er-code hidden">
+  <div class="top"><h2>客户端下载</h2><a href="javascript:void(0);" class="close"></a></div>
+  <div class="img-box"><img src=""></div>
+  <p class="text">请使用手机扫描上方二维码进行下载</p>
+</div>
+  <script type="text/javascript">
+  $(function(){
+    $('.float-er-code .close').click(function(){
+      $('.black-shade').trigger('click');
+    })
+    $('.code').click(function(){
+      var imghref = $(this).data('er');
+      var imgSrc = '{$smarty.const.STATIC_URL}/' + imghref;
+      $('.float-er-code .img-box img').attr('src', imgSrc);
+      $('.black-shade').show();
+      $('.float-er-code').show();
+    });
+
+    $('.intro').on('click', '.all_down', function(){
+      $(this).prev().css({ 'height':'auto' });
+      $(this).addClass('log_up').removeClass('all_down');
+      $(this).html('收起');
+    });
+    $('.intro').on('click', '.log_up', function(){
+      $(this).prev().css({ 'height':'80px' });
+      $(this).addClass('all_down').removeClass('log_up');
+      $(this).html('全部');
+    });
+  });
+  </script>
+  <script language="JavaScript" type="text/javascript"><!--
+  /* You may give each page an identifying name, server, and channel on
+  the next lines. */
+  s.pageName="Nbd:下载页面"
+  s.server=""
+  s.channel="Nbd"
+  s.pageType=""
+  s.prop1="Nbd:下载页面";
+  s.prop2="Nbd:下载页面";
+  s.prop3="Nbd:下载页面";
+  s.prop4="Nbd:下载页面";
+  /* Conversion Variables */
+  s.campaign=""
+  s.state=""
+  s.zip=""
+  s.events=""
+  s.products=""
+  s.purchaseID=""
+  s.eVar1=""
+  s.eVar2=""
+  s.eVar3=""
+  s.eVar4=""
+  s.eVar5=""
+  /************* DO NOT ALTER ANYTHING BELOW THIS LINE ! **************/
+  var s_code=s.t();if(s_code)document.write(s_code)//--></script>
+  <script language="JavaScript" type="text/javascript"><!--
+  if(navigator.appVersion.indexOf('MSIE')>=0)document.write(unescape('%3C')+'\!-'+'-')
+  //--></script><noscript><img src="http://lenovochina.122.2o7.net/b/ss/lenovo-nbd-prd/1/H.26.2--NS/0"
+  height="1" width="1" border="0" alt="" /></noscript><!--/DO NOT REMOVE/-->
+  <!-- End SiteCatalyst code version: H.26.2. -->
+{include_core file="lib/footer.html"}

@@ -1,0 +1,61 @@
+{include file="reston/lib/header.html" sub_nav_curr="app" title="软件"}
+{load_js file="reson.js"}
+<div class="sleeps">
+  <div class="soft1">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 40px over 1.5s">也许，这是全世界最好的睡眠监测APP</div>
+      <div class="soft_emt1 soft1-bottom"><img src="{$smarty.const.STATIC_URL}/images/reston/element8.png"/></div>
+    </div>
+  </div>
+  <!--end: soft1-->
+  <div class="soft2">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 40px over 1.5s">全面直观记录睡眠大数据</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 40px over 1.5s">每一天、每一周、每一月，APP会自动分析数据形成睡眠报告，您第一次如此轻松了解您的睡眠情况。</div>
+      <div class="soft_emt2"><img src="{$smarty.const.STATIC_URL}/images/reston/element9.png"/></div>
+    </div>
+  </div>
+  <!--end: soft2-->
+  <div class="soft3">
+      <div class="wrap_txt1">个性化分析让睡眠改善更易达成</div>
+      <div class="wrap_txt2">知识科普、睡眠分析、改善建议，都在您的一手掌握之中。</div>
+
+      <div id="jswbox">
+        <ul class="jsw_app jsw_app1 clearfix">
+          <li id="jsw_show1" class="jsw_curr" data-imgnum="1" data-imgtxt="应用程序APP"><img src="{$smarty.const.STATIC_URL}/images/reston/nav.png"/></li>
+          <li id="jsw_show2" data-imgnum="2" data-imgtxt="实时监测页面"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_1.png"/></li>
+          <li id="jsw_show3" data-imgnum="3" data-imgtxt="睡眠评分页面"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_2.png"/></li>
+          <li id="jsw_show4" data-imgnum="4" data-imgtxt="睡眠统计"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_3.png"/></li>
+          <li id="jsw_show5" data-imgnum="5" data-imgtxt="睡眠建议"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_4.png"/></li>
+          <li id="jsw_show6" data-imgnum="6" data-imgtxt="每日睡眠报告"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_5.png"/></li>
+          <li id="jsw_show7" data-imgnum="7" data-imgtxt="每周睡眠报告"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_6.png"/></li>
+          <li id="jsw_show8" data-imgnum="8" data-imgtxt="每月睡眠报告"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_7.png"/></li>
+          <li id="jsw_show9" data-imgnum="9" data-imgtxt="家庭成员管理"><img src="{$smarty.const.STATIC_URL}/images/reston/nav_8.png"/></li>
+        </ul>
+      </div>
+      <!--end: jswbox-->
+      <div class="soft_app">
+        <a class="next" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/reston/arrow.png"/></a>
+        <span>应用程序APP</span>
+        <a class="prev" href="javascript:void(0);"><img src="{$smarty.const.STATIC_URL}/images/reston/arrow.png"/></a>
+      </div>
+  </div>
+  <!--end: soft3-->
+  <div class="soft4">
+    <div class="inner_all">
+      <div class="wrap_txt1" data-sr="enter from the top and hustle 40px over 1.5s">社交分享</div>
+      <div class="wrap_txt2" data-sr="enter from the top and hustle 40px over 1.5s">可通过社交媒体将您的睡眠情况分享到Facebook、Twitter、微信，表达健康生活态度，让身边的朋友更关注健康，拥有完美睡眠。</div>
+      <div class="soft_btn" data-sr="enter from the top and hustle 40px over 1.5s"><a href="{AnUrl('topic/reston/params')}">继续了解参数  ></a></div>
+      <div class="hread"><img src="{$smarty.const.STATIC_URL}/images/reston/element10.png"/></div>
+    </div>
+  </div>
+  <!--end: soft4-->
+</div>
+<!--end: sleeps内容-->
+<script type="text/javascript">
+  $(function(){
+      $('.soft1').addClass('animate');
+  });
+</script>
+{include file="lib/detection.html" topicname="reston" topichtml="软件"}
+{include_core file="lib/footer.html" in_index=true}

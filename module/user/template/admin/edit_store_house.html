@@ -1,0 +1,211 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="仓库地址展示"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">{$user_info.nickname}的仓库地址管理<span>{if $dealer_area_info}编辑{else}添加{/if}经销商仓库地址</span></h2>
+  <a class="btn btn-default btn-sm right" href="{AnUrl('user/admin')}">&lt;&nbsp;返回用户列表</a>
+  <a href="{AnUrl("user/admin/show_store_house_list?id=$id")}" class="btn btn-default btn-sm right">&lt;&nbsp;返回经销商仓库地址列表</a>
+</div>
+<!--start:省市区新增-->
+<div class="add-form">
+  <form class="js_creatForm" action="{AnUrl('user/admin/update_store_house')}" method="post" enctype="multipart/form-data">
+    <table class="table" cellpadding="0" cellspacing="0">
+		<input type="hidden" name="id" value="{$id}"/>
+		<input type="hidden" name="store_house_id" value="{$store_house_id}"/>
+      <tr>
+        <th><label for="" class="add-f-label">省份：</label></th>
+        <td>
+          <div>
+            <select name="province" class="js_provinceList" style="width:200px;">
+              <option value="000000" selected="selected">请选择省份</option>
+            </select>
+          </div>
+        </td>
+      </tr>
+      <tr {if !$area.province}style="display:none"{/if}>
+        <th><label for="" class="add-f-label">城市：</label></th>
+        <td>
+          <div>
+            <select name="city" class="js_cityList" style="width:200px;">
+              <option value="000000">请选择城市</option>
+            </select>
+          </div>
+        </td>
+      </tr>
+      <tr {if !$area.city}style="display:none"{/if}>
+        <th><label for="" class="add-f-label">区县：</label></th>
+        <td>
+          <div>
+            <select name="county" class="js_countyList" style="width:200px;">
+              <option value="000000">请选择区(县)</option>
+            </select>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="" class="add-f-label">详细地址：</label></th>
+        <td>
+          <div>
+            <input type="text" style="width:490px;" class="add-f-ipt1" name="store_house" value="{$dealer_store_house_info.store_house}">
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <th>&nbsp;</th>
+        <td class="noborder">
+          <button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button>
+        </td>
+      </tr>
+
+    </table>
+  </form>
+</div>
+<!--end:省市区新增-->
+<script>
+//初始化省份列表
+$.ajax({
+  url : 'area/admin/ajax_get_provinces',
+  type : 'get',
+  dataType : 'json',
+  success : function(province_list){
+    for (var i in province_list) {
+      var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
+      $('.js_provinceList').append(opt);
+    }
+
+    {if $area['province']}
+      $('.js_provinceList').val("{$area['province']['area_code']}");
+      //触发请求
+      $('.js_provinceList').change();
+    {/if}
+
+    {if $area['city']}
+      $('.js_provinceList').val("{$area.province.area_code}");
+      $('.js_cityList').val("{$area.city.area_code}");
+      $('.js_cityList').change();
+      $('.js_countyList').val("{$area['county']['area_code']}");
+    {/if}
+  }
+});
+
+
+$(function(){
+  $('.js_provinceList').change(function(){
+    //获取值
+    if($(this).val() !== '000000'){
+      var province = $(this).val();
+      $('.js_cityList').parents('tr').slideDown();
+      $('.js_countyList').parents('tr').slideUp();
+    }else{
+      $('.js_cityList').parents('tr').slideUp();
+      $('.js_countyList').parents('tr').slideUp();
+      
+      return false;
+    }
+    $('.js_cityList').empty();
+    $('.js_cityList').append('<option value="000000">请选择城市</option>');
+    $('.js_countyList').empty();
+    $('.js_countyList').append('<option value="000000">请选择区(县)</option>');
+
+    //发送ajax
+    $.ajax({
+      url : 'area/admin/ajax_get_citys?province_code='+province,
+      success : function(city_list){
+        for (var i in city_list) {
+          var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
+          $('.js_cityList').append(opt);
+        }
+
+        {if $area.city}
+          $('.js_cityList').val("{$area.city.area_code}");
+        {/if}
+      },
+      type : 'get',
+      dataType : 'json',
+      async : false,
+    });
+
+
+  });
+  //城市
+  $('.js_cityList').change(function(){
+    if ( $('.js_provinceList').val() === '000000' || $('.js_cityList').val() === '000000') {
+      $('.js_countyList').parents('tr').slideUp();
+      $('.js_countyList').val('000000');
+      return false;
+    } else {
+      $('.js_countyList').parents('tr').slideDown();
+    }
+
+    $('.js_countyList').empty();
+    $('.js_countyList').append('<option value="000000">请选择区(县)</option>');
+
+    //获取省份的key和值
+    var province_code = $('.js_provinceList').val();
+    var pro_text = $('.js_provinceList').text();
+
+    //获取城市的值
+    var city_code = $(this).val();
+
+    //发送ajax
+    $.ajax({
+      url : 'area/admin/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
+      type : 'get',
+      dataType : 'json',
+      success : function(county_list){
+        for (var i in county_list) {
+          var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
+          $('.js_countyList').append(opt);
+        }
+
+        {if $area['county']}
+          $('.js_countyList').parents('tr').slideDown();
+          $('.js_countyList').val("{$area['county']['area_code']}");
+        {/if}
+      }
+    });
+    
+  });
+
+  // 提交验证
+  $('.js_submit').click(function(e){
+    e.preventDefault();
+
+    if(!$('.js_provinceList').val()){
+      showMsg('至少需要选择省份!');
+      return false;
+    }
+    
+    // 发送Ajax查看新编辑的仓库地址是否已经存在
+    var url = "{AnUrl('user/admin/check_store_house_exists')}"+"?province_code="+$('select[name="province"]').val()+"&city_code="+$('select[name="city"]').val()+"&county_code="+$('select[name="county"]').val()+"&detail_address="+$('input[name="store_house"]').val()+"&id="+{$id}+"&store_house_id="+{$store_house_id};
+    
+    var isExists = true;
+    
+    $.ajax({
+        url : url,
+        async : false,
+        type : 'GET',
+        success : function(res){
+            if (res == 'ok') {
+                isExists = false;
+            } else if(res == 'same') {
+                isExists = 'same';
+            } else {
+                isExists = true;
+            }
+        }
+    });
+    if (isExists === true) {
+        return false;
+    } else if(isExists == 'same') {
+        location.href = "{AnUrl("user/admin/show_store_house_list?id=$id")}";
+        return false;
+    } else {
+        $('.js_creatForm').submit();
+    }
+    
+	return false;
+    
+  });
+});
+</script>
+{include_core file="admin/lib/footer.html"}

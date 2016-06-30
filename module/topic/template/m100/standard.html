@@ -1,0 +1,155 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
+{include_core file="lib/seoinfo.html" title="Vuzix M100参数" keywords="" description=""}
+{load_css file="css/base.css"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/m100-css/m100-style4.css"}
+{load_js file="jquery-1.7.1.min.js"}
+{load_js file="jquery.featureCarousel.js"}
+{load_js file="scrollReveal.min.js?ver=2.0.3"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+{load_js file="jquery.DB_rotateRollingBanner.min.js"}
+{*检测代码*}
+{load_js file="s_code.js"}
+<script type="text/javascript">
+  $(function(){
+    changeColor();
+    if(navigator.userAgent.indexOf("Mac OS X")>0){
+      $(".content, .title").css({
+      'font-family': "number,'Microsoft Yahei'"
+      });
+    }
+  });
+  function changeColor(){
+    $(".balls a").on('click',function(){
+      $(this).addClass('selected');
+      $(this).siblings().removeClass('selected');
+      $(".color img").hide();
+      if ($(this).hasClass('white')) {
+        $(".pic-white").fadeIn(400);
+      }
+      else{
+        $(".pic-black").fadeIn(400);
+      }
+    });
+  }
+</script>
+</head>
+<body>
+  {include_core file="lib/top_nav.html"}
+  <div style="width:100%;height:60px;"></div>
+  <div class="m100">
+    {include file="m100/lib/bottom_nav.html"}
+    <div class="main">
+      <div class="m-border m-border-1">
+        <p class="p1-1 content">尺寸外观</p>
+        <div class="color">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/white.png" class="pic-white">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/black.png" class="pic-black">
+        </div>
+        <p class="p1-2 content">长X宽X高：158.75mmX47.62mmX34.92mm</p>
+        <p class="p1-3 content">机身重量：51g（主机）</p>
+        <div class="balls">
+          <a class="white selected" href="javascript:;"></a>
+          <a class="black" href="javascript:;"></a>
+        </div>
+      </div>
+      <div class="m-border m-border-2">
+        <div class="div2-1">
+          <p class="p2-1 title">摄像头</p>
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/102.jpg">
+        </div>
+        <div class="div2-2">
+          <p class="p2-2">
+            <span class="span-1 content">500万</span>
+            <span class="span-2 content">像素拍照</span>
+          </p>
+          <p class="p2-3">
+            <span class="span-1 content">1080p</span>
+            <span class="span-2 content">摄像</span>
+          </p>
+        </div>
+      </div>
+      <div class="m-border m-border-3">
+        <p class="p3-1 content">光机显示</p>
+        <p class="p3-2 content">WQVGA分辨率彩色显示屏432*244（16:9）</p>
+        <p class="p3-2 content">15°可视角度</p>
+      </div>
+      <div class="m-border m-border-4">
+        <p class="p3-1 content">CPU、存储与电池</p>
+        <p class="p3-2 content">1.2GHz OMAP4460双核处理器和图像引擎</p>
+        <p class="p3-2 content">Android 4.0.4系统</p>
+        <div class="div4">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/104.png" class="pic4-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/105.png" class="pic4-2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/106.png" class="pic4-3">
+          <p class="p4-1 content">内置600mAh电池</p>
+          <p class="p4-2 content">4G（可用内存2GB，内置RAM容量1GB）<br />最大存储可扩展32GB</p>
+        </div>
+      </div>
+      <div class="m-border m-border-5">
+        <p class="p3-1 content">传感器</p>
+        <p class="p3-2 content">手势引擎(L/R,U/D,N/F)、环境光传感器、GPS 三轴陀螺仪、</p>
+        <p class="p3-2 content">三轴加速计、三轴磁感/集成罗盘</p>
+        <div class="div5">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/107.png" class="pic5-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/108.png" class="pic5-2">
+          <p class="p3-3 content">光感传感器</p>
+          <p class="p3-4 p3-5">
+            <span class="span-1 content">GPS</span>
+            <span class="span-2 content">三轴陀螺仪</span>
+          </p>
+          <p class="p3-4 p3-6">
+            <span class="span-1 content">三轴</span>
+            <span class="span-2 content">加速器</span>
+          </p>
+          <p class="p3-4 p3-7">
+            <span class="span-1 content">集成</span>
+            <span class="span-2 content">罗盘</span>
+          </p>
+        </div>
+      </div>
+      <div class="m-border m-border-6">
+        <p class="p3-1 content">音频</p>
+        <p class="p3-2 content">噪音抑制扬声器，降噪麦克风</p>
+      </div>
+      <div class="m-border m-border-7">
+        <p class="p3-1 content">连接方式</p>
+        <p class="p3-2 content">Wi-Fi 802.11b/g，Bluetooth 4.0，</p>
+        <p class="p3-2 content">（暂不支持连接带有强制网络门户的网络）</p>
+        <div class="div7">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/110.png" class="pic7-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/111.png" class="pic7-2">
+        </div>
+        <img src="{$smarty.const.STATIC_URL}/images/m100-images/112.png" class="pic7-3">
+      </div>
+      <div class="m-border m-border-8">
+        <p class="p3-1 content">发短信、打电话</p>
+        <p class="p3-2 content">支持语音控制发送短信，支持语音控制接电话</p>
+      </div>
+      <div class="m-border m-border-9">
+        <p class="p9-1 content" style="margin-top:40px;">语音控制</p>
+        <p class="p9-2 content">内置中文语音引擎</p>
+        <p class="p9-1 content">资源备份</p>
+        <p class="p9-2 content">支持照片和视频自动云备份功能</p>
+        <p class="p9-1 content">分享</p>
+        <p class="p9-2 content">支持照片分享至新浪微博</p>
+        <p class="p9-1 content">抬头唤醒</p>
+        <p class="p9-2 content">支持抬头唤醒</p>
+        <p class="p9-1 content">SDK</p>
+        <p class="p9-2 content">为开发者提供Linux环境和Windows环境的SDK文件</p>
+        <div class="div9">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/113.png" class="pic9-1">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/114.png" class="pic9-2">
+          <img src="{$smarty.const.STATIC_URL}/images/m100-images/115.png" class="pic9-3">
+        </div>
+      </div>
+    </div>
+  </div>
+  {include file="lib/detection.html" topicname="m100" topichtml="规格"}
+{include_core file="lib/footer.html" }

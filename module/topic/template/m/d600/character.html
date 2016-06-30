@@ -1,0 +1,88 @@
+{include file="m/d600/lib/m-header.html" title="LUFTMED D600特性" keywords="" description=""}
+  <div class="main">
+    <section class="section1">
+      <div class="video"></div>
+      <div class="video-play">
+        <div class="mayer"></div>
+        <a href="javascript:;"></a>
+      </div>
+      <video src="{$smarty.const.STATIC_URL}/static/topic/d600/video/indexAIT.mp4" controls="controls" id="videoPlayer" class="hidden" height="100%" width="100%"></video>
+    </section>
+    <section class="section2">
+      <p class="title p2-1">主动增效净化方式</p>
+      <p class="content p2-2">轻离子 + 高分子双引擎净化系统</p>
+    </section>
+    <section class="section3">
+      <p class="title p3-1">物理过滤净化方式</p>
+      <p class="content p3-2">物理过滤方式对于去除如PM2.5等可吸入颗<br />粒物有显著的效果。</p>
+      <img src="{$smarty.const.STATIC_URL}/images/m-d600/3.png" class="pic3">
+    </section>
+    <section class="section4">
+      <p class="title p4-1">主动式电子净化</p>
+      <p class="content p4-2">主动活性轻离子对于杀灭抑制细菌/病毒/霉菌<br />更为有效。</p>
+      <img src="{$smarty.const.STATIC_URL}/images/m-d600/4.png" class="pic4">
+    </section>
+    <section class="section5">
+      <p class="title p5-1">独有的<br />“轻离子 + 高分子双引擎”<br />净化系统</p>
+      <ul>
+        <li>
+          <img src="{$smarty.const.STATIC_URL}/images/m-d600/5.png">
+          <p class="content">主动活性轻离子净化技术</p>
+        </li>
+        <li>
+          <img src="{$smarty.const.STATIC_URL}/images/m-d600/6.png">
+          <p class="content">顶级多重物理过滤净化技术</p>
+        </li>
+        <li>
+          <img src="{$smarty.const.STATIC_URL}/images/m-d600/7.png">
+          <p class="content">全智能侦测控制系统</p>
+        </li>
+      </ul>
+    </section>
+    <section class="section6">
+      <p class="title p6-1">主动活性离子净化技术</p>
+      <p class="content p6-2">独有的高敏感度传感器通过侦测室内环境中空<br />气质量状况，智能控制启动轻离子净化系统，<br />主动向空气中释放轻离子，所产生大量的轻离<br />子将快速充满整个室内空间，实现先进的活性<br />离子净化功能。</p>
+      <div class="div6">
+        <p class="content p6-3">浮游菌截面图</p>
+        <p class="content p6-4">正负离子抑制浮游菌机能扩大图</p>
+        <p class="content p6-5">OH自由基切段破坏<br />细胞膜蛋白质抑制<br />浮游菌的活动</p>
+        <p class="content p6-6">浮游病毒截面图</p>
+        <p class="content p6-7">正负离子抑制机能扩大图</p>
+        <p class="content p6-8">通过切段并破坏长<br />形钉状突起的蛋白<br />质抑制浮游病毒</p>
+        <p class="content p6-9">螨的过敏原示意图</p>
+        <p class="content p6-10">正负离子抑制过敏原的扩大图</p>
+        <p class="content p6-11">切段并破坏过敏复<br />制的蛋白质分结合<br />去除浮游过敏物质</p>
+      </div>
+    </section>
+    <section class="section7">
+      <p class="title p7-1">细菌去除率和CADR值认证</p>
+      <p class="content p7-2">空气净化性能指标，全面超越同类型产品，<br />CADR值；大于500m³/小时相当于每小时输<br />出大于500m³洁净空气。</p>
+      <ul>
+        <li>
+          <a href="http://newbd.alltosun.net/static/topic/d600/pdf/D600_chujuntest.pdf" target="_blank">
+            <img src="{$smarty.const.STATIC_URL}/images/m-d600/9.png">
+          </a>
+          <p>点击查看详细</p>
+        </li>
+        <li>
+          <a href="http://newbd.alltosun.net/static/topic/d600/pdf/D600_CADRtest.pdf" target="_blank">
+            <img src="{$smarty.const.STATIC_URL}/images/m-d600/10.png">
+          </a>
+          <p>点击查看详细</p>
+        </li>
+      </ul>
+    </section>
+  </div>
+  {include file="m/d600/lib/top_nav.html" isheader="bottom"}
+  <script>
+    $(function(){
+      $('.video-play').click(function(){
+        // $('#videoPlayer').removeClass('hidden');
+        var myVideo = document.getElementById('videoPlayer');
+        myVideo.play();
+        autoFullScrenn(myVideo);
+      });
+    });
+  </script>
+  {include file="lib/detection.html" topicname="D600" topichtml="特性"}
+{include_core file="m/lib/footer.html" } 

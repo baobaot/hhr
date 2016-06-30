@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+{include_core file="lib/seoinfo.html" title="Sleepace RestOn{if $title}{$title}{/if}"}
+{load_css file="css/base.css?v=9"}
+{load_css file="css/common.css?v=9"}
+{load_css file="css/style.css?v=9"}
+{load_css file="css/reston.css?v=19"}
+{load_css file="css/reston-animate.css?v=19"}
+{*检测代码*}
+{load_js file="jquery-1.11.1.min.js"}
+{load_js file="modernizr.custom.82850.js"}
+{load_js file="jquery.transit.min.js"}
+{load_js file="scrollReveal.min.js"}
+{load_js file="s_code.js"}
+</head>
+<style> 
+[data-sr] { visibility: hidden; } 
+</style>
+<script>
+var siteUrl = "{$smarty.const.SITE_URL}";
+$(function(){
+  if(navigator.userAgent.indexOf("Mac OS X")>0){
+    $(".wrap_txt1, .wrap_txt2").css({
+    'font-family': "number,'Microsoft Yahei'"
+    });
+  }
+  //导航吸顶
+    var rightBox = $('.header-fix');
+    var parentBox = rightBox.parent();
+    document.onscroll = function() {
+        var docTop = document.body.scrollTop | document.documentElement.scrollTop;
+        var rightBoxW = rightBox.width();
+        var postActTop = parentBox.offset().top + 60;
+        if (postActTop < (docTop + 100)) {
+          rightBox.attr("style", "position:fixed;top:0px;");
+        }
+        if (postActTop > docTop) {
+          rightBox.attr("style", "");
+        }
+    }
+
+    //初始化
+    window.sr= new scrollReveal({
+      reset: false,
+      move: '50px',
+      mobile: true
+    });
+});
+</script>
+<body>
+  <div id="wrap" class="wrap">
+  {include_core file="lib/top_nav.html"}
+  {include file="reston/lib/top_nav.html" sub_nav_curr=$sub_nav_curr}
