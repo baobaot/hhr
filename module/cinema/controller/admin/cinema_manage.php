@@ -414,88 +414,21 @@ class Action
     public function update()
     {
         $info        = Request::getParam('info', array());
-        $province    = Request::getParam('province');
-        $city        = Request::getParam('city');
-        $county      = Request::getParam('county');
         $store_id    = $info['id'];
-        $store_type  = Request::getParam('store_type', -1);
-        $cinema_type = Request::getParam('cinema_type', 0);
-        $movie_type  = Request::getParam('movie_type', 0);
-
-        $store_info = array();
-        // 门店详细地址
-        $store_info['address']      = $info['address'];
-        // 门店后缀名
-        $store_info['title_branch'] = $info['title_branch'];
-
-        $store = _uri('store', $store_id);
-        if ($store) {
-            // 只有影院门店有影院类型
-            if ($store['type'] == 100) {
-                $store_info['movie_type'] = $movie_type;
-                // 只有直营(1)和加盟(2)的门店有院线类型
-                if ($movie_type == 1 || $movie_type == 2) {
-                    $store_info['cinema_type'] = $cinema_type;
-                }
-                $store_info['is_allow_credit'] = $info['is_allow_credit'];
-            }
-        } else {
-            return '未找到门店信息';
-        }
-        // 地区码处理
-        if ($county) {
-            $area_code = $county;
-        } elseif ($city) {
-            $area_code = $city;
-        } elseif ($province) {
-            $area_code = $province;
-        } else {
-            $area_code = 0;
-        }
-
-        if ($area_code) {
-//             if (substr($area_code, 0, 2) != '00') {
-//                 $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-//                 if (substr($area_code, 2, 2) != '00') {
-//                     $store_info['city_id'] = substr($area_code, 0, 4).'00';
-//                     if (substr($area_code, 4, 2) != '00') {
-//                         $store_info['district_id'] = $area_code;
-//                     }
-//                 }
-//             }
-            if (substr($area_code, 4, 2) != '00') {
-                $store_info['district_id'] = $area_code;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            } elseif (substr($area_code, 2, 2) != '00') {
-                $store_info['district_id'] = 0;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            } elseif (substr($area_code, 0, 2) != '00') {
-                $store_info['district_id'] = 0;
-                $store_info['city_id']     = 0;
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            }
-        } else {
-            // 如果都是空,相当于没有做修改
-            //                 $store_info['district_id'] = 0;
-            //                 $store_info['city_id']     = 0;
-            //                 $store_info['province_id'] = 0;
-        }
 
         $k = 'cover';
         if (isset($_FILES[$k]) && $_FILES[$k]['tmp_name']) {
             $image_info = upload_file($_FILES[$k], false);
             if ($image_info) {
-                $store_info[$k] = isset($image_info['file_path']) ? $image_info['file_path'] : $image_info;
+                $info[$k] = isset($image_info['file_path']) ? $image_info['file_path'] : $image_info;
             }
         }
 
-        $affected = _model('store')->update($store_id, $store_info);
-        if ($store_type == -1) {
-            Response::redirect(AnUrl('store/admin'));
+        $affected = _model('store')->update($store_id, $info);
+        if ($affected) {
+            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id='.$store_id));
         } else {
-            Response::redirect(AnUrl('store/admin/movie_store'));
+            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id='.$store_id));
         }
 
     }
