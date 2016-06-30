@@ -364,19 +364,25 @@ class Action
         $store_info['mobile'] = $user_info['mobile'];
 
 
-        $agency_info = user_helper::get_user_info($store_info['agency_id']);
+//        获取合伙人列表
+        $agency_list = user_helper::get_role_user_ids(5);
+        $agency_info = _model('user')->getList(array('id' => $agency_list));;
+
+//        $agency_info = user_helper::get_user_info($store_info['agency_id']);
 //        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
 
 //        if ($store_info['agency_id'] == $store_info['marketing_id']) {
 //            $store_info['marketing_name'] = '';
 //        } else {
 
-        $marketing_info = user_helper::get_user_info($store_info['marketing_id']);
+//        获取影院专员列表
+        $marketing_list =  user_helper::get_role_user_ids(34);
+        $marketing_info = _model('user')->getList(array('id' => $marketing_list));
 
 //            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
 //        }
 
-        
+
 
         if ($store_info['district_id']) {
             $area = _widget('area')->get_area_info_by_area_code($store_info['district_id']);
@@ -397,6 +403,8 @@ class Action
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
         Response::assign('store_info', $store_info);
+        Response::assign('agency_info', $agency_info);
+        Response::assign('marketing_info', $marketing_info);
         Response::display('admin/edit.html');
     }
 
