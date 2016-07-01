@@ -1162,7 +1162,7 @@ class Action
     }
 
     /**
-     * 待处理的订单列表
+     * 待处理的订单列表  xdq add 赊账金额  赊账了多少天
      */
     public function get_delivery_list()
     {
@@ -1187,7 +1187,7 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $where = '';
-        if($this->user_info['role_type'] == user_config::AGENCY) {
+        if($this->user_info['role_type'] == user_config::AGENCY) {//如果是合伙人？
             $filter = array(
                     'agency_id' => $this->user_id,
                     'status'    => 1
@@ -1234,7 +1234,7 @@ class Action
         $order_count = 0;
         $page_arr    = array('page_no'=>1, 'pages'=>1);
 
-        $order_count = _model('order')->getTotal($filter);
+        $order_count = _model('order')->getTotal($filter);//order -> 订单表数
 
         if($order_count) {
             $pager = new Pager($this->per_page);
@@ -1245,11 +1245,14 @@ class Action
 
             $order_list = array();
             $order_list = _model('order')->getList($filter, ' ORDER BY `id` DESC '.$pager->getLimit($page));
-
+                    
+            
+            // is_pay
             $result = array();
             foreach ($order_list as $k => $v) {
                 $order_tmp_info = $v;
-                $order_tmp_info['order_no']   = order_helper::order_id_encode($v['id']);
+                $order_tmp_info['order_no']   = order_helper::order_id_encode($v['id']);//订单id转订单编码
+                // 获取商户的详细信息，包括市场人员和经销商的详细信息
                 $tmp_store_info =  store_helper::get_store_sub_info($v['store_id']);
                 if (!$tmp_store_info) {
                    continue;
@@ -1279,14 +1282,39 @@ class Action
                 }
 
                 // 获取订单分支信息
-//                $order_branch_info = order_helper::get_order_branch_info($v['id']);
-                //                if ($order_branch_info) {
-                //                    $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
-                //                    $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
-                //                } else {
-                //                    $order_tmp_info['bbcoin']           = 0;
-                //                    $order_tmp_info['is_bbcoin_enable'] = 0;
-                //                }
+            //    $order_branch_info = order_helper::get_order_branch_info($v['id']);
+            //    if ($order_branch_info) {
+            //        $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
+            //        $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
+            //    } else {
+                    $order_tmp_info['bbcoin']           = 0;
+                    $order_tmp_info['is_bbcoin_enable'] = 0;
+            //    }
+
+
+
+                //xdq -1 //if has not payed, show credit amount and days
+                if( $order_tmp_info['is_pay'] != 1 ){
+                    //credit money
+                    $order_tmp_info['credit_price'] =  $order_tmp_info['price'];
+
+                    //days
+                    $time_order=strtotime( $order_tmp_info['add_time'] );
+                    $time_now=strtotime(time());
+                    $order_tmp_info['credit_day'] = floor(($time_now - $time_order)/3600/24);
+                }
+                else{
+                    $order_tmp_info['credit_price'] = 0;
+                    $order_tmp_info['credit_day'] = 0;
+                }
+
+
+
+
+                //xdq
+                $order_tmp_info['order_by_agent'] = 1;
+                $order_tmp_info['store_info']['store_owner_type'] = 1;
+
 
                 $order_tmp_list[] = $order_tmp_info;
 

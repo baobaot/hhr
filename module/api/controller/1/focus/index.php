@@ -40,7 +40,7 @@ class Action
      */
     private function get_order_text($store_id)
     {
-        // 老掌柜
+        // 老商家
         if (store_helper::is_old($store_id)) {
             if (!order_helper::get_store_order_num($store_id)) {
                 // 第一次进货
@@ -49,7 +49,7 @@ class Action
                 return '精确配送：本次实发杯数已抵扣上次超发杯数';
             }
         } else {
-            // 新掌柜
+            // 新商家
             if (order_helper::get_store_order_num($store_id) < 3) {
                 return '超额配送：前三次进货自动将杯数化整并按2倍配送';
             } else {

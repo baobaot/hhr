@@ -1,19 +1,19 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="积分记录添加"}
+{include_core file="admin/lib/header.html" title="抱抱币记录添加"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">积分记录管理<span>为用户增加积分</span></h2>
-  <a href="{AnUrl('score/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回积分记录列表</a>
+  <h2 class="left">抱抱币记录管理<span>为用户增加抱抱币</span></h2>
+  <a href="{AnUrl('bbcoin/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回抱抱币记录列表</a>
 </div>
-<!--start:积分记录新增-->
+<!--start:抱抱币记录新增-->
 <div class="add-form">
-  <form action="{AnUrl('score/admin/create')}" method="post" enctype="multipart/form-data">
-    <input type="hidden" name="score[user_id]" value="1">
+  <form action="{AnUrl('bbcoin/admin/create')}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="bbcoin[user_id]" value="1">
     <table class="table" cellpadding="0" cellspacing="0" style="position:relative;">
       <tr>
-        <th><label class="add-f-label" for="">积分类型：</label></th>
+        <th><label class="add-f-label" for="">抱抱币类型：</label></th>
         <td>
-          <select name="score[res_id]" id="">
-            {foreach $score_type_list as $k=>$v}
+          <select name="bbcoin[res_id]" id="">
+            {foreach $bbcoin_type_list as $k=>$v}
               <option value="{$v.id}">{$v.res_name}</option>
               {if $v.type_list}
                 {foreach $v.type_list as $key=>$val}
@@ -23,14 +23,14 @@
             {/foreach}
           </select>
           <span class="btn btn-default btn-sm">
-            <a href="{AnUrl('score_type/admin/add')}">&nbsp;&nbsp;没找到类型? 点击添加</a>
+            <a href="{AnUrl('bbcoin_type/admin/add')}">&nbsp;&nbsp;没找到类型? 点击添加</a>
           </span>
         </td>
       </tr>
       <tr style="position:relative;">
         <th><label for="" class="add-f-label">用户名：</label></th>
         <td>
-          <input name="score[user_name]" style="width:490px;" type="text" class="add-f-ipt1" maxlength="50" placeholder="输入用户名" >
+          <input name="bbcoin[user_name]" style="width:490px;" type="text" class="add-f-ipt1" maxlength="50" placeholder="输入用户名" >
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入用户名</div>
           <ul class="js_ajaxUserList" style="display:none;position: absolute; top:40px;background:#fff;width: 495px;border: 1px #ccc solid;max-height:320px;overflow-y:auto;overflow-x:hidden;">
             
@@ -41,10 +41,10 @@
         </td>
       </tr>
       <tr>
-        <th valign="top"><label class="add-f-label" for="">积分：</label></th>
+        <th valign="top"><label class="add-f-label" for="">抱抱币：</label></th>
         <td>
-          <input name="score[score]" style="width:490px;" type="text" class="add-f-ipt1" maxlength="50" placeholder="输入积分,只能是整数" >
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入要添加的积分数</div>
+          <input name="bbcoin[bbcoin]" style="width:490px;" type="text" class="add-f-ipt1" maxlength="50" placeholder="输入抱抱币,只能是整数" >
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入要添加的抱抱币数</div>
         </td>
       </tr>
       
@@ -52,7 +52,7 @@
     </table>
   </form>
 </div>
-<!--end:积分记录新增-->
+<!--end:抱抱币记录新增-->
 <script>
 
 $(function(){ 
@@ -65,14 +65,14 @@ $(function(){
   // 提交验证
   $('form').submit(function(){
     //验证
-    if($('input[name="score[user_name]"]').val() == '' || $('input[name="score[score]"]').val() == ''){
-      showMsg('用户名或积分数不能为空!');
+    if($('input[name="bbcoin[user_name]"]').val() == '' || $('input[name="bbcoin[bbcoin]"]').val() == ''){
+      showMsg('用户名或抱抱币数不能为空!');
       return false;
     };
 
     //ajax发送验证
     //获取用户名
-    var user_name = $.trim( $('input[name="score[user_name]"]').val() );
+    var user_name = $.trim( $('input[name="bbcoin[user_name]"]').val() );
     //过滤空字串,过短字符串及空格字符,判断是否和原来的值相同,减少请求次数
     if ( !$.trim(username) ) {
       $('.js_ajaxUserList').slideUp('fast');
@@ -80,7 +80,7 @@ $(function(){
     };
 
     ajaxAsync = false;
-    $('input[name="score[user_name]"]').keyUp();
+    $('input[name="bbcoin[user_name]"]').keyUp();
     ajaxAsync = true;
 
     if (!checkUserUnique) {
@@ -90,9 +90,9 @@ $(function(){
 
   });
 
-  //积分除了数字之外的字符过滤
+  //抱抱币除了数字之外的字符过滤
   {literal}
-  $('input[name="score[score]"]').keyup(function(){
+  $('input[name="bbcoin[bbcoin]"]').keyup(function(){
     var reg = /[^-+0123456789]+/g;
     $(this).val($(this).val().replace(reg, ''));
     
@@ -108,7 +108,7 @@ $(function(){
   });
   {/literal}
   //ajax查询匹配的用户名
-  $('input[name="score[user_name]"]').keyup(function(){
+  $('input[name="bbcoin[user_name]"]').keyup(function(){
 
     //过滤空字串,过短字符串及空格字符,判断是否和原来的值相同,减少请求次数
     if ( !$.trim( $(this).val() ) ) {
@@ -123,7 +123,7 @@ $(function(){
     var userMatchList = [];
     //发送ajax
     $.ajax({
-      url : 'score/admin/ajax_search?user_name='+user_name,
+      url : 'bbcoin/admin/ajax_search?user_name='+user_name,
       success : function(res){
        
         if(res == '0'){
@@ -133,22 +133,22 @@ $(function(){
         
         if (res.length == 1) {
           checkUserUnique = true;
-          $('input[name="score[user_id]"]').val(res[0]['id']);
+          $('input[name="bbcoin[user_id]"]').val(res[0]['id']);
           //如果用户名是唯一的就可以获取旗下的店铺列表
           //发送ajax获取旗下的店铺列表
           $.ajax({
-            url : 'score/admin/ajax_search_store_list?user_id='+res[0]['id'],
+            url : 'bbcoin/admin/ajax_search_store_list?user_id='+res[0]['id'],
             success : function(store_info){
 
               if (store_info == '0') {
-                $('div[name="score[store_name]"]').html('暂无旗下分店');
+                $('div[name="bbcoin[store_name]"]').html('暂无旗下分店');
                 return false;
               };
 
               if (store_info) {
                 checkStoreUnique = true;
-                $('input[name="score[store_id]"]').html(store_info['id']);
-                $('div[name="score[store_name]"]').html(store_info['title']);
+                $('input[name="bbcoin[store_id]"]').html(store_info['id']);
+                $('div[name="bbcoin[store_name]"]').html(store_info['title']);
                 return false;
               }
             },
@@ -184,8 +184,8 @@ $(function(){
           });
 
           newLi.click(function(){
-            $('input[name="score[user_name]"]').val($(this).html());
-            $('input[name="score[user_id]"]').val($(this).attr('user_id'));
+            $('input[name="bbcoin[user_name]"]').val($(this).html());
+            $('input[name="bbcoin[user_id]"]').val($(this).attr('user_id'));
             $('.js_ajaxUserList').slideUp('fast');
             
 

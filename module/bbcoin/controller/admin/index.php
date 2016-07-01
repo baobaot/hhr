@@ -111,10 +111,6 @@ class Action
         } else {
             return '未找到此用户信息!';
         }
-        
-        // 增减抱抱币发送短信
-        $user_info['bbcoin'] = $new_bbcoin;
-        _widget('bbcoin.bbcoin_message')->add_bbcoin($user_info, $bbcoin['bbcoin'], $bbcoin['extra']);
 
         Response::assign('status', 1);
         Response::redirect('bbcoin/admin');

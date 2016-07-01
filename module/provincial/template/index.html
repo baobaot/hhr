@@ -1,0 +1,27 @@
+{include_core file="lib/header.html" title="地址管理"}
+{load_js file="ajaxcity/ajaxcity.jquery.js?{time()}"}
+<div class="js">aa</div>
+<div class="js">bb</div>
+<div class="js">cc</div>
+<div id="address" style="border:1px solid red;width:1000px;height:100px;">
+</div>
+<script>
+$(function(){
+$('.js').click(function(){
+  
+})
+
+$('#address').ajax_city_select({
+  'url':'{AnUrl('provincial/get_provincial')}',
+  'province':'province',
+  'city':'city',
+  'district':'district',
+  'default_province':'',
+  'default_city':'',
+  'default_district':'',
+  'hidden_province':false,
+  'hidden_city':false
+});
+})
+</script>
+{include_core file="lib/footer.html"}

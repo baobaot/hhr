@@ -1,0 +1,167 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="省市区展示"}
+{if empty($search_filter) && empty($provincial_list) && $status != 0 && 1 != 1}
+  <div class="search-none search-none-bg">
+    <p>还没有省市区发布，点击<a href="{AnUrl('provincial/admin/add')}" class="search-none-add">添加省市区</a></p>
+  </div>
+{else}
+  <div class="page-header border-bottom clearfix">
+    <h2 class="left">省市区管理<span>在这里对省市区进行管理</span></h2>
+    <a href="{AnUrl('provincial/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加省市区</a>
+  </div>
+  <div class="search-level1 clearfix">
+    <form action="provincial/admin" method="get">
+      <input type="hidden" name="is_advenced" value="0">
+      <input type="hidden" name="status" value="{$status}">
+      <input type="hidden" name="res_name" value="{$res_name}">
+      <input {if $is_advenced == 1}style="display:none;"{/if} type="text" class="left" name="search_filter[title]" value="{$search_filter.title}">
+      <button {if $is_advenced == 1}style="display:none;"{/if} type="submit" class="btn btn-success btn-sm left">搜索</button>
+      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
+    </form>
+  </div>
+  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
+    <form action="provincial/admin" method="get" class="js_provincialSearchForm">
+      <input type="hidden" name="is_advenced" value="1">
+      <input type="hidden" name="status" value="{$status}">
+      <input type="hidden" name="res_name" value="{$res_name}">
+      <p>
+        <label for="" class="search-f-label">省市区标题：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">所属省市区：</label>
+        {*$provincial_parent_list = provincial_helper::get_provincial_list_by_parent_id(0,$res_name)}
+        <select class="search-f-slt1" name="search_filter[parent_id]">
+          <option value="0">请选择</option>
+        {foreach $provincial_parent_list as $v}
+          <option value="{$v.id}" {if $search_filter.parent_id == $v.id}selected{/if}>{$v.title}</option>
+        {/foreach*}
+        </select>
+      </p>
+      <p>
+      <label for="" class="search-f-label">添加时间：</label>
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <span class="search-f-line"></span>
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+      </p>
+      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+  </div>
+  <!--start:列表-->
+  <table class="list-table">
+    <caption>按状态：
+      <a href='{AnUrl("provincial/admin?status=1")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
+      <a href='{AnUrl("provincial/admin?status=0")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a>
+    </caption>
+    <thead><tr>
+      {if $status == 1}
+      <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
+      {/if}
+      <th>省市区标题</th>
+      <th style="width:130px;">添加时间</th>
+      <th style="width:130px;">操作</th>
+    </tr></thead>
+    <tbody>
+      {foreach $provincial_list as $k=>$v}
+        <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+          {if $status == 1}
+          <td><input type="checkbox" class="listSelect"></td>
+          {/if}
+          <td>
+            {if $v.prefix}
+            {$left = ($v.prefix-1)*20}
+            <div style="position:relative;margin-left:{$left}px;">
+              <img src="{$smarty.const.SITE_URL}/images/category_prefix.png" style="position:absolute;top:-4px;" width="12">
+            </div>
+            <span style="margin-left:{$left+20}px;">{$v.title}</span>
+            {else}
+            {$v.title}
+            {/if}            
+          </td>
+          <td>{time_format($v.add_time)}</td>
+          <td>
+            {if $status == 1}
+              <a href="{AnUrl("provincial/admin/edit?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              <a href="{AnUrl("provincial/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
+            {elseif $status == 0}
+              <a href="{AnUrl("provincial/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复</a>
+            {/if}
+          </td>
+        </tr>
+      {foreachelse}
+          <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
+      {/foreach}
+    </tbody>
+    {if $status == 1}
+    <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="5"><a href="{AnUrl("provincial/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量删除</a></td></tr></tfoot>
+    {/if}
+  </table>
+  {include_core file="admin/lib/pager.html"}
+{/if}
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+<script>
+var resName = 'provincial';
+var jsprovincialId = "{$search_filter.provincial_id}";
+$('.js_provincialId').load(siteUrl+'/provincial/load_provincial_option?res_name='+resName,function(){
+  $('.js_provincialId').find('option').each(function(){
+    if ($(this).attr('value') == jsprovincialId) {
+      $(this).attr('selected','selected');
+    }
+  });
+});
+$(function(){
+  // 高级搜索
+  $('.js_advanced').click(function(e){
+    e.preventDefault();
+    var thisObj = $(this);
+    var outBox  = thisObj.closest('form');
+    if (thisObj.hasClass('js_isOpen')) {
+      thisObj.removeClass('js_isOpen open');
+      outBox.find('input').show();
+      outBox.find('button').show();
+      $('.js_advancedForm').hide();
+    } else {
+      thisObj.addClass('js_isOpen open');
+      outBox.find('input').hide();
+      outBox.find('button').hide();
+      $('.js_advancedForm').show();
+    }
+  });
+  
+  // 高级搜索时间验证
+  $('.js_searchBtn').click(function(e){
+    e.preventDefault();
+    var thisObj   = $(this);
+    var startDate = $.trim($('#startDate').val());
+    var stopDate  = $.trim($('#stopDate').val());
+    if (startDate > stopDate) {
+      showMsg('结束时间应大于等于开始时间');
+      return;
+    }
+    thisObj.closest('form').submit();
+  });
+
+  // 页面复制
+  var clip = new ZeroClipboard( $('.js_copyList'), {
+    moviePath: "../../../../js/zclip/ZeroClipboard.swf"
+  });
+  clip.on( 'complete', function(client, args) {
+    showMsg("复制成功，复制内容为："+ args.text, 1);
+  });
+  
+  // 查看预览效果
+  $('.js_previewBtn').each(function(i){
+    $(this).click(function(e){
+      e.preventDefault();
+      var thisObj = $(this);
+      var resName = 'provincial';
+      var resId = thisObj.closest('tr').attr('data-id');
+      
+      showPreviewDialog(resName, resId);
+    });
+  });
+});
+</script>
+{include_core file="admin/lib/footer.html"}

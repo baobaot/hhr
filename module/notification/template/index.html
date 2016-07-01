@@ -1,0 +1,23 @@
+{include_core file="lib/header.html" title="通知"}
+  <!--start:content-->
+  <div class="content">
+    <div class="content-in clearfix">
+      <!--start:左侧-->
+      {include_home file="home_left.html" select_left="message" select_son_left="notification"}
+      <!--end:左侧-->
+      <!--start:中间-->
+
+        <!-- 系统/应用消息 -->
+        {if $type == 1}
+            {widget model="notification" func="get_list" file="list.html" type="1" to_user_id={$user_id} }
+        {else}
+            {widget model="notification" func="get_list" file="list.html" type="2" to_user_id={$user_id}}
+        {/if}
+        <!-- 系统/应用消息  end-->
+
+      <!--end:中间-->
+    </div>
+  </div>
+  <!--end:content-->
+{load_js file="module/notification.js"}
+{include_core file="lib/footer.html"}

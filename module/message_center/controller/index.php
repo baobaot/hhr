@@ -22,33 +22,24 @@ class Action
     public function notice_detail()
     {
         $id = Request::getParam('id', 0);
-        $token = Request::getParam('token');
-        
+
         $error_info = '';
 
         if (!$id) {
-            $error_info = '未找到公告id';
+            $error_info = '未找到活动id';
             Response::assign('error_info', $error_info);
             Response::display('error.html');
             return;
         }
 
-        if (!$token) {
-            $error_info = '没有找到用户!';
-            Response::assign('error_info', $error_info);
-            Response::display('error.html');
-            return;
-        }
-        
         // 获取用户id
-        $user_info = user_helper::get_user_info_by_token($token);
-        if (!$user_info) {
-        	$error_info = '没有此用户信息!';
+        $user_id = user_helper::get_user_id();
+        if (!$user_id) {
+        	$error_info = '没有找到用户id!';
             Response::assign('error_info', $error_info);
             Response::display('error.html');
             return;
         }
-        $user_id = $user_info['id'];
 
         $notice_info = _uri('message_center', $id);
         

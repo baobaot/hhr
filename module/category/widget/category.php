@@ -79,10 +79,10 @@ class category_widget
         $filter['status']   = 1;
 
         $list = array();
-        $list = _model('category')->getList($filter, " ORDER BY `id` ASC ");
+        $list = _model('category')->getList($filter, " ORDER BY `add_time` ASC ");
         foreach ($list as $k=>$v) {
             $filter['parent_id'] = $v['id'];
-            $list[$k]['children'] = _model('category')->getList($filter, " ORDER BY `id` ASC ");
+            $list[$k]['children'] = _model('category')->getList($filter, " ORDER BY `add_time` ASC ");
         }
 
         return $list;
@@ -110,7 +110,7 @@ class category_widget
         $filter['status'] = 1;
 
         $list = array();
-        $list = _model('category')->getList($filter, " ORDER BY `id` ASC ".$limit);
+        $list = _model('category')->getList($filter, " ORDER BY `add_time` ASC ".$limit);
 
         return $list;
     }

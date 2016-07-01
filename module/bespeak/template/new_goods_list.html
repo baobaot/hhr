@@ -1,0 +1,121 @@
+{include_core file="lib/header.html" title="新品"}
+<!--start:content-->
+  <div class="content">
+    <div class="container clearfix">
+      <!--start:sidecon-->
+      <div class="sidecon left">
+        {widget model="category" func='get_category_list' file="category_list.html"}
+        <!--end:sidemenu-->
+        {widget model="series" func='get_list' file="series_goods_list.html"}
+        <!--end:sidemenu-->
+      </div>
+      <!--end:sidecon-->
+      <!--start:main-->
+      <div class="main right">
+        <div class="goods-rank">
+          {$order_arr = explode('-', $order)}
+          <a class="js_order" order-status="0" order-data="recommend" href="javascript:void(0);">推荐</a>
+          <a class="js_order" order-status="0" order-data="new" href="javascript:void(0);">新品</a>
+          <a class="js_order" order-status="0" order-data="time" href="javascript:void(0);">时间</a>
+          <a class="js_order" order-status="0" order-data="price" href="javascript:void(0);">价格</a>
+        </div>
+        <form action="{AnUrl('goods')}" method="get" class="js_goodsListForm">
+          <input type="hidden" class="js_orderHidden"       name="order"        value="{$order}">
+          <input type="hidden" class="js_orderStatusHidden" name="order_status" value="{$order_status}">
+          <input type="hidden" class="js_pageHidden"        name="page_no"      value="{$page_no}">
+          <input type="hidden" class="js_searchHidden"      name="search"       value="{$search}">
+          <input type="hidden" class="js_seriesHidden"      name="series_id"    value="{$series_id}">
+          <input type="hidden" class="js_categoryHidden"    name="category_id"  value="{$category_id}">
+          <input type="hidden" class="js_isCategoryHidden"  name="is_category"  value="{$is_category}">
+          <input type="hidden" class="js_isSeriesHidden"    name="is_series"    value="{$is_series}">
+        </form>
+        {widget model="goods" func='get_new_list' file="goods_list.html" category_id=$category_id series_id=$series_id search=$search order=$order order_status=$order_status per_page=21}
+      </div>
+      <!--end:main-->
+    </div>
+  </div>
+  <script>
+  $(function(){
+    // 初始化排序
+    var order  = "{$order}";
+    var status = "{$order_status}";
+    $('.js_order').removeClass('curr');
+    $('.js_order').children('em').remove();
+    $('.js_order').each(function(){
+      var orderData = $(this).attr('order-data');
+      if (orderData == order) {
+        $(this).addClass('curr');
+        if (status == 1) {
+          $(this).append('<em class="down"></em>');
+        } else {
+          $(this).append('<em class="up"></em>');
+        }
+        $(this).attr('order-status', status);
+      }
+    });
+
+    // 初始化分类列表
+    $('.js_categoryUlChild').find('.curr').each(function(){
+      $(this).parent().parent().addClass('curr');
+      $(this).parent().parent().parent().parent().addClass('curr');
+    });
+  });
+  $('.js_order').click(function(){
+    var currStatus = $(this).attr('order-status');
+    var currData   = $(this).attr('order-data');
+    $('.js_order').removeClass('curr');
+    $('.js_order').children('em').remove();
+    if (currStatus == 1) {
+      $(this).append('<em class="up"></em>');
+      $(this).addClass('curr');
+      $('.js_orderHidden').val(currData);
+      $('.js_orderStatusHidden').val(2);
+    } else {
+      $(this).append('<em class="down"></em>');
+      $(this).addClass('curr');
+      $('.js_orderHidden').val(currData);
+      $('.js_orderStatusHidden').val(1);
+    }
+    $('.js_goodsListForm').submit();
+  });
+  $('.js_sltCategory').click(function(){
+    var categoryValue = $(this).attr('id-data');
+    $('.js_categoryHidden').val(categoryValue);
+    $('.js_goodsListForm').submit();
+  });
+  $('.js_sltSeries').click(function(){
+    var seriesValue = $(this).attr('id-data');
+    $('.js_seriesHidden').val(seriesValue);
+    $('.js_goodsListForm').submit();
+  });
+  $('.js_sltCategoryGroup').click(function(){
+    var isCategory = $(this).attr('is-data');
+    var categoryValue = $(this).attr('id-data');
+    $('.js_categoryHidden').val(categoryValue);
+    if (isCategory == 1) {
+      $('.js_isCategoryHidden').val(0);
+    } else {
+      $('.js_isCategoryHidden').val(1);
+    }
+    $('.js_goodsListForm').submit();
+  });
+  $('.js_sltSeriesGroup').click(function(){
+    var isSeries = $(this).attr('is-data');
+    var seriesValue = $(this).attr('id-data');
+    $('.js_seriesHidden').val(seriesValue);
+    if (isSeries == 1) {
+      $('.js_isSeriesHidden').val(0);
+    } else {
+      $('.js_isSeriesHidden').val(1);
+    }
+    $('.js_goodsListForm').submit();
+  });
+  $('.js_goodsSearch').click(function(e){
+    e.preventDefault();
+    var serchValue = $(this).prev().val();
+    $('.js_searchHidden').val(serchValue);
+    $('.js_goodsListForm').submit();
+  });
+  </script>
+  <!--end:content-->
+{include_core file="lib/footer.html" title="首页"}

@@ -27,7 +27,7 @@ class Action
         $dealer_level      = Request::Get('dealer_level', 0);
         $assistant_user_id = Request::Get('assistant_user_id', 0);
         $test              = Request::Get('test', 0);
-        $role_id           = Request::Get('role_id', -1);
+        $role_id           = Request::Get('role_id', 0);
 
         $is_advenced   = Request::getParam('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
@@ -71,13 +71,14 @@ class Action
         }
 
         // 角色过滤
-        $user_ids = user_helper::get_role_user_ids($role_id, '');
+        if (isset($search_filter['role_id']) && $search_filter['role_id']) {
+            $user_ids = user_helper::get_role_user_ids($search_filter['role_id'], '');
+            if ($user_ids) {
+                $filter['id'] = $user_ids;
+            }
+            $query_string .= '&search_filter[role_id]='.$search_filter['role_id'];
 
-        if ($user_ids) {
-            $filter['id'] = $user_ids;
         }
-        $query_string .= '&search_filter[role_id]='.$role_id;
-
 
         if ($test != 1) {
             $filter['is_enable'] = 1;
@@ -120,26 +121,23 @@ class Action
         }
 
         if ($user_list) {
-            if($role_id <= 0 or $rold_id){
-                foreach ($user_list as $k => $v) {
-                    if ($v['parent_id'] > 0) {
-                        $parent_user_info = _uri('user', $v['parent_id']);
-                        $user_list[$k]['parent_user_name'] = $parent_user_info['user_name'];
-                    }
+            foreach ($user_list as $k => $v) {
+                if ($v['parent_id'] > 0) {
+                    $parent_user_info = _uri('user', $v['parent_id']);
+                    $user_list[$k]['parent_user_name'] = $parent_user_info['user_name'];
+                }
 
-                    // 获取用户的角色id
-                    $role_ids = user_helper::get_user_role_id($v['id']);
-                    $role_arr = user_config::$role_arr;
-                    $user_list[$k]['role_id'] = $role_ids;
-                    $role_info = user_helper::get_user_role_info($role_ids);
-                    $user_list[$k]['role_type'] = @$role_info['title'];
-                    echo @$role_info['title'];
-
-                    if ($role_ids == user_config::MARKETING) {
-                        $user_marketing_info = _uri('user_marketing', array('marketing_id' => $v['id']));
-                        $dealer_info = user_helper::get_user_info($user_marketing_info['agency_id']);
-                        $user_list[$k]['dealer_info'] = $dealer_info;
-                    }
+                // 获取用户的角色id
+                $role_id = user_helper::get_user_role_id($v['id']);
+                $role_arr = user_config::$role_arr;
+                $user_list[$k]['role_id'] = $role_id;
+                $role_info = user_helper::get_user_role_info($role_id);
+                $user_list[$k]['role_type'] = @$role_info['title'];
+                
+                if ($role_id == user_config::MARKETING) {
+                    $user_marketing_info = _uri('user_marketing', array('marketing_id' => $v['id']));
+                    $dealer_info = user_helper::get_user_info($user_marketing_info['agency_id']);
+                    $user_list[$k]['dealer_info'] = $dealer_info;
                 }
             }
         }
@@ -162,7 +160,6 @@ class Action
         Response::assign('dealer_level', $dealer_level);
         Response::assign('user_list', $user_list);
         Response::assign('status', $status);
-        Response::assign('role_id', $role_id);
         Response::assign('search_filter', $search_filter);
         Response::assign('query_string', base64_encode($query_string));
         Response::assign('is_advenced', $is_advenced);

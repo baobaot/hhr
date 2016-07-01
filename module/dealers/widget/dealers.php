@@ -352,9 +352,8 @@ class dealers_widget
      * @param unknown_type $store_info
      * @param unknown_type $order_info
      * @param unknown_type $order_id
-     * @param unknown_type $receive_type 确认到货类型 1=>app确认 2=>后台助理确认 3=>自动确认
      */
-    public function confirm_order_arrival($store_user_info, $store_id, $store_info, $order_info, $order_id, $receive_type)
+    public function confirm_order_arrival($store_user_info, $store_id, $store_info, $order_info, $order_id)
     {
         //经销商确认收货处理
 
@@ -432,7 +431,7 @@ class dealers_widget
         // 确认到货增加抱抱币
         bbcoin_helper::add_bbcoin($order_info['id']);
 
-        _widget('dealers.message')->confirm_finished_message($store_user_info, $order_info, $receive_type);
+        _widget('dealers.message')->confirm_finished_message($store_user_info, $order_info);
     }
 
     /**
