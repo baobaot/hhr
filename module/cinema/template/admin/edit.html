@@ -6,61 +6,66 @@
 </div>
 <!--start:影院新增-->
 <div class="add-form">
-  <form class="js_creatForm" action="{AnUrl('store/admin/update')}" method="post" enctype="multipart/form-data">
+  <form class="js_creatForm" action="{AnUrl('cinema/admin/cinema_manage/update')}" method="post" enctype="multipart/form-data">
     <input type="hidden" name="info[id]" value="{$store_info.id}">
     <input type="hidden" name="store_type" value="{$store_type}">
     <table class="table" cellpadding="0" cellspacing="0">
       <tr>
         <th><label for="" class="add-f-label">影院负责人：</label></th>
         <td>
-            <input type="text" name="info[dealer_name]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.dealer_name}">
+            {$store_info.user_name}
         </td>
       </tr>
         <tr>
+            <th><label for="" class="add-f-label">负责人电话：</label></th>
+            <td>
+                {$store_info.mobile}
+            </td>
+        </tr>
+        <tr>
             <th><label for="" class="add-f-label">影院名称：</label></th>
             <td>
-                <input type="text" name="info[title]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title}">
+                {$store_info.title}
             </td>
         </tr>
       <tr>
         <th><label for="" class="add-f-label">影院后缀名：</label></th>
         <td>
-          <input name="info[title_branch]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title_branch}" >
+          <input name="info[title_branch]" style="width:490px;" class="add-f-ipt1" value="{$store_info.title_branch}" />
         </td>
       </tr>
         <tr>
             <th><label for="" class="add-f-label">专资办编码：</label></th>
             <td>
-                <input name="info[zhuanziban]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$store_info.title_branch}" >
+                <input name="info[zzb_id]" style="width:490px;" class="add-f-ipt1" value="{$store_info.zzb_id}" >
             </td>
         </tr>
         <tr>
             <th><label for="" class="add-f-label">所属合伙人：</label></th>
             <td>
-
+                <select name="info[agency_id]">
+                    <option value="0">请选择所属合伙人</option>
+                {foreach $agency_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.agency_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                {/foreach}
+                </select>
             </td>
         </tr>
         <tr>
             <th><label for="" class="add-f-label">所属影院专员：</label></th>
             <td>
-
+                <select name="info[marketing_id]">
+                    <option value="0">请选择所属影院专员</option>
+                    {foreach $marketing_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.marketing_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                    {/foreach}
+                </select>
             </td>
         </tr>
         <tr>
             <th><label for="" class="add-f-label">私人影吧：</label></th>
             <td>
-                <input type="checkbox" value="1" name="info[siren]">
-            </td>
-        </tr>
-        <tr>
-            <th><label for="" class="add-f-label">影院类型:</label></th>
-            <td>
-                <select name="movie_type" class="js_movieType" style="width:150px;display:block">
-                    <option value="">请选择影院类型</option>
-                    {foreach store_config::$movie_type as $k => $v}
-                    <option value="{$k}"{if $store_info.movie_type==$k} selected{/if}>{$v}</option>
-                    {/foreach}
-                </select>
+                <input type="checkbox" value="105" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />
             </td>
         </tr>
         <tr>
@@ -71,24 +76,10 @@
             </td>
         </tr>
       <tr>
-        <th><label class="add-f-label">影院地址：</label></th>
-        <td>
-          <select name="province" class="js_provinceList" style="width:150px;">
-              <option value="">请选择省份</option>
-          </select>
-          <select name="city" class="js_cityList" style="width:150px;display:none">
-              <option value="">请选择城市</option>
-          </select>
-          <select name="county" class="js_countyList" style="width:150px;display:none">
-              <option value="">请选择地区</option>
-          </select>
-        </td>
-      </tr>
-      <tr>
         <th><label for="" class="add-f-label">详细地址:</label></th>
         <td>
           <input name="info[address]" style="width:490px;" type="text" value="{$store_info.address}" class="add-f-ipt1">
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入详细地址</div>
+          <div class="tips"><span style="line-height: 2em;color: #f00;margin-right: 10px;">*</span>输入详细地址</div>
         </td>
       </tr>
       <tr>
@@ -109,6 +100,15 @@
           </div>
         </td>
       </tr>
+        <tr>
+            <th><label for="" class="add-f-label">影院状态：</label></th>
+            <td>
+                <input type="radio" value="1" name="info[status]" {if $store_info.status == 1}checked="checked"{/if} />未审核 &nbsp;&nbsp;
+                <input type="radio" value="2" name="info[status]" {if $store_info.status == 2}checked="checked"{/if} />正常 &nbsp;&nbsp;
+                <input type="radio" value="3" name="info[status]" {if $store_info.status == 3}checked="checked"{/if} />暂停 &nbsp;&nbsp;
+                <input type="radio" value="0" name="info[status]" {if $store_info.status == 0}checked="checked"{/if} />删除
+            </td>
+        </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
     </table>
   </form>

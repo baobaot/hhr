@@ -36,7 +36,7 @@ class Action
     }
 
     /**
-     * 保存影院专员id
+     * 保存影院
      */
     public function save()
     {
