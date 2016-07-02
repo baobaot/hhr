@@ -423,8 +423,6 @@ class Action
 
             $info['store_type'] = store_config::$type_arr[$info['type']];
 
-
-
             foreach (machine_config::$res_name_list as $k=>$v) {
                 $list = _widget('machine')->get_store_device_list($id, $v);
                 if ($list) {
