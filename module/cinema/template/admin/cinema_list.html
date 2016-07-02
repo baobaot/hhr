@@ -124,9 +124,8 @@
               <a href="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" target="_blank"><img width="100" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" /></a>
           </td>
           <td>
-          影院名称：{$v.title}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
+          影院名称：{$v.cinema_name}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
           </td>
-
           <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
           <td>{$v.marketing_name} ({$v.marketing_mobile})</td>
             <td>{$v.type_name}</td>

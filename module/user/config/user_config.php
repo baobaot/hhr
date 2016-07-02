@@ -78,6 +78,12 @@ class user_config
     const CINEMA_MANAGER = 35;
 
     /**
+     * 影投管理员
+     * @var unknown_type
+     */
+    const CINEMA_INVESTMENT_MANAGER = 36;
+
+    /**
      * 散装事业部
      */
     const BULK_DIVISION  = 100;
@@ -113,6 +119,7 @@ class user_config
                                 '33'  => '大区经理',
                                 '34'  => '影院专员',
                                 '35'  => '院线管理员',
+                                '36'  => '影投管理员',
                                 '24' => '综合事业部',
                                 );
 
