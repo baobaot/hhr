@@ -198,6 +198,20 @@ class Action
                         $store_list[$k]['marketing_mobile'] = $dealer_info['mobile'];
                     }
                 }
+                if ($v['cinema_manager_id']) {
+                    $dealer_info = _uri('user', $v['cinema_manager_id']);
+                    if ($dealer_info) {
+                        $store_list[$k]['cinema_manager_name'] = $dealer_info['realname'];
+                        $store_list[$k]['cinema_manager_mobile'] = $dealer_info['mobile'];
+                    }
+                }
+                if ($v['cinema_investment_manager_id']) {
+                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
+                    if ($dealer_info) {
+                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
+                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
+                    }
+                }
                 if ($v['zzb_id']) {
                     $dealer_info = _uri('cinema_zzb', array('zzb_code'=>$v['zzb_id']));
                     if ($dealer_info) {
@@ -402,6 +416,8 @@ class Action
 
             $info['agency_info'] = user_helper::get_user_info($info['agency_id']);
             $info['marketing_info'] = user_helper::get_user_info($info['marketing_id']);
+            $info['cinema_manager_info'] = user_helper::get_user_info($info['cinema_manager_id']);
+            $info['cinema_investment_manager_info'] = user_helper::get_user_info($info['cinema_investment_manager_id']);
 
             $info['level'] = score_record_helper::get_user_score_level($info['score']).'级';
 
