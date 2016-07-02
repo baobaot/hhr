@@ -9,7 +9,7 @@
  * ============================================================================
  * $Author: 王德康 (wangdk@alltosun.com) $
  * $Date: 2015-12-14 下午6:10:06 $
- * $Id: aliysms_helper.php 187142 2016-05-10 11:37:07Z gaoa $
+ * $Id: aliysms_helper.php 164470 2016-01-26 08:17:46Z wangdk $
  */
 require MODULE_PATH.'/aliysms/helper/taobao-sdk/TopSdk.php';
 
@@ -54,23 +54,28 @@ class aliysms_helper
         $req->setSmsTemplateCode(aliysms_config::$sms_code_list[$sms_res_name]['sms_code']);
 
         $c->format = "json";
-        // $resp = $c->execute($req);
-        // if ($resp) {
-        $resp = array();
-        if (true) {
+        $resp = $c->execute($req);
+        if ($resp) {
             $resp = json_decode(json_encode($resp), true);
 
-//             if (isset($resp['result']) && isset($resp['result']['err_code']) &&  !$resp['result']['err_code']) {
-            if (false) {
+            if (isset($resp['result']) && isset($resp['result']['err_code']) &&  !$resp['result']['err_code']) {
                 // 发送成功
                 self::save_msg($phone_num, 5, $resp, 0, $sms_res_name, json_encode($sms_param));
                 return true;
             } else {
                 // 发送失败
+                write_log($phone_num);
+                write_log($sms_param);
+                write_log($resp);
+
                 self::save_msg($phone_num, 1, $resp, 0, $sms_res_name, json_encode($sms_param));
                 return false;
             }
         }
+
+        write_log($phone_num);
+        write_log($sms_param);
+        write_log($resp);
 
         // 发送失败
         self::save_msg($phone_num, 1, $resp, 0, $sms_res_name, json_encode($sms_param));

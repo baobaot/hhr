@@ -118,6 +118,8 @@ class Action
                     'is_ever_stock' => array('title' => '是否进过货'),
                     'stock_num' => array('title' => '进货数量'),
                 )
+                
+                    
             )
         );
         
@@ -134,10 +136,17 @@ class Action
             ),
         );
         
+//         echo '<pre>';
+//         print_r($worksheet_list);
+//         print_r($title_list);
+//         print_r($data_list);
+        
+//         exit;
         // 执行导出execl
         $this->exec_export($file_name, $worksheet_list, $title_list, $data_list);
         
     }
+    
     
     /**
      * 获取指定一天的统计数据
@@ -215,6 +224,14 @@ class Action
         $admin_data_list['store_new_order_num'] = order_helper::get_order_num_by_progress(array(5, 10), 5, array('status'=>1, 'is_enable'=>1, '`add_time` LIKE '=>date('Y-m-d', $time).'%'));
         $admin_data_list['add_time'] = date('Y-m-d', $time);
         
+        /**
+         * 'dealer_sign_store_num'     => array('title' => '合伙人签约'),
+                        'marketing_sign_store_num'  => array('title' => '员工签约'),
+                        'trial_store_num'           => array('title' => '未审核'),
+                        'normal_store_num'          => array('title' => '正常营业'),
+                        'stop_store_num'            => array('title' => '撤店'),
+         */
+        
         // new 合伙人签约的门店数量
         // 获取所有有效的经销商id
         $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
@@ -228,6 +245,7 @@ class Action
         $admin_data_list['normal_store_num'] = store_helper::get_all_store_num(array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 'status'=>2));
         // new 已撤店门店数
         $admin_data_list['stop_store_num'] = store_helper::get_all_store_num(array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 'status'=>3));
+        
         
         return $admin_data_list;
     }
@@ -257,6 +275,7 @@ class Action
                 $order_list[$k]['order_id'] = ' '.order_helper::order_id_encode($v['id']);
             }
         }
+        
         
         return $order_list;
     }
@@ -296,27 +315,25 @@ class Action
                 if (!$v['sign_user_id']) {
                     continue;
                 }
-                
                 $sign_user_role_id = user_helper::get_user_role_id($v['sign_user_id']);
                 $sign_user_info = user_helper::get_user_info($v['sign_user_id']);
                 $store_list[$k]['sign_user_type'] = user_config::$role_arr[$sign_user_role_id];
                 $store_list[$k]['sign_user_role_id'] = user_config::$role_arr[$sign_user_role_id];
                 $store_list[$k]['sign_user_info'] = $sign_user_info;
                 $store_list[$k]['sign_user'] = $sign_user_info['realname'].'（'.$store_list[$k]['sign_user_type'].'）';
-                
                 // 是否进货及进货额度
                 $store_list[$k]['is_ever_stock'] = store_helper::get_store_stock_money($v['id'], 10);
-                $store_list[$k]['stock_num']     = 0;
+                $store_list[$k]['stock_num'] = 0;
                 if ($store_list[$k]['is_ever_stock']) {
-                    $store_list[$k]['stock_num']     = $store_list[$k]['is_ever_stock'].'箱';
+                    $store_list[$k]['stock_num'] = $store_list[$k]['is_ever_stock'].'箱';
                     $store_list[$k]['is_ever_stock'] = '是';
                 } else {
                     $store_list[$k]['is_ever_stock'] = '否';
                     $store_list[$k]['stock_num'] = '0箱';
                 }
-                $store_list[$k]['store_title']       = $store_list[$k]['title'].$store_list[$k]['title_branch'];
+                $store_list[$k]['store_title'] = $store_list[$k]['title'].$store_list[$k]['title_branch'];
                 $store_list[$k]['store_stock_money'] = store_helper::get_store_stock_money($v['id']);
-                $store_list[$k]['store_type']        = store_config::$type_arr[$v['type']];
+                $store_list[$k]['store_type'] = store_config::$type_arr[$v['type']];
                 if ($v['status'] == 1) {
                     $store_list[$k]['store_status'] = '未审核';
                 } elseif ($v['status'] == 2) {
@@ -329,6 +346,8 @@ class Action
         }
         
         return $store_list;
+        
+        
     }
     
     
@@ -396,6 +415,7 @@ class Action
                         }
                         array_push($col_title_arr, $vv['title']);
                     }
+                    
                 }
                 $start_row = 2;
                 

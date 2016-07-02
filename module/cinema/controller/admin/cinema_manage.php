@@ -1,19 +1,10 @@
 <?php
 /**
- * alltosun.com 门店控制器 index.php
- * ============================================================================
- * 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
- * 网站地址: http://www.alltosun.com
- * ----------------------------------------------------------------------------
- * 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
- * ============================================================================
- * $Author: 刘德洪 (Liudh@alltosun.com) $
- * $Date: 20151124 $
- * $Id$
+ * 影院管理 -> 影院列表
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 50;
 
     public function __construct()
     {
@@ -31,7 +22,9 @@ class Action
         $search_filter   = Request::getParam('search_filter', array());
         $is_delete       = Request::getParam('is_delete', 1);
         $test            = Request::getParam('test', 0);
+        $type            = Request::getParam('type', -1);
         $movie_type      = Request::getParam('movie_type', -1);
+        $cinema_type      = Request::getParam('cinema_type', -1);
         $no_long_lati    = Request::getParam('no_long_lati', 0);
         $no_cert_company = Request::getParam('no_cert_company', 0);
         $no_id_card      = Request::getParam('no_id_card', 0);
@@ -45,14 +38,17 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        $filter['type'] = [];
-        foreach (cinema_config::$type_arr as $k => $v) {
-            array_push($filter['type'], $k);
+
+        $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
+
+        if ($type != -1) {
+            $filter['type'] = [$type];
+        } else {
+            $filter['type'] = $cinema_type_list;
         }
 
-
-        if ($movie_type != -1) {
-            $filter['movie_type'] = $movie_type;
+        if ($cinema_type > 0) {
+            $filter['cinema_type'] = $cinema_type;
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
@@ -179,7 +175,8 @@ class Action
         $store_list = array();
         $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
         if ($store_list) {
-            $type_arr = cinema_config::$type_arr;
+            $type_arr = store_config::$type_arr;
+
             foreach ($store_list as $k => $v) {
                 $user_info = _uri('user', @$v['owner_id']);
                 if ($user_info) {
@@ -201,10 +198,11 @@ class Action
 
         Response::assign('store_list', $store_list);
         Response::assign('status', $status);
-        Response::assign('type', $type);
         Response::assign('movie_type', $movie_type);
         Response::assign('is_delete', $is_delete);
-
+        Response::assign('type', $type);
+        Response::assign('cinema_type', $cinema_type);
+        Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
         Response::display('admin/cinema_list.html');
@@ -341,7 +339,7 @@ class Action
 
 
     /**
-     * 编辑门店信息
+     * 编辑影院信息
      */
     public function edit()
     {
@@ -363,14 +361,28 @@ class Action
         }
 
         $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
-        $agency_info = user_helper::get_user_info($store_info['agency_id']);
-        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
-        if ($store_info['agency_id'] == $store_info['marketing_id']) {
-            $store_info['marketing_name'] = '';
-        } else {
-            $marketing_info = user_helper::get_user_info($store_info['marketing_id']);
-            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
-        }
+        $store_info['mobile'] = $user_info['mobile'];
+
+
+//        获取合伙人列表
+        $agency_list = user_helper::get_role_user_ids(5);
+        $agency_info = _model('user')->getList(array('id' => $agency_list));;
+
+//        $agency_info = user_helper::get_user_info($store_info['agency_id']);
+//        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
+
+//        if ($store_info['agency_id'] == $store_info['marketing_id']) {
+//            $store_info['marketing_name'] = '';
+//        } else {
+
+//        获取影院专员列表
+        $marketing_list =  user_helper::get_role_user_ids(34);
+        $marketing_info = _model('user')->getList(array('id' => $marketing_list));
+
+//            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
+//        }
+
+
 
         if ($store_info['district_id']) {
             $area = _widget('area')->get_area_info_by_area_code($store_info['district_id']);
@@ -391,6 +403,8 @@ class Action
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
         Response::assign('store_info', $store_info);
+        Response::assign('agency_info', $agency_info);
+        Response::assign('marketing_info', $marketing_info);
         Response::display('admin/edit.html');
     }
 
@@ -400,90 +414,101 @@ class Action
     public function update()
     {
         $info        = Request::getParam('info', array());
-        $province    = Request::getParam('province');
-        $city        = Request::getParam('city');
-        $county      = Request::getParam('county');
         $store_id    = $info['id'];
-        $store_type  = Request::getParam('store_type', -1);
-        $cinema_type = Request::getParam('cinema_type', 0);
-        $movie_type  = Request::getParam('movie_type', 0);
-
-        $store_info = array();
-        // 门店详细地址
-        $store_info['address']      = $info['address'];
-        // 门店后缀名
-        $store_info['title_branch'] = $info['title_branch'];
-
-        $store = _uri('store', $store_id);
-        if ($store) {
-            // 只有影院门店有影院类型
-            if ($store['type'] == 100) {
-                $store_info['movie_type'] = $movie_type;
-                // 只有直营(1)和加盟(2)的门店有院线类型
-                if ($movie_type == 1 || $movie_type == 2) {
-                    $store_info['cinema_type'] = $cinema_type;
-                }
-                $store_info['is_allow_credit'] = $info['is_allow_credit'];
-            }
-        } else {
-            return '未找到门店信息';
-        }
-        // 地区码处理
-        if ($county) {
-            $area_code = $county;
-        } elseif ($city) {
-            $area_code = $city;
-        } elseif ($province) {
-            $area_code = $province;
-        } else {
-            $area_code = 0;
-        }
-
-        if ($area_code) {
-//             if (substr($area_code, 0, 2) != '00') {
-//                 $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-//                 if (substr($area_code, 2, 2) != '00') {
-//                     $store_info['city_id'] = substr($area_code, 0, 4).'00';
-//                     if (substr($area_code, 4, 2) != '00') {
-//                         $store_info['district_id'] = $area_code;
-//                     }
-//                 }
-//             }
-            if (substr($area_code, 4, 2) != '00') {
-                $store_info['district_id'] = $area_code;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            } elseif (substr($area_code, 2, 2) != '00') {
-                $store_info['district_id'] = 0;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            } elseif (substr($area_code, 0, 2) != '00') {
-                $store_info['district_id'] = 0;
-                $store_info['city_id']     = 0;
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            }
-        } else {
-            // 如果都是空,相当于没有做修改
-            //                 $store_info['district_id'] = 0;
-            //                 $store_info['city_id']     = 0;
-            //                 $store_info['province_id'] = 0;
-        }
 
         $k = 'cover';
         if (isset($_FILES[$k]) && $_FILES[$k]['tmp_name']) {
             $image_info = upload_file($_FILES[$k], false);
             if ($image_info) {
-                $store_info[$k] = isset($image_info['file_path']) ? $image_info['file_path'] : $image_info;
+                $info[$k] = isset($image_info['file_path']) ? $image_info['file_path'] : $image_info;
             }
         }
 
-        $affected = _model('store')->update($store_id, $store_info);
-        if ($store_type == -1) {
-            Response::redirect(AnUrl('store/admin'));
+        $affected = _model('store')->update($store_id, $info);
+        if ($affected) {
+            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id='.$store_id));
         } else {
-            Response::redirect(AnUrl('store/admin/movie_store'));
+            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id='.$store_id));
         }
 
+    }
+
+    /**
+     *
+     * 影院详情页
+     */
+    public function show(){
+        $id = Request::getParam('id', 0);
+        $is_delete = Request::getParam('is_delete', 1);
+        $store_type = Request::getParam('store_type', -1);
+
+        if (!$id) {
+            return '请选择门店!';
+        }
+
+        $info = _uri('store', $id);
+
+
+        if ($info) {
+
+            // 获取分店店长,总店店长和签约人员姓名
+            $user_info = user_helper::get_user_info($info['user_id']);
+            $owner_info = user_helper::get_user_info($info['owner_id']);
+            $sign_user_info = user_helper::get_user_info($info['sign_user_id']);
+
+            // 获取主店信息
+            $user_store_info = store_helper::get_user_store($info['owner_id']);
+            if ($user_store_info) {
+//                 if ($user_store_info['cert_company']) {
+//                     $user_store_info['cert_company'] = _image($user_store_info['cert_company'], 'store-small');
+//                 }
+//                 if ($user_store_info['cert_idcard_front']) {
+//                     $user_store_info['cert_idcard_front'] = _image($user_store_info['cert_idcard_front'], 'store-small');
+//                 }
+//                 if ($user_store_info['cert_idcard_back']) {
+//                     $user_store_info['cert_idcard_back'] = _image($user_store_info['cert_idcard_back'], 'store-small');
+//                 }
+                // 处理主店信息
+                Response::assign('user_store_info', $user_store_info);
+            }
+
+            //  处理门店信息
+            $store_info = array(
+                'id'               => $info['id'],
+                'user_name'        => $user_info['realname'], //分店店长
+                'owner_name'       => @$owner_info['realname'], // 总店店长
+                'sign_user_name'   => $sign_user_info['realname'], // 签约人员
+                'sign_user_mobile' => $sign_user_info['mobile'], // 签约人员的手机号
+                'sign_time'        => $info['sign_time'], // 签约时间
+                'type'             => store_config::$type_arr[$info['type']], // 门店类型
+                'score'            => $user_info['score'], //积分
+                'level'            => score_record_helper::get_user_score_level($user_info['score']).'级', // 门店等级
+                'address'          => $info['address'], // 门店地址
+                'longitude'        => $info['longitude'], // 经度
+                'latitude'         => $info['latitude'], // 纬度
+                'store_title'      => $info['title'].'-'.$info['title_branch'], // 门店名称
+//                 'cover'            => _image($info['cover'], 'store-small'), // 门头图
+                'cover'            => $info['cover'], // 门头图
+                'status'           => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
+                'is_delete'        => $info['is_delete']
+            );
+
+            $store_device_list = array();
+            foreach (machine_config::$res_name_list as $k=>$v) {
+                $list = _widget('machine')->get_store_device_list($id, $v);
+                if ($list) {
+                    $store_device_list[$k]['res_name'] = $v;
+                    $store_device_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
+                    $store_device_list[$k]['device_list'] = $list;
+                }
+            }
+            $store_info['store_device_list'] = $store_device_list;
+        }
+
+        Response::assign('store_type', $store_type);
+        Response::assign('is_delete', $is_delete);
+        Response::assign('store_info', $store_info);
+        Response::display('admin/cinema_details.html');
     }
 
 

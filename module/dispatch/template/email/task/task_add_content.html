@@ -1,0 +1,9 @@
+{if $log_info['difference']}
+  {$difference = unserialize($log_info['difference'])}
+  {$follower_string = follower_helper::generate_follower_to_string($difference['follower_ids'])}
+  <p class="task-tit margin-b15">{$operator} 分派任务给 {user_helper::display_name($difference['assign_id'])}
+  {if count($follower_ids) > 2}
+    ，并提醒给：{$follower_string}
+  {/if}
+  </p>
+{/if}

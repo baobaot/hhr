@@ -21,8 +21,7 @@ if (!ANPOWER) {
     error_reporting(E_ALL);
 }
 
-// 服务器已经打开500错误
-//error_reporting(E_ALL);
+error_reporting(E_ALL);
 
 
 //从框架加载类库
@@ -45,10 +44,15 @@ require_once MODULE_CORE.'/helper/smarty.php'; //smarty
 // 加载公用函数库
 require_once MODULE_CORE.'/helper/common.php';
 require_once ROOT_PATH.'/helper/common.php';
+// require_once ROOT_PATH.'/helper/AnCurl.php';
+// require_once MODULE_PATH.'/openapi/helper/openapi_requires.php';
+
+require_once MODULE_PATH.'/openapi/config/openapi_config.php';
+
+// 加载发送短信的类
+require_once ROOT_PATH.'/helper/sendsms.php';
 
 set_error_handler("an_error_handler");
-// 系统级别错误处理
-register_shutdown_function("shutdown_an_error_handler");
 
 // 加载Smarty
 $view = new Smarty3();
@@ -82,8 +86,7 @@ try {
     if(!ONDEV) {
         Session::start($mc_wr);
     } else {
-        Session::start($mc_wr);
-        //session_start();
+        session_start();
     }
     // cookie恢复会话
     user_helper::remember_me();

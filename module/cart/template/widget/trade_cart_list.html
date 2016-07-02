@@ -1,0 +1,24 @@
+<table cellpadding="0" cellspacing="0">
+  <thead>
+    <tr>
+      <th width="45"></th>
+      <th width="155">商品</th>
+      <th>商品名称</th>
+      <th>属性</th>
+      <th>数量</th>
+      <th>小计</th>
+    </tr>
+  </thead>
+  <tbody>
+    {foreach $list as $k=>$v}
+    <tr>
+      <td width="45"><!-- <em class="cart-chk"></em> --></td>
+      <td width="155"><div class="pic"><a href='{AnUrl("goods/{$v.id}")}' target="_blank"><img src="{_image($v.goods_cover, 'middle')}"></a></div></td>
+      <td><h4 class="title"><a href='{AnUrl("goods/{$v.id}")}' target="_blank">{$v.goods_title}</a></h4></td>
+      <td><p>{goods_helper::get_sku_property_value($v.sku_id)}</p></td>
+      <td><p>{$v.goods_num}</p></td>
+      <td><p>￥ {($v.goods_num * $v.goods_price)|number_format:2}</p></td>
+    </tr>
+    {/foreach}
+  </tbody>
+</table>

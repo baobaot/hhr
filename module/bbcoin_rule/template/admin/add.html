@@ -1,0 +1,78 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="抱抱币规则添加"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">抱抱币规则管理{$is_edit}<span>添加抱抱币规则</span></h2>
+  <a href="{AnUrl('bbcoin_rule/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回抱抱币规则列表</a>
+</div>
+<!--start:抱抱币规则新增-->
+<div class="add-form">
+  <form action="{if $bbcoin_rule}{AnUrl('bbcoin_rule/admin/save')}{else}{AnUrl('bbcoin_rule/admin/create')}{/if}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="id" value="{$bbcoin_rule.id}">
+    <table class="table" cellpadding="0" cellspacing="0">
+      <tr>
+        <th><label for="" class="add-f-label">抱抱币规则问题：</label></th>
+        <td>
+          <input name="bbcoin_rule[question]" style="width:490px;" type="text" class="add-f-ipt1" value="{$bbcoin_rule.question}" >
+        </td>
+      </tr>
+      <tr>
+        <th valign="top"><label class="add-f-label" for="">抱抱币规则解答：</label></th>
+        <td>
+          <textarea name="bbcoin_rule[answer]" class="add-f-area">{$bbcoin_rule.answer}</textarea>
+          <!-- <div class="tips">抱抱币规则内容会显示在相应内容的简介位置，最多输入 <span style="color:red;">80</span> 字，还可输入 <span style="color:red;">200</span> 字</div> -->
+        </td>
+      </tr>
+      <tr>
+        <th valign="top"><label class="add-f-label" for="">FAQ优先级：</label></th>
+        <td>
+          <input name="bbcoin_rule[sort]" style="width:100px;" type="text" size="10" class="add-f-ipt1" value="{$bbcoin_rule.sort}" >
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>只能填写数字,并且数字越大优先级越高,最大不超过999999999</div>
+        </td>
+      </tr>
+      <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
+    </table>
+  </form>
+</div>
+<!--end:抱抱币规则新增-->
+<script>
+$(function(){ 
+  var checkSort = true;
+  // 提交验证
+  $('form').submit(function(){
+    //验证
+    if($('input[name="bbcoin_rule[question]"],input[name="bbcoin_rule[answer]"]').val() == ''){
+      showMsg('问题或解答不能为空');
+      return false;
+    }
+    
+    if(!checkSort){
+    	showMsg('优先级数字过大!请重新填写');
+    	checkSort = flase;
+    	return false;
+    }
+    
+    
+  });
+
+    
+  //过滤等级(去掉除了数字)
+  $('input[name="bbcoin_rule[sort]"]').keyup(function(){
+    var reg = /\D+/;
+    $(this).val($(this).val().replace(reg, ''));
+    
+    //过滤长度
+    if ($(this).val().length > 9) {
+    	$(this).val(parseInt($(this).val().substr(0, 9)));
+    	checkSort = false;
+    	return false;
+    } else {
+    	checkSort = true;
+    }
+    
+  });
+  
+  
+});
+
+</script>
+{include_core file="admin/lib/footer.html"}

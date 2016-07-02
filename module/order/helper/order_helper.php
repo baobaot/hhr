@@ -102,6 +102,7 @@ class order_helper
 
         // 当前订单商品的数量
         $goods_sku_list = self::get_order_goods_stock($order_id);
+	//write_log($goods_sku_list);
 
         // 已经指派的订单商品数量
         $other_order_sku_list   = self::get_order_assigned_stock($order_info['agency_id']);
@@ -128,6 +129,7 @@ class order_helper
             }
         }
 
+	//write_log($result);
         return $result;
    }
 

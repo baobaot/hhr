@@ -9,7 +9,7 @@
  * ============================================================================
  * $Author: 王德康 (wangdk@alltosun.com) $
  * $Date: 2016-1-15 下午12:24:03 $
- * $Id: machine_helper.php 195734 2016-06-12 03:37:32Z gaoa $
+ * $Id: machine_helper.php 178128 2016-04-18 04:55:15Z gaoa $
  */
 class machine_helper
 {

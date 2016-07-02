@@ -76,8 +76,8 @@ class Action
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
-        if (isset($search_filter['content']) && $search_filter['content']) {
-            $filter['`content` LIKE'] = '%'.$search_filter['content'].'%';
+        if (isset($search_filter['aliysms']) && $search_filter['aliysms']) {
+            $filter['`content` LIKE '] = $search_filter['content'].'%';
         }
         
         if (isset($search_filter['mobile']) && $search_filter['mobile']) {

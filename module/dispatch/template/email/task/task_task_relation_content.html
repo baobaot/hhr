@@ -1,0 +1,13 @@
+{if $log_info['difference']}
+  {$relation_ids = unserialize($log_info['difference'])}
+  {if $log_info['action'] == "create"}
+    <p class="task-tit margin-b15">{$operator} 为当前任务添加了子任务   </p>
+  {else}
+    <p class="task-tit margin-b15">{$operator} 删除了子任务 </p>
+  {/if}
+  <p>
+  {foreach $relation_ids as $v}
+    <a href="{AnUrl('task', $v)}">{display_title('task', $v)}</a><br/>
+  {/foreach}
+  </p>
+{/if}

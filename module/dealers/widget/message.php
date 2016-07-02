@@ -349,14 +349,13 @@ class message_widget
                 $assistant_name   = $assistant_user_info['realname'];
             }
         }
-        // ${name}您好,您的订单:${order_id}已发货,请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，若未确认超过${day}天APP将自动为您确认到货，如有疑问请联系${phone_num}转${turn_to}',
-        
         $msg_arr = array(
-            'name'      => $store_user_info['realname'],
-            'order_id'  => $order_id,
-            'day'       => '7',
-            'phone_num' => '4008650003',
-            'turn_ro'   => '6',
+            'dealer_name'    => $store_user_info['realname'],
+            'order_id'       => $order_id,
+            'express_name'   => $express_name,
+            'express_no'     => $express_no,
+            'assistant_name' => $assistant_name,
+            'phone_num'      => $assistant_mobile
         );
         
         aliysms_helper::sms_send('抱抱堂', $msg_arr, $store_user_info['mobile'], 'assistant_delivery_dealer');
@@ -377,7 +376,7 @@ class message_widget
     /**
      * 经销商确认到货
      */
-    public function confirm_finished_message($cur_user_info, $order_info, $receive_type)
+    public function confirm_finished_message($cur_user_info, $order_info)
     {
 //         if (ONDEV) {
 //             return false;
@@ -387,34 +386,6 @@ class message_widget
             return false;
         }
         $order_id = order_helper::order_id_encode($order_info['id']);
-        
-        
-        if ($receive_type == 3) {
-            // '尊敬的合伙人${name}，您的订单${order_id}已配送超过${day}日,APP已自动为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系${phone_num}转${turn_to}'
-            $msg_arr = array(
-                'name'      => $cur_user_info['realname'] ? $cur_user_info['realname'] : $cur_user_info['nickname'],
-                'order_id'  => $order_id,
-                'day'       => '7',
-                'phone_num' => '4008650003',
-                'turn_to'   => '6'
-            );
-            
-            aliysms_helper::sms_send('抱抱堂', $msg_arr, $cur_user_info['mobile'], 'auto_confirm_order_arrival');
-            message_center_helper::get_config_add_message('auto_confirm_order_arrival', $msg_arr, $cur_user_info['id'], 'manage', $order_id, 1, 'arrival');
-            
-        } elseif ($receive_type == 2) {
-            // '尊敬的合伙人${name}，您的订单${order_id}已由后台客服为您确认到货并计入库存，请收货后务必自行确认到货，否则将影响库存导致掌柜无法向您进货，如有疑问请联系${phone_num}转${turn_to}'
-        
-            $msg_arr = array(
-                'name'      => $cur_user_info['realname'] ? $cur_user_info['realname'] : $cur_user_info['nickname'],
-                'order_id'  => $order_id,
-                'phone_num' => '4008650003',
-                'turn_to'   => '6'
-            );
-            aliysms_helper::sms_send('抱抱堂', $msg_arr, $cur_user_info['mobile'], 'admin_confirm_order_arrival');
-            message_center_helper::get_config_add_message('admin_confirm_order_arrival', $msg_arr, $cur_user_info['id'], 'manage', $order_id, 1, 'arrival');
-            
-        }
         
         // 发给销售助理
         if ($cur_user_info['assistant_user_id']) {

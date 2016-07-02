@@ -38,38 +38,6 @@ class Action
     
     
     /**
-     * 显示省市区地区编码列表
-     */
-    public function echo_area_json()
-    {
-        $area_list = array();
-        // 获取省份的
-        $pro_list = _model('area')->getList(array('depth'=>1));
-        foreach ($pro_list as $k => $pro) {
-            $area_list[$k]['area_code'] = $pro['area_code'];
-            $area_list[$k]['area']      = $pro['area'];
-            $area_list[$k]['list']      = array();
-            $city_list = _model('area')->getList(array('depth'=>2, 'parent_id'=>$pro['id']));
-            if ($city_list) {
-                foreach ($city_list as $kk => $city) {
-                    $area_list[$k]['list'][$kk]['area_code'] = $city['area_code'];
-                    $area_list[$k]['list'][$kk]['area']      = $city['area'];
-                    $area_list[$k]['list'][$kk]['list']      = array();
-                    $county_list = _model('area')->getList(array('depth'=>3, 'parent_id'=>$city['id']));
-                    if ($county_list) {
-                        foreach ($county_list as $kkk => $county) {
-                            $area_list[$k]['list'][$kk]['list'][$kkk]['area_code'] = $county['area_code'];
-                            $area_list[$k]['list'][$kk]['list'][$kkk]['area']      = $county['area'];
-                        }
-                    }
-                }
-            }
-        }
-        
-        echo json_encode($area_list);
-    }
-    
-    /**
      * 抓取地区存入数据库
      */
     /* public function spider()
