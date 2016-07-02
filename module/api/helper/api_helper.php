@@ -286,6 +286,20 @@ class api_helper
         }
         return $list;
     }
+    
+    
+    /**
+     * 计算一笔订单赊账了多久
+     * xuedongqi add 2016-06-30
+     * @param unknown $field
+     * @param unknown $data_list
+     * @return multitype:|multitype:unknown
+     */
+    public static function count_credit_days($field, $data_list)
+    {
+        //
+
+    }
 
 }
 

@@ -308,7 +308,7 @@ function _widget($name)
 /**
  * 加载对应的类生成对象
  * @param string $res_name 类名：可是res_name、model名(框架内置、自定义)、表名（动态类）
- * @param string $db_op 或配置中的数据库参数的key名，默认为db
+ * @param string $db_op 或配置中的数据库参数的key名，默认为db，一般都不设置
  * @return Obj 相应的对象
  * @example _model('service'); // res_name，由 ModelRes类衍生而来，对应实体类为article
  * @example _model('comment'); // 类名，由 model类衍生而来
