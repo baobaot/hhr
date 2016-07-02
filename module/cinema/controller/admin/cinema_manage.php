@@ -150,7 +150,6 @@ class Action
             $filter[') and `id` > '] = 0;
         }
 
-        $agency_id_filter = array(0);
         /**
          * 过滤掉指定的经销商对应的门店
          */
@@ -172,7 +171,6 @@ class Action
 
         $filter['`agency_id` !='] = 0;
 
-        $store_list = array();
         $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
         if ($store_list) {
             $type_arr = store_config::$type_arr;
@@ -191,6 +189,13 @@ class Action
                     if ($dealer_info) {
                         $store_list[$k]['dealer_name'] = $dealer_info['realname'];
                         $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
+                    }
+                }
+                if ($v['marketing_id']) {
+                    $dealer_info = _uri('user', $v['marketing_id']);
+                    if ($dealer_info) {
+                        $store_list[$k]['marketing_name'] = $dealer_info['realname'];
+                        $store_list[$k]['marketing_mobile'] = $dealer_info['mobile'];
                     }
                 }
             }
@@ -257,84 +262,6 @@ class Action
             Response::redirect(AnUrl('store/admin/movie_store'));
         }
 
-    }
-
-    /**
-     * 审核门店,显示门店信息
-     */
-    public function verify_store()
-    {
-        $id = Request::getParam('id', 0);
-        $is_delete = Request::getParam('is_delete', 1);
-        $store_type = Request::getParam('store_type', -1);
-
-        if (!$id) {
-            return '请选择门店!';
-        }
-
-        $info = _uri('store', $id);
-
-
-        if ($info) {
-
-            // 获取分店店长,总店店长和签约人员姓名
-            $user_info = user_helper::get_user_info($info['user_id']);
-            $owner_info = user_helper::get_user_info($info['owner_id']);
-            $sign_user_info = user_helper::get_user_info($info['sign_user_id']);
-
-            // 获取主店信息
-            $user_store_info = store_helper::get_user_store($info['owner_id']);
-            if ($user_store_info) {
-//                 if ($user_store_info['cert_company']) {
-//                     $user_store_info['cert_company'] = _image($user_store_info['cert_company'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_front']) {
-//                     $user_store_info['cert_idcard_front'] = _image($user_store_info['cert_idcard_front'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_back']) {
-//                     $user_store_info['cert_idcard_back'] = _image($user_store_info['cert_idcard_back'], 'store-small');
-//                 }
-                // 处理主店信息
-                Response::assign('user_store_info', $user_store_info);
-            }
-
-            //  处理门店信息
-            $store_info = array(
-                'id'               => $info['id'],
-                'user_name'        => $user_info['realname'], //分店店长
-                'owner_name'       => @$owner_info['realname'], // 总店店长
-                'sign_user_name'   => $sign_user_info['realname'], // 签约人员
-                'sign_user_mobile' => $sign_user_info['mobile'], // 签约人员的手机号
-                'sign_time'        => $info['sign_time'], // 签约时间
-                'type'             => store_config::$type_arr[$info['type']], // 门店类型
-                'score'            => $user_info['score'], //积分
-                'level'            => score_record_helper::get_user_score_level($user_info['score']).'级', // 门店等级
-                'address'          => $info['address'], // 门店地址
-                'longitude'        => $info['longitude'], // 经度
-                'latitude'         => $info['latitude'], // 纬度
-                'store_title'      => $info['title'].'-'.$info['title_branch'], // 门店名称
-//                 'cover'            => _image($info['cover'], 'store-small'), // 门头图
-                'cover'            => $info['cover'], // 门头图
-                'status'           => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
-                'is_delete'        => $info['is_delete']
-            );
-
-            $store_device_list = array();
-            foreach (machine_config::$res_name_list as $k=>$v) {
-                $list = _widget('machine')->get_store_device_list($id, $v);
-                if ($list) {
-                    $store_device_list[$k]['res_name'] = $v;
-                    $store_device_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                    $store_device_list[$k]['device_list'] = $list;
-                }
-            }
-            $store_info['store_device_list'] = $store_device_list;
-        }
-
-        Response::assign('store_type', $store_type);
-        Response::assign('is_delete', $is_delete);
-        Response::assign('store_info', $store_info);
-        Response::display('admin/verify_store.html');
     }
 
 
@@ -439,8 +366,6 @@ class Action
      */
     public function show(){
         $id = Request::getParam('id', 0);
-        $is_delete = Request::getParam('is_delete', 1);
-        $store_type = Request::getParam('store_type', -1);
 
         if (!$id) {
             return '请选择门店!';
@@ -448,52 +373,23 @@ class Action
 
         $info = _uri('store', $id);
 
-
+        $store_device_list = array();
+        $zzb_info = array();
         if ($info) {
-
             // 获取分店店长,总店店长和签约人员姓名
-            $user_info = user_helper::get_user_info($info['user_id']);
-            $owner_info = user_helper::get_user_info($info['owner_id']);
-            $sign_user_info = user_helper::get_user_info($info['sign_user_id']);
+            $user_info = _uri('user', $info['owner_id']);
+            $info['owner_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
+            $info['mobile'] = $user_info['mobile'];
 
-            // 获取主店信息
-            $user_store_info = store_helper::get_user_store($info['owner_id']);
-            if ($user_store_info) {
-//                 if ($user_store_info['cert_company']) {
-//                     $user_store_info['cert_company'] = _image($user_store_info['cert_company'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_front']) {
-//                     $user_store_info['cert_idcard_front'] = _image($user_store_info['cert_idcard_front'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_back']) {
-//                     $user_store_info['cert_idcard_back'] = _image($user_store_info['cert_idcard_back'], 'store-small');
-//                 }
-                // 处理主店信息
-                Response::assign('user_store_info', $user_store_info);
-            }
+            $info['agency_info'] = user_helper::get_user_info($info['agency_id']);
+            $info['marketing_info'] = user_helper::get_user_info($info['marketing_id']);
 
-            //  处理门店信息
-            $store_info = array(
-                'id'               => $info['id'],
-                'user_name'        => $user_info['realname'], //分店店长
-                'owner_name'       => @$owner_info['realname'], // 总店店长
-                'sign_user_name'   => $sign_user_info['realname'], // 签约人员
-                'sign_user_mobile' => $sign_user_info['mobile'], // 签约人员的手机号
-                'sign_time'        => $info['sign_time'], // 签约时间
-                'type'             => store_config::$type_arr[$info['type']], // 门店类型
-                'score'            => $user_info['score'], //积分
-                'level'            => score_record_helper::get_user_score_level($user_info['score']).'级', // 门店等级
-                'address'          => $info['address'], // 门店地址
-                'longitude'        => $info['longitude'], // 经度
-                'latitude'         => $info['latitude'], // 纬度
-                'store_title'      => $info['title'].'-'.$info['title_branch'], // 门店名称
-//                 'cover'            => _image($info['cover'], 'store-small'), // 门头图
-                'cover'            => $info['cover'], // 门头图
-                'status'           => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
-                'is_delete'        => $info['is_delete']
-            );
+            $info['level'] = score_record_helper::get_user_score_level($info['score']).'级';
 
-            $store_device_list = array();
+            $info['store_type'] = store_config::$type_arr[$info['type']];
+
+
+
             foreach (machine_config::$res_name_list as $k=>$v) {
                 $list = _widget('machine')->get_store_device_list($id, $v);
                 if ($list) {
@@ -502,12 +398,15 @@ class Action
                     $store_device_list[$k]['device_list'] = $list;
                 }
             }
-            $store_info['store_device_list'] = $store_device_list;
+            //专资办数据
+            $zzb_info = _uri('cinema_zzb', array('zzb_code' => $info['zzb_id']));
         }
 
-        Response::assign('store_type', $store_type);
-        Response::assign('is_delete', $is_delete);
-        Response::assign('store_info', $store_info);
+        Response::assign('id', $id);
+        Response::assign('store_info', $info);
+        Response::assign('store_device_list', $store_device_list);
+        Response::assign('zzb_info', $zzb_info);
+
         Response::display('admin/cinema_details.html');
     }
 
