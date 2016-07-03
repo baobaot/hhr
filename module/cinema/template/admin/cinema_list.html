@@ -100,12 +100,15 @@
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if} -->
-      <th style="min-width:60px;">影院id</th>
+      <th style="min-width:40px;">影院id</th>
+      <th style="min-width:40px;">专资办id</th>
       <th style="min-width:60px;">影院头图</th>
-      <th style="min-width:200px;">影院信息</th>
-      <th style="min-width:60px;" >{if $is_delete==0}回收{/if}影院门店类型</th>
+      <th style="min-width:60px;">影院信息</th>
+      <th style="min-width:60px;">所属合伙人</th>
+      <th style="min-width:60px;">所属市场专员</th>
+      <th style="min-width:60px;" >{if $is_delete==0}回收{/if}影院类型</th>
       <th style="min-width:60px;">添加时间</th>
-      <th style="min-width:60px;">{if $is_delete==0}回收{/if}影院门店状态</th>
+      <th style="min-width:60px;">{if $is_delete==0}回收{/if}状态</th>
       <th style="width:60px;">操作</th>
     </tr></thead>
     <tbody>
@@ -116,17 +119,16 @@
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
           <td>{$v.id}</td>
+          <td>{$v.zzb_id}</td>
           <td>
               <a href="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" target="_blank"><img width="100" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" /></a>
           </td>
           <td>
-          影院名称：{$v.title}{$v.title_branch}<br/>
-           店长手机号：{$v.mobile}<br/>
-          合伙人：{$v.dealer_name}<br/>
-          合伙人手机号：{$v.dealer_mobile}<br/>
-          影院地址：{$v.address}
+          影院名称：{$v.cinema_name}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
           </td>
-          <td>{$v.type_name}</td>
+          <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
+          <td>{$v.marketing_name} ({$v.marketing_mobile})</td>
+            <td>{$v.type_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>
           {if $v.status == 1}
