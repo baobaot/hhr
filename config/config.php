@@ -303,6 +303,32 @@ if (ONDEV) {
     ));
 }
 
+/**
+ * BBT
+ * ========================================================
+ */
+
+/**
+ * Baobaotang open api address
+ */
+if (ONDEV) {
+    define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
+} else {
+    define('BBT_OPEN_PATH', 'http://dev.open.baobaot.com/api/');
+}
+
+/**
+ * Baobaotang open api security publish key
+ */
+define('BBT_OPEN_PUB_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
+define('BBT_OPEN_PUB_KEY_1', 'BHQ1NxR1NJYjNEUUVCQVFVQUE0R05BRENCaVFLQmdRREh6');
+define('BBT_OPEN_PUB_KEY_2', 'K09ZR2gyWm5IdTFFMTg1aWwzVVlxQ0wNCjVlNmM4NzhCa2');
+define('BBT_OPEN_PUB_KEY_3', '0wUEhCZWU5Ym40dHFxdHBqbFRmWithWk5UU1JrcXNqSmV4');
+define('BBT_OPEN_PUB_KEY_4', 'bEdmMjEyQXMyYmdWeFhkd2orQTMNCnVnU2dCcXJsTjFOUl');
+define('BBT_OPEN_PUB_KEY_5', 'I4cTBvSlMxUS9OQ0VBa0FWZFY3d21TUjhmOVh0VWtrdVBR');
+define('BBT_OPEN_PUB_KEY_6', 'eWFJZlBPbnpyWEpVMWNuanUNCjk2cTUrKzVDQUU4WEdDaG');
+define('BBT_OPEN_PUB_KEY_7', 'pZd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
+
 
 // 写log的总体配置 liwadd 2014-11-24
 // require ROOT_PATH . '/config/config_log.php';
