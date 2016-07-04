@@ -392,10 +392,10 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
         // 第一排的标题
-        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '合伙人');
-        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'agency');
+        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '合伙人');
+        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'agency');
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
             //设置4个列的宽度
@@ -414,7 +414,7 @@ class Action
 
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O');
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
         foreach ($list as $k=>$v) {
             $mergeCells = count($v['order_relation']);
             if ($mergeCells > 1) {
@@ -429,6 +429,7 @@ class Action
                 $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
                 $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
                 $objActSheet->mergeCells('O'.$key.':O'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('P'.$key.':P'.($key+$mergeCells-1));
             }
 
             $order_type_list = order_config::$order_type;
@@ -484,6 +485,8 @@ class Action
                 } elseif ($col_content == 'agency'){
                     $user_info = user_helper::get_user_info($v['agency_id']);
                     $value = $user_info['realname'];
+                } elseif ($col_content == 'cinema_id'){
+                    $value = $v['store_id'];
                 }
 
                 $objActSheet->setCellValue($place, $value);
