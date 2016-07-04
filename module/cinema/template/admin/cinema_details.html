@@ -16,7 +16,7 @@
     <tbody>
     <tr>
         <td width="25%" style="font-weight:bold">影院名称</td>
-        <td width="25%">{$zzb_info.cinema_name}</td>
+        <td width="25%">{if $zzb_info.cinema_name}{$zzb_info.cinema_name}{else}{$store_info.title}{/if}</td>
         <td width="25%" style="font-weight:bold">专资办编码</td>
         <td width="25%">{$store_info.zzb_id}</td>
     </tr>
@@ -40,7 +40,12 @@
       </tr>
     <tr>
         <td style="font-weight:bold">所在地</td>
-        <td>{$zzb_info.province}-{$zzb_info.city}-{$zzb_info.county}</td>
+        <td>{if $zzb_info.province}
+            {$zzb_info.province}-{$zzb_info.city}-{$zzb_info.county}
+            {else}
+            {$store_info['address']}
+            {/if}
+        </td>
           <td style="font-weight:bold">开店时间</td>
           <td>{$zzb_info['open_at']}</td>
       </tr>
