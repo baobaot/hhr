@@ -14,7 +14,7 @@
 
 class Action
 {
-    private $per_page = 50;
+    private $per_page = 100;
 
     /**
      * 显示订单列表
@@ -392,10 +392,10 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S');
         // 第一排的标题
-        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '合伙人');
-        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'agency');
+        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '省', '市', '区', '合伙人');
+        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'province', 'city', 'country', 'agency');
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
             //设置4个列的宽度
@@ -414,7 +414,7 @@ class Action
 
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S');
         foreach ($list as $k=>$v) {
             $mergeCells = count($v['order_relation']);
             if ($mergeCells > 1) {
@@ -430,12 +430,16 @@ class Action
                 $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
                 $objActSheet->mergeCells('O'.$key.':O'.($key+$mergeCells-1));
                 $objActSheet->mergeCells('P'.$key.':P'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('Q'.$key.':Q'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('R'.$key.':R'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('S'.$key.':S'.($key+$mergeCells-1));
             }
 
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
             $order_progress = order_config::$progress;
+            $store_info = store_helper::get_store($v['store_id']);
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2=>$v2) {
                 $place = $v2.$key;
@@ -487,7 +491,18 @@ class Action
                     $value = $user_info['realname'];
                 } elseif ($col_content == 'cinema_id'){
                     $value = $v['store_id'];
+                } elseif ($col_content == 'province'){
+                    $province_info = area_helper::get_area_info($store_info['province_id']);
+                    $value = $province_info['area'];
+                } elseif ($col_content == 'city'){
+                    $city_info = area_helper::get_area_info($store_info['city_id']);
+                    $value = $city_info['area'];
+                } elseif ($col_content == 'country'){
+                    $county_info = area_helper::get_area_info($store_info['district_id']);
+                    $value = $county_info['area'];
                 }
+
+
 
                 $objActSheet->setCellValue($place, $value);
             }
