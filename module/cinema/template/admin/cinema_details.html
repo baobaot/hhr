@@ -40,7 +40,12 @@
       </tr>
     <tr>
         <td style="font-weight:bold">所在地</td>
-        <td>{$zzb_info.province}-{$zzb_info.city}-{$zzb_info.county}</td>
+        <td>{if $zzb_info.province}
+            {$zzb_info.province}-{$zzb_info.city}-{$zzb_info.county}
+            {else}
+            {$store_info['address']}
+            {/if}
+        </td>
           <td style="font-weight:bold">开店时间</td>
           <td>{$zzb_info['open_at']}</td>
       </tr>
