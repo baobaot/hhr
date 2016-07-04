@@ -28,8 +28,12 @@
         <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{$search_filter.order_code}">
       </p>
       <p>
-        <label for="" class="search-f-label">影院手机：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        <label for="" class="search-f-label">影院名称</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[cinema_name]" value="{$search_filter.cinema_name}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">合伙人姓名</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[agency_name]" value="{$search_filter.agency_name}">
       </p>
       <p>
         <label for="" class="search-f-label">订单状态：</label>
@@ -51,14 +55,7 @@
   </div>
   <!--start:列表-->
   <table class="list-table goods-table">
-    <caption style="height:auto;">
-      <p>按状态：
-      <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("cinema/admin/cinema_order")}' {if $progress == -1 && $status == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部订单</a>
-      {foreach order_config::$store_progress as $k=>$v}
-        <a href='{AnUrl("cinema/admin/cinema_order?progress={$k}&type={$type}&task_user_id=$task_user_id")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-      <!-- <a href='{AnUrl("order/admin/movie_store_order?status=0&task_user_id=$task_user_id")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a> -->
-      </p>
+    <caption style="height:auto;display: none">
       <p>按专员：</p>
     </caption>
     {$order_type_list = order_config::$order_type}

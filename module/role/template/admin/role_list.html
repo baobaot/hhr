@@ -74,10 +74,8 @@
           <td>
             {if $status == 1}
               <a href='{AnUrl("role/admin/user_manage?id={$v.id}")}' class="btn btn-primary btn-xs">成员管理</a>
-              {if $v.type != 1}
               <a href="{AnUrl("role/admin/edit?id={$v.id}")}" class="btn btn-info btn-xs" target="_self"><i class="icon-edit icon-white"></i>编辑</a>
               <a href="{AnUrl("role/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
-              {/if}
             {elseif $status == 0}
               <a href="{AnUrl("role/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复</a>
             {/if}
