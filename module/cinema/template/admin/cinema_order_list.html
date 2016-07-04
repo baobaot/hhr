@@ -188,7 +188,7 @@
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
               </td>
-              <td>
+              <td rowspan="{$order_count}">
                 {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
                   {if $status}
                     <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
