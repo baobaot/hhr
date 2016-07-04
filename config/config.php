@@ -318,6 +318,12 @@ if (ONDEV) {
 }
 
 /**
+ * Baobaotang open api account
+ */
+define('BBT_OPEN_USER', 'baobaotang');
+define('BBT_OPEN_SECURE', 'hswFy6AaCoH7JZrh');
+
+/**
  * Baobaotang open api security publish key
  */
 define('BBT_OPEN_PUB_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
