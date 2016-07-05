@@ -54,10 +54,10 @@
         <tr>
             <th><label for="" class="add-f-label">所属影院专员：</label></th>
             <td>
-                <select name="info[marketing_id]">
+                <select name="info[cinema_assistant_id]">
                     <option value="0">请选择所属影院专员</option>
-                    {foreach $marketing_info as $k=>$v}
-                    <option value="{$v.id}" {if $v.id == $store_info.marketing_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                    {foreach $cinema_assistant_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.cinema_assistant_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
                     {/foreach}
                 </select>
             </td>

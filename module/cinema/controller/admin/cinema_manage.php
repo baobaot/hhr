@@ -191,11 +191,11 @@ class Action
                         $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
                     }
                 }
-                if ($v['marketing_id']) {
-                    $dealer_info = _uri('user', $v['marketing_id']);
+                if ($v['cinema_assistant_id']) {
+                    $dealer_info = _uri('user', $v['cinema_assistant_id']);
                     if ($dealer_info) {
-                        $store_list[$k]['marketing_name'] = $dealer_info['realname'];
-                        $store_list[$k]['marketing_mobile'] = $dealer_info['mobile'];
+                        $store_list[$k]['cinema_assistant_name'] = $dealer_info['realname'];
+                        $store_list[$k]['cinema_assistant_mobile'] = $dealer_info['mobile'];
                     }
                 }
                 if ($v['cinema_manager_id']) {
@@ -318,10 +318,10 @@ class Action
 
 
 //        获取影院专员列表
-        $marketing_list =  user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT);
-        $marketing_info = array();
-        if($marketing_list){
-            $marketing_info = _model('user')->getList(array('id' => $marketing_list));
+        $cinema_assistant_list =  user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT);
+        $cinema_assistant_info = array();
+        if($cinema_assistant_list){
+            $cinema_assistant_info = _model('user')->getList(array('id' => $cinema_assistant_list));
         }
 
         // 获取影院管理员列表
@@ -362,7 +362,7 @@ class Action
         Response::assign('agency_info', $agency_info);
         Response::assign('cinema_manager_info', $cinema_manager_info);
         Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
-        Response::assign('marketing_info', $marketing_info);
+        Response::assign('cinema_assistant_info', $cinema_assistant_info);
         Response::display('admin/edit.html');
     }
 
@@ -413,7 +413,7 @@ class Action
             $info['mobile'] = $user_info['mobile'];
 
             $info['agency_info'] = user_helper::get_user_info($info['agency_id']);
-            $info['marketing_info'] = user_helper::get_user_info($info['marketing_id']);
+            $info['cinema_assistant_info'] = user_helper::get_user_info($info['cinema_assistant_id']);
             $info['cinema_manager_info'] = user_helper::get_user_info($info['cinema_manager_id']);
             $info['cinema_investment_manager_info'] = user_helper::get_user_info($info['cinema_investment_manager_id']);
 

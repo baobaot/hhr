@@ -24,17 +24,33 @@
       <input type="hidden" name="status" value="{$status}">
       <input type="hidden" name="type" value="{$type}">
       <p>
-        <label for="" class="search-f-label">订单编号：</label>
+        <label for="" class="search-f-label">订单编号</label>
         <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{$search_filter.order_code}">
       </p>
       <p>
         <label for="" class="search-f-label">影院名称</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[cinema_name]" value="{$search_filter.cinema_name}">
+        <input type="text" class="search-f-ipt1" name="search_attach_filter[cinema_name]" value="{$search_attach_filter.cinema_name}">
       </p>
       <p>
         <label for="" class="search-f-label">合伙人姓名</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[agency_name]" value="{$search_filter.agency_name}">
+        <input type="text" class="search-f-ipt1" name="search_attach_filter[agency_name]" value="{$search_attach_filter.agency_name}">
       </p>
+      <p>
+        <label for="" class="search-f-label">影院专员姓名</label>
+        <input type="text" class="search-f-ipt1" name="search_attach_filter[cinema_assistant_name]" value="{$search_attach_filter.cinema_assistant_name}">
+      </p>
+        <p>
+            <label for="" class="search-f-label">地区筛选：</label>
+            <select name="search_attach_filter[province_id]" class="js_provinceList" style="width:120px;">
+                <option value="0" selected="selected">请选择省份</option>
+            </select>
+            <select name="search_attach_filter[city_id]" class="js_cityList" style="width:120px;{if !$search_filter['city_id'] || $search_filter['city_id'] == '000000'}display:none;{/if}">
+                <option value="0">请选择城市</option>
+            </select>
+            <select name="search_attach_filter[district_id]" class="js_countyList" style="width:120px;{if !$search_filter['district_id'] || $search_filter['district_id'] == '000000'}display:none;{/if}">
+                <option value="0">请选择区(县)</option>
+            </select>
+        </p>
       <p>
         <label for="" class="search-f-label">订单状态：</label>
         <select class="search-f-slt1" name="search_filter[progress]">
@@ -53,6 +69,21 @@
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
   </div>
+
+  <table class="list-table goods-table" style="margin-bottom: 20px;">
+    <thead>
+      <tr>
+        <th>订单总数</th>
+        <th>订单金额</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>123</td>
+        <td>123</td>
+      </tr>
+    </tbody>
+  </table>
   <!--start:列表-->
   <table class="list-table goods-table">
     <caption style="height:auto;display: none">
@@ -109,13 +140,13 @@
             <td>{$order_relation_info.goods_num}</td>
             {if $key == 0}
             {$dealer_info = user_helper::get_user_info($v.agency_id)}
-            {$marketing_info = user_helper::get_user_info($v.marketing_id)}
+            {$cinema_assistant_info = user_helper::get_user_info($v.cinema_assistant_id)}
               <td rowspan="{$order_count}">{$v.goods_num}</td>
               <td rowspan="{$order_count}">{$v.price}</td>
               <td rowspan="{$order_count}">
                 {$dealer_info.realname} ({$dealer_info.mobile})</td>
               <td rowspan="{$order_count}">
-                {$marketing_info.realname} ({$marketing_info.mobile})</td>
+                {$cinema_assistant_info.realname} ({$cinema_assistant_info.mobile})</td>
               <td rowspan="{$order_count}">
                 {$user_info = user_helper::get_user_info($v.user_id)}
                 {$user_role_id = user_helper::get_user_role_id($v.user_id)}
@@ -219,7 +250,117 @@
   {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 <script>
+
+    //初始化省份列表
+$.ajax({
+        url : 'area/admin/ajax_get_provinces',
+        type : 'get',
+        dataType : 'json',
+        success : function(province_list){
+            for (var i in province_list) {
+                var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
+                $('.js_provinceList').append(opt);
+            }
+
+            {if $area['province_info']}
+            $('.js_provinceList').val("{$area['province_info']['area_code']}");
+            //触发请求
+            $('.js_provinceList').change();
+            {/if}
+
+            {if $area['city_info']}
+            $('.js_provinceList').val("{$area.province_info.area_code}");
+            $('.js_cityList').val("{$area.city_info.area_code}");
+            $('.js_cityList').change();
+            $('.js_countyList').val("{$area['county_info']['area_code']}");
+            {/if}
+        }
+    });
+
+
+
+
 $(function(){
+    $('.js_provinceList').change(function(){
+        //获取值
+        if($(this).val() !== '0'){
+            var province = $(this).val();
+            $('.js_cityList').slideDown();
+            $('.js_cityList').val('0');
+            $('.js_countyList').slideUp();
+            $('.js_countyList').val('0');
+        }else{
+            $('.js_cityList').slideUp();
+            $('.js_countyList').slideUp();
+            $('.js_countyList').val('0');
+            $('.js_cityList').val('0');
+            return false;
+        }
+        $('.js_cityList').empty();
+        $('.js_cityList').append('<option value="0">请选择城市</option>');
+        $('.js_countyList').empty();
+        $('.js_countyList').append('<option value="0">请选择区(县)</option>');
+
+        //发送ajax
+        $.ajax({
+            url : 'area/admin/ajax_get_citys?province_code='+province,
+            success : function(city_list){
+                for (var i in city_list) {
+                    var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
+                    $('.js_cityList').append(opt);
+                }
+
+                {if $area.city_info}
+                $('.js_cityList').val("{$area.city_info.area_code}");
+                {/if}
+            },
+            type : 'get',
+            dataType : 'json',
+            async : false,
+        });
+
+
+    });
+    //城市
+    $('.js_cityList').change(function(){
+        if ( $('.js_provinceList').val() === '0' || $('.js_cityList').val() === '0') {
+            $('.js_countyList').slideUp();
+            $('.js_countyList').val('0');
+            return false;
+        } else {
+            $('.js_countyList').slideDown();
+            $('.js_countyList').val('0');
+        }
+
+        $('.js_countyList').empty();
+        $('.js_countyList').append('<option value="0">请选择区(县)</option>');
+
+        //获取省份的key和值
+        var province_code = $('.js_provinceList').val();
+        var pro_text = $('.js_provinceList').text();
+
+        //获取城市的值
+        var city_code = $(this).val();
+
+        //发送ajax
+        $.ajax({
+            url : 'area/admin/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
+            type : 'get',
+            dataType : 'json',
+            success : function(county_list){
+                for (var i in county_list) {
+                    var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
+                    $('.js_countyList').append(opt);
+                }
+
+                {if $area['county_info']}
+                $('.js_countyList').slideDown();
+                $('.js_countyList').val("{$area['county_info']['area_code']}");
+                {/if}
+            }
+        });
+
+    });
   // 高级搜索时间验证
   $('.js_searchBtn').click(function(e){
     e.preventDefault();
