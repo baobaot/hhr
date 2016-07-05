@@ -1245,8 +1245,8 @@ class Action
 
             $order_list = array();
             $order_list = _model('order')->getList($filter, ' ORDER BY `id` DESC '.$pager->getLimit($page));
-                    
-            
+
+
             // is_pay
             $result = array();
             foreach ($order_list as $k => $v) {
@@ -1310,9 +1310,23 @@ class Action
 
 
 
-                //xdq  2016-07-01
+                //xdq  2016-07-01  商户类型, is in database
                 $order_tmp_info['order_by_agent'] = 1;
                 $order_tmp_info['store_info']['store_owner_type'] = 1;
+
+                //xdq  2016-07-01-07-04  , is in database
+                $order_tmp_info['cancel_order_reason'] = "改变订货计划";//撤销缘由
+
+                //0-未上传  1-已上传未审核，2-审核通过 3-驳回
+                //需要用送货单表和order表关联查询
+                $order_tmp_info['delivery_note_uploaded'] = 1;//是否已上传送货单
+                $order_tmp_info['reject_reason'] = 1;//拒绝理由
+
+                $order_tmp_info['return_cash'] = 500;//返还现金
+                $order_tmp_info['return_bbcoin'] = 1;//返还抱抱币
+
+
+
 
 
                 $order_tmp_list[] = $order_tmp_info;
@@ -1939,5 +1953,90 @@ class Action
         }
 
     }
+
+
+    /**
+     * xdq 上传送货单并插入数据库 2016-07-02
+     * 订单和送货单是1对1的, but could be many pics
+     * click submit
+     */
+    public function upload_delivery_note()
+    {
+        $order_id      = Request::Post('order_id');
+        $user_id  = Request::Post('user_id');
+        $size  = Request::Post('size');
+
+        $delivery_note_path  = Request::Post('delivery_note_path');
+
+        //加密参数
+        $sign_param = array(
+            'order_id'      => $order_id,
+            'user_id '  => $user_id,
+            'delivery_note_path'   =>  $delivery_note_path
+        );
+
+        //验证密钥
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //xdq upload_img 公用保存图片api, which default is believed being successful
+
+        $delivery_note_state = 1;  //已上传待审核
+        $resid= $delivery_note_path;
+
+
+        //设置需要插送货单表的信息
+        $insert_arr_deli = array(
+            'user_id'           => $user_id,
+            'delivery_note_id'         => $order_id,
+            'delivery_note_state'         => $delivery_note_state,
+            'resid'                    => $resid,
+            'add_time'          => datetime()
+
+        );
+
+        $iRet = _model('order_delivery_note')->create($insert_arr_deli);
+        if(!$iRet) {
+            api_helper::return_data(1, '插入送货单表出错了');
+        }
+        
+
+        //设置需要插图片表的信息  attachment表
+        //attachment_helper  ->add_attachment函数太老了,确认后再调用
+        $insert_arr_attach = array(
+
+            'user_id'                => $user_id,
+            'delivery_note_path'     => $delivery_note_path,
+            'type'                   => "1",
+            'size'                   => $size,
+            'status'                 => "1",
+            'add_time'               => datetime()
+
+        );
+
+        $iRet = _model('attachment')->create($insert_arr_attach);
+        if(!$iRet) {
+            api_helper::return_data(1, '插入attachment表出错了');
+        }
+
+        //插入attachment_relation表
+        $insert_arr_attach_rela = array(
+            'res_id'           => $order_id,
+            'res_name'         => "delivery",
+            'attachment_id'         => "1",
+            'add_time'          => datetime()
+
+        );
+
+        $iRet = _model('attachment_relation')->create($insert_arr_attach_rela);
+        if(!$iRet) {
+            api_helper::return_data(1, '插入attachment_relation表出错了');
+        }
+
+            api_helper::return_data(0, 'success', $iRet);
+
+
+    }
+
+
 
 }
