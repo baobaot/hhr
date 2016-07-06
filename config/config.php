@@ -312,29 +312,28 @@ if (ONDEV) {
  * Baobaotang open api address
  */
 if (ONDEV) {
-    define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
-} else {
     define('BBT_OPEN_PATH', 'http://dev.open.baobaot.com/api/');
+} else {
+    define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
 }
 
 /**
  * Baobaotang open api account
  */
 define('BBT_OPEN_USER', 'baobaotang');
-define('BBT_OPEN_SECURE', 'hswFy6AaCoH7JZrh');
+define('BBT_OPEN_SECURE', 'PuhqljeF94FQhOf7');
 
 /**
  * Baobaotang open api security publish key
  */
-define('BBT_OPEN_PUB_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
-define('BBT_OPEN_PUB_KEY_1', 'BHQ1NxR1NJYjNEUUVCQVFVQUE0R05BRENCaVFLQmdRREh6');
-define('BBT_OPEN_PUB_KEY_2', 'K09ZR2gyWm5IdTFFMTg1aWwzVVlxQ0wNCjVlNmM4NzhCa2');
-define('BBT_OPEN_PUB_KEY_3', '0wUEhCZWU5Ym40dHFxdHBqbFRmWithWk5UU1JrcXNqSmV4');
-define('BBT_OPEN_PUB_KEY_4', 'bEdmMjEyQXMyYmdWeFhkd2orQTMNCnVnU2dCcXJsTjFOUl');
-define('BBT_OPEN_PUB_KEY_5', 'I4cTBvSlMxUS9OQ0VBa0FWZFY3d21TUjhmOVh0VWtrdVBR');
-define('BBT_OPEN_PUB_KEY_6', 'eWFJZlBPbnpyWEpVMWNuanUNCjk2cTUrKzVDQUU4WEdDaG');
-define('BBT_OPEN_PUB_KEY_7', 'pZd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
-
+define('BBT_OPEN_SECURE_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
+define('BBT_OPEN_SECURE_KEY_1', 'BHQ1NxR1NJYjNEUUVCQVFVQUE0R05BRENCaVFLQmdRQ29i');
+define('BBT_OPEN_SECURE_KEY_2', 'dHdPc3Vxb1NybVhSSkMydWs4RUNIWFQNCmVtTHQ1U0J4bT');
+define('BBT_OPEN_SECURE_KEY_3', 'BCMmdkNDYvaG5ZYy9vSkVYQTNrT2gycnBkbGhJaW8weVBC');
+define('BBT_OPEN_SECURE_KEY_4', 'NWN1dmhzSHF3ZUt1bWo2ZjNZb0UNCm13Qnh0ellnNUh0K0');
+define('BBT_OPEN_SECURE_KEY_5', 'h3eEYrOExHOWljUk1DVXlXNzl4TFR6MjlVU0ppby90enFs');
+define('BBT_OPEN_SECURE_KEY_6', 'NEFiS2ZOSHFnZU1OaTZUcGENCnRKVnZzSGpaem1WQXZNTH');
+define('BBT_OPEN_SECURE_KEY_7', 'hjd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
 
 // 写log的总体配置 liwadd 2014-11-24
 // require ROOT_PATH . '/config/config_log.php';
