@@ -52,11 +52,8 @@ class Action
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
-            $filter['`title` LIKE '] = '%'.$search_filter['title'].'%';
-        }
 
-        if (isset($search_filter['title_branch']) && $search_filter['title_branch']) {
-            $filter['`title_branch` LIKE '] = '%'.$search_filter['title_branch'].'%';
+            $filter['`title` LIKE '] = '%'.$search_filter['title'].'%';
         }
 
         if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
@@ -69,26 +66,16 @@ class Action
             }
         }
 
-        if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $store_user_ids = user_helper::get_user_ids_by_realname($search_filter['realname']);
-            if (!$store_user_ids) {
-                $store_user_ids = user_helper::get_user_ids_by_nickname($search_filter['realname']);
-            }
-            if ($store_user_ids) {
-                $filter['user_id'] = $store_user_ids;
-            }
-        }
-
-        if (isset($search_filter['mobile']) && $search_filter['mobile']) {
-            $store_user_id_list = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
-            if ($store_user_id_list) {
-                if (isset($filter['user_id'])) {
-                    $filter['user_id'] = array_intersect($filter['user_id'], $store_user_id_list);
-                } else {
-                    $filter['user_id'] = $store_user_id_list;
-                }
-            }
-        }
+//        if (isset($search_filter['mobile']) && $search_filter['mobile']) {
+//            $store_user_id_list = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
+//            if ($store_user_id_list) {
+//                if (isset($filter['user_id'])) {
+//                    $filter['user_id'] = array_intersect($filter['user_id'], $store_user_id_list);
+//                } else {
+//                    $filter['user_id'] = $store_user_id_list;
+//                }
+//            }
+//        }
 
         if (isset($search_filter['district_id']) && $search_filter['district_id']) {
             $filter['district_id'] = $search_filter['district_id'];
