@@ -92,7 +92,7 @@ class order_config
 
     public static $order_type = array(
             '1' => '总部订单',
-            '5' => '经销商订单'
+            '5' => '合伙人订单'
         );
 
     // 设置经销商多少箱商品起订

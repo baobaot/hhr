@@ -40,4 +40,51 @@ class cinema_helper
         return array();
     }
 
+    /**
+     * 根据关键字获取影院市场专员下的影院
+     */
+    public static function get_cinema_ids_by_cinema_assistant($agency_name)
+    {
+        if($agency_name){
+            $users = _model('user')->getFields('id', array('realname LIKE' => '%'.$agency_name.'%'));
+            if($users){
+                return _model('store')->getFields('id', array('cinema_assistant_id' => $users, 'type' => array(100, 105)));
+            }
+        }
+        return array();
+    }
+
+    /**
+     * 根据关键字获取影院市场专员下的影院
+     */
+    public static function get_cinema_ids_by_area($province_id, $city_id, $district_id)
+    {
+        $sql = array();
+        if($province_id){
+            $sql['province_id'] = $province_id;
+        }
+        if($city_id){
+            $sql['city_id'] = $city_id;
+        }
+        if($district_id){
+            $sql['district_id'] = $district_id;
+        }
+        $sql['type'] = array(100, 105);
+        return _model('store')->getFields('id', $sql);
+    }
+
+    public static function excel_column_encode($val) {
+        $S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $SL = strlen($S);
+        $str = '';
+        $sum = 0;
+        do {
+            $i = $val % $SL;
+            $str = $S[$i - ($sum>0?1:0)].$str;
+            $val = ($val - $i) / $SL;
+            $sum++;
+        } while ($val > 0);
+        return $str;
+    }
+
 }

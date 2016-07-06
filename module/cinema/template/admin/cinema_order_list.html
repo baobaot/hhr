@@ -47,7 +47,7 @@
             <select name="search_attach_filter[city_id]" class="js_cityList" style="width:120px;{if !$search_filter['city_id'] || $search_filter['city_id'] == '000000'}display:none;{/if}">
                 <option value="0">请选择城市</option>
             </select>
-            <select name="search_attach_filter[district_id]" class="js_countyList" style="width:120px;{if !$search_filter['district_id'] || $search_filter['district_id'] == '000000'}display:none;{/if}">
+            <select name="search_attach_filter[district_id]" class="js_countyList" style="width:120px;{if !$search_attach_filter['district_id'] || $search_attach_filter['district_id'] == '000000'}display:none;{/if}">
                 <option value="0">请选择区(县)</option>
             </select>
         </p>
@@ -140,7 +140,9 @@
             <td>{$order_relation_info.goods_num}</td>
             {if $key == 0}
             {$dealer_info = user_helper::get_user_info($v.agency_id)}
+              {if $v.cinema_assistant_id}
             {$cinema_assistant_info = user_helper::get_user_info($v.cinema_assistant_id)}
+              {/if}
               <td rowspan="{$order_count}">{$v.goods_num}</td>
               <td rowspan="{$order_count}">{$v.price}</td>
               <td rowspan="{$order_count}">
@@ -234,7 +236,7 @@
           </tr>
         {/foreach}
       {foreachelse}
-        <tr><td class="txtleft" colspan="18">暂无数据</td></tr>
+        <tr><td class="txtleft" colspan="19">暂无数据</td></tr>
       {/foreach}
     </tbody>
   </table>
@@ -262,17 +264,17 @@ $.ajax({
                 $('.js_provinceList').append(opt);
             }
 
-            {if $area['province_info']}
-            $('.js_provinceList').val("{$area['province_info']['area_code']}");
+            {if $search_attach_filter['province_id']}
+            $('.js_provinceList').val("{$search_attach_filter['province_id']}");
             //触发请求
             $('.js_provinceList').change();
             {/if}
 
-            {if $area['city_info']}
-            $('.js_provinceList').val("{$area.province_info.area_code}");
-            $('.js_cityList').val("{$area.city_info.area_code}");
+            {if $search_attach_filter['city_id']}
+            $('.js_provinceList').val("{$search_attach_filter['province_id']}");
+            $('.js_cityList').val("{$search_attach_filter['city_id']}");
             $('.js_cityList').change();
-            $('.js_countyList').val("{$area['county_info']['area_code']}");
+            $('.js_countyList').val("{$search_attach_filter['district_id']}");
             {/if}
         }
     });
@@ -310,8 +312,8 @@ $(function(){
                     $('.js_cityList').append(opt);
                 }
 
-                {if $area.city_info}
-                $('.js_cityList').val("{$area.city_info.area_code}");
+                {if $search_attach_filter['city_id']}
+                $('.js_cityList').val("{$search_attach_filter['city_id']}");
                 {/if}
             },
             type : 'get',
@@ -353,9 +355,9 @@ $(function(){
                     $('.js_countyList').append(opt);
                 }
 
-                {if $area['county_info']}
+                {if $search_attach_filter['district_id']}
                 $('.js_countyList').slideDown();
-                $('.js_countyList').val("{$area['county_info']['area_code']}");
+                $('.js_countyList').val("{$search_attach_filter['district_id']}");
                 {/if}
             }
         });
