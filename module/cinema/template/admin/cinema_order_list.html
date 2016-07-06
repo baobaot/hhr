@@ -65,7 +65,7 @@
     <thead>
       <tr>
         <th>订单编号</th>
-        <th style="min-width: 130px;">下单日期</th>
+        <th style="min-width: 80px;">下单日期</th>
         <th style="min-width: 230px;">商品</th>
         <th>单价(元)</th>
         <th>实际需支付(元)</th>
@@ -101,7 +101,9 @@
               </td>
             {/if}
             {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
-            <td>{$v.add_time}</td>
+            {if $key == 0}
+            <td rowspan="{$order_count}">{str_replace(' ', '<br />', $v.add_time)}</td>
+            {/if}
             <td>
             <p>分类：{_uri('category', $goods_info['category_id'], 'title')}</p>
             <p>商品名称：{$goods_info['title']}</p>
