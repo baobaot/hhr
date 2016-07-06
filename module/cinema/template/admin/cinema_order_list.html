@@ -163,9 +163,16 @@
                   {/if}
                 {/if}
                 {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
+
                   {if $v.progress == 5}
-<!--                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>-->                  {/if}
+<!--                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>-->
+                  {/if}
                 {/if}
+                {if $v.progress == 10}
+                <a class="btn btn-xs btn-primary js_ReviewDeliNoteBtn">审核送货单</a>
+                {/if}
+
+
               </td>
             {/if}
               
@@ -378,7 +385,14 @@ $(function(){
     maxDate: new Date(),
     yearSuffix: ''
   }); */
-  
+  //xdq 2016-07-05  审核送货单按钮
+  $('.js_ReviewDeliNoteBtn').click(function(){
+    var order_id = $(this).closest('tr').data('id');
+    showConfirmDiv($('.js_ReviewDeliNoteDiv'), order_id);
+  });
+
+
+
   //取消订单事件
   $('.js_cancelOrderBtn').click(function(){
     var order_id = $(this).closest('tr').data('id');
@@ -410,15 +424,9 @@ $(function(){
     );
   });
 
-  function showConfirmDiv(obj, id) {
-    var width = $(window).width();
-    var height = $(window).height();
-    var divWidth = parseInt(obj.css('width'));
-    var divHeight = parseInt(obj.css('height'));
-    var leftWidth = (width - divWidth) / 2;
-    var topHeight = $(window).scrollTop()+(height - divHeight) / 2;
-    obj.css({ left:leftWidth+'px', top:topHeight+'px' }).attr('data-id', id).show();
-  }
+  function showConfirmDiv(obj, id)
+
+
 });
 </script>
 <div class="float-confirm js_recommendDiv" style="z-index: 20000;display: none; width:auto;">
@@ -503,6 +511,28 @@ $(function(){
           <td>理由：</td>
           <td style="min-width:400px;">
             <textarea name="reason" class="textarea_box add-f-area js_cancelOrderReason"></textarea>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+    <div class="float-confirm-btns" style="padding-bottom:30px;">
+      <a id="js_cancelOrderAllow" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
+      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+    </div>
+  </div>
+</div>
+
+<div class="float-confirm js_ReviewDeliNoteDiv" style="z-index: 20000;display: none; width:auto;">
+  <div class="float-confirm-con">
+    <p style="font-size:18px;color:#23a18b;">审核送货单</p>
+    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+    <div style="width:500px;height:auto;margin-bottom:15px;">
+      <table style="line-height:50px;" class="js_expressTable">
+        <tr>
+          <td>理由：</td>
+          <td style="min-width:400px;">
+            赊账金额
           </td>
         </tr>
       </table>
