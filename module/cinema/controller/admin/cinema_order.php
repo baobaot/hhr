@@ -93,29 +93,36 @@ class Action
             }
         }
         // 获取当前登录人的角色
-//        $role_id = user_helper::get_admin_role_id();
-//        $cur_admin_id = user_helper::get_admin_id();
-//        if (user_config::ASSISTANT == $role_id) {
-//            // 获取此助理的所有经销商的订单
-//            $dealer_ids = user_helper::get_assistant_dealer_ids();
-//            if ($dealer_ids && is_array($dealer_ids)) {
-//                $filter['agency_id'] = $dealer_ids;
-//            }
-//        } elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-//            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id'=>$cur_admin_id, 'status' => 1));
-//            if ($province_codes) {
-//                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
-//                if ($address_dealer_ids) {
-//                    $store_ids = _model('store')->getFields('id', array('is_enable'=>1, 'is_delete' => 1, 'agency_id' => $address_dealer_ids));
-//                    $filter['store_id'] = $store_ids;
-//                } else {
-//                    $filter['store_id'] = 0;
-//                }
-//
-//            } else {
-//                $filter['store_id'] = 0;
-//            }
-//        }
+        $role_id = user_helper::get_admin_role_id();
+        $cur_admin_id = user_helper::get_admin_id();
+        if (user_config::ASSISTANT == $role_id) {
+            // 获取此助理的所有经销商的订单
+            $dealer_ids = user_helper::get_assistant_dealer_ids();
+            if ($dealer_ids && is_array($dealer_ids)) {
+                $filter['agency_id'] = $dealer_ids;
+            }
+        } elseif (user_config::MULTIPLE_DIVISION == $role_id) {
+            $province_codes = _model('multiple_area')->getFields('province_code', array(
+                'user_id' => $cur_admin_id,
+                'status' => 1
+            ));
+            if ($province_codes) {
+                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
+                if ($address_dealer_ids) {
+                    $store_ids = _model('store')->getFields('id', array(
+                        'is_enable' => 1,
+                        'is_delete' => 1,
+                        'agency_id' => $address_dealer_ids
+                    ));
+                    $filter['store_id'] = $store_ids;
+                } else {
+                    $filter['store_id'] = 0;
+                }
+
+            } else {
+                $filter['store_id'] = 0;
+            }
+        }
 
         if ($test != 1) {
             $filter['is_enable'] = 1;
@@ -193,7 +200,7 @@ class Action
 
         $express_list = _model('express')->getList(array('status' => 1));
 
-//        Response::assign('role_id', $role_id);
+        Response::assign('role_id', $role_id);
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);

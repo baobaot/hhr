@@ -85,163 +85,167 @@
     </tbody>
   </table>
   <!--start:列表-->
-  <table class="list-table goods-table">
-    <caption style="height:auto;display: none">
-      <p>按专员：</p>
-    </caption>
-    {$order_type_list = order_config::$order_type}
-    <thead>
-      <tr>
-        <th>订单编号</th>
-        <th style="min-width: 80px;">下单日期</th>
-        <th style="min-width: 230px;">商品</th>
-        <th>单价(元)</th>
-        <th>实际需支付(元)</th>
-        <th>数量</th>
-        <th>总数</th>
-        <th>总价(元)</th>
-        <th>合伙人</th>
-        <th>影院专员</th>
-        <th>影院名称</th>
-        <th>影院负责人</th>
-        <th>支付时间</th>
-        <th>省</th>
-        <th>市</th>
-        <th>区</th>
-        <th>详细地址</th>
-        <th>交易状态</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      {foreach $order_list as $k=>$v}
-        {$order_count = count($v.order_relation)}
-        {foreach $v.order_relation as $key=>$order_relation_info}
-          <tr data-id="{$v.id}" id="dataList{$v.id}">
-            {if $key == 0}
-              <td rowspan="{$order_count}">
-                {order_helper::order_id_encode($v.id)}
-                {if $v.task_user_id}<br />代理下单：{user_helper::display_name($v.task_user_id)}{/if}
-                {if $v.task_desc}<br />代理备注：{$v.task_desc}{/if}
-                {if $v.transaction_id}
-                <br />交易号:{$v.transaction_id}
-                {/if}
-              </td>
-            {/if}
-            {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
-            {if $key == 0}
-            <td rowspan="{$order_count}">{str_replace(' ', '<br />', $v.add_time)}</td>
-            {/if}
-            <td>
-            <p>分类：{_uri('category', $goods_info['category_id'], 'title')}</p>
-            <p>商品名称：{$goods_info['title']}</p>
-            <p>商品简介：{$goods_info['intro']}</p>
-            </td>
-            <td>{$order_relation_info.goods_price}</td>
-            <td>{$order_relation_info.real_price}</td>
-            <td>{$order_relation_info.goods_num}</td>
-            {if $key == 0}
-            {$dealer_info = user_helper::get_user_info($v.agency_id)}
-              {if $v.cinema_assistant_id}
-            {$cinema_assistant_info = user_helper::get_user_info($v.cinema_assistant_id)}
-              {/if}
-              <td rowspan="{$order_count}">{$v.goods_num}</td>
-              <td rowspan="{$order_count}">{$v.price}</td>
-              <td rowspan="{$order_count}">
-                {$dealer_info.realname} ({$dealer_info.mobile})</td>
-              <td rowspan="{$order_count}">
-                {$cinema_assistant_info.realname} ({$cinema_assistant_info.mobile})</td>
-              <td rowspan="{$order_count}">
-                {$user_info = user_helper::get_user_info($v.user_id)}
-                {$user_role_id = user_helper::get_user_role_id($v.user_id)}
-                  {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
-                    {$store_info = store_helper::get_store($v.store_id)}
-                    {$cinema_info = cinema_helper::get_cinema_info_by_id($store_info.zzb_id)}
-                    {if $cinema_info.cinema_name}{$cinema_info.title}{else}{$store_info.title}{/if}
-                  {/if}
-
-                {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
-                {if $v.invoice_title}
-                <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
-                {/if}
-                {$express_title = _uri('express',$v.express_id,'title')}
-                <p>物流公司：{$express_title}</p>
-                {if $v.express_no}
-                <p>物流单号：{$v.express_no}</p>
-                {/if}
-                {if $v.deliver_type}
-                <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
-                {/if}*}
-
-              </td>
-              <td rowspan="{$order_count}">
-                {$user_info.realname} ({$user_info.mobile})
-              </td>
-              <td rowspan="{$order_count}">
-                  {if $v.pay_time != '0000-00-00 00:00:00'}
-                  支付时间：{$v.pay_time}
-                  {else}
-                  未支付
-                  {/if}
-              </td>
-              <td rowspan="{$order_count}">
-                {if $cinema_info.province}
-                {$cinema_info.province}
-                {else}
-                {$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
-                {/if}
-              </td>
-              <td rowspan="{$order_count}">
-                {if $cinema_info.city}
-                {$cinema_info.city}
-                {else}
-                {$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
-                {/if}
-              </td>
-              <td rowspan="{$order_count}">
-                {if $cinema_info.county}
-                {$cinema_info.county}
-                {else}
-                {$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
-                {/if}
-              </td>
-              <td rowspan="{$order_count}">
-                {$store_info.address}
-              </td>
-              {$order_progress_list = order_config::$store_progress}
-              <td rowspan="{$order_count}">
-                {if $v.progress == 1}
-                  <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 10}
-                  <span class="label label-success">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 15}
-                  <span class="label label-default">{$order_progress_list[$v.progress]}</span>
-                {else}
-                  <span class="label label-info">{$order_progress_list[$v.progress]}</span>
-                {/if}
-              </td>
-              <td rowspan="{$order_count}">
-                {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
-                  {if $status}
-                    <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
-                  {else}
-                    <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
-                  {/if}
-                {/if}
-                {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
-                  {if $v.progress == 5}
-<!--                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>-->                  {/if}
-                {/if}
-              </td>
-            {/if}
-              
+{include_core file="admin/lib/pager.html"}
+    <div>
+      <table class="list-table goods-table">
+        <caption style="height:auto;display: none">
+          <p>按专员：</p>
+        </caption>
+        {$order_type_list = order_config::$order_type}
+        <thead>
+          <tr>
+            <th>订单编号</th>
+            <th style="min-width: 80px;">下单日期</th>
+            <th style="min-width: 230px;">商品</th>
+            <th>单价(元)</th>
+            <th>实际需支付(元)</th>
+            <th>数量</th>
+            <th>总数</th>
+            <th>总价(元)</th>
+            <th>合伙人</th>
+            <th>影院专员</th>
+            <th>影院名称</th>
+            <th>影院负责人</th>
+            <th>支付时间</th>
+            <th>省</th>
+            <th>市</th>
+            <th>区</th>
+            <th>详细地址</th>
+            <th>交易状态</th>
+            <th>操作</th>
           </tr>
-        {/foreach}
-      {foreachelse}
-        <tr><td class="txtleft" colspan="19">暂无数据</td></tr>
-      {/foreach}
-    </tbody>
-  </table>
+        </thead>
+        <tbody>
+          {foreach $order_list as $k=>$v}
+            {$order_count = count($v.order_relation)}
+            {foreach $v.order_relation as $key=>$order_relation_info}
+              <tr data-id="{$v.id}" id="dataList{$v.id}">
+                {if $key == 0}
+                  <td rowspan="{$order_count}">
+                    {order_helper::order_id_encode($v.id)}
+                    {if $v.task_user_id}<br />代理下单：{user_helper::display_name($v.task_user_id)}{/if}
+                    {if $v.task_desc}<br />代理备注：{$v.task_desc}{/if}
+                    {if $v.transaction_id}
+                    <br />交易号:{$v.transaction_id}
+                    {/if}
+                  </td>
+                {/if}
+                {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+                {if $key == 0}
+                <td rowspan="{$order_count}">{str_replace(' ', '<br />', $v.add_time)}</td>
+                {/if}
+                <td>
+                <p>分类：{_uri('category', $goods_info['category_id'], 'title')}</p>
+                <p>商品名称：{$goods_info['title']}</p>
+                <p>商品简介：{$goods_info['intro']}</p>
+                </td>
+                <td>{$order_relation_info.goods_price}</td>
+                <td>{$order_relation_info.real_price}</td>
+                <td>{$order_relation_info.goods_num}</td>
+                {if $key == 0}
+                {$dealer_info = user_helper::get_user_info($v.agency_id)}
+                  {if $v.cinema_assistant_id}
+                {$cinema_assistant_info = user_helper::get_user_info($v.cinema_assistant_id)}
+                  {/if}
+                  <td rowspan="{$order_count}">{$v.goods_num}</td>
+                  <td rowspan="{$order_count}">{$v.price}</td>
+                  <td rowspan="{$order_count}">
+                    {$dealer_info.realname} ({$dealer_info.mobile})</td>
+                  <td rowspan="{$order_count}">
+                    {$cinema_assistant_info.realname} ({$cinema_assistant_info.mobile})</td>
+                  <td rowspan="{$order_count}">
+                    {$user_info = user_helper::get_user_info($v.user_id)}
+                    {$user_role_id = user_helper::get_user_role_id($v.user_id)}
+                      {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
+                        {$store_info = store_helper::get_store($v.store_id)}
+                        {$cinema_info = cinema_helper::get_cinema_info_by_id($store_info.zzb_id)}
+                        {if $cinema_info.cinema_name}{$cinema_info.title}{else}{$store_info.title}{/if}
+                      {/if}
+
+                    {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
+                    {if $v.invoice_title}
+                    <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
+                    {/if}
+                    {$express_title = _uri('express',$v.express_id,'title')}
+                    <p>物流公司：{$express_title}</p>
+                    {if $v.express_no}
+                    <p>物流单号：{$v.express_no}</p>
+                    {/if}
+                    {if $v.deliver_type}
+                    <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
+                    {/if}*}
+
+                  </td>
+                  <td rowspan="{$order_count}">
+                    {$user_info.realname} ({$user_info.mobile})
+                  </td>
+                  <td rowspan="{$order_count}">
+                      {if $v.pay_time != '0000-00-00 00:00:00'}
+                      支付时间：{$v.pay_time}
+                      {else}
+                      未支付
+                      {/if}
+                  </td>
+                  <td rowspan="{$order_count}">
+                    {if $cinema_info.province}
+                    {$cinema_info.province}
+                    {else}
+                    {$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
+                    {/if}
+                  </td>
+                  <td rowspan="{$order_count}">
+                    {if $cinema_info.city}
+                    {$cinema_info.city}
+                    {else}
+                    {$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
+                    {/if}
+                  </td>
+                  <td rowspan="{$order_count}">
+                    {if $cinema_info.county}
+                    {$cinema_info.county}
+                    {else}
+                    {$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
+                    {/if}
+                  </td>
+                  <td rowspan="{$order_count}">
+                    {$store_info.address}
+                  </td>
+                  {$order_progress_list = order_config::$store_progress}
+                  <td rowspan="{$order_count}">
+                    {if $v.progress == 1}
+                      <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
+                    {elseif $v.progress == 10}
+                      <span class="label label-success">{$order_progress_list[$v.progress]}</span>
+                    {elseif $v.progress == 15}
+                      <span class="label label-default">{$order_progress_list[$v.progress]}</span>
+                    {else}
+                      <span class="label label-info">{$order_progress_list[$v.progress]}</span>
+                    {/if}
+                  </td>
+                  <td data-status="{$status}" rowspan="{$order_count}">
+                    {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
+                      {if $status}
+                        <a href="{AnUrl('order/admin/delete')}?id={$v.id}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
+                      {else}
+                        <a href="{AnUrl('order/admin/change_status')}?id={$v.id}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
+                      {/if}
+                    {/if}
+                    {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
+                      {if $v.progress == 5}
+    <!--                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>-->                  {/if}
+                    {/if}
+
+                  </td>
+                {/if}
+
+              </tr>
+            {/foreach}
+          {foreachelse}
+            <tr><td class="txtleft" colspan="19">暂无数据</td></tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
   <div class="js_expressDiv" style="display:none;">
     <div style="padding:20px;line-height:30px;">
       {foreach  $express_list as $k=>$v}
@@ -597,6 +601,7 @@ $(function(){
   }
 });
 </script>
+{load_js file='module/cinema/main.js'}
 <div class="float-confirm js_recommendDiv" style="z-index: 20000;display: none; width:auto;">
   <div class="float-confirm-con">
     <p style="font-size:18px;color:#23a18b;">输入物流编号发货</p>
