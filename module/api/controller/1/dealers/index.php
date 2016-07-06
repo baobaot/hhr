@@ -1319,14 +1319,22 @@ class Action
 
                 //0-未上传  1-已上传未审核，2-审核通过 3-驳回
                 //需要用送货单表和order表关联查询
-                $order_tmp_info['delivery_note_uploaded'] = 1;//是否已上传送货单
+                //影院  开通赊账的  未上传送货单 - 1  其他都是0
+
+
+                //是否已上传送货单
+                $filter['order_id'] = $order_tmp_info['order_id'];
+                $delivery_table = _model('order_delivery_note')->getList($filter);
+                if(!$delivery_table){
+                    $order_tmp_info['delivery_note_uploaded'] = 0;
+                }
+                else{
+                    $order_tmp_info['delivery_note_uploaded'] = 1;
+                }
+
                 $order_tmp_info['reject_reason'] = 1;//拒绝理由
-
-                $order_tmp_info['return_cash'] = 500;//返还现金
-                $order_tmp_info['return_bbcoin'] = 1;//返还抱抱币
-
-
-
+                $order_tmp_info['return_cash'] = 500;//应返还余额
+                $order_tmp_info['return_bbcoin'] = 1;//应返抱抱币
 
 
                 $order_tmp_list[] = $order_tmp_info;
@@ -1965,13 +1973,13 @@ class Action
         $order_id      = Request::Post('order_id');
         $user_id  = Request::Post('user_id');
         $size  = Request::Post('size');
-
         $delivery_note_path  = Request::Post('delivery_note_path');
 
         //加密参数
         $sign_param = array(
             'order_id'      => $order_id,
             'user_id '  => $user_id,
+            'size '  => $size,
             'delivery_note_path'   =>  $delivery_note_path
         );
 
