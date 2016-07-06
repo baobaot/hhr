@@ -202,6 +202,7 @@ class Action
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
         Response::assign('search_attach_filter', $search_attach_filter);
+        Response::assign('order_count', $order_count);
 
         Response::display('admin/cinema_order_list.html');
     }
