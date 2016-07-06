@@ -21,6 +21,7 @@ class cinema_helper
     public static function get_cinema_ids_by_name($cinema_name)
     {
         if($cinema_name){
+            //先按照这个方式,等洗完数据了就可以做专资办数据筛选了
             return _model('store')->getFields('id', array('title LIKE' => '%'.$cinema_name.'%', 'type' => array(100, 105)));
         }
         return array();

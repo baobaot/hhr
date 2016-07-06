@@ -265,7 +265,7 @@ class user_helper
             return array();
         }
 
-        return _model('user')->getFields('id', array('realname' => $realname));
+        return _model('user')->getFields('id', array('realname LIKE' => "%$realname%"));
     }
 
     /**
