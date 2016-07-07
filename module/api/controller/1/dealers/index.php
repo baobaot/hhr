@@ -1333,7 +1333,7 @@ class Action
                 //0-未上传  1-已上传未审核，2-审核通过 3-驳回
                 //需要用送货单表和order表关联查询
                 //影院  开通赊账的  未上传送货单 - 1  其他都是0
-                $order_tmp_info['delivery_note_uploaded'] = 0;
+                //$order_tmp_info['delivery_note_uploaded'] = 0;
                 //是否已上传送货单
                 //array('order_id'=>$order_tmp_info['order_id']);
 
