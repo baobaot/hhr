@@ -1308,12 +1308,12 @@ class Action
                     $order_tmp_info['credit_day'] = 0;
                 }
 
-                //xdq  2016-07-01  商户类型, is in database
-                $order_tmp_info['order_by_agent'] = 1;
+                /* xdq  2016-07-01  是否代理 */
+                $order_tmp_info['order_by_agent'] = 1;//假的，暂时不需要 2016-07-07
 
 
 
-             /* '100' /'105'=> '电影院', '120' => '商超' */
+                /* xdq  2016-07-01  商户类型:'100' /'105'=> '电影院', '120' => '商超' */
                 if( $tmp_store_info['type'] == 100 ||  $tmp_store_info['type'] == 105 ){
                     $order_tmp_info['store_info']['store_owner_type'] = 1;
                 }
@@ -1324,17 +1324,11 @@ class Action
                     $order_tmp_info['store_info']['store_owner_type'] = 0;
                 }
 
+                //is_ious 是否使用赊账  0-不使用  1-使用
+                $order_tmp_info['store_info']['allow_credit'] =  $v['is_ious'];
 
-
-                //is_ious
-                $order_tmp_info['store_info']['allow_credit'] = 1;
-
-
-
-
-
-                //xdq  2016-07-01-07-04  , is in database
-                $order_tmp_info['cancel_order_reason'] =  $tmp_store_info['type'] ;//$order_tmp_info['reason'] ;//撤销缘由
+                //xdq  2016-07-01-07-04  , 撤销缘由，is in database
+                $order_tmp_info['cancel_order_reason'] =  $v['reason'];
 
                 //0-未上传  1-已上传未审核，2-审核通过 3-驳回
                 //需要用送货单表和order表关联查询
@@ -1352,9 +1346,10 @@ class Action
                     $order_tmp_info['delivery_note_uploaded'] = 1;
                 }
 
+                $return_cash = api_helper::count_balance($v['id']);
 
-                $order_tmp_info['reject_reason'] = 1;//拒绝理由
-                $order_tmp_info['return_cash'] = 500;//应返还余额
+                $order_tmp_info['reject_reason'] = "afaf";//拒绝理由
+                $order_tmp_info['return_cash'] = $return_cash;//应返还余额
                 $order_tmp_info['return_bbcoin'] = 1;//应返抱抱币
 
 
