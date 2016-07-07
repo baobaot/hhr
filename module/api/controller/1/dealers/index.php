@@ -1325,7 +1325,13 @@ class Action
                 }
 
 
+
+                //is_ious
                 $order_tmp_info['store_info']['allow_credit'] = 1;
+
+
+
+
 
                 //xdq  2016-07-01-07-04  , is in database
                 $order_tmp_info['cancel_order_reason'] =  $tmp_store_info['type'] ;//$order_tmp_info['reason'] ;//撤销缘由
@@ -1985,15 +1991,18 @@ class Action
      */
     public function upload_delivery_note()
     {
-        $order_id             = an_request('order_id', '', 'post');
+        $order_no             = an_request('order_id', '', 'post');
+
         $delivery_note_path   = an_request('path', '', 'post');
+
+
 
         //$order_id      = Request::Post('order_id');
         //$delivery_note_path = Request::Post('path');
 
         //加密参数
         $sign_param = array(
-            'order_id'      => $order_id,
+            'order_id'      =>  $order_no,
             'path'   =>  $delivery_note_path
         );
 
@@ -2001,11 +2010,13 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         //xdq upload_img 公用保存图片api, which default is believed being successful
-
+        //订单编码转化成订单ID
+        $order_id= order_helper::order_id_decode($order_no);
+        api_helper::write_log( $order_id );
 
         //设置需要插送货单表的信息
         $insert_arr_deli = array(
-
+            //'id'自增，不需要添加
             'order_id'         => $order_id,
             'status'         => 1,
             'path'     => $delivery_note_path,
