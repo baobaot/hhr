@@ -312,7 +312,7 @@ class api_helper
         $order_balance = 0;
         $order_relation = _model('order_relation')->getList($filter);
         foreach ($order_relation as $k=>$v) {
-            $sku_info = _uri('sku', array('sku_id'=>$v['sku_id']));
+            $sku_info = _uri('sku', array('id'=>$v['sku_id']));
             $order_balance = $sku_info['price'] * $v['goods_num'] + $order_balance;
         }
 
