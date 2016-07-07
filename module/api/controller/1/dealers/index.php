@@ -1308,29 +1308,44 @@ class Action
                     $order_tmp_info['credit_day'] = 0;
                 }
 
-
-
                 //xdq  2016-07-01  商户类型, is in database
                 $order_tmp_info['order_by_agent'] = 1;
-                $order_tmp_info['store_info']['store_owner_type'] = 1;
+
+
+
+             /* '100' /'105'=> '电影院', '120' => '商超' */
+                if( $tmp_store_info['type'] == 100 ||  $tmp_store_info['type'] == 105 ){
+                    $order_tmp_info['store_info']['store_owner_type'] = 1;
+                }
+                else if( $tmp_store_info['type'] == 120){
+                    $order_tmp_info['store_info']['store_owner_type'] = 2;
+                }
+                else{
+                    $order_tmp_info['store_info']['store_owner_type'] = 0;
+                }
+
+
+                $order_tmp_info['store_info']['allow_credit'] = 1;
 
                 //xdq  2016-07-01-07-04  , is in database
-                $order_tmp_info['cancel_order_reason'] = "改变订货计划";//撤销缘由
+                $order_tmp_info['cancel_order_reason'] =  $tmp_store_info['type'] ;//$order_tmp_info['reason'] ;//撤销缘由
 
                 //0-未上传  1-已上传未审核，2-审核通过 3-驳回
                 //需要用送货单表和order表关联查询
                 //影院  开通赊账的  未上传送货单 - 1  其他都是0
-
-
+                $order_tmp_info['delivery_note_uploaded'] = 0;
                 //是否已上传送货单
-                $filter['order_id'] = $order_tmp_info['order_id'];
-                $delivery_table = _model('order_delivery_note')->getList($filter);
+                //array('order_id'=>$order_tmp_info['order_id']);
+
+                //真实
+                $delivery_table = _model('order_delivery_note')->getList(array('order_id' => $v['id']) );
                 if(!$delivery_table){
                     $order_tmp_info['delivery_note_uploaded'] = 0;
                 }
                 else{
                     $order_tmp_info['delivery_note_uploaded'] = 1;
                 }
+
 
                 $order_tmp_info['reject_reason'] = 1;//拒绝理由
                 $order_tmp_info['return_cash'] = 500;//应返还余额
@@ -1970,17 +1985,16 @@ class Action
      */
     public function upload_delivery_note()
     {
-        $order_id      = Request::Post('order_id');
-        $user_id  = Request::Post('user_id');
-        $size  = Request::Post('size');
-        $delivery_note_path  = Request::Post('delivery_note_path');
+        $order_id             = an_request('order_id', '', 'post');
+        $delivery_note_path   = an_request('path', '', 'post');
+
+        //$order_id      = Request::Post('order_id');
+        //$delivery_note_path = Request::Post('path');
 
         //加密参数
         $sign_param = array(
             'order_id'      => $order_id,
-            'user_id '  => $user_id,
-            'size '  => $size,
-            'delivery_note_path'   =>  $delivery_note_path
+            'path'   =>  $delivery_note_path
         );
 
         //验证密钥
@@ -1988,17 +2002,14 @@ class Action
 
         //xdq upload_img 公用保存图片api, which default is believed being successful
 
-        $delivery_note_state = 1;  //已上传待审核
-        $resid= $delivery_note_path;
-
 
         //设置需要插送货单表的信息
         $insert_arr_deli = array(
-            'user_id'           => $user_id,
-            'delivery_note_id'         => $order_id,
-            'delivery_note_state'         => $delivery_note_state,
-            'resid'                    => $resid,
-            'add_time'          => datetime()
+
+            'order_id'         => $order_id,
+            'status'         => 1,
+            'path'     => $delivery_note_path,
+            'submit_time'          => datetime()
 
         );
 
@@ -2006,14 +2017,17 @@ class Action
         if(!$iRet) {
             api_helper::return_data(1, '插入送货单表出错了');
         }
-        
+        api_helper::return_data(0, 'success', $iRet);
 
-        //设置需要插图片表的信息  attachment表
-        //attachment_helper  ->add_attachment函数太老了,确认后再调用
+
+     /*  //设置需要插图片表的信息  attachment表
+        $order_list = _model('order')->getList( array( 'id' => $order_id  ));
+        $user_id = $order_list['user_id'];
+
         $insert_arr_attach = array(
 
             'user_id'                => $user_id,
-            'delivery_note_path'     => $delivery_note_path,
+            'path'                   => $delivery_note_path,
             'type'                   => "1",
             'size'                   => $size,
             'status'                 => "1",
@@ -2026,25 +2040,21 @@ class Action
             api_helper::return_data(1, '插入attachment表出错了');
         }
 
-        //插入attachment_relation表
-        $insert_arr_attach_rela = array(
-            'res_id'           => $order_id,
-            'res_name'         => "delivery",
-            'attachment_id'         => "1",
-            'add_time'          => datetime()
+              //插入attachment_relation表
+              $insert_arr_attach_rela = array(
+                  'res_id'           => $order_id,
+                  'res_name'         => "delivery",
+                  'attachment_id'    => "1",
+                  'add_time'         => datetime()
 
-        );
+              );
 
-        $iRet = _model('attachment_relation')->create($insert_arr_attach_rela);
-        if(!$iRet) {
-            api_helper::return_data(1, '插入attachment_relation表出错了');
-        }
+              $iRet = _model('attachment_relation')->create($insert_arr_attach_rela);
+ */
 
-            api_helper::return_data(0, 'success', $iRet);
 
 
     }
-
 
 
 }
