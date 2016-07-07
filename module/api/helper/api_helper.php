@@ -87,7 +87,7 @@ class api_helper
         );
         $params = array_merge($params, $check_params);
         ksort($params, SORT_STRING);
-        $params_str = join($params, '');
+        $params_str = join($params, '');//reversed?
         $real_sign = md5($params_str);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
@@ -300,6 +300,40 @@ class api_helper
         //
 
     }
+
+
+    /**
+     * 计算成本/余额   xdq 2016-07-06
+     */
+    public function count_balance( $order_id )
+    {
+        $filter['order_id'] = $order_id;
+
+        $order_balance = 0;
+        $order_relation = _model('order_relation')->getList($filter);
+        foreach ($order_relation as $k=>$v) {
+            $sku_info = _uri('sku', array('sku_id'=>$v['sku_id']));
+            $order_balance = $sku_info['price'] * $v['goods_num'] + $order_balance;
+        }
+
+        return $order_balance;
+
+    }
+
+
+
+    /**
+     * 计算抱抱币
+     */
+    public function count_bbcoin()
+    {
+
+    }
+
+
+
+
+
 
 }
 
