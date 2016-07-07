@@ -1346,11 +1346,12 @@ class Action
                     $order_tmp_info['delivery_note_uploaded'] = 1;
                 }
 
+                //调用计算余额的函数
                 $return_cash = api_helper::count_balance($v['id']);
 
                 $order_tmp_info['reject_reason'] = "afaf";//拒绝理由
                 $order_tmp_info['return_cash'] = $return_cash;//应返还余额
-                $order_tmp_info['return_bbcoin'] = 1;//应返抱抱币
+                $order_tmp_info['return_bbcoin'] = $v['price'] - $return_cash;//应返抱抱币
 
 
                 $order_tmp_list[] = $order_tmp_info;
