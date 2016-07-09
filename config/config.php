@@ -84,12 +84,12 @@ if (ANPOWER && Request::Get("cache", 1) == 0) {
 
 define("REMEMBER_ME", 1);
 
-define('PROJECT_NS', 'baobaotang20160421');                            // 定义项目自有的namespace（已用于MC）
+define('PROJECT_NS', 'baobaotang20160715'); // 定义项目自有的namespace（已用于MC）
 
-define('ADMIN_EMAIL', 'ninghx@alltosun.com');                // 定义管理员邮箱
+define('ADMIN_EMAIL', 'ninghx@alltosun.com'); // 定义管理员邮箱
 
-define('SCRIPT_EMAIL', 'ninghx@alltosun.com');              // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
-define('MERGE_BG', '#ffffff');                         // 缩略图补偿背景色
+define('SCRIPT_EMAIL', 'ninghx@alltosun.com'); // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
+define('MERGE_BG', '#ffffff'); // 缩略图补偿背景色
 
 // 以下所有配置需要根据具体项目进行修改
 // 数据库、Smarty、Controller、Memcache配置

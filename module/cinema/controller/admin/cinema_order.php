@@ -1,8 +1,8 @@
 <?php
+
 /**
  * 影院订单列表
  */
-
 class Action
 {
     private $per_page = 100;
@@ -10,8 +10,7 @@ class Action
     /**
      * 显示订单列表
      */
-    public function index()
-    {
+    public function index() {
         $page = Request::Get('page_no', 1);
         $status = Request::getParam('status', 1);
         $progress = Request::getParam('progress', '-1');
@@ -26,7 +25,6 @@ class Action
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
-
 
         if ($search_attach_filter) {
             $filter['store_id'] = array();
@@ -56,7 +54,6 @@ class Action
                 }
             }
 
-
             //获取省市
             if ($search_attach_filter['province_id']) {
                 $ids = cinema_helper::get_cinema_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id']);
@@ -68,8 +65,12 @@ class Action
             }
 
             if (!$filter['store_id']) {
-                if ($search_attach_filter['cinema_assistant_name'] or $search_attach_filter['agency_name'] or $search_attach_filter['cinema_assistant_name'] or $search_attach_filter['province_id']) {
-                    $filter['store_id'] = array(-1);
+                if ($search_attach_filter['cinema_assistant_name'] or
+                    $search_attach_filter['agency_name'] or
+                    $search_attach_filter['cinema_assistant_name'] or
+                    $search_attach_filter['province_id']
+                ) {
+                    $filter['store_id'] = array();
                 }
             }
         }
@@ -79,7 +80,7 @@ class Action
         }
 
         if ($store_type != -1) {
-            $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type' => $store_type));
+            $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type' => $store_type), 'ORDER BY `order_id` DESC');
             $filter['id'] = $order_branch_ids;
         }
 
@@ -124,19 +125,22 @@ class Action
             }
         }
 
-        if ($test != 1) {
-            $filter['is_enable'] = 1;
+        // 有效的
+        $filter['is_enable'] = 1;
+
+        if (ONDEV || empty($test)) {
+            unset($filter['is_enable']);
         }
 
-//        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-//            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
-//            $filter['user_id'] = $user_ids;
-//        }
+        //        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+        //            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+        //            $filter['user_id'] = $user_ids;
+        //        }
 
-//        if (isset($search_filter['cinema_name']) && $search_filter['cinema_name']) {
-//            $cinema_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
-//            $filter['user_id'] = $user_ids;
-//        }
+        //        if (isset($search_filter['cinema_name']) && $search_filter['cinema_name']) {
+        //            $cinema_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+        //            $filter['user_id'] = $user_ids;
+        //        }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
@@ -184,11 +188,13 @@ class Action
                     $order_by .= $pager->getLimit($page);
                 }
                 $order_list = _model('order')->getList($filter, $order_by);
+
                 foreach ($order_list as $k => $v) {
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+                    $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
                 }
 
                 if ($is_excel) {
@@ -220,8 +226,7 @@ class Action
     /**
      * 用户订单表
      */
-    public function export_excel($list = array())
-    {
+    public function export_excel($list = array()) {
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -234,9 +239,43 @@ class Action
         // 哪几列
         $col_arr = array();
         // 第一排的标题
-        $col_title_arr = array('序号', '订单编号', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '省', '市', '区', '合伙人', '合伙人手机');
+        $col_title_arr = array(
+            '序号',
+            '订单编号',
+            '总数量',
+            '总价',
+            '商家信息',
+            '杯型信息(杯)',
+            '订单类型',
+            '订单状态',
+            '支付方式',
+            '影院名称',
+            '影院id',
+            '省',
+            '市',
+            '区',
+            '合伙人',
+            '合伙人手机'
+        );
 
-        $col_content_arr = array('number', 'order_id', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'province', 'city', 'country', 'agency', 'agency_mobile');
+        $col_content_arr = array(
+            'number',
+            'order_id',
+            'sum',
+            'price',
+            'store_info',
+            'cup_info',
+            'order_type',
+            'progress',
+            'pay_type',
+            'cinema_name',
+            'cinema_id',
+            'province',
+            'city',
+            'country',
+            'agency',
+            'agency_mobile'
+        );
 
         //获取电影商品列表
         $goods_id = goods_helper::get_goods_by_channel_id(array(1, 3));
@@ -245,19 +284,19 @@ class Action
         }
         $goods_info = _model('goods')->getList(array('id' => $goods_id, 'is_sale' => 1, 'status' => 1));
         $goods_detail = array();
-        foreach($col_title_arr as $k => $v){
+        foreach ($col_title_arr as $k => $v) {
             $abc = cinema_helper::excel_column_encode($k);
             array_push($col_arr, $abc);
         }
         $attach_row = array('-单价(元)', '-实际需支付(元)', '-数量');
         foreach ($goods_info as $k => $v) {
             $one_goods_detail = array();
-            foreach($attach_row as $k1 => $v1){
-                array_push($col_title_arr, $v['title'].$v1);
+            foreach ($attach_row as $k1 => $v1) {
+                array_push($col_title_arr, $v['title'] . $v1);
                 $abc = cinema_helper::excel_column_encode(count($col_arr));
                 array_push($col_arr, $abc);
 
-                if($one_goods_detail){
+                if ($one_goods_detail) {
                     array_push($one_goods_detail, array($abc));
                 } else {
                     $one_goods_detail = array($abc);
@@ -280,7 +319,7 @@ class Action
             //设置单位格内容A1,B1,C1,D1
             $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
-//            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+            //            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
@@ -371,8 +410,8 @@ class Action
                     $order_relation_info['real_price'],
                     $order_relation_info['goods_num']
                 );
-                foreach($attach_row as $k1 => $v1){
-                    $objActSheet->setCellValue($goods_detail[$one_goods_id][$k1][0].$key, $one_goods_price[$k1]);
+                foreach ($attach_row as $k1 => $v1) {
+                    $objActSheet->setCellValue($goods_detail[$one_goods_id][$k1][0] . $key, $one_goods_price[$k1]);
                 }
             }
 

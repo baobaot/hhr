@@ -6,9 +6,9 @@
     height: 100px;
     resize: none;
   }
-  .list-table tbody tr td .btn{
-      font-size: 14px;
-  }
+  /*.list-table tbody tr td .btn{*/
+      /*font-size: 14px;*/
+  /*}*/
 </style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{if $status == 0}回收{/if}影院订单管理<span>在这里对{if $status == 0}回收{/if}影院订单进行管理</span></h2>
@@ -221,18 +221,33 @@
                     {else}
                       <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                     {/if}
+                    <!-- 送货单状态 -->
+                    {$delivery_status = $v.order_delivery_note.status}
+                    {if $delivery_status == 0}
+                      <span class="label label-default">{order_config::$delivery_status[$delivery_status]}</span>
+                    {elseif $delivery_status == 1}
+                      <span class="label label-warning">{order_config::$delivery_status[$delivery_status]}</span>
+                    {elseif $delivery_status == 2}
+                      <span class="label label-success">{order_config::$delivery_status[$delivery_status]}</span>
+                    {elseif $delivery_status == 3}
+                      <span class="label label-danger">{order_config::$delivery_status[$delivery_status]}</span>
+                    {/if}
                   </td>
                   <td data-status="{$status}" rowspan="{$order_count}">
                     {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
                       {if $status}
-                        <a href="{AnUrl('order/admin/delete')}?id={$v.id}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
+                        <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
                       {else}
-                        <a href="{AnUrl('order/admin/change_status')}?id={$v.id}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
+                        <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
                       {/if}
                     {/if}
                     {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
                       {if $v.progress == 5}
-    <!--                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>-->                  {/if}
+                         <!--<a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>             -->
+                      {/if}
+                      {if $delivery_status == 1}
+                        <a data-id="{$v.id}" data-pic="{$v.order_delivery_note.path}" href="{AnUrl("order/admin/delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
+                      {/if}
                     {/if}
 
                   </td>
@@ -254,7 +269,7 @@
       <div>物流单号：<input type="text" class="js_expressInp"></div>
     </div>
   </div>
-  
+
   {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 <script>
@@ -399,7 +414,7 @@ $(function(){
     var express_no = $.trim($('.js_express_no').val());
     var express_note = $.trim($('.js_express_note').val());
     var id = $('.js_recommendDiv').data('id');
-    
+
     if (!express_name || express_name == '') {
       showMsg('请填写物流公司名称');
       return false;
@@ -437,7 +452,7 @@ $(function(){
     var id = $('.js_confirm_moneyDiv').data('id');
     var params = {};
     params.id = id;
-    
+
     if (!confirm_money_name) {
         alert('请填写收款人姓名!');
         return;
@@ -449,7 +464,7 @@ $(function(){
         return;
     }
     params.confirm_money_time = confirm_money_time;
-    
+
     if (confirm_money_note) {
         params.confirm_money_note = confirm_money_note;
     }
@@ -466,7 +481,7 @@ $(function(){
       'json'
     );
   });
-  
+
   // 单个订单删除
   $(".js_deleteOrder,.js_changeStatus").live('click',function(e){
     e.preventDefault();
@@ -476,12 +491,12 @@ $(function(){
     if (!selectId) {
       alert('请选择要操作记录');
     }
-    
+
     var clickObj = $(this);
     var url = clickObj.attr("href");
     var cardListBox = clickObj.closest('.cardListBox');
     var lines = $(this).parent().attr('rowspan');
-    var notice = {if $status == 1}'确定要删除此订单吗？'{else}'确定执行此操作吗?'{/if}; 
+    var notice = {if $status == 1}'确定要删除此订单吗？'{else}'确定执行此操作吗?'{/if};
     showConfirm(notice, 1, function(){
       $.post(url, {  'id':selectId }, function(json){
         if (json.info != 'ok') {
@@ -507,7 +522,7 @@ $(function(){
                 $('.addCard').show();
               }
             }
-            
+
             location.href = location.href;
           });
         }
@@ -515,7 +530,7 @@ $(function(){
     });
     return false;
   });
-  
+
 //单个订单删除
   $(".js_finishStoreOrder").live('click',function(e){
     e.preventDefault();
@@ -526,19 +541,19 @@ $(function(){
     if (!selectId) {
       alert('请选择要操作记录');
     }
-    
+
     var clickObj = $(this);
     var url = clickObj.attr("href");
     var cardListBox = clickObj.closest('.cardListBox');
     var lines = $(this).parent().attr('rowspan');
-    var notice = '确定执行此操作吗?'; 
+    var notice = '确定执行此操作吗?';
     showConfirm(notice, 1, function(){
       $.post(url, {  'id':selectId }, function(json){
         if (json.info != 'ok') {
           alert(json.info);
         } else {
             showMsg('操作成功!');
-            
+
             location.href = location.href;
         }
       }, 'json');
@@ -547,7 +562,7 @@ $(function(){
   });
 
 
-  
+
   // added by ninghx 2012-07-31 将页面中的时间插件转移到公用的js中
 /*   $('#js_confirm_money_time').datepicker({
     dateFormat: 'yy-mm-dd',
@@ -558,7 +573,7 @@ $(function(){
     maxDate: new Date(),
     yearSuffix: ''
   }); */
-  
+
   //取消订单事件
   $('.js_cancelOrderBtn').click(function(){
     var order_id = $(this).closest('tr').data('id');
@@ -569,14 +584,14 @@ $(function(){
   $('#js_cancelOrderAllow').click(function(){
     var order_reason = $.trim($('.js_cancelOrderReason').val());
     var id = $('.js_cancelOrderDiv').data('id');
-    
+
     if (!order_reason || order_reason == '') {
       showMsg('请填写取消订单的理由');
       return false;
     }
-    
+
     showMask('正在提交中...', 1);
-    
+
     $.post(
       "{AnUrl('order/admin/cancel_order')}",
       { order_reason:order_reason, id:id },
@@ -595,13 +610,12 @@ $(function(){
     var height = $(window).height();
     var divWidth = parseInt(obj.css('width'));
     var divHeight = parseInt(obj.css('height'));
-    var leftWidth = (width - divWidth) / 2;
-    var topHeight = $(window).scrollTop()+(height - divHeight) / 2;
+    var leftWidth = $(window).scrollLeft() + (width - divWidth) / 2;
+    var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
     obj.css({ left:leftWidth+'px', top:topHeight+'px' }).attr('data-id', id).show();
   }
 });
 </script>
-{load_js file='module/cinema/main.js'}
 <div class="float-confirm js_recommendDiv" style="z-index: 20000;display: none; width:auto;">
   <div class="float-confirm-con">
     <p style="font-size:18px;color:#23a18b;">输入物流编号发货</p>
@@ -696,4 +710,5 @@ $(function(){
   </div>
 </div>
 <div class="float-bg" style="z-index: 19999; display: none"></div>
+{include_core file="module/order_delivery_verify.html"}
 {include_core file="admin/lib/footer.html"}

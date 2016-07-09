@@ -105,11 +105,11 @@ class order_config
      * 限定: 赊账用户
      * @var array
      */
-    public static $deliver_states = array(
-        '0' => '送货单未上传',
+    public static $delivery_status = array(
+        '0' => '送货单未传',
         '1' => '送货单待审',
-        '2' => '送货单审毕',
-        '3' => '送货单驳回'
+        '2' => '送货单通过',
+        '3' => '送货单驳回',
     );
 }
 
