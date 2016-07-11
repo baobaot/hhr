@@ -1329,31 +1329,39 @@ class Action
                 $order_tmp_info['cancel_order_reason'] =  $v['reason'];
 
                 //0-未上传  1-已上传未审核，2-审核通过 3-驳回
-                //需要用送货单表和order表关联查询
                 //影院  开通赊账的  未上传送货单 - 1  其他都是0
-                $order_tmp_info['delivery_note_uploaded'] = 0;
+                //$order_tmp_info['delivery_note_uploaded'] = 0;
                 //是否已上传送货单
-                //$order_list = _model('order')->getList( array( 'id' => $order_id  ));
-                //真实
-                $delivery_table = order_helper::get_order_delivery_status_by_order_id( $v['id'] );
-                if( isset($delivery_table) && $delivery_table['status'] == 1){
-                    $order_tmp_info['delivery_note_uploaded'] = 1;
+                $delivery_info = array();
+                $delivery_info = order_helper::get_order_delivery_note_info_by_order_id( $v['id'] );
+                if (isset($delivery_info) && $delivery_info['status'] == 0) {
+                    $order_tmp_info['delivery_note_uploaded'] = 1;//未上传
                 }
                 else{
-                    $order_tmp_info['delivery_note_uploaded'] = 0;
+                    $order_tmp_info['delivery_note_uploaded'] = 0;//已上传
                 }
 
-
                 $return_cash = api_helper::count_balance($v['id']); //调用计算余额的函数
+                $order_tmp_info['reject_reason'] = $delivery_info['reject_reason'];//送货单驳回理由
+                $order_tmp_info['return_cash']   = $return_cash;//应返还余额
+                $order_tmp_info['return_bbcoin'] = $v['price'];//应返抱抱币
 
-                $order_tmp_info['reject_reason'] = $delivery_table['reject_reason'];//送货单驳回理由
-                $order_tmp_info['return_cash'] = $return_cash;//应返还余额
-                $order_tmp_info['return_bbcoin'] = $v['price'] - $return_cash;//应返抱抱币
+/*              xdq temp 4 test
+                $insert_arr_deli = array(
+                    //'id'自增，不需要添加
+                    'order_id'         => $v['id'],
 
+                    'reject_reason'          =>  $order_tmp_info['delivery_note_uploaded']."|".
+                                                 $order_tmp_info['reject_reason']."|".
+                                                 $order_tmp_info['return_cash']."=".
+                                                 $order_tmp_info['return_bbcoin']."|".
+                                                 $order_tmp_info['cancel_order_reason']."|".
+                                                 $order_tmp_info['store_info']['allow_credit']
 
+                );
+                _model('order_delivery_note')->update(array('order_id' => $v['id']),$insert_arr_deli);
+*/
                 $order_tmp_list[] = $order_tmp_info;
-
-
             }
         }
 
@@ -2005,7 +2013,13 @@ class Action
         $order_id= order_helper::order_id_decode($order_no);
         api_helper::write_log( $order_id );
 
-        //设置需要插送货单表的信息
+        //判断order_delivery_note表是否有此订单记录
+        $delivery_status = order_helper::get_order_delivery_status_by_order_id( $order_id );
+        if( !isset($delivery_status)){
+            api_helper::return_data(1, '送货单表无此记录');
+        }
+
+        //设置需要更新的送货单表的信息
         $insert_arr_deli = array(
             //'id'自增，不需要添加
             'order_id'         => $order_id,
@@ -2015,9 +2029,9 @@ class Action
 
         );
 
-        $iRet = _model('order_delivery_note')->create($insert_arr_deli);
+        $iRet = _model('order_delivery_note')->update(array('order_id' => $order_id),$insert_arr_deli);
         if(!$iRet) {
-            api_helper::return_data(1, '插入送货单表出错了');
+            api_helper::return_data(1, '修改送货单表状态为已上传出错了');
         }
         api_helper::return_data(0, 'success', $iRet);
 
