@@ -32,7 +32,7 @@ class Action
             Response::assign('info', $user_info);
         }
 
-        Response::assign('role', '总监');
+        Response::assign('role', user_config::$role_arr[user_config::DIRECTOR]);
         Response::assign('role_id', user_config::DIRECTOR);
         Response::assign('division_arr', user_config::$division_arr);
         Response::display('admin/add_director.html');

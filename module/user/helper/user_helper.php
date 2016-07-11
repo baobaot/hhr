@@ -49,7 +49,10 @@ class user_helper
             if(trim($info['mobile']) == '') {
                 return array('手机号不能为空！', 'error', AnUrl('user/admin'));
             }
-            $info['user_name'] = $info['mobile'];
+
+            if(!$info['user_name']){
+                $info['user_name'] = $info['mobile'];
+            }
         }
 
         // 去除 roleid

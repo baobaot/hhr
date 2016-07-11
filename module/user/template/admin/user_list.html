@@ -2,7 +2,7 @@
 {include_core file="admin/lib/header.html" title="用户展示"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">用户管理<span>在这里对用户进行管理</span></h2>
-    <a href="{AnUrl('user/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加用户</a>
+    <!--<a href="{AnUrl('user/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加用户</a>-->
   </div>
   {*<div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
     <form action="user/admin" method="get" {if $is_advenced == 0}style="display:none;"{/if}>
@@ -29,12 +29,9 @@
         <label for="" class="search-f-label">角色：</label>
           <select name="search_filter[role_id]" class="search-f-slt1">
             <option value="0">全部</option>
-            <option value="{user_config::AGENCY}" {if $search_filter.role_id == user_config::AGENCY}selected{/if} >合伙人</option>
-            <option value="{user_config::MARKETING}" {if $search_filter.role_id == user_config::MARKETING}selected{/if} >市场人员</option>
-            <option value="{user_config::STORE_OWNER}" {if $search_filter.role_id == user_config::STORE_OWNER}selected{/if} >总店店长</option>
-            <option value="{user_config::STORE_MANAGER}" {if $search_filter.role_id == user_config::STORE_MANAGER}selected{/if} >分店店长</option>
-            <option value="{user_config::ASSISTANT}" {if $search_filter.role_id == user_config::ASSISTANT}selected{/if} >助理</option>
-            <option value="{user_config::FINANCIAL_MANAGEMENT}" {if $search_filter.role_id == user_config::FINANCIAL_MANAGEMENT}selected{/if} >财务</option>
+              {foreach $role_list as $k => $v}
+              <option value="{$k}" {if $search_filter.role_id == $k}selected{/if} >{$v}</option>
+              {/foreach}
          </select>
       </p>
       <p class="js_assistant" style="display:none">
@@ -84,6 +81,7 @@
       <!-- <th style="width:60px;">头像</th> -->
       <th style="min-width:300px;">其他信息</th>
       <th style="width:130px;">注册时间</th>
+      <th style="width:130px;">状态</th>
       {if $status == 1}
       <th>用户余额/积分/抱抱币数</th>
       <th>用户余额/积分/抱抱币操作</th>
@@ -118,6 +116,8 @@
             {/if}
           </td>
           <td>{time_format($v.add_time)}</td>
+          <td>
+              {if $v.status}正常{else}已禁用{/if}</td>
           {if $status == 1}
           <td>{$v.user_money}/{$v.score}/{$v.bbcoin}</td>
           <td>
@@ -127,7 +127,15 @@
           </td>
           {/if}
           <td>
-            <a href="{AnUrl("user/admin/edit?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {if $v.role_id == user_config::AREA_MANAGER}
+            <a href="{AnUrl("user/admin/area_manager/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {elseif $v.role_id == user_config::DIRECTOR}
+              <a href="{AnUrl("user/admin/director/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {elseif $v.role_id == user_config::CINEMA_ASSISTANT}
+              <a href="{AnUrl("user/admin/cinema_assistant/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {else}
+              <a href="{AnUrl("user/admin/edit?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {/if}
 <!--             <a href="{AnUrl("user/admin/edit?id={$v.id}&status={$status}&search_filter[role_id]={$search_filter.role_id}&search_filter[realname]={$search_filter.realname}&search_filter[assistant_user_id]={$search_filter.assistant_user_id}&search_filter[user_name]=&{$search_filter.user_name}&dealer_level={$dealer_level}&only_dealer={$only_dealer}&search_filter[start_time]={$search_filter.start_time}&search_filter[end_time]={$search_filter.end_time}&is_advenced={$is_advenced}&page_no={$page_no}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a> -->
             {if $v.role_id == user_config::MULTIPLE_DIVISION}
                 <a href="{AnUrl("user/admin/multiple/show_multiple_area_list?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>设置／查看地区</a>
@@ -150,11 +158,11 @@
           </td>
         </tr>
       {foreachelse}
-          <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
+          <tr><td class="txtleft" colspan="8">暂无数据</td></tr>
       {/foreach}
     </tbody>
     {if $status == 1}
-    <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="6"><a href="{AnUrl("user/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量禁用</a></td></tr></tfoot>
+    <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="8"><a href="{AnUrl("user/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量禁用</a></td></tr></tfoot>
     {/if}
   </table>
   <script type="text/javascript">

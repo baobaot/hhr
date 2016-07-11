@@ -17,6 +17,13 @@
         </td>
       </tr>
       <tr>
+        <th><label for="" class="add-f-label">用户名：</label></th>
+        <td>
+          <input name="info[user_name]" style="width:490px;" type="text" class="add-f-ipt1">
+          <div class="tips">输入用户名,以后用于登录</div>
+        </td>
+      </tr>
+      <tr>
         <th><label for="" class="add-f-label">手机号码：</label></th>
         <td>
           <input name="info[mobile]" style="width:490px;" type="text" class="add-f-ipt1 js_mobile">
@@ -44,13 +51,13 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入真实姓名</div>
         </td>
       </tr>
-      <tr>
-        <th><label for="" class="add-f-label">昵称：</label></th>
-        <td>
-          <input name="info[nickname]" style="width:490px;" type="text" class="add-f-ipt1 js_rePassword">
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入昵称</div>
-        </td>
-      </tr>
+      <!--<tr>-->
+        <!--<th><label for="" class="add-f-label">昵称：</label></th>-->
+        <!--<td>-->
+          <!--<input name="info[nickname]" style="width:490px;" type="text" class="add-f-ipt1 js_rePassword">-->
+          <!--<div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入昵称</div>-->
+        <!--</td>-->
+      <!--</tr>-->
       <tr>
         <th><label for="" class="add-f-label">邮箱地址：</label></th>
         <td>
@@ -209,7 +216,13 @@
           </div>
         </td>
       </tr>
-      
+      <tr>
+        <th><label for="" class="add-f-label">用户状态：</label></th>
+        <td>{$info.status}
+          <input type="radio" value="1" name="info[status]" checked="checked" />正常 &nbsp;&nbsp;
+          <input type="radio" value="0" name="info[status]" />已锁定
+        </td>
+      </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
     </table>
   </form>
@@ -342,7 +355,7 @@ $(function(){
     var bank_name     = $.trim($('input[name="info[bank_name]"]').val());
     var bank_code     = $.trim($('input[name="info[bank_code]"]').val());
     var store_house   = $.trim($('input[name="info[store_house]"]').val());
-    var nickname      = $.trim($('input[name="info[nickname]"]'));
+//    var nickname      = $.trim($('input[name="info[nickname]"]'));
     // var realname      = $.trim($('input[name="info[realname]"]').val());
     var province      = $.trim($('select[name="province"]').val());
     if(role_id == 0){
@@ -362,10 +375,10 @@ $(function(){
     }
     
     // 真实姓名不能为空
-    if ($('input[name="info[nickname]"]').val() == '') {
-        showMsg('昵称不能为空!');
-        return false;
-    }
+//    if ($('input[name="info[nickname]"]').val() == '') {
+//        showMsg('昵称不能为空!');
+//        return false;
+//    }
     
     if(is_pwd_null(password)) {
       showMsg('密码内不能存在空字符!');
