@@ -1162,7 +1162,7 @@ class Action
     }
 
     /**
-     * 待处理的订单列表  xdq add 赊账金额  赊账了多少天
+     * 待处理的订单列表  xdq add
      */
     public function get_delivery_list()
     {
@@ -1311,8 +1311,6 @@ class Action
                 /* xdq  2016-07-01  是否代理 */
                 $order_tmp_info['order_by_agent'] = 1;//假的，暂时不需要 2016-07-07
 
-
-
                 /* xdq  2016-07-01  商户类型:'100' /'105'=> '电影院', '120' => '商超' */
                 if( $tmp_store_info['type'] == 100 ||  $tmp_store_info['type'] == 105 ){
                     $order_tmp_info['store_info']['store_owner_type'] = 1;
@@ -1335,9 +1333,10 @@ class Action
                 //影院  开通赊账的  未上传送货单 - 1  其他都是0
                 $order_tmp_info['delivery_note_uploaded'] = 0;
                 //是否已上传送货单
-
+                //$order_list = _model('order')->getList( array( 'id' => $order_id  ));
                 //真实
-                $delivery_table = _model('order_delivery_note')->getList(array('order_id' => $v['id']) );
+                $delivery_table = array();
+                $delivery_table = _model('order_delivery_note')->getList(array('order_id' => $v['id']), ' ORDER BY `id` DESC' );
                 if(!$delivery_table){
                     $order_tmp_info['delivery_note_uploaded'] = 0;
                 }
@@ -1345,10 +1344,10 @@ class Action
                     $order_tmp_info['delivery_note_uploaded'] = 1;
                 }
 
-                //调用计算余额的函数
-                $return_cash = api_helper::count_balance($v['id']);
 
-                $order_tmp_info['reject_reason'] = "afaf";//拒绝理由
+                $return_cash = api_helper::count_balance($v['id']); //调用计算余额的函数
+
+                $order_tmp_info['reject_reason'] = $delivery_table['reject_reason'];//送货单驳回理由
                 $order_tmp_info['return_cash'] = $return_cash;//应返还余额
                 $order_tmp_info['return_bbcoin'] = $v['price'] - $return_cash;//应返抱抱币
 
@@ -1981,15 +1980,13 @@ class Action
 
     /**
      * xdq 上传送货单并插入数据库 2016-07-02
-     * 订单和送货单是1对1的, but could be many pics
+     * 订单和送货单是1对多的,一个订单一条记录
      * click submit
      */
     public function upload_delivery_note()
     {
         $order_no             = an_request('order_id', '', 'post');
-
         $delivery_note_path   = an_request('path', '', 'post');
-
 
 
         //$order_id      = Request::Post('order_id');
