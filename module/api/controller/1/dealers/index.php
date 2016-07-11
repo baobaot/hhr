@@ -1335,13 +1335,12 @@ class Action
                 //是否已上传送货单
                 //$order_list = _model('order')->getList( array( 'id' => $order_id  ));
                 //真实
-                $delivery_table = array();
-                $delivery_table = _model('order_delivery_note')->getList(array('order_id' => $v['id']), ' ORDER BY `id` DESC' );
-                if(!$delivery_table){
-                    $order_tmp_info['delivery_note_uploaded'] = 0;
+                $delivery_table = order_helper::get_order_delivery_status_by_order_id( $v['id'] );
+                if( isset($delivery_table) && $delivery_table['status'] == 1){
+                    $order_tmp_info['delivery_note_uploaded'] = 1;
                 }
                 else{
-                    $order_tmp_info['delivery_note_uploaded'] = 1;
+                    $order_tmp_info['delivery_note_uploaded'] = 0;
                 }
 
 
