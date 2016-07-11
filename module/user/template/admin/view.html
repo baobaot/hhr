@@ -163,7 +163,18 @@
           <div class="tips">请选择默认助理</div>
         </td>
       </tr>
-      
+        <tr>
+            <th><label for="" class="add-f-label">选择大区经理：</label></th>
+            <td>
+                <select class="add-f-slt1" name="info[area_manager_id]" style="width:200px;">
+                    <option value="0" selected>请选择大区经理</option>
+                    {foreach $area_manager_list as $k=>$v}
+                    <option value="{$v.id}"{if $user_info.area_manager_id == $v.id}selected{/if}>{$v.realname}---------{$v.mobile}</option>
+                    {/foreach}
+                </select>
+                <div class="tips">选择大区经理</div>
+            </td>
+        </tr>
       <tr class="js_aboutDealer" style="display:none">
         <th><label for="" class="add-f-label">是否打开抱抱币:</label></th>
         <td>

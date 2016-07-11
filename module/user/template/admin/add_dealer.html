@@ -134,6 +134,18 @@
           <div class="tips">请选择默认助理</div>
         </td>
       </tr>
+      <tr>
+        <th><label for="" class="add-f-label">选择大区经理：</label></th>
+        <td>
+          <select class="add-f-slt1" name="info[area_manager_id]" style="width:200px;">
+            <option value="0" selected>请选择大区经理</option>
+            {foreach $area_manager_list as $k=>$v}
+              <option value="{$v.id}">{$v.realname}---------{$v.mobile}</option>
+            {/foreach}
+          </select>
+          <div class="tips">选择大区经理</div>
+        </td>
+      </tr>
       <tr class="js_aboutDealer">
         <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
         <td class="perUpOuter">

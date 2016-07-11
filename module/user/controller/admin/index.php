@@ -389,7 +389,18 @@ class Action
             }
         }
 
+        /*
+         * 获取大区经理列表
+         * */
+        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+        if ($area_managers) {
+            foreach ($area_managers as $k => $v) {
+                $area_managers[$k] = user_helper::get_user_info($v);
+            }
+        }
+
         Response::assign('assistant_list', $user_ids);
+        Response::assign('area_manager_list', $area_managers);
         Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
         Response::assign('status', $status);
@@ -1455,6 +1466,5 @@ class Action
         echo json_encode($data);
         exit;
     }
-
 }
 ?>

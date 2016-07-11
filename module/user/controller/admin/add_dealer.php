@@ -38,9 +38,21 @@ class Action
                 $user_ids[$k] = user_helper::get_user_info($v);
             }
         }
+
+        /*
+         * 获取大区经理
+         * */
+        $area_manager = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+        if ($area_manager) {
+            foreach ($area_manager as $k => $v) {
+                $area_manager[$k] = user_helper::get_user_info($v);
+            }
+        }
+
         
         Response::assign('assistant_list', $user_ids);
-        Response::assign('role', '经销商');
+        Response::assign('area_manager_list', $area_manager);
+        Response::assign('role', user_config::$role_arr[21]);
         Response::assign('role_id', user_config::AGENCY);
         Response::assign('role_list', $role_list);
         Response::assign('father_dealer_list', $father_dealer_list);
