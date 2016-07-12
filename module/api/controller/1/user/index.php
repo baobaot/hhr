@@ -192,7 +192,9 @@ class Action
         //xdq - 2 旗下所有影院门店欠款总额 未付款
         $unpayed_sum = stat_helper::get_agency_unpayed_sum($user_id);
 
-
+        //xdq - 2016-07-02 保证金和押金
+        $deposit = 200;
+        $deposit_fund =2000;
 
         // 商品种类数量
         $store_goods_category_num = goods_helper::get_store_goods_stock_category_num($user_store['id']);
@@ -277,7 +279,9 @@ class Action
             'sale_num_all'             => $sale_num_all,
             'goods_baobaob_num'  => bbcoin_helper::get_goods_baobaob_num(),
 
-            '$unpayed_sum'    =>    $unpayed_sum  //xdq add
+            'unpayed_sum'    =>    $unpayed_sum,  //xdq add
+            'deposit'    =>    $deposit,  //xdq add  押金
+            'deposit_fund'    =>    $deposit_fund   //xdq add   保证金
 
         );
 
@@ -491,7 +495,8 @@ class Action
             'bbcoin'             => $this->user_info['bbcoin'], // 抱抱币
             'user_money'         => $this->user_info['user_money'].'元', //用户余额
             'is_bbcoin_enable'   => bbcoin_helper::is_bbcoin_enable($this->user_id),
-            'goods_baobaob_num'  => bbcoin_helper::get_goods_baobaob_num()
+            'goods_baobaob_num'  => bbcoin_helper::get_goods_baobaob_num(),
+            'is_allow_credit'    => $store['is_allow_credit']  //xdq add 2017-07-12
 
         );
 
