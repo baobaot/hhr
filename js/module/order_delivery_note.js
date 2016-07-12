@@ -3,6 +3,7 @@
     var Layer = $('.js-delivery-note-verify');
 
     var detail = null;
+    var URL;
 
     var original_price;
     var original_bbcoin;
@@ -13,6 +14,7 @@
     var is_pay = false; // 是否付款
     var is_ious = false; // 是否使用赊账
     var is_verify = false; // 是否审核
+    var is_return = false; // 是否已发抱抱币
 
     /**
      * 审核送货单
@@ -20,6 +22,7 @@
     $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn').click(function () {
         reset();
         var btn = $(this);
+        URL = btn.attr('href');
         try {
             detail = JSON.parse($.trim(btn.parent('td').find('.js-order-detail').html()));
             console.log(detail);
@@ -35,6 +38,7 @@
         is_pay = detail.is_pay === '1' ? true : false; // 已付款
         is_ious = detail.is_ious === '1' ? true : false; // 使用赊账
         is_verify = detail.order_delivery_note.status === '2' ? true : false; // 已审核
+        is_return = detail.order_delivery_note.is_return === '1' ? true : false;
 
         step_1();
         showConfirmLayer();
@@ -59,25 +63,22 @@
         changePanel.find('input,textarea').val('');
         changePanel.hide();
         Layer.find('.js-change-bbcoin-btn').show();
-        step_1();
         showConfirmLayer();
         return false;
     });
-
 
     // 驳回
     Layer.on('click', '.js-reject-btn', function () {
         Layer.find('.js-step-1').hide();
         Layer.find('.js-delivery-reject').show();
         Layer.find('.js-step-2.float-confirm-btns').show();
+        verified_data = {action: 'reject'};
         showConfirmLayer();
         return false;
     });
 
     // Step1 确认
     Layer.on('click', '.js-allow-btn', function () {
-        Layer.find('.js-step-1').hide();
-        Layer.find('.js-step-2.float-confirm-btns').show();
         step_2();
         showConfirmLayer();
         return false;
@@ -85,18 +86,58 @@
 
     // Step2 确认
     Layer.on('click', '.js-entry-btn', function () {
-        verified_data.is_ious = detail.is_ious;
-        verified_data.order_id = detail.id;
-        verified_data.delivery_status = detail.order_delivery_note.status;
-        console.log(verified_data);
-        verified_data = {};
+        if (verified_data.action == 'accept') {
+            verified_data.is_ious = detail.is_ious;
+            verified_data.order_id = detail.id;
+            verified_data.delivery_status = detail.order_delivery_note.status;
+        } else if (verified_data.action == 'reject') {
+            var data = {};
+            Layer.find('.js-delivery-reject form').serializeArray().forEach(function (item) {
+                data[item.name] = item.value;
+            });
+            data.reject_reason = $.trim(data.reject_reason);
+            if (data.reject_reason == '') {
+                Layer.find('.js-delivery-reject textarea').effect('highlight');
+                return false;
+            }
+            verified_data.reject_reason = data.reject_reason;
+            verified_data.order_id = detail.id;
+            verified_data.delivery_status = detail.order_delivery_note.status;
+        } else {
+            verified_data = {};
+        }
+
+        if (verified_data.action) {
+            $.post(URL, verified_data, function (ret) {
+                if (ret.flag === 0) {
+                    alert(ret.message);
+                    Layer.hide();
+                    changePageStatus(ret.response.delivery_status);
+                    reset();
+                } else {
+                    alert(ret.message);
+                }
+            });
+        }
         return false;
     });
 
+    // 成功后的后续操作
+    function changePageStatus(status) {
+        $('.js-delivery-note-verify-btn[data-id="' + verified_data.order_id + '"]').hide();
+        if (status == 2) {
+            $('.js-delivery-note-payback-btn[data-id="' + verified_data.order_id + '"]').show();
+        } else if (status == 4) {
+            $('.js-delivery-note-payback-btn[data-id="' + verified_data.order_id + '"]').hide();
+        }
+
+        var wrapper = $('tr[data-id="' + verified_data.order_id + '"]');
+        wrapper.find('.js-delivery-status').hide();
+        wrapper.find('.js-delivery-status-' + status).show();
+    }
+
     // Step2 取消
     Layer.on('click', '.js-cancel-btn', function () {
-        Layer.find('.js-step-2').hide();
-        Layer.find('.js-step-1.float-confirm-btns').show();
         step_1();
         verified_data = {};
         showConfirmLayer();
@@ -105,8 +146,8 @@
 
     // 关闭
     Layer.on('click', '.js-close-btn', function () {
-        reset();
         Layer.hide();
+        reset();
         return false;
     });
 
@@ -134,7 +175,7 @@
             '抱抱币' +
             '<b class="js-display-bbcoin">' + original_bbcoin + '</b>' +
             '<input type="hidden" name="original_bbcoin" value="' + original_bbcoin + '">' +
-            '<a class="btn btn-success js-change-bbcoin-btn" href="javascript:void(0)">调整</a>' +
+            (is_return ? '<span class="gray">已下发</span>' : '<a class="btn btn-success js-change-bbcoin-btn" href="javascript:void(0)">调整</a>') +
             '</p>';
         Layer.find('.js-return-form').append(tmp);
     }
@@ -144,6 +185,10 @@
     }
 
     function step_1() {
+
+        Layer.find('.js-step-2').hide();
+        Layer.find('.js-step-1.float-confirm-btns').show();
+
         var displayEl = Layer.find('.js-return-form');
         var picEl = Layer.find('.js-delivery-note-pic');
         displayEl.empty();
@@ -192,6 +237,14 @@
             picEl.show();
         }
 
+        if (verified_data['changed_bbcoin'] && verified_data.changed_bbcoin != '') {
+            Layer.find('.js-change-bbcoin-btn').hide();
+            Layer.find('.js-change-bbcoin').show();
+        }
+
+        // 清空驳回理由
+        Layer.find('.js-delivery-reject textarea').val('');
+
         displayEl.show();
     }
 
@@ -202,12 +255,28 @@
         _d.forEach(function (item) {
             data[item.name] = item.value;
         });
-        console.log(data);
+
+        // 修改过
+        if (data.changed_bbcoin) {
+            if (data.original_bbcoin !== data.changed_bbcoin) {
+                if ($.trim(data.changed_reason) == '') {
+                    Layer.find('.js-change-bbcoin textarea').effect('highlight');
+                    return;
+                }
+                data.changed_bbcoin = parseFloat(data.changed_bbcoin);
+            } else {
+                data.changed_bbcoin = '';
+            }
+        }
+
+        Layer.find('.js-step-1').hide();
+        Layer.find('.js-step-2.float-confirm-btns').show();
+
         var tmp = '';
         if (is_verify) {
-            tmp += '<p>确认回款并下发抱抱币</p>';
+            tmp += '<p class="fs22 red">确认回款并下发抱抱币</p>';
         } else {
-            tmp += '<p>确认审核送货单</p>';
+            tmp += '<p class="fs22 red">确认审核送货单</p>';
         }
         if (data.dealer_id) {
             tmp += '<p>至合伙人<span class="js-dealer-name">' + data.dealer_name + '</span></td></p>';
@@ -221,22 +290,34 @@
         if (data.original_bbcoin) {
             verified_data.original_bbcoin = data.original_bbcoin;
             if (data.changed_bbcoin != null && data.changed_bbcoin !== '' && data.changed_bbcoin !== original_bbcoin) {
-                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + data.original_bbcoin + '</span>&#61;&gt;<span class="js-display-bbcoin">' + data.changed_bbcoin + '</span></td></p>';
-                tmp += '<p>' + data.changed_reason + '</p>';
+                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + data.original_bbcoin + '</span>';
+                if (data.changed_bbcoin) {
+                    tmp += '&#61;&gt;<span class="js-display-bbcoin">' + data.changed_bbcoin + '</span>';
+                }
+                tmp += '</p>';
+                if (data.changed_reason) {
+                    tmp += '<div class="fs10 gray">变更备注:</div>';
+                    tmp += '<pre>' + data.changed_reason + '</pre>';
+                }
                 verified_data.changed_bbcoin = data.changed_bbcoin;
                 verified_data.changed_reason = data.changed_reason;
             } else {
-                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + data.original_bbcoin + '</span></td></p>';
+                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + (is_return ? 0 : data.original_bbcoin) + '</span></td></p>';
             }
         }
+        verified_data.action = 'accept';
         verifiy_form.html(tmp);
         verifiy_form.show();
     }
 
     function reset() {
+        Layer.find('.js-return-form').empty();
+        Layer.find('.js-verify-form').empty();
         Layer.find('.js-delivery-note-pic').hide();
         Layer.find('.js-step-1,.js-step-2').hide();
         Layer.find('.js-step-1.float-confirm-btns').show();
+        Layer.find('input,textarea').val('');
+        verified_data = {};
     }
 
     function showConfirmLayer() {
