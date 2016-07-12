@@ -564,18 +564,20 @@ class Action
         //    $info['is_pay'] = 0;
         //}
 
-
         /* xdq  add 2016-07-12  */
-        if( $is_ious == 1 ){ //赊账
-            //先插入订单表
-            $info['is_ious']  = 1;
-            $info['is_pay']   = 0;
-            $order_id = _model('order')->create($info);
-            if(!$order_id) {
-                api_helper::return_data(1, '网络原因，提交订单失败');
-            }
+        if( $is_ious == 1 ) { //如果赊账，增加俩字段
+            $info['is_ious'] = 1;
+            $info['is_pay'] = 0;
+        }
 
-            //然后插入送货单表，status=0
+        //插入订单表，得到order_id
+        $order_id = _model('order')->create($info);
+        if(!$order_id) {
+            api_helper::return_data(1, '网络原因，提交订单失败');
+        }
+
+        //如果是赊账，或者影院，需要插入送货单表
+        if( $is_ious == 1 || $store_info['type'] == 100 || $store_info['type'] == 105 ){
             $insert_arr_deli = array(
                 'order_id' => $order_id,
                 'status'   => 0
@@ -584,28 +586,6 @@ class Action
             if (!$iRet) {
                 api_helper::return_data(1, '插入送货单表失败了');
             }
-
-        }
-        else{//不允许赊账
-            //先插入订单表
-            $order_id = _model('order')->create($info);
-            if (!$order_id) {
-                api_helper::return_data(1, '网络原因，提交订单失败');
-            }
-
-            //如果是影院以后需要上传送货单
-            if( $store_info['type'] == 100 || $store_info['type'] == 105) {//影院
-                $insert_arr_deli = array(
-                    'order_id' => $order_id,
-                    'status'   => 0
-                );
-                $iRet = _model('order_delivery_note')->create($insert_arr_deli);
-                if (!$iRet) {
-                    api_helper::return_data(1, '影院插入送货单表失败了');
-                }
-
-            }
-
         }
 
         if($order_id) {
