@@ -70,4 +70,4 @@ textarea { overflow: auto; vertical-align: top; }
 .h20{ height:20px;}
 
 /*常用*/
-.hr{height:1px;background:#CCC;margin-bottom:20px;}
+.hr{border-bottom:1px solid #CCC;margin-bottom:10px;padding-top:10px}
