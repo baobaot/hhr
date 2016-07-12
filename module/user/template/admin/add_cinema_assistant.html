@@ -1,7 +1,7 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="用户展示"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">用户管理<span>添加{$role}</span></h2>
+  <h2 class="left">用户管理<span>{if $user_info.id}编辑{else}添加{/if}{$role}</span></h2>
   <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
 </div>
 <!--start:用户新增-->

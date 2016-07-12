@@ -21,7 +21,6 @@ class Action
     {
         $id = Request::Get('id', 0);
         if ($id) {
-
             $user_info          = _uri('user', $id);
             $director_user_info = _model('user_director')->read(array('user_id'=>$id));
 
@@ -32,7 +31,7 @@ class Action
             Response::assign('info', $user_info);
         }
 
-        Response::assign('role', '大区经理');
+        Response::assign('role', user_config::$role_arr[user_config::AREA_MANAGER]);
         Response::assign('role_id', user_config::AREA_MANAGER);
 
         $director_list = user_helper::get_director_list();
@@ -43,7 +42,6 @@ class Action
 
         Response::display('admin/add_area_manager.html');
     }
-
 
 
     /**
@@ -60,7 +58,7 @@ class Action
         $director_id = $info['director_id'];
 
         // 检查用户手机号和邮箱
-        $result = $this->common_check_save($info);
+        $result = user_helper::common_check_save($info);
         if ($result[0] !== true) {
             return $result;
         } else {
@@ -70,7 +68,7 @@ class Action
         unset($info['director_id']);
 
         if ($id) {
-            $result = $this->common_update_user_info($info, $password, $hash, $id);
+            $result = user_helper::common_update_user_info($info, $password, $hash, $id);
             if ($result[0] === true) {
                 _model('user_director')->update(array('user_id' => $id), array('director_id'=>$director_id));
             } else {
@@ -78,7 +76,7 @@ class Action
             }
         } else {
 
-            $result = $this->common_create_user_info($info, $password, $role_id, $hash, $director_id);
+            $result = user_helper::common_create_user_info($info, $password, $role_id, $hash, $director_id);
             if ($result[0] === true) {
                 $user_id = $result[1];
                 _model('user_director')->create(array('user_id' => $user_id, 'director_id'=>$director_id));

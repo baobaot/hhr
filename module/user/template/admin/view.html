@@ -41,17 +41,17 @@
       <tr>
         <th><label for="" class="add-f-label">用户名：</label></th>
         <td>
-          <input name="info[user_name]" style="width:490px;" type="hidden" class="add-f-ipt1 js_userName" value="{$user_info.user_name}" >
-          {$user_info.user_name}
+          <input name="info[user_name]" style="width:490px;" class="add-f-ipt1 js_userName" value="{$user_info.user_name}" >
+          <!--{$user_info.user_name}-->
         </td>
       </tr>
-      <tr>
-        <th><label for="" class="add-f-label">昵称：</label></th>
-        <td>
-          <input name="info[nickname]" style="width:490px;" type="text" class="add-f-ipt1" value="{$user_info.nickname}">
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入昵称</div>
-        </td>
-      </tr>
+      <!--<tr>-->
+        <!--<th><label for="" class="add-f-label">昵称：</label></th>-->
+        <!--<td>-->
+          <!--<input name="info[nickname]" style="width:490px;" type="text" class="add-f-ipt1" value="{$user_info.nickname}">-->
+          <!--<div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请输入昵称</div>-->
+        <!--</td>-->
+      <!--</tr>-->
       <tr>
         <th><label for="" class="add-f-label">手机号码：</label></th>
         <td>
@@ -163,7 +163,18 @@
           <div class="tips">请选择默认助理</div>
         </td>
       </tr>
-      
+        <tr class="js_aboutDealer" style="display:none">
+            <th><label for="" class="add-f-label">选择大区经理：</label></th>
+            <td>
+                <select class="add-f-slt1" name="info[area_manager_id]" style="width:200px;">
+                    <option value="0" selected>请选择大区经理</option>
+                    {foreach $area_manager_list as $k=>$v}
+                    <option value="{$v.id}"{if $user_info.area_manager_id == $v.id}selected{/if}>{$v.realname}---------{$v.mobile}</option>
+                    {/foreach}
+                </select>
+                <div class="tips">选择大区经理</div>
+            </td>
+        </tr>
       <tr class="js_aboutDealer" style="display:none">
         <th><label for="" class="add-f-label">是否打开抱抱币:</label></th>
         <td>
@@ -239,6 +250,13 @@
           </div>
         </td>
       </tr>
+        <tr>
+            <th><label for="" class="add-f-label">用户状态：</label></th>
+            <td>{$info.status}
+                <input type="radio" value="1" name="info[status]" {if $user_info.status == 1}checked="checked"{/if} />正常 &nbsp;&nbsp;
+                <input type="radio" value="0" name="info[status]" {if $user_info.status == 0}checked="checked"{/if} />已锁定
+            </td>
+        </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
     </table>
   </form>
@@ -371,7 +389,7 @@ $(function(){
     e.preventDefault();
     var password         = $.trim($('input[name="info[password]"]').val());
     var email            = $.trim($('.js_email').val());
-    var nickname         = $.trim($('input[name="info[nickname]"]').val());
+//    var nickname         = $.trim($('input[name="info[nickname]"]').val());
     var mobile           = $.trim($('.js_mobile').val());
     var weixin           = $.trim($('input[name="info[weixin]"]').val());
     var bank_name        = $.trim($('input[name="info[bank_name]"]').val());
@@ -398,10 +416,10 @@ $(function(){
       }
     }
     
-    if (!nickname) {
-        showMsg('昵称不能为空!');
-        return false;
-    }
+//    if (!nickname) {
+//        showMsg('昵称不能为空!');
+//        return false;
+//    }
     
     if ("{user_config::AGENCY}" == "{$role_id}") {
         
