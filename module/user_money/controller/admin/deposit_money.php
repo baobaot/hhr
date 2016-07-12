@@ -8,7 +8,7 @@ class Action
     private $per_page = 100;
     
     /**
-     * 为用户添加余额
+     * 为用户添加押金
      */
     public function add_deposit_money()
     {
@@ -47,30 +47,30 @@ class Action
     
     
     /**
-    * 为用户添加余额
+    * 为用户添加押金
     */
     public function add()
     {
         $filter = array();
-        $parent_type_list = _model('user_money_type')->getList(array('parent_id'=>0, 'status'=>1));
+        $parent_type_list = _model('deposit_money_type')->getList(array('parent_id'=>0, 'status'=>1));
 
         $parent_ids      = array();
-        $user_money_type_list = array();
+        $deposit_money_type_list = array();
         if ($parent_type_list) {
             foreach ($parent_type_list as $key => $value) {
 
                 array_push($parent_ids, $value['id']);
-                $user_money_type_list[$key]['id'] = $value['id'];
+                $deposit_money_type_list[$key]['id'] = $value['id'];
 
-                $user_money_type_list[$key]['res_name'] = $value['res_name'];
-                $user_money_type_list[$key]['type_list'] = _model('user_money_type')->getList(array('parent_id'=>$value['id'], 'status'=>1));
+                $deposit_money_type_list[$key]['res_name'] = $value['res_name'];
+                $deposit_money_type_list[$key]['type_list'] = _model('deposit_money_type')->getList(array('parent_id'=>$value['id'], 'status'=>1));
 
             }
         }
 
 
-        Response::assign('user_money_type_list', $user_money_type_list);
-        Response::display('admin/add_user_money.html');
+        Response::assign('deposit_money_type_list', $deposit_money_type_list);
+        Response::display('admin/add_deposit_money.html');
     }
 
     /**
@@ -78,30 +78,30 @@ class Action
     */
     public function create()
     {
-        $user_money_info = Request::getParam('user_money', array());
+        $deposit_money_info = Request::getParam('user_money', array());
 
-        $user_id = $user_money_info['user_id'];
+        $user_id = $deposit_money_info['user_id'];
         //获取当前登陆的用户ID
         $admin_id = user_helper::get_admin_id();
 
-        if (isset($user_money_info['user_money'])) {
-            if (!is_numeric($user_money_info['user_money'])) {
-                return '用户余额只能填数字';
+        if (isset($deposit_money_info['user_money'])) {
+            if (!is_numeric($deposit_money_info['user_money'])) {
+                return '用户押金只能填数字';
             }
         } else {
-            return '用户余额不能为空';
+            return '用户押金不能为空';
         }
         
         $user_money = array();
         $user_money['user_id']  = $user_id;
         $user_money['admin_id'] = $admin_id;
-        $user_money['deposit_money']   = $user_money_info['user_money'];
+        $user_money['deposit_money']   = $deposit_money_info['user_money'];
         $user_money['add_time'] = date('Y-m-d H:i:s', time());
-        $user_money['res_id']   = $user_money_info['res_id'];
-        $user_money['extra']    = $user_money_info['extra'];
+        $user_money['res_id']   = $deposit_money_info['res_id'];
+        $user_money['extra']    = $deposit_money_info['extra'];
 
         $id = _model('deposit_money_record')->create($user_money);
-        //增加用户的总余额
+        //增加用户的总押金
         $user_info = _uri('user', $user_id);
         
         if ($user_info) {
@@ -158,7 +158,7 @@ class Action
             // $user_money_list = user_money_helper::user_money_record_format($user_money_list);
             // 分配用户名和操作人姓名
             foreach ($deposit_money_list as $k => $v) {
-                // 余额类型
+                // 押金类型
                 $type_info = _uri('deposit_money_type', $v['res_id']);
                 if ($type_info && $type_info['status'] == 1) {
                     $deposit_money_list[$k]['res_name'] = $type_info['res_name'];
