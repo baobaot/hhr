@@ -10,7 +10,7 @@
  * ============================================================================
  * $Author: 钱有明 (qianym@alltosun.com) $
  * $Date: 2015-7-3 上午10:11:24 $
- * $Id: api_helper.php 188252 2016-05-14 06:42:24Z gaoa $
+ * $Id: api_helper.php 188252M 2016-05-14 06:42:24Z (local) $
  */
 class api_helper
 {
@@ -21,12 +21,13 @@ class api_helper
      */
     public static function encode_sign($check_params)
     {
-        // 签名验证
         $params['key'] = api_config::$source_key;
         $params = array_merge($params, $check_params);
-        // 按照屏排序
+
+        // 排序
         ksort($params, SORT_STRING);
         $params_str = join($params, '');
+
         return md5($params_str);
     }
 
@@ -86,7 +87,7 @@ class api_helper
         );
         $params = array_merge($params, $check_params);
         ksort($params, SORT_STRING);
-        $params_str = join($params, '');
+        $params_str = join($params, '');//reversed?
         $real_sign = md5($params_str);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
@@ -263,7 +264,7 @@ class api_helper
             file_put_contents($path, $str . "\n", FILE_APPEND);
         }
     }
-    
+
     /**
      * 将从数据库中取出的数据以以其中一个字段为键转化为新的数组
      * @param unknown $field
@@ -275,7 +276,7 @@ class api_helper
         if (!$data_list || !is_array($data_list)) {
             return array();
         }
-        
+
         $list = array();
         foreach ($data_list as $k=>$v) {
             if (!isset($v[$field])) {
@@ -286,6 +287,54 @@ class api_helper
         return $list;
     }
     
+    
+    /**
+     * 计算一笔订单赊账了多久
+     * xuedongqi add 2016-06-30
+     * @param unknown $field
+     * @param unknown $data_list
+     * @return multitype:|multitype:unknown
+     */
+    public static function count_credit_days($field, $data_list)
+    {
+        //
+
+    }
+
+
+    /**
+     * 计算成本/余额   xdq 2016-07-06
+     */
+    public function count_balance( $order_id )
+    {
+        $filter['order_id'] = $order_id;
+
+        $order_balance = 0;
+        $order_relation = _model('order_relation')->getList($filter);
+        foreach ($order_relation as $k=>$v) {
+            $sku_info = _uri('sku', array('id'=>$v['sku_id']));
+            $order_balance = $sku_info['price'] * $v['goods_num'] + $order_balance;
+        }
+
+        return $order_balance;
+
+    }
+
+
+
+    /**
+     * 计算抱抱币
+     */
+    public function count_bbcoin()
+    {
+
+    }
+
+
+
+
+
+
 }
 
 ?>

@@ -509,4 +509,23 @@ class stat_helper
         }
     }
 
+
+
+    /**
+     *  xdq -2 合伙人旗下所有影院门店订单欠款总额 未付款
+     */
+    public static function get_agency_unpayed_sum($user_id)
+    {
+        $filter = array(
+            'agency_id' => $user_id,
+            'is_pay' => 0
+        );
+
+        //合伙人旗下所有影院门店订单欠款总额 未付款
+    
+        $unpayed_sum = _model('order')->getRow("select IFNULL(sum(O.price),0) as unpayed_money from `order`  WHERE user_id='{$user_id}'and is_pay=0 ");
+
+        return $unpayed_sum;
+    }
+
 }
