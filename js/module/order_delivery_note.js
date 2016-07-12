@@ -21,13 +21,13 @@
      */
     $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn').click(function () {
         reset();
+        
         var btn = $(this);
         URL = btn.attr('href');
-        try {
-            detail = JSON.parse($.trim(btn.parent('td').find('.js-order-detail').html()));
-            console.log(detail);
-        } catch (e) {
-
+        detail = JSON.parse($.trim(btn.parent('td').find('.js-order-detail').html()));
+        var status = btn.data('status');
+        if (status != null) {
+            detail.order_delivery_note.status = status;
         }
 
         original_price = detail.order_delivery_note.return_cash;
@@ -35,10 +35,10 @@
         pic = detail.order_delivery_note.path;
         dealer_name = detail.dealer_info.realname;
         dealer_id = detail.dealer_info.id;
-        is_pay = detail.is_pay === '1' ? true : false; // 已付款
-        is_ious = detail.is_ious === '1' ? true : false; // 使用赊账
-        is_verify = detail.order_delivery_note.status === '2' ? true : false; // 已审核
-        is_return = detail.order_delivery_note.is_return === '1' ? true : false;
+        is_pay = detail.is_pay == '1' ? true : false; // 已付款
+        is_ious = detail.is_ious == '1' ? true : false; // 使用赊账
+        is_verify = detail.order_delivery_note.status == '2' ? true : false; // 已审核
+        is_return = detail.order_delivery_note.is_return == '1' ? true : false;
 
         step_1();
         showConfirmLayer();
@@ -47,9 +47,7 @@
 
     // 变更抱抱币
     Layer.on('click', '.js-change-bbcoin-btn', function () {
-        // $(this).closest('.js-step-1').hide();
         $(this).hide();
-        // TODO 设置抱抱币原始值
         Layer.find('.js-change-bbcoin input').val(original_bbcoin);
         Layer.find('.js-change-bbcoin').show();
         showConfirmLayer();
@@ -192,10 +190,6 @@
         var displayEl = Layer.find('.js-return-form');
         var picEl = Layer.find('.js-delivery-note-pic');
         displayEl.empty();
-
-        var is_pay = detail.is_pay === '1' ? true : false; // 已付款
-        var is_ious = detail.is_ious === '1' ? true : false; // 使用赊账
-        var is_verify = detail.order_delivery_note.status === '2' ? true : false; // 已审核
 
         if (is_ious) { // 使用赊账
             returnDealer();
