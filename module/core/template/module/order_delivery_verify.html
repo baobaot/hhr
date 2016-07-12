@@ -1,7 +1,16 @@
 <!-- 审核送货单 -->
 <style>
+    .js-delivery-note-verify {
+        width: 440px;
+        z-index: 20000;
+    }
+
     .js-delivery-note-verify table {
         width: 100%;
+    }
+
+    .js-delivery-note-verify table td {
+        padding: 2px;
     }
 
     .js-delivery-note-verify table td:first-child {
@@ -10,75 +19,142 @@
         vertical-align: top;
     }
 
-    .js-delivery-note-verify .float-confirm-con > div {
-        margin-bottom: 16px;
+    /*.js-delivery-note-verify .float-confirm-con > div {*/
+    /*padding-top: 8px;*/
+    /*margin-bottom: 8px;*/
+    /*}*/
+
+    .js-delivery-note-verify .js-step-2 table td {
+        text-align: center;
     }
 
     .js-delivery-note-verify textarea {
         resize: none;
+        width: 100%;
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
     }
 
-    .js-delivery-note-verify input, .js-delivery-note-verify textarea {
-        border: 1px solid #8a8a8a;
+    .js-delivery-note-verify .js-delivery-note-pic {
+        height: 300px;
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+        background-size: contain;
+        margin-bottom: 20px;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic a {
+        height: 100%;
+        width: 100%;
+        display: block;
+    }
+
+    .js-delivery-note-verify .float-confirm-con p {
+        padding-bottom: 10px;
+    }
+
+    .js-delivery-note-verify .float-confirm-btns {
+        text-align: right;
+        padding: 0;
+    }
+
+    .js-delivery-note-verify .js-dealer-name, .js-delivery-note-verify .js-display-cash, .js-delivery-note-verify .js-display-bbcoin {
+        font-size: 1.6em;
+        padding: 0 5px;
+    }
+
+    .js-delivery-note-verify td .js-dealer-name {
+        font-size: 1.2em;
+    }
+
+    .js-delivery-note-verify td.js-display-cash,
+    .js-delivery-note-verify td.js-display-bbcoin {
+        font-size: 56px;
+    }
+
+    .js-delivery-note-verify .js-dealer-name {
+        color: #0086d6;
+    }
+
+    .js-delivery-note-verify .js-display-cash {
+        color: #d69116;
+    }
+
+    .js-delivery-note-verify .js-display-bbcoin {
+        color: #8fca4b;
+    }
+
+    .js-delivery-note-verify .js-change-bbcoin-btn,
+    .js-delivery-note-verify .js-change-bbcoin-cancel-btn {
+        font-size: 12px;
+        padding: 0 2px;
+        margin-top: -12px;
+        margin-left: 5px;
+    }
+
+    .js-delivery-note-verify .js-change-bbcoin .add-f-ipt1 {
+        width: auto;
     }
 </style>
-<div class="float-confirm js-delivery-note-verify" style="z-index:20000;display:none;width:auto;">
+<div class="float-confirm js-delivery-note-verify" style="display:none">
     <div class="float-confirm-con">
-        <p class="fs22 blue2">审核送货单</p>
+        <h2 class="fs22 blue2"></h2>
         <div class="hr"></div>
-        <div class="pic" style="width:400px; height:300px; margin-bottom:15px; background-size:cover;">
-            <a target="_blank" style="height:100%; width:100%; display:block;"></a>
+        <div class="js-delivery-note-pic">
+            <a target="_blank"></a>
+            <div class="hr"></div>
         </div>
-        <div class="js-return-cash">
-            <table>
-                <form>
-                    <tr>
-                        <td>返还现金：</td>
-                        <td>
-                            1000
-                        </td>
-                        <td>返还抱抱币：</td>
-                        <td>
-                            2000
-                        </td>
-                    </tr>
-                </form>
-            </table>
-        </div>
-        <div class="js-change-bbcoin">
-            <table>
-                <form>
+        <form id="step-1">
+            <div class="js-step-1 js-return-form" style="display: none"></div>
+            <div class="js-step-1 js-change-bbcoin" style="display: none">
+                <table>
                     <tr>
                         <td>变更抱抱币：</td>
                         <td>
-                            <input name="bbcion"/>
+                            <input type="number" class="add-f-ipt1" name="changed_bbcion"/><a
+                                class="btn btn-warning js-change-bbcoin-cancel-btn" href="javascript:void(0)">取消</a>
                         </td>
                     </tr>
                     <tr>
                         <td>变更理由：</td>
                         <td>
-                            <textarea name="reason"></textarea>
+                            <textarea class="add-f-area" name="changed_reason"></textarea>
                         </td>
+                    </tr>
+                </table>
+            </div>
+        </form>
+        <div class="js-step-2 js-verify" style="display: none">
+            <table>
+                <form>
+                    <tr>
+                        <td>确认返还合伙人<span class="js-dealer-name"></span>成本金额</td>
+                    </tr>
+                    <tr>
+                        <td class="js-display-cash">10000000</td>
                     </tr>
                 </form>
             </table>
         </div>
-        <div class="js-delivery-reject">
+        <div class="js-step-2 js-verify-form" style="display: none"></div>
+        <div class="js-step-2 js-delivery-reject" style="display: none">
             <table>
                 <form>
                     <tr>
                         <td>驳回理由：</td>
                         <td>
-                            <textarea name="reason"></textarea>
+                            <textarea class="add-f-area" name="rejectreason"></textarea>
                         </td>
                     </tr>
                 </form>
             </table>
         </div>
         <div class="hr"></div>
-        <div class="float-confirm-btns" style="padding-bottom:30px;">
-            <a class="btn btn-success btn-sm left js_entry" href="javascript:void(0);">审核通过</a>
-            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">放弃审核</a>
+        <div class="js-step-1 float-confirm-btns"></div>
+        <div class="js-step-2 float-confirm-btns" style="display: none">
+            <a class="btn btn-success btn-sm js-entry-btn" href="javascript:void(0);">确认</a>
+            <a class="btn btn-default btn-sm js-cancel-btn" href="javascript:void(0);">取消</a>
         </div>
     </div>
 </div>
