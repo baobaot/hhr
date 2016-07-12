@@ -1174,16 +1174,58 @@ class order_helper
         return $format;
     }
 
+    /**
+     * 根据订单id获取送货单状态
+     *
+     * @param $order_id
+     * @return null
+     * @throws AnException
+     */
     public static function get_order_delivery_status_by_order_id($order_id) {
         $list = _model('order_delivery_note')->getFields('status', array('order_id' => $order_id));
         return count($list) ? $list[0] : null;
     }
 
+    /**
+     * 根据订单id获取送货单详情
+     *
+     * @param $order_id
+     * @return array
+     * @throws AnException
+     */
     public static function get_order_delivery_note_info_by_order_id($order_id) {
         $list = _model('order_delivery_note')->getList(array('order_id' => $order_id));
         return count($list) ? $list[0] : array();
     }
 
+    /**
+     * 根据订单id创建送货单
+     *
+     * @param $order_id
+     * @throws AnException
+     */
+    public static function create_order_delivery_note_by_order_id($order_id) {
+        _model('order_delivery_note')->create(array('order_id' => $order_id, 'status' => 0));
+    }
+
+    /**
+     * 计算成本/余额   xdq added on 2016-07-06
+     *
+     * @param $order_id
+     * @return {array}
+     * @throws AnException
+     */
+    public static function count_original_price_by_order_id($order_id) {
+        $filter['order_id'] = $order_id;
+        $order_balance = 0;
+        $order_relation = _model('order_relation')->getList($filter);
+        foreach ($order_relation as $k => $v) {
+            $sku_info = _uri('sku', array('id' => $v['sku_id']));
+            $order_balance = $sku_info['price'] * $v['goods_num'] + $order_balance;
+        }
+
+        return $order_balance;
+    }
 }
 
 ?>
