@@ -327,6 +327,8 @@ class Action
         $cup_list = an_request('cup_list', '', 'request', 0);
 
         $app_version   = an_request('v', 0);
+
+        $is_ious = an_request('is_ious');  //是否使用赊账支付 xdq add 2017-07-12
         
         if ($app_version > 1.6) {
             $note = an_request('note');
@@ -347,7 +349,8 @@ class Action
                     'deliver_type' => $deliver_type,
                     'order_type'  => $order_type,
                     'cup_list'    => $cup_list,
-                    'note'        => $note
+                    'note'        => $note,
+                    'is_ious'     => $is_ious  //xdq
             );
         //验证密钥
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
@@ -551,21 +554,60 @@ class Action
         }
 
         // 是否收款,通过进货掌柜的状态判定,影院才会有允许赊账
-        if (100 == $store_info['type']) {
-            if (1 == $store_info['is_allow_credit']) {
-                $info['is_pay'] = 0;
-            }
-        }
+        //if (100 == $store_info['type']) {
+        //    if (1 == $store_info['is_allow_credit']) {
+        //        $info['is_pay'] = 0;
+        //    }
+        //}
         // 是否是白条支付
-        if ($pay_type == 3) {
-            $info['is_pay'] = 0;
+        //if ($pay_type == 3) {
+        //    $info['is_pay'] = 0;
+        //}
+
+
+        /* xdq  add 2016-07-12  */
+        if( $is_ious == 1 ){ //赊账
+            //先插入订单表
+            $info['is_ious']  = 1;
+            $info['is_pay']   = 0;
+            $order_id = _model('order')->create($info);
+            if(!$order_id) {
+                api_helper::return_data(1, '网络原因，提交订单失败');
+            }
+
+            //然后插入送货单表，status=0
+            $insert_arr_deli = array(
+                'order_id' => $order_id,
+                'status'   => 0
+            );
+            $iRet = _model('order_delivery_note')->create($insert_arr_deli);
+            if (!$iRet) {
+                api_helper::return_data(1, '插入送货单表失败了');
+            }
+
+        }
+        else{//不允许赊账
+            //先插入订单表
+            $order_id = _model('order')->create($info);
+            if (!$order_id) {
+                api_helper::return_data(1, '网络原因，提交订单失败');
+            }
+
+            //如果是影院以后需要上传送货单
+            if( $store_info['type'] == 100 || $store_info['type'] == 105) {//影院
+                $insert_arr_deli = array(
+                    'order_id' => $order_id,
+                    'status'   => 0
+                );
+                $iRet = _model('order_delivery_note')->create($insert_arr_deli);
+                if (!$iRet) {
+                    api_helper::return_data(1, '影院插入送货单表失败了');
+                }
+
+            }
+
         }
 
-        $order_id = _model('order')->create($info);
-        if (!$order_id) {
-            api_helper::return_data(1, '网络原因，提交订单失败');
-        }
-        
         if($order_id) {
             //构架order_relation 关联表
             foreach ($order_goods_list as $k => $v) {
