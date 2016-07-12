@@ -57,7 +57,7 @@
   
   <!--start:列表-->
   <table class="list-table">
-    <caption style="margin-bottom:25px;">
+    <caption style="height: auto">
       <span style="margin-bottom:5px;">按状态：
         <a href='{AnUrl("user/admin?status=1&dealer_level=$dealer_level&only_dealer=0")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
         <a href='{AnUrl("user/admin?status=0&dealer_level=$dealer_level&only_dealer=0")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已禁用</a>
@@ -70,6 +70,7 @@
 <!--       <a href='{AnUrl("user/admin?status=$status&dealer_level=1")}' {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
       <a href='{AnUrl("user/admin?status=$status&dealer_level=2")}' {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
        -->
+        {include_core file="admin/lib/pager.html"}
     </caption>
     <thead><tr>
       {if $status == 1}
@@ -83,8 +84,12 @@
       <th style="width:130px;">注册时间</th>
       <th style="width:130px;">状态</th>
       {if $status == 1}
-      <th>用户余额/积分/抱抱币数</th>
-      <th>用户余额/积分/抱抱币操作</th>
+      <th>用户余额</th>
+      <th>积分</th>
+      <th>抱抱币</th>
+      <th>押金</th>
+      <th>保证金</th>
+      <th>增加积分/抱抱币/钱</th>
       {/if}
       <th style="width:60px;">操作</th>
     </tr></thead>
@@ -119,9 +124,14 @@
           <td>
               {if $v.status}正常{else}已禁用{/if}</td>
           {if $status == 1}
-          <td>{$v.user_money}/{$v.score}/{$v.bbcoin}</td>
+          <td>{$v.user_money}</td>
+          <td>{$v.score}</td>
+          <td>{$v.bbcoin}</td>
+          <td>{$v.deposit_money}</td>
+          <td>{$v.bargain_money}</td>
           <td>
-            <a href="{AnUrl("user_money/admin/add_user_money?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>增加用户余额</a>
+            <a href="{AnUrl("user_money/admin/add_user_money?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>增加余额</a>
+            <a href="{AnUrl("user_money/admin/deposit_money/add_deposit_money?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>增加押金</a>
             <a href="{AnUrl("score_record/admin/add_score?id={$v.id}&query_string={$query_string}")}" class="btn btn-warning btn-xs"><i class="icon-edit icon-white"></i>增加积分</a>
             <a href="{AnUrl("bbcoin/admin/add_bbcoin?id={$v.id}&query_string={$query_string}")}" class="btn btn-success btn-xs"><i class="icon-edit icon-white"></i>增加抱抱币</a>
           </td>
@@ -158,7 +168,7 @@
           </td>
         </tr>
       {foreachelse}
-          <tr><td class="txtleft" colspan="8">暂无数据</td></tr>
+          <tr><td class="txtleft" colspan="12">暂无数据</td></tr>
       {/foreach}
     </tbody>
     {if $status == 1}
