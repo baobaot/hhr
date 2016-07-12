@@ -29,24 +29,12 @@
       <input type="hidden" name="is_delete" value="{$is_delete}">
       <input type="hidden" name="status" value="{$status}">
       <p>
-        <label for="" class="search-f-label">合伙人姓名：</label>
+        <label for="" class="search-f-label">合伙人名</label>
         <input type="text" class="search-f-ipt1" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}">
       </p>
       <p>
-        <label for="" class="search-f-label">门店名称(前缀)：</label>
+        <label for="" class="search-f-label">影院名</label>
         <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
-      </p>
-      <p>
-        <label for="" class="search-f-label">门店名称(后缀)：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[title_branch]" value="{$search_filter.title_branch}">
-      </p>
-      <p>
-        <label for="" class="search-f-label">影院姓名：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
-      </p>
-      <p>
-        <label for="" class="search-f-label">影院手机号：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[mobile]" value="{$search_filter.mobile}">
       </p>
       <p>
         <label for="" class="search-f-label">地区筛选：</label>
@@ -100,12 +88,15 @@
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if} -->
-      <th style="min-width:60px;">影院id</th>
+      <th style="min-width:40px;">影院id</th>
+      <th style="min-width:40px;">专资办id</th>
       <th style="min-width:60px;">影院头图</th>
-      <th style="min-width:200px;">影院信息</th>
-      <th style="min-width:60px;" >{if $is_delete==0}回收{/if}影院门店类型</th>
+      <th style="min-width:60px;">影院信息</th>
+      <th style="min-width:60px;">所属合伙人</th>
+      <th style="min-width:60px;">所属市场专员</th>
+      <th style="min-width:60px;" >{if $is_delete==0}回收{/if}影院类型</th>
       <th style="min-width:60px;">添加时间</th>
-      <th style="min-width:60px;">{if $is_delete==0}回收{/if}影院门店状态</th>
+      <th style="min-width:60px;">{if $is_delete==0}回收{/if}状态</th>
       <th style="width:60px;">操作</th>
     </tr></thead>
     <tbody>
@@ -116,16 +107,15 @@
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
           <td>{$v.id}</td>
+          <td>{$v.zzb_id}</td>
           <td>
               <a href="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" target="_blank"><img width="100" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" /></a>
           </td>
           <td>
-          影院名称：{$v.title}{$v.title_branch}<br/>
-           店长手机号：{$v.mobile}<br/>
-          合伙人：{$v.dealer_name}<br/>
-          合伙人手机号：{$v.dealer_mobile}<br/>
-          影院地址：{$v.address}
+          影院名称：{$v.cinema_name}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
           </td>
+          <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
+          <td>{$v.cinema_assistant_name} ({$v.cinema_assistant_mobile})</td>
           <td>{$v.type_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>
@@ -157,7 +147,7 @@
         </tr>
         {/if}
       {foreachelse}
-          <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
+          <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
       {/foreach}
     </tbody>
     {if $status == 1}

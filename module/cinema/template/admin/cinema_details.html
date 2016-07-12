@@ -1,11 +1,9 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院设备绑定记录"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $store_info.status == 1}审核影院{else}影院详情{/if}</h2>
-    {if $is_delete == 0}
-    <a href="{AnUrl("cinema/cinema_mamage")}" class="btn btn-success btn-sm right">&lt; 返回影院列表</a>
-    {/if}
-    <a href="{if $store_type == 100}{AnUrl("store/admin/movie_store&is_delete=$is_delete")}{else}{AnUrl("store/admin?is_delete=$is_delete")}{/if}" class="btn btn-default btn-sm right">&lt; {if $store_info.is_delete == 1}{if $store_info['status'] == 1}取消审核{else}返回影院列表{/if}{else}返回回收站列表{/if}</a>
+    <h2 class="left">影院详情</h2>
+    <a href="{AnUrl("cinema/admin/cinema_manage")}" class="btn btn-default btn-sm right">&lt; 返回影院列表</a>
+    <a href="{AnUrl("cinema/admin/cinema_manage/edit?id=$id")}" class="btn btn-default btn-success btn-sm right">编辑</a>
   </div>
 
   <!--start:列表-->
@@ -16,12 +14,49 @@
       </tr>
     </thead>
     <tbody>
-      <tr>
+    <tr>
         <td width="25%" style="font-weight:bold">影院名称</td>
-        <td width="25%">{$user_store_info.title}</td>
-        <td width="25%" style="font-weight:bold">影院负责人</td>
-        <td width="25%">{$store_info['owner_name']}</td>
+        <td width="25%">{if $zzb_info.cinema_name}{$zzb_info.cinema_name}{else}{$store_info.title}{/if}</td>
+        <td width="25%" style="font-weight:bold">专资办编码</td>
+        <td width="25%">{$store_info.zzb_id}</td>
+    </tr>
+      <tr>
+        <td style="font-weight:bold">影院负责人</td>
+        <td>{$store_info.owner_name}</td>
+          <td style="font-weight:bold">影院负责人电话</td>
+          <td>{$store_info['mobile']}</td>
       </tr>
+      <tr>
+        <td style="font-weight:bold">影院排名</td>
+        <td>{$zzb_info.ranking}</td>
+          <td style="font-weight:bold">银幕数</td>
+          <td>{$zzb_info['screen_count']}</td>
+      </tr>
+    <tr>
+        <td style="font-weight:bold">所属院线</td>
+        <td>{$zzb_info.circuit}</td>
+          <td style="font-weight:bold">所属影投公司</td>
+          <td>{$zzb_info['investment_company']}</td>
+      </tr>
+    <tr>
+        <td style="font-weight:bold">所在地</td>
+        <td>{if $zzb_info.province}
+            {$zzb_info.province}-{$zzb_info.city}-{$zzb_info.county}
+            {else}
+            {$store_info['address']}
+            {/if}
+        </td>
+          <td style="font-weight:bold">开店时间</td>
+          <td>{$zzb_info['open_at']}</td>
+      </tr>
+    </tbody>
+      </table>
+    <table class="list-table">
+        <thead>
+        <tr>
+            <th colspan="4">公司信息</th>
+        </tr>
+        </thead>
       <!--<tr>-->
         <!--<td style="font-weight:bold">营业执照</td>-->
         <!--<td>{if $user_store_info['cert_company']}<a href="{_image($user_store_info['cert_company'])}" target="_blank"><img alt="营业执照" src="{_image($user_store_info['cert_company'], 'store-small')}"></a>{else}暂无营业执照{/if}</td>-->
@@ -29,22 +64,44 @@
         <!--<td>{if $user_store_info['cert_idcard_front']}<a href="{_image($user_store_info['cert_idcard_front'])}" target="_blank"><img alt="身份证正面照" src="{_image($user_store_info['cert_idcard_front'], 'store-small')}"></a>{else}暂无身份证正面照{/if}&nbsp;&nbsp;&nbsp;&nbsp;{if $user_store_info['cert_idcard_back']}<a href="{_image($user_store_info['cert_idcard_back'])}" target="_blank"><img alt="身份证背面照" src="{_image($user_store_info['cert_idcard_back'], 'store-small')}"></a>{else}暂无身份证背面照{/if}</td>-->
       <!--</tr>-->
       <tr>
-        <td  style="font-weight:bold">签约人员</td>
-        <td>{$store_info['sign_user_name']}</td>
-        <td  style="font-weight:bold">签约人员的手机号</td>
-        <td>{$store_info['sign_user_mobile']}</td>
+        <td  style="font-weight:bold">所属合伙人</td>
+        <td>{$store_info['agency_info']['realname']}</td>
+        <td  style="font-weight:bold">所属合伙人手机号</td>
+        <td>{$store_info['agency_info']['mobile']}</td>
+      </tr>
+      <tr>
+        <td  style="font-weight:bold">所属影院专员</td>
+        <td>{$store_info['cinema_assistant_info']['realname']}</td>
+        <td  style="font-weight:bold">所属影院专员手机号</td>
+        <td>{$store_info['cinema_assistant_info']['mobile']}</td>
+      </tr>
+      <tr>
+        <td  style="font-weight:bold">所属院线账号</td>
+        <td>{$store_info['cinema_manager_info']['realname']}</td>
+        <td  style="font-weight:bold">所属院线账号手机</td>
+        <td>{$store_info['cinema_manager_info']['mobile']}</td>
+      </tr>
+      <tr>
+        <td  style="font-weight:bold">所属影投账号</td>
+        <td>{$store_info['cinema_investment_manager_info']['realname']}</td>
+        <td  style="font-weight:bold">所属影投账号手机</td>
+        <td>{$store_info['cinema_investment_manager_info']['mobile']}</td>
       </tr>
       <tr>
         <td style="font-weight:bold">签约时间</td>
         <td>{$store_info['sign_time']}</td>
         <td style="font-weight:bold">影院类型</td>
-        <td>{$store_info['type']}</td>
+        <td>{$store_info['store_type']}</td>
       </tr>
+        <tr>
+            <td style="font-weight:bold">是否允许赊账</td>
+            <td colspan="3">{if $store_info['is_allow_credit']}允许{else}不允许{/if}</td>
+        </tr>
       <tr>
         <td style="font-weight:bold">积分</td>
         <td>{$store_info.score}</td>
         <td style="font-weight:bold">影院等级</td>
-        <td>{$store_info['level']}</td>
+        <td>{$level}</td>
       </tr>
       <tr>
         <td style="font-weight:bold">影院地址</td>
@@ -54,13 +111,13 @@
       </tr>
       <tr>
           <td style="font-weight:bold">影院状态</td>
-          <td>{$store_info['status']}</td>
+          <td>{store_config::$status_arr[$store_info['status']]}</td>
           <td style="font-weight:bold"></td>
           <td></td>
       </tr>
       <tr>
         <td style="font-weight:bold">门头图</td>
-        <td colspan="3">{if $store_info['cover']}<a href="{_image($store_info['cover'])}" target="_blank"><img src="{_image($store_info['cover'], 'store-small')}"></a>{else}暂无门头图{/if}</td>
+        <td colspan="3">{if $store_info['cover']}<a href="{if $store_info.cover}{_image($store_info.cover)}{else}{store_helper::cover($store_info.cover)}{/if}" target="_blank"><img style="width: 200px" src="{if $store_info.cover}{_image($store_info.cover)}{else}{store_helper::cover($store_info.cover)}{/if}"></a>{else}暂无门头图{/if}</td>
       </tr>
     </tbody>
   </table>

@@ -19,6 +19,129 @@ class user_helper
     public static $publickey = '01CVhZIgSogB85WNhwYVk79A==';
 
     /**
+     * 获取所有有效的用户id
+     * @param $time 指定日期的时间戳,不传则返回当前所有,传则返回指定时间之前的
+     */
+    public static function get_enable_user_ids($time = 0, $filter = array(), $order = '')
+    {
+        $filter['status'] = 1;
+        $filter['is_enable'] = 1;
+        if ($time) {
+            $filter['`add_time` <= '] = date('Y-m-d H:i:s', $time);
+        }
+        return _model('user')->getFields('id', $filter, $order);
+    }
+
+    /**
+     * 检查用户信息
+     * @param unknown_type $info
+     * @return multitype:string
+     */
+    public static function common_check_save($info)
+    {
+        if($info['email']) {
+            if(!filter_var($info['email'], FILTER_VALIDATE_EMAIL)) {
+                return array('邮箱格式不正确！', 'error', AnUrl('user/admin'));
+            }
+        }
+
+        if($info['mobile']) {
+            if(trim($info['mobile']) == '') {
+                return array('手机号不能为空！', 'error', AnUrl('user/admin'));
+            }
+
+            if(!$info['user_name']){
+                $info['user_name'] = $info['mobile'];
+            }
+        }
+
+        // 去除 roleid
+        unset($info['role_id']);
+
+        return array(true, $info);
+    }
+
+    /**
+     * 更新
+     * @param unknown_type $info
+     * @param unknown_type $password
+     * @param unknown_type $hash
+     * @param unknown_type $id
+     * @return multitype:string
+     */
+    public static function common_update_user_info($info, $password, $hash, $id)
+    {
+        $info['nickname'] = $info['realname'];
+
+        // 不提交密码，不更新密码
+        if ($info['password']) {
+
+            if(!user_helper::is_strlen_scope($password, 6)) {
+                return array('密码长度不符合要求！', 'error', AnUrl('user/admin'));
+            }
+
+            $info['hash']     = $hash;
+            $info['password'] = user_helper::md5_password(trim($password), $hash);
+        } else {
+            unset($info['password']);
+            unset($info['hash']);
+        }
+
+        _model('user')->update($id, $info);
+        return array(true);
+    }
+
+    /**
+     * 更新
+     * @param unknown_type $info
+     * @param unknown_type $password
+     * @param unknown_type $hash
+     * @param unknown_type $id
+     * @return multitype:string
+     */
+    public static function common_create_user_info($info, $password, $role_id, $hash)
+    {
+        // 判断用户信息是否唯一
+        $unique_info = user_helper::user_info_unique($info['user_name'], $info['email'], $info['mobile']);
+        if($unique_info['info'] == 'error') {
+            return array($unique_info['msg'], 'error', AnUrl('user/admin'));
+        }
+
+        if(user_helper::is_pwd_null($password)) {
+            return array('密码内不能包含空字符！', 'error', AnUrl('user/admin'));
+        }
+
+        if(!user_helper::is_strlen_scope($password, 6)) {
+            return array('密码长度不符合要求！', 'error', AnUrl('user/admin'));
+        }
+
+        $info['hash']     = $hash;
+        $info['password'] = user_helper::md5_password(trim($password), $hash);
+        $info['nickname'] = $info['realname'];
+
+        $user_id   = _model('user')->create($info);
+        if($user_id) {
+            _model('role_user')->create(array('user_id' => $user_id, 'role_id' => $role_id));
+        }
+        return array(true, $user_id);
+    }
+
+    /**
+     * 获取总监列表
+     */
+    public static function get_director_list()
+    {
+        $filter = array('role_id'=>user_config::DIRECTOR);
+        $ids = _model('role_user')->getFields('user_id', $filter);
+        if ($ids) {
+            return _model('user')->getList($ids);
+        }
+
+        return false;
+    }
+
+
+    /**
      * 更新用户的状态
      * @param unknown_type $id
      * @param unknown_type $status
@@ -145,7 +268,7 @@ class user_helper
             return array();
         }
 
-        return _model('user')->getFields('id', array('realname' => $realname));
+        return _model('user')->getFields('id', array('realname LIKE' => "%$realname%"));
     }
 
     /**

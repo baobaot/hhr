@@ -188,7 +188,7 @@ class store_helper
     }
 
     /**
-     * 获取经销商旗下门店列表
+     * 获取合伙人旗下门店列表
      * @param unknown_type $agency_id
      * @return unknown
      */

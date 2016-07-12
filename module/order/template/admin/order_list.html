@@ -153,7 +153,7 @@
                 <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
                 {/if}*}
               </td>
-              <td>
+              <td rowspan="{$order_count}">
                 {if $v.confirm_money_note}<p>确认收款备注：<span>{$v.confirm_money_note}</span></p>{/if}
                 {if $v.express_note}<p>发货备注：<span> {$v.express_note}</span></p>{/if}
                 {if $v.task_desc}<p>任务备注：<span> {$v.task_desc}</span></p>{/if}

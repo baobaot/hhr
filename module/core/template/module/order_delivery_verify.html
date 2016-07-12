@@ -1,0 +1,86 @@
+<!-- 审核送货单 -->
+<style>
+    .js-delivery-note-verify table {
+        width: 100%;
+    }
+
+    .js-delivery-note-verify table td:first-child {
+        text-align: right;
+        width: 100px;
+        vertical-align: top;
+    }
+
+    .js-delivery-note-verify .float-confirm-con > div {
+        margin-bottom: 16px;
+    }
+
+    .js-delivery-note-verify textarea {
+        resize: none;
+    }
+
+    .js-delivery-note-verify input, .js-delivery-note-verify textarea {
+        border: 1px solid #8a8a8a;
+    }
+</style>
+<div class="float-confirm js-delivery-note-verify" style="z-index:20000;display:none;width:auto;">
+    <div class="float-confirm-con">
+        <p class="fs22 blue2">审核送货单</p>
+        <div class="hr"></div>
+        <div class="pic" style="width:400px; height:300px; margin-bottom:15px; background-size:cover;">
+            <a target="_blank" style="height:100%; width:100%; display:block;"></a>
+        </div>
+        <div class="js-return-cash">
+            <table>
+                <form>
+                    <tr>
+                        <td>返还现金：</td>
+                        <td>
+                            1000
+                        </td>
+                        <td>返还抱抱币：</td>
+                        <td>
+                            2000
+                        </td>
+                    </tr>
+                </form>
+            </table>
+        </div>
+        <div class="js-change-bbcoin">
+            <table>
+                <form>
+                    <tr>
+                        <td>变更抱抱币：</td>
+                        <td>
+                            <input name="bbcion"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>变更理由：</td>
+                        <td>
+                            <textarea name="reason"></textarea>
+                        </td>
+                    </tr>
+                </form>
+            </table>
+        </div>
+        <div class="js-delivery-reject">
+            <table>
+                <form>
+                    <tr>
+                        <td>驳回理由：</td>
+                        <td>
+                            <textarea name="reason"></textarea>
+                        </td>
+                    </tr>
+                </form>
+            </table>
+        </div>
+        <div class="hr"></div>
+        <div class="float-confirm-btns" style="padding-bottom:30px;">
+            <a class="btn btn-success btn-sm left js_entry" href="javascript:void(0);">审核通过</a>
+            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">放弃审核</a>
+        </div>
+    </div>
+</div>
+{load_js file='module/order_delivery_note.js'}
+<!-- //审核送货单 -->
