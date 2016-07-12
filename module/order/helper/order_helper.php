@@ -1205,6 +1205,7 @@ class order_helper
      * @throws AnException
      */
     public static function create_order_delivery_note_by_order_id($order_id) {
+        // TODO 直接使用 self::count_original_price_by_order_id($order_id) 计算成本及抱抱币
         _model('order_delivery_note')->create(array('order_id' => $order_id, 'status' => 0));
     }
 

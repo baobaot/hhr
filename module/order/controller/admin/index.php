@@ -1032,7 +1032,7 @@ class Action
         $P['reject_reason'] = an_request('reject_reason');
         $P['action'] = an_request('action');
         $P['changed_bbcoin'] = an_request('changed_bbcoin');
-        $P['changed_reason'] = an_request('changed_reason');
+        $P['changed_reason'] = trim(an_request('changed_reason'));
 
         if (!$P['action']) {
             api_helper::return_data(1, '无任何操作!');
@@ -1063,53 +1063,68 @@ class Action
                     if (($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1') ||
                         $order_delivery_note['status'] === '2'
                     ) {
-                        // 置 => 送货单状态为回款
+                        // 置 => 送货单状态为已回款
                         $set_delivery['status'] = '4';
-                        // TODO 下发抱抱币
-                        // user_id: 合伙人
-                        $res = bbcoin_helper::change_bbcoin(array(
-                            'user_id' => $order_detail['agency_id'],
-                            'bbcoin' => $order_delivery_note['return_bbcoin'],
-                            'order_id' => $order_detail['id'],
-                            'store_id' => $order_detail['store_id'],
-                            'res_id' => 10, // TODO 线上可能不是10
-                            'role_id' => user_helper::get_admin_role_id(),
-                            'admin_id' => user_helper::get_admin_id(),
-                            'extra' => '白条支付自动返还',
-                        ));
-                        if (!$res) {
-                            api_helper::return_data(1, '抱抱币下发失败, 请稍后重试');
-                        }
-                        echo '下发抱抱币';
-                    }
+                        // 下发抱抱币
 
-                    if ($order_delivery_note['status'] === '1') {
+                        if ($order_delivery_note['is_return'] != 1) {
+                            $return_bbcoin = $order_delivery_note['return_bbcoin'];
+                            $extra = '白条支付自动返还, 金额:' . $return_bbcoin . ';';
+
+                            if (is_numeric($P['changed_bbcoin'])) {
+                                if (empty($P['changed_reason'])) {
+                                    api_helper::return_data(1, '抱抱币更改理由不能为空');
+                                }
+                                $return_bbcoin = $P['changed_bbcoin'];
+                                $extra .= ' 变更备注: ' . $P['changed_reason'];
+                            }
+
+                            // user_id: 合伙人
+                            $res = bbcoin_helper::change_bbcoin(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'bbcoin' => $return_bbcoin,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => 10, // TODO 线上可能不是10
+                                'role_id' => user_helper::get_admin_role_id(),
+                                'admin_id' => user_helper::get_admin_id(),
+                                'extra' => $extra,
+                            ));
+                            if (!$res) {
+                                api_helper::return_data(1, '抱抱币下发失败, 请稍后重试');
+                            }
+                            $set_delivery['is_return'] = 1; // 标识已下发抱抱币
+                        }
+
+                    } elseif ($order_delivery_note['status'] === '1') {
                         // 置 => 送货单状态为已审核
                         $set_delivery['status'] = '2';
-                        echo '确认送货单';
                     }
 
                     if ($order_delivery_note['status'] === '2') {
                         // 置 => 状态为已支付
                         $set_order['is_pay'] = '1';
-                        echo '已支付';
+                        $set_order['confirm_money_time'] = date('Y-m-d H:i:s');
+                        $set_order['update_time'] = date('Y-m-d H:i:s');
+                        $ret = _model('order')->update(array('id' => $P['order_id']), $set_order);
+                        if (!$ret) {
+                            api_helper::return_data(1, '操作失败, 无法设置支付状态');
+                        }
                     }
                 } else { // 影院的, 单独审核, 直接过
                     $set_delivery['status'] = '4';
                 }
 
-                var_dump($set_delivery, $set_order, $order_detail, $order_delivery_note);
-
-                exit();
-
                 if (count($set_delivery)) {
-                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
-                    if ($ret) {
-                        api_helper::return_data(0, '成功', array('delivery_status' => $set_delivery['status']));
+                    $set_delivery['submit_time'] = date('Y-m-d H:i:s');
+                    // TODO 开启
+                    //$ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if (1) {
+                        api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
                     }
-
-                    api_helper::return_data(1, '失败, 请稍后重试');
+                    api_helper::return_data(1, '操作失败, 请稍后重试');
                 }
+
                 break;
 
             case 0:
@@ -1122,15 +1137,18 @@ class Action
                 // 驳回
                 $set_delivery['reject_reason'] = $P['reject_reason'];
                 $set_delivery['status'] = '3';
-                $set_delivery['submit_time'] = date('Y-m-d H:i:s', time());
-                $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
-                if ($ret) {
-                    api_helper::return_data(0, '驳回送货单成功');
+                $set_delivery['submit_time'] = date('Y-m-d H:i:s');
+                // TODO 开启
+                //$ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                if (1) {
+                    api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
                 }
 
                 api_helper::return_data(1, '驳回失败, 请稍后重试');
                 break;
         }
+
+        api_helper::return_data(1, '无效的操作');
 
         // 未审核
     }

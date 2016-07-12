@@ -320,10 +320,17 @@ class bbcoin_helper
             return false;
         }
 
-        $new_bbcoin = $data['bbcoin'] + $user_info['bbcoin'] + 1;
+        $new_bbcoin = $data['bbcoin'] + $user_info['bbcoin'];
+
+        if ($new_bbcoin < 0) {
+            $new_bbcoin == 0;
+        }
 
         if ($data['bbcoin'] != 0) {
-            $res = user_helper::update_user_info($data['user_id'], array('bbcoin' => $new_bbcoin));
+            $res = user_helper::update_user_info($data['user_id'], array(
+                'bbcoin' => $new_bbcoin,
+                'update_time' => date('Y-m-d H:i:s')
+            ));
             if (!$res) {
                 return false;
             }

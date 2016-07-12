@@ -19,10 +19,15 @@
         vertical-align: top;
     }
 
-    /*.js-delivery-note-verify .float-confirm-con > div {*/
-    /*padding-top: 8px;*/
-    /*margin-bottom: 8px;*/
-    /*}*/
+    .js-delivery-note-verify .js-verify-form pre {
+        background-color: #f8f8f8;
+        border: 1px solid #e6e6e6;
+        padding: 3px;
+        margin: 3px 0;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        border-radius: 3px;
+    }
 
     .js-delivery-note-verify .js-step-2 table td {
         text-align: center;
@@ -52,6 +57,10 @@
 
     .js-delivery-note-verify .float-confirm-con p {
         padding-bottom: 10px;
+    }
+
+    .js-delivery-note-verify .float-confirm-con p.fs22 {
+        font-size: 22px;
     }
 
     .js-delivery-note-verify .float-confirm-btns {
@@ -112,7 +121,7 @@
                     <tr>
                         <td>变更抱抱币：</td>
                         <td>
-                            <input type="number" class="add-f-ipt1" name="changed_bbcion"/><a
+                            <input type="number" class="add-f-ipt1" name="changed_bbcoin"/><a
                                 class="btn btn-warning js-change-bbcoin-cancel-btn" href="javascript:void(0)">取消</a>
                         </td>
                     </tr>
@@ -125,18 +134,6 @@
                 </table>
             </div>
         </form>
-        <div class="js-step-2 js-verify" style="display: none">
-            <table>
-                <form>
-                    <tr>
-                        <td>确认返还合伙人<span class="js-dealer-name"></span>成本金额</td>
-                    </tr>
-                    <tr>
-                        <td class="js-display-cash">10000000</td>
-                    </tr>
-                </form>
-            </table>
-        </div>
         <div class="js-step-2 js-verify-form" style="display: none"></div>
         <div class="js-step-2 js-delivery-reject" style="display: none">
             <table>
@@ -144,7 +141,7 @@
                     <tr>
                         <td>驳回理由：</td>
                         <td>
-                            <textarea class="add-f-area" name="rejectreason"></textarea>
+                            <textarea class="add-f-area" name="reject_reason"></textarea>
                         </td>
                     </tr>
                 </form>
