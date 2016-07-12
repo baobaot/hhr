@@ -39,9 +39,7 @@ class Action
      */
     public function get_pay_type_list() {
         $list = _widget('order')->get_pay_type_list($this->user_info);
-
         api_helper::return_data(0, 'success', $list);
-
     }
 
     /**
@@ -266,6 +264,15 @@ class Action
 
         //         //对订单ID进行编码
         //         $order_info['id'] = order_helper::order_id_encode($order_info['id']);
+
+        // TODO 计算实际支付金额
+        $order_info['actual_payment'] = array(
+            array('type' => 'bbcoin', 'value' => '0.0', 'name' => '抱抱币'),
+            array('type' => 'balance', 'value' => '0.0', 'name' => '余额'),
+        );
+
+        $order_info['actual_price'] = $order_info['price'];
+
         api_helper::return_data(0, 'success', $order_info, $this->api_stat_id);
     }
 
@@ -304,28 +311,37 @@ class Action
         } else {
             api_helper::return_data(0, 'success', array('is_order_ing' => 0), $this->api_stat_id);
         }
-
     }
 
-    //提交订单
+    // 提交订单
     public function trade_order() {
+
+        // 商品列表
         $order_goods_list = an_request('order_goods_list', '', 'request', 0);
 
+        // 门店id
         $store_id = an_request('store_id');
 
+        // 价格
         $price = an_request('price');
 
+        // 手机
         $mobile = an_request('mobile');
 
+        // 支付类型
         $pay_type = an_request('pay_type');
 
+        // 送货类型
         $deliver_type = an_request('deliver_type');
 
+        // 订单类型
         $order_type = an_request('order_type');
 
         // $cup_type = an_request('cup_type');
+        // 杯体列表
         $cup_list = an_request('cup_list', '', 'request', 0);
 
+        // 版本号
         $app_version = an_request('v', 0);
 
         if ($app_version > 1.6) {
@@ -377,14 +393,16 @@ class Action
             // api_helper::return_data(1, '已经有正在进行的订单，不允许再次下单');
         }
 
-        //查询合伙人信息
+        // 查询合伙人信息
         $agency_store_info = _uri('store', array('user_id' => $store_info['agency_id']));
 
         $order_price_sum = 0.00;
         $order_goods_num = 0;
 
-        //散装商品数量
+        // 散装商品数量
         $order_bulk_goods_num = 0;
+
+        // 计算商品价格
         foreach ($order_goods_list as $k => $v) {
             $goods_info = _uri('goods', $v['goods_id']);
 
@@ -414,7 +432,7 @@ class Action
                 $filter['store_id'] = $agency_user_store_info['id'];
                 $store_goods_sku_info = _uri('store_goods_sku', $filter);
             }
-            //算出单件商品的总价格
+            // 算出单件商品的总价格
             if ($store_goods_sku_info) {
                 $tmp_price = ($store_goods_sku_info['price'] + $user_store_info['addon_price']) * $v['goods_num'];
             } else {
@@ -422,7 +440,7 @@ class Action
             }
             $order_price_sum = $order_price_sum + $tmp_price;
 
-            //先构建order_relation_info数据结构
+            // 先构建order_relation_info数据结构
             $tmp_str = 'order_relation_info_' . $k;
             $$tmp_str = array(
                 'user_id' => $store_info['user_id'],
@@ -560,6 +578,8 @@ class Action
         if ($pay_type == 3) {
             $info['is_pay'] = 0;
         }
+
+        api_helper::write_log(var_export($info, 1));
 
         $order_id = _model('order')->create($info);
         if (!$order_id) {
