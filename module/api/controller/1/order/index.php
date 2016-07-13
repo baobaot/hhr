@@ -343,7 +343,7 @@ class Action
         $cup_list = an_request('cup_list', '', 'request', 0);
 
         // 版本号
-        $app_version = an_request('v', 0);
+        //$app_version = an_request('v', 0);
 
 
         // xdq add 2016-07-13
@@ -368,6 +368,8 @@ class Action
                     'deliver_type' => $deliver_type,
                     'order_type'  => $order_type,
                     'cup_list'    => $cup_list,
+                    //'v'=> $app_version,
+                    'is_ious'=>  $is_ious,
                     'note'        => $note
             );
         //验证密钥
@@ -588,7 +590,7 @@ class Action
         if( $is_ious == 1 && $store_info['is_allow_credit'] == 1) {
             $info['is_pay'] = 0;
         } else {
-            //api_helper::return_data(1, '无法使用白条支付, 请及时确认');
+            api_helper::return_data(1, '无法使用白条支付, 请及时确认');  //xdq tmp
         }
 
         $order_id = _model('order')->create($info);
@@ -619,7 +621,7 @@ class Action
             }
 
              $order_id_encode = order_helper::order_id_encode($order_id);
-             _widget('order.message')->trade_order_message($order_id_encode, $store_info);
+            _widget('order.message')->trade_order_message($order_id_encode, $store_info);
 
             api_helper::return_data(0, 'success', array('order_id' => $order_id_encode), $this->api_stat_id);
         } else {
