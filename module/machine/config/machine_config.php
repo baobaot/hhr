@@ -16,10 +16,13 @@ class machine_config
 {
     // 爆米花状态
     public static $status_list = array(
-            0 => '出厂',
+            0 => '未激活',
             1 => '停用',
-            2 => '绑定',
-            3 => '损坏'
+            2 => '已绑定',
+            3 => '损坏',
+            4 => '已发货',
+            5 => '入库',
+            6 => '生产完成',
     );
 
     // 设备类型(类型即为表名)
@@ -35,7 +38,7 @@ class machine_config
         'machine',
         'adbox',
         'game_table',
-         'ibeacon'
+        'ibeacon'
     );
     
     // 允许绑定(类型不同于表名)
@@ -63,5 +66,15 @@ class machine_config
         'adbox'       => '广告机',
         'ibeacon'     => 'ibeacon',
         'game_table'  => '游戏桌'
+    );
+
+    //设备前缀数据库关系
+    public  static  $device_prefix = array(
+        'ZX' => 'machine', //I代保温箱
+        'MX' => 'machine', //II代保温箱
+        'AD' => 'adbox', //液晶屏设备A款
+        'TA' => 'game_table', //游戏娱乐桌
+        'CM' => '', //自动咖啡机
+        'OS' => 'ibeacon', //外置iBeacon
     );
 }
