@@ -1076,7 +1076,7 @@ class Action
                                     api_helper::return_data(1, '抱抱币更改理由不能为空');
                                 }
                                 $return_bbcoin = $P['changed_bbcoin'];
-                                $extra .= ' 变更备注: ' . $P['changed_reason'];
+                                $extra .= ' 变更为: ' . $return_bbcoin . '; 变更备注: ' . $P['changed_reason'];
                             }
 
                             // user_id: 合伙人
