@@ -345,6 +345,10 @@ class Action
         // 版本号
         $app_version = an_request('v', 0);
 
+
+        // xdq add 2016-07-13
+        $is_ious = an_request('is_ious');
+
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {
@@ -584,7 +588,7 @@ class Action
         if( $is_ious == 1 && $store_info['is_allow_credit'] == 1) {
             $info['is_pay'] = 0;
         } else {
-            api_helper::return_data(1, '无法使用白条支付, 请及时确认');
+            //api_helper::return_data(1, '无法使用白条支付, 请及时确认');
         }
 
         $order_id = _model('order')->create($info);
