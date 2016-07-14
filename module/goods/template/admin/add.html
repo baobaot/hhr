@@ -213,6 +213,19 @@
           </td>
         </tr>
         <tr>
+          <th><label for="" class="add-f-label">商品单位：</label></th>
+          <td>
+            {*xdq add 2016-07*}
+            <select class="add-f-slt1 js_goodsUnit" name="info[unit]">
+            {$goods_info = goods_config::$unit}
+            {foreach $goods_info as $k=>$v}
+             <option value="{$v}" {if $k == 0}selected="selected"{/if}>{$v}</option>
+            {/foreach}
+             </select>
+            <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>选择并设置商品的单位</div>
+          </td>
+        </tr>
+        <tr>
           <th><label for="" class="add-f-label">出厂价格：</label></th>
           <td>
             <input name="info[price]" style="width:100px;" type="text" class="add-f-ipt1 js_price" value="{$goods_info.price}">
