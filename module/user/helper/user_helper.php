@@ -131,7 +131,7 @@ class user_helper
      */
     public static function get_director_list()
     {
-        $filter = array('role_id'=>user_config::DIRECTOR);
+        $filter = array('role_id'=>user_config::DIRECTOR, 'is_enable' => 1);
         $ids = _model('role_user')->getFields('user_id', $filter);
         if ($ids) {
             return _model('user')->getList($ids);

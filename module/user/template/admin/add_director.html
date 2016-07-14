@@ -32,11 +32,11 @@ $(function(){
   $('.js_submit').click(function(e){
       
     e.preventDefault();
-    var userName      = $.trim($('.js_userName').val());
+//    var userName      = $.trim($('.js_userName').val());
     var password      = $.trim($('input[name="info[password]"]').val());
-    var email         = $.trim($('.js_email').val());
+//    var email         = $.trim($('.js_email').val());
     var mobile        = $.trim($('.js_mobile').val());
-    var nickname      = $.trim($('input[name="info[nickname]"]'));
+//    var nickname      = $.trim($('input[name="info[nickname]"]'));
     // var realname      = $.trim($('input[name="info[realname]"]').val());
     
     // 真实姓名不能为空
@@ -59,13 +59,13 @@ $(function(){
       showMsg('密码不能少于6个字符!');
       return;
     }
-    
-    if (email) {
-      if (!checkStr(email, 'mail')) {
-        showMsg('邮箱格式不正确!');
-        return;
-      }
-    }
+//
+//    if (email) {
+//      if (!checkStr(email, 'mail')) {
+//        showMsg('邮箱格式不正确!');
+//        return;
+//      }
+//    }
     if(mobile) {
       if(!checkStr(mobile, 'mobile')) {
         showMsg('手机号码格式不正确!');
