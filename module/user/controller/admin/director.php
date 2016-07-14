@@ -51,11 +51,11 @@ class Action
         $password    = $info['password'];
         $division_id = $info['division_id'];
 
-        if($info['email']) {
-            if(!filter_var($info['email'], FILTER_VALIDATE_EMAIL)) {
-                return array('邮箱格式不正确！', 'error', AnUrl('user/admin'));
-            }
-        }
+//        if($info['email']) {
+//            if(!filter_var($info['email'], FILTER_VALIDATE_EMAIL)) {
+//                return array('邮箱格式不正确！', 'error', AnUrl('user/admin'));
+//            }
+//        }
 
         if(!$info['division_id']) {
             return array('请先选择事业部！', 'error', AnUrl('user/admin'));
