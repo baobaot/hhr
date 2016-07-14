@@ -57,7 +57,7 @@
   <!--start:列表-->
   <table class="list-table goods-table">
     <caption>按&nbsp;&nbsp;状&nbsp;&nbsp;态：
-      <a href='{AnUrl("order/admin?status=$status")}' {if $progress == -1 && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>全部订单</a>
+      <a href='{AnUrl("order/admin?status={$status}")}' {if $progress == -1 && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>全部订单</a>
       {foreach order_config::$progress as $k=>$v}
         <a href='{AnUrl("order/admin?progress={$k}&type={$type}&task_user_id=$task_user_id&status=$status")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
       {/foreach}
@@ -65,9 +65,9 @@
     </caption>
     {$order_type_list = order_config::$order_type}
     <caption>下单类型：
-          <a href='{AnUrl("order/admin?status=$status&status=$status")}' {if $task_user_id == -1} class="label label-primary" {else} class="label label-default" {/if}>全部类型</a>
-         <a href='{AnUrl("order/admin?task_user_id=1&status=$status&status=$status")}' {if $task_user_id == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
-         <a href='{AnUrl("order/admin?task_user_id=0&status=$status&status=$status")}' {if $task_user_id == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
+          <a href='{AnUrl("order/admin?status={$status}")}' {if $task_user_id == -1} class="label label-primary" {else} class="label label-default" {/if}>全部类型</a>
+         <a href='{AnUrl("order/admin?task_user_id=1&status={$status}")}' {if $task_user_id == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
+         <a href='{AnUrl("order/admin?task_user_id=0&status={$status}")}' {if $task_user_id == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
     </caption>
     
     <thead>

@@ -2,7 +2,8 @@
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
-    <a href="{AnUrl('order/admin')}" class="btn btn-success btn-sm right">&lt;&nbsp;返回订单列表</a>
+    <a href="{AnUrl("order/admin/print_detail?id={$order_id}")}" class="btn btn-primary btn-sm right">打印订单&nbsp;&gt;</a>
+    <a href="{AnUrl("order/admin")}" class="btn btn-success btn-sm right">&lt;&nbsp;返回订单列表</a>
     {if $status == 0}
         <a href="{AnUrl("order/admin?status=0")}" class="btn btn-default btn-sm right">&lt;&nbsp;返回回收站列表</a>
     {/if}
