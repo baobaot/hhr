@@ -401,6 +401,9 @@ class Action
         if (!isset($info['title']) || !$info['title']) {
             return '请填写商品标题';
         }
+        if (!isset($info['unit']) || !$info['unit']) {
+            return '请填写商品单位';
+        }
         if (!isset($info['price']) || !$info['price']) {
             return '请填写商品价格';
         }
