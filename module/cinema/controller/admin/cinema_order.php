@@ -19,7 +19,6 @@ class Action
         $search_filter = Request::getParam('search_filter', array());
         $search_attach_filter = Request::getParam('search_attach_filter', array());
         $is_excel = Request::getParam('is_excel', 0);
-        $test = Request::getParam('test', 0);
         $store_type = Request::getParam('store_type', array(100, 105));
 
         // 拼装搜索条件
@@ -110,11 +109,11 @@ class Action
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
                 if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', array(
+                    $store_ids = _model('store')->getFields('id', enable_filter(array(
                         'is_enable' => 1,
                         'is_delete' => 1,
                         'agency_id' => $address_dealer_ids
-                    ));
+                    )));
                     $filter['store_id'] = $store_ids;
                 } else {
                     $filter['store_id'] = 0;
@@ -127,10 +126,6 @@ class Action
 
         // 有效的
         $filter['is_enable'] = 1;
-
-        if (ONDEV || empty($test)) {
-            unset($filter['is_enable']);
-        }
 
         //        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
         //            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
@@ -177,7 +172,7 @@ class Action
 
         $order_list = array();
         if (!$is_empty) {
-            $order_count = _model('order')->getTotal($filter);
+            $order_count = _model('order')->getTotal(enable_filter($filter));
             if ($order_count) {
                 $pager = new Pager($this->per_page);
                 if ($pager->generate($order_count)) {
@@ -187,7 +182,7 @@ class Action
                 if (!$is_excel) {
                     $order_by .= $pager->getLimit($page);
                 }
-                $order_list = _model('order')->getList($filter, $order_by);
+                $order_list = _model('order')->getList(enable_filter($filter), $order_by);
 
                 foreach ($order_list as $k => $v) {
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
