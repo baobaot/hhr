@@ -2005,7 +2005,7 @@ class Action
         api_helper::write_log($order_id);
 
         //判断order_delivery_note表是否有此订单记录
-        $delivery_status = order_helper::get_order_delivery_status_by_order_id($order_id);
+        $delivery_status = order_helper::get_order_delivery_note_status_by_order_id($order_id);
         if (!isset($delivery_status)) {
             api_helper::return_data(1, '送货单表无此记录');
         }

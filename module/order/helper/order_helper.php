@@ -1181,7 +1181,7 @@ class order_helper
      * @return null
      * @throws AnException
      */
-    public static function get_order_delivery_status_by_order_id($order_id) {
+    public static function get_order_delivery_note_status_by_order_id($order_id) {
         $list = _model('order_delivery_note')->getFields('status', array('order_id' => $order_id));
         return count($list) ? $list[0] : null;
     }

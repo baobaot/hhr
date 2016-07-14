@@ -203,8 +203,8 @@ class Action
         }
 
         //xdq 储存order_info里的is_pay，一会$order_info就被覆盖了？
-        $is_pay=$order_info['is_pay'];
-        $order_id=$order_info['id'];
+        $is_pay = $order_info['is_pay'];
+        $order_id = $order_info['id'];
         /**
          * 1、当用户不属于订单的门店
          * 2、当前用户不属于总店的用户，总店是第一家分店的订单
@@ -278,8 +278,8 @@ class Action
 
 
         //xdq add 2016-07-13
-        $delivery_status = order_helper::get_order_delivery_status_by_order_id( $order_id );
-        if ( isset($delivery_status) ) {
+        $delivery_status = order_helper::get_order_delivery_note_status_by_order_id($order_id);
+        if (isset($delivery_status)) {
             $order_info['delivery_note_status'] = $delivery_status;
         } else {
             $order_info['delivery_note_status'] = null;
