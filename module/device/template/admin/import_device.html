@@ -1,0 +1,34 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="终端设备展示"}
+  <div class="page-header border-bottom clearfix">
+    <h2 class="left">终端管理<span>设备状态导入</span></h2>
+  </div>
+
+  <div>
+    <form action="device/admin/run_device/import_device" method="post" enctype="multipart/form-data">
+      <div class="clearfix">
+        <div class="btn-upload left">
+          <a href="javascript:void(0);"><i class="icon-upload"></i>设备文件</a>
+          <input type="file" class="js_upFile" name="device_file">
+        </div>
+        <span class="tips left">&nbsp;&nbsp;&nbsp;文件为.csv格式</span>
+      </div>
+      <div>
+        {foreach machine_config::$status_list as $k => $v}
+        <input type="radio" value="{$k}" name="device_type"> {$v}&nbsp;&nbsp;
+        {/foreach}
+      </div>
+      <div style="padding-top: 30px;"><button type="submit" class="btn btn-success btn-sm left">搜索</button></div>
+    </form>
+  </div>
+<table class="list-table" style="margin-top: 40px;">
+  <tr>
+    <td>
+      <p>说明:导入文件只有一列,选择终端状态即可更新这些设备状态.</p>
+      <p>可以多个设备合在一起导入</p>
+    </td>
+  </tr>
+</table>
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+{include_core file="admin/lib/footer.html"}

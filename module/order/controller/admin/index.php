@@ -1117,9 +1117,8 @@ class Action
 
                 if (count($set_delivery)) {
                     $set_delivery['submit_time'] = date('Y-m-d H:i:s');
-                    // TODO 开启
-                    //$ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
-                    if (1) {
+                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if ($ret) {
                         api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
                     }
                     api_helper::return_data(1, '操作失败，请稍后重试');
@@ -1138,9 +1137,8 @@ class Action
                 $set_delivery['reject_reason'] = $P['reject_reason'];
                 $set_delivery['status'] = '3';
                 $set_delivery['submit_time'] = date('Y-m-d H:i:s');
-                // TODO 开启
-                //$ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
-                if (1) {
+                $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                if ($ret) {
                     api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
                 }
 

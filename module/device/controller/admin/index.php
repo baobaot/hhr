@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 100;
 
     /**
      * 显示列表
@@ -70,7 +70,10 @@ class Action
                             $province_info = area_helper::get_area_info(@$store_info['province_id']);
                             $city_info     = area_helper::get_area_info(@$store_info['city_id']);
                             $county_info   = area_helper::get_area_info(@$store_info['district_id']);
-                            $store_info['province'] = @$province_info['area'];                            $store_info['city']     = @$city_info['area'];                            $store_info['county']   = @$county_info['area'];                        } else {
+                            $store_info['province'] = @$province_info['area'];
+                            $store_info['city']     = @$city_info['area'];
+                            $store_info['county']   = @$county_info['area'];
+                        } else {
                             $store_info['province'] = '';
                             $store_info['city']     = '';
                             $store_info['county']   = '';
@@ -130,7 +133,18 @@ class Action
         if ($record_list) {
             foreach ($record_list as $k => $v) {
                 $store_info = store_helper::get_store($v['store_id']);
-                if ($store_info) {                    $province_info = area_helper::get_area_info(@$store_info['province_id']);                    $city_info     = area_helper::get_area_info(@$store_info['city_id']);                    $county_info   = area_helper::get_area_info(@$store_info['district_id']);                    $store_info['province'] = @$province_info['area'];                    $store_info['city']     = @$city_info['area'];                    $store_info['county']   = @$county_info['area'];                } else {                    $store_info['province'] = '';                    $store_info['city']     = '';                    $store_info['county']   = '';                }
+                if ($store_info) {
+                    $province_info = area_helper::get_area_info(@$store_info['province_id']);
+                    $city_info     = area_helper::get_area_info(@$store_info['city_id']);
+                    $county_info   = area_helper::get_area_info(@$store_info['district_id']);
+                    $store_info['province'] = @$province_info['area'];
+                    $store_info['city']     = @$city_info['area'];
+                    $store_info['county']   = @$county_info['area'];
+                } else {
+                    $store_info['province'] = '';
+                    $store_info['city']     = '';
+                    $store_info['county']   = '';
+                }
                 
                 $record_list[$k]['store_info'] = $store_info;
             }
@@ -142,7 +156,4 @@ class Action
         Response::display('admin/device_no_record.html');
     
     }
-    
-   
-    
 }

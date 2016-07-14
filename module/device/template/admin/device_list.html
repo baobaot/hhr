@@ -30,19 +30,18 @@
 
   <!--start:列表-->
   <table class="list-table">
-    <caption style="height:45px;">
-      <div>按状态：
-      <a href='{AnUrl("device/admin?status=-1&res_name={$res_name}")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("device/admin?status=2&res_name={$res_name}")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>已绑定</a>
-      <a href='{AnUrl("device/admin?status=1&res_name={$res_name}")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未绑定</a>
-      <a href='{AnUrl("device/admin?status=0&res_name={$res_name}")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>未激活</a>
-      <a href='{AnUrl("device/admin?status=3&res_name={$res_name}")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>停用</a>
-      </div>
+    <caption style="height:auto;">
       <div style="margin-top:5px;">按类型：
-            <a href='{AnUrl("device/admin?status=$status&res_name=machine")}' {if $res_name == 'machine'} class="label label-primary" {else} class="label label-default" {/if}>保温箱</a>
-            <a href='{AnUrl("device/admin?status=$status&res_name=adbox")}' {if $res_name == 'adbox'} class="label label-primary" {else} class="label label-default" {/if}>广告机</a>
-            <a href='{AnUrl("device/admin?status=$status&res_name=ibeacon")}' {if $res_name == 'ibeacon'} class="label label-primary" {else} class="label label-default" {/if}>外置摇一摇</a>
-            <a href='{AnUrl("device/admin?status=$status&res_name=game_table")}' {if $res_name == 'game_table'} class="label label-primary" {else} class="label label-default" {/if}>游戏桌</a>
+        <a href='{AnUrl("device/admin?status=$status&res_name=machine")}' {if $res_name == 'machine'} class="label label-primary" {else} class="label label-default" {/if}>保温箱</a>
+        <a href='{AnUrl("device/admin?status=$status&res_name=adbox")}' {if $res_name == 'adbox'} class="label label-primary" {else} class="label label-default" {/if}>广告机</a>
+        <a href='{AnUrl("device/admin?status=$status&res_name=ibeacon")}' {if $res_name == 'ibeacon'} class="label label-primary" {else} class="label label-default" {/if}>外置摇一摇</a>
+        <a href='{AnUrl("device/admin?status=$status&res_name=game_table")}' {if $res_name == 'game_table'} class="label label-primary" {else} class="label label-default" {/if}>游戏桌</a>
+      </div>
+      <div>按状态：
+        <a href='{AnUrl("device/admin?status=-1&res_name={$res_name}")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach machine_config::$status_list as $k => $v}
+        <a href='{AnUrl("device/admin?status={$k}&res_name={$res_name}")}' {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
       </div>
     </caption>
     <thead><tr>
@@ -56,15 +55,7 @@
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
           <td>{$v.device_no}</td>
           <td>
-            {if $v.status == 0}
-              <a href="javascript:void(0);" class="btn  btn-primary btn-xs "><i class="icon-trash icon-white"></i>未激活</a>
-            {elseif $v.status == 1}
-              <a href="javascript:void(0);" class="btn  btn-warning btn-xs "><i class="icon-trash icon-white"></i>未绑定</a>
-            {elseif $v.status == 2}
-              <a href="javascript:void(0);" class="btn  btn-success btn-xs "><i class="icon-trash icon-white"></i>已绑定</a>
-            {elseif $v.status == 3}
-              <a href="javascript:void(0);" class="btn  btn-danger btn-xs "><i class="icon-trash icon-white"></i>停用</a>
-            {/if}
+            {machine_config::$status_list[$v.status]}
           </td>
           <td>
           {if $v.status == 2}

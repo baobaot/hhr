@@ -1207,9 +1207,14 @@ class order_helper
     public static function create_order_delivery_note_by_order_id($order_id) {
         // TODO 直接使用 self::count_original_price_by_order_id($order_id) 计算成本及抱抱币
         //成本
-        $original_price = self::count_original_price_by_order_id($order_id);
+        $original_price = order_helper::count_original_price_by_order_id($order_id);
         //订单总金额
-        $price = _model('order')->getFields( 'price', array( 'id'=>$order_id ) );
+        //$price = _model('order')->getFields( 'price', array( 'id'=>$order_id ) );
+        $order_info = _model('order')->getList(array('id' => $order_id));
+        if (!$order_info) {
+            return false;
+        }
+        $price = $order_info[0]['price'];
         //应返抱抱币
         $bbcoin = $price - $original_price;
 
@@ -1217,11 +1222,17 @@ class order_helper
             //'id'自增，不需要添加
             'order_id' => $order_id,
             'status' => 0,
+            'submit_time' => date('Y-m-d H:i:s'),
             'return_cash' => $original_price,
             'return_bbcoin' => $bbcoin
         );
 
-        _model('order_delivery_note')->create($info);
+        $ret = _model('order_delivery_note')->create($info);
+        if (!$ret) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -1237,7 +1248,7 @@ class order_helper
         $order_relation = _model('order_relation')->getList($filter);
         foreach ($order_relation as $k => $v) {
             $sku_info = _uri('sku', array('id' => $v['sku_id']));
-            $order_balance = $sku_info['price'] * $v['goods_num'] + $order_balance;
+            $order_balance += $sku_info['price'] * $v['goods_num'];
         }
 
         return $order_balance;

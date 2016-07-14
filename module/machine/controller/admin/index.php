@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 100;
 
     /**
      * 显示列表
