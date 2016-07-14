@@ -1121,6 +1121,7 @@ class Action
                             if (!$res) {
                                 api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
                             }
+                            $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
                             $set_delivery['is_return'] = 1; // 标识已下发抱抱币
                         }
 

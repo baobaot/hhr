@@ -6,6 +6,10 @@
     height: 100px;
     resize: none;
   }
+  .list-table tbody p{
+      word-break: break-all;
+      word-wrap: break-word;
+  }
   /*.list-table tbody tr td .btn{*/
       /*font-size: 14px;*/
   /*}*/
@@ -96,7 +100,7 @@
           <tr>
             <th>订单编号</th>
             <th style="min-width: 80px;">下单日期</th>
-            <th style="min-width: 230px;">商品</th>
+            <th style="min-width: 200px;">商品</th>
             <th>单价(元)</th>
             <th>实际需支付(元)</th>
             <th>数量</th>
@@ -152,9 +156,9 @@
                   <td rowspan="{$order_count}">{$v.goods_num}</td>
                   <td rowspan="{$order_count}">{$v.price}</td>
                   <td rowspan="{$order_count}">
-                    {$dealer_info.realname} ({$dealer_info.mobile})</td>
+                    {$dealer_info.realname} {$dealer_info.mobile}</td>
                   <td rowspan="{$order_count}">
-                    {$cinema_assistant_info.realname} ({$cinema_assistant_info.mobile})</td>
+                    {$cinema_assistant_info.realname} {$cinema_assistant_info.mobile}</td>
                   <td rowspan="{$order_count}">
                     {$user_info = user_helper::get_user_info($v.user_id)}
                     {$user_role_id = user_helper::get_user_role_id($v.user_id)}
@@ -225,7 +229,7 @@
                     {/if}
                     <!-- 送货单状态 -->
                     {$delivery_status = $v.order_delivery_note.status}
-                    {if $delivery_status}
+                    {if isset($delivery_status)}
                       <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
                       <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
                       <span{if $delivery_status != 2} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
