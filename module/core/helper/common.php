@@ -2235,4 +2235,17 @@ function parse_param() {
     }
 }
 
+/**
+ * enable dev filters
+ *
+ * @param $filter
+ * @return mixed
+ */
+function enable_filter($filter) {
+    if (ONDEV && array_key_exists('is_enable', $filter)) {
+        unset($filter['is_enable']);
+    }
+    return $filter;
+}
+
 ?>
