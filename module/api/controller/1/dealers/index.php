@@ -1326,13 +1326,37 @@ class Action
 
                 //是否已上传送货单
                 $delivery_info = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
-                if(isset($delivery_info['status'])){
+                if (isset($delivery_info['status'])) {
                     $order_tmp_info['delivery_note_status'] = $delivery_info['status'];
                     $order_tmp_info['delivery_info'] = $delivery_info;
                 } else {
                     $order_tmp_info['delivery_note_status'] = null;
                 }
-               
+                //                }
+                //                else{
+                //                    $order_tmp_info['delivery_note_uploaded'] = 0;//已上传
+                //                }
+                //
+                //                $return_cash = api_helper::count_balance($v['id']); //调用计算余额的函数
+                //                $order_tmp_info['reject_reason'] = $delivery_info['reject_reason'];//送货单驳回理由
+                //                $order_tmp_info['return_cash']   = $return_cash;//应返还余额
+                //                $order_tmp_info['return_bbcoin'] = $v['price'];//应返抱抱币
+
+                /*              xdq temp 4 test
+                                $insert_arr_deli = array(
+                                    //'id'自增，不需要添加
+                                    'order_id'         => $v['id'],
+
+                                    'reject_reason'          =>  $order_tmp_info['delivery_note_uploaded']."|".
+                                                                 $order_tmp_info['reject_reason']."|".
+                                                                 $order_tmp_info['return_cash']."=".
+                                                                 $order_tmp_info['return_bbcoin']."|".
+                                                                 $order_tmp_info['cancel_order_reason']."|".
+                                                                 $order_tmp_info['store_info']['allow_credit']
+
+                                );
+                                _model('order_delivery_note')->update(array('order_id' => $v['id']),$insert_arr_deli);
+                */
                 $order_tmp_list[] = $order_tmp_info;
             }
         }
@@ -1978,6 +2002,7 @@ class Action
         //xdq upload_img 公用保存图片api, which default is believed being successful
         //订单编码转化成订单ID
         $order_id = order_helper::order_id_decode($order_no);
+        api_helper::write_log($order_id);
 
         //判断order_delivery_note表是否有此订单记录
         $delivery_status = order_helper::get_order_delivery_status_by_order_id($order_id);
