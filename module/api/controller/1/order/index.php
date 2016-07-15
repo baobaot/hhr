@@ -637,7 +637,8 @@ class Action
             _widget('order.message')->trade_order_message($order_id_encode, $store_info);
 
             // 如果是赊账，或者影院，需要插入送货单表
-            if ($is_ious == 1 || $store_info['type'] == 100 || $store_info['type'] == 105) {
+            // 2016-07-15 蒙确认 私人影吧 105 不强制上传
+            if ($is_ious == 1 || $store_info['type'] == 100/* || $store_info['type'] == 105*/) {
                 //默认'status' => 0
                 order_helper::create_order_delivery_note_by_order_id($order_id);
             }
