@@ -1226,6 +1226,7 @@ class order_helper
             'return_bbcoin' => $bbcoin,
         );
 
+        _model('order')->update(array('id' => $order_id), array('delivery_note_status' => 0));
         $ret = _model('order_delivery_note')->create($info);
         if (!$ret) {
             return false;

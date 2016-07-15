@@ -1147,6 +1147,7 @@ class Action
                 }
 
                 if (count($set_delivery)) {
+                    _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
                     $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                     if ($ret) {
                         api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
@@ -1168,6 +1169,8 @@ class Action
                 $set_delivery['reject_reason'] = $P['reject_reason'];
                 $set_delivery['status'] = '3';
                 $set_delivery['verify_time'] = datetime();
+
+                _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
                 $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                 if ($ret) {
                     api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
