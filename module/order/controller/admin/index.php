@@ -1122,19 +1122,20 @@ class Action
                                 api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
                             }
                             $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
+                            $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
                             $set_delivery['is_return'] = 1; // 标识已下发抱抱币
                         }
 
                     } elseif ($order_delivery_note['status'] === '1') {
                         // 置 => 送货单状态为已审核
                         $set_delivery['status'] = '2';
+                        $set_delivery['verify_time'] = datetime();
                     }
 
                     if ($order_delivery_note['status'] === '2') {
                         // 置 => 状态为已支付
                         $set_order['is_pay'] = '1';
-                        $set_order['confirm_money_time'] = date('Y-m-d H:i:s');
-                        $set_order['update_time'] = date('Y-m-d H:i:s');
+                        $set_order['pay_time'] = datetime();
                         $ret = _model('order')->update(array('id' => $P['order_id']), $set_order);
                         if (!$ret) {
                             api_helper::return_data(1, '操作失败，无法设置支付状态');
@@ -1142,13 +1143,14 @@ class Action
                     }
                 } else { // 影院的, 单独审核, 直接过
                     $set_delivery['status'] = '4';
+                    $set_delivery['verify_time'] = datetime();
                 }
 
                 if (count($set_delivery)) {
-                    $set_delivery['submit_time'] = date('Y-m-d H:i:s');
                     $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                     if ($ret) {
                         api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                        // TODO 发送短信
                     }
                     api_helper::return_data(1, '操作失败，请稍后重试');
                 }
@@ -1165,10 +1167,11 @@ class Action
                 // 驳回
                 $set_delivery['reject_reason'] = $P['reject_reason'];
                 $set_delivery['status'] = '3';
-                $set_delivery['submit_time'] = date('Y-m-d H:i:s');
+                $set_delivery['verify_time'] = datetime();
                 $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                 if ($ret) {
                     api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
+                    // TODO 发送短信
                 }
 
                 api_helper::return_data(1, '驳回失败，请稍后重试');

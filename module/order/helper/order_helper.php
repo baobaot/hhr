@@ -1222,9 +1222,8 @@ class order_helper
             //'id'自增，不需要添加
             'order_id' => $order_id,
             'status' => 0,
-            'submit_time' => date('Y-m-d H:i:s'),
             'return_cash' => $original_price,
-            'return_bbcoin' => $bbcoin
+            'return_bbcoin' => $bbcoin,
         );
 
         $ret = _model('order_delivery_note')->create($info);

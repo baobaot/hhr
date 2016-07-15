@@ -2017,7 +2017,6 @@ class Action
             'status' => 1,
             'path' => $delivery_note_path,
             'submit_time' => datetime()
-
         );
 
         $iRet = _model('order_delivery_note')->update(array('order_id' => $order_id), $insert_arr_deli);

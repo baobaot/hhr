@@ -287,6 +287,9 @@ class Action
 
         $order_info['is_pay'] = $is_pay;
 
+        // 返回服务器时间
+        $order_info['server_time'] = datetime();
+
         api_helper::return_data(0, 'success', $order_info, $this->api_stat_id);
     }
 
