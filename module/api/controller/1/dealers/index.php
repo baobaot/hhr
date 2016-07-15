@@ -2002,7 +2002,6 @@ class Action
         //xdq upload_img 公用保存图片api, which default is believed being successful
         //订单编码转化成订单ID
         $order_id = order_helper::order_id_decode($order_no);
-        api_helper::write_log($order_id);
 
         //判断order_delivery_note表是否有此订单记录
         $delivery_status = order_helper::get_order_delivery_note_status_by_order_id($order_id);
@@ -2023,41 +2022,8 @@ class Action
         if (!$iRet) {
             api_helper::return_data(1, '修改送货单表状态为已上传出错了');
         }
+
         api_helper::return_data(0, 'success', $iRet);
-
-
-        /*  //设置需要插图片表的信息  attachment表
-           $order_list = _model('order')->getList( array( 'id' => $order_id  ));
-           $user_id = $order_list['user_id'];
-
-           $insert_arr_attach = array(
-
-               'user_id'                => $user_id,
-               'path'                   => $delivery_note_path,
-               'type'                   => "1",
-               'size'                   => $size,
-               'status'                 => "1",
-               'add_time'               => datetime()
-
-           );
-
-           $iRet = _model('attachment')->create($insert_arr_attach);
-           if(!$iRet) {
-               api_helper::return_data(1, '插入attachment表出错了');
-           }
-
-                 //插入attachment_relation表
-                 $insert_arr_attach_rela = array(
-                     'res_id'           => $order_id,
-                     'res_name'         => "delivery",
-                     'attachment_id'    => "1",
-                     'add_time'         => datetime()
-
-                 );
-
-                 $iRet = _model('attachment_relation')->create($insert_arr_attach_rela);
-    */
-
 
     }
 
