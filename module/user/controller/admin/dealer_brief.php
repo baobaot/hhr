@@ -25,6 +25,7 @@ class Action
         }
 
         $filter['status'] = 1;
+        $filter['is_enable'] = 1;
 
         $area_list = _model('area')->getList(array('area_code >' => 0));
         $area_list_new = array();
@@ -139,10 +140,7 @@ class Action
                 $objActSheet->setCellValue($place, $lines[$k][$k2]);
             }
             $key++;
-            usleep(1000);
         }
-
-
 
 
         //设置页面类型
