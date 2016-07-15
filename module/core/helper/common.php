@@ -25,6 +25,7 @@ require_once MODULE_CORE.'/helper/Form.php';
 require_once MODULE_CORE.'/helper/Filter.php';
 require_once MODULE_CORE.'/helper/smarty.php';
 */
+require_once MODULE_CORE . '/helper/URLTracker.php';
 /**
  * utf-8编码下截取中英文混合输入字符串长度，
  * 注意：
