@@ -153,7 +153,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d')."影院订单信息.xls";
+        $title = date('Y-m-d').".xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
