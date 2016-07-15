@@ -189,6 +189,7 @@ class Action
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+                    // 送货单明细
                     $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
                 }
 
