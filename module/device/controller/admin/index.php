@@ -42,7 +42,7 @@ class Action
         if (-1 != $status) {
             $filter['status'] = $status;
         } else {
-            $filter['status'] = array(0, 1, 2, 3);
+            $filter['status'] = '>= 0';
         }
         
         if (!$res_name) {
