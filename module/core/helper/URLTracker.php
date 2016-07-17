@@ -23,16 +23,16 @@ class URLTracker extends Request
         return self::$CURRENT;
     }
 
-    public static function parse($values = array()) {
-        self::$CURRENT = parse_param(self::$CURRENT, $values);
-        return http_build_query(self::diff(self::$CURRENT, self::$RULE));
+    public static function parse($values = array(), $update = false) {
+        $C = parse_param(self::$CURRENT, $values);
+        if ($update) {
+            self::$CURRENT = $C;
+        }
+        return http_build_query(self::diff($C, self::$RULE));
     }
 
-    public static function set($key, $value) {
-        if (array_key_exists($key, self::$RULE)) {
-            self::$CURRENT[$key] = $value;
-        }
-        return http_build_query(self::diff(self::$CURRENT, self::$RULE));
+    public static function set($key, $value, $update = false) {
+        return self::parse(array("$key" => $value), $update);
     }
 
     public static function val($key) {

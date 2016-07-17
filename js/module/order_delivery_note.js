@@ -19,9 +19,9 @@
     /**
      * 审核送货单
      */
-    $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn').click(function () {
+    $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn').click(function (e) {
         reset();
-        
+        e.preventDefault();
         var btn = $(this);
         URL = btn.attr('href');
         detail = JSON.parse($.trim(btn.parent('td').find('.js-order-detail').html()));

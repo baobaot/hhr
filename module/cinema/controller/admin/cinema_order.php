@@ -191,6 +191,8 @@ class Action
                     ));
                     // 送货单明细
                     $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+                    // 合伙人
+                    $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
                 }
 
                 if ($is_excel) {

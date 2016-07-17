@@ -1195,7 +1195,11 @@ class order_helper
      */
     public static function get_order_delivery_note_info_by_order_id($order_id) {
         $list = _model('order_delivery_note')->getList(array('order_id' => $order_id));
-        return count($list) ? $list[0] : array();
+        if (!empty($list) && isset($list[0])) {
+            $list[0]['path'] = _image($list[0]['path']);
+            return $list[0];
+        }
+        return array();
     }
 
     /**

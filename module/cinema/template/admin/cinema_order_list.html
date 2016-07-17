@@ -147,8 +147,6 @@
                 <td>{$order_relation_info.real_price}</td>
                 <td>{$order_relation_info.goods_num}</td>
                 {if $key == 0}
-                {$dealer_info = user_helper::get_user_info($v.agency_id)}
-                  {$v.dealer_info = $dealer_info}
                   {if $v.cinema_assistant_id}
                     {$cinema_assistant_info = user_helper::get_user_info($v.cinema_assistant_id)}
                     {$v.cinema_assistant_info = $cinema_assistant_info}
@@ -156,7 +154,7 @@
                   <td rowspan="{$order_count}">{$v.goods_num}</td>
                   <td rowspan="{$order_count}">{$v.price}</td>
                   <td rowspan="{$order_count}">
-                    {$dealer_info.realname} {$dealer_info.mobile}</td>
+                    {$v.dealer_info.realname} {$v.dealer_info.mobile}</td>
                   <td rowspan="{$order_count}">
                     {$cinema_assistant_info.realname} {$cinema_assistant_info.mobile}</td>
                   <td rowspan="{$order_count}">
@@ -183,7 +181,7 @@
 
                   </td>
                   <td rowspan="{$order_count}">
-                    {$user_info.realname} ({$user_info.mobile})
+                    {$user_info.realname} {$user_info.mobile}
                   </td>
                   <td rowspan="{$order_count}">
                       {if $v.pay_time != '0000-00-00 00:00:00'}
