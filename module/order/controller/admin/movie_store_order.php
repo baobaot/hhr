@@ -14,7 +14,7 @@
 
 class Action
 {
-    private $per_page = 30;
+    private $per_page = 50;
     
     /**
      * 显示订单列表
@@ -65,7 +65,8 @@ class Action
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
                 if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', array('is_enable'=>1, 'is_delete' => 1, 'agency_id' => $address_dealer_ids));                    $filter['store_id'] = $store_ids;
+                    $store_ids = _model('store')->getFields('id', array('is_enable'=>1, 'is_delete' => 1, 'agency_id' => $address_dealer_ids));
+                    $filter['store_id'] = $store_ids;
                 } else {
                     $filter['store_id'] = 0;
                 }

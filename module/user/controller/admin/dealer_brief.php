@@ -67,8 +67,9 @@ class Action
                 'ibeacon' => 0,
                 'game_table' => 0,
                 );
+
             foreach($store_list as $k1=>$item){
-                $relation_info = _model('store_device_relation')->getList(array('store_id' => $item['id'], 'status' => 1));
+                $relation_info = _model('store_device_relation')->getList(array('store_id' => $item['id'], 'status' => 2));
                 foreach($relation_info as $k2 => $v1){
                     if($v1['res_name'] == 'machine'){
                         $device_count['machine'] ++;
