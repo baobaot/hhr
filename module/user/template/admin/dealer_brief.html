@@ -5,12 +5,12 @@
     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
 
-<!--<div class="search-level1 clearfix">-->
-    <!--<form action="device/admin" method="get">-->
-        <!--<input type="text" class="left" name="search_filter[device_no]" value="{$search_filter.device_no}" placeholder="手机号">-->
-        <!--<button type="submit" class="btn btn-success btn-sm left">搜索</button>-->
-    <!--</form>-->
-<!--</div>-->
+<div class="search-level1 clearfix">
+    <form action="user/admin/dealer_brief" method="get">
+        <input type="text" class="left" name="search_filter[mobile]" value="{$search_filter['mobile']}" placeholder="合伙人手机号">
+        <button type="submit" class="btn btn-success btn-sm left">搜索</button>
+    </form>
+</div>
 
 <!--start:列表-->
 <table class="list-table">

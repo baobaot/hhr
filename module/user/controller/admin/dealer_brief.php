@@ -14,18 +14,20 @@ class Action
         $dealer_level      = Request::Get('dealer_level', 0);
         $page          = Request::Get('page_no', 1);
         $is_excel      = Request::getParam('is_excel', 0);
-
-        $filter = array();
+        $search_filter      = Request::getParam('search_filter', array());
 
         // 合伙人过滤
         if (!$dealer_level) {
-            $filter['dealer_level > '] = 0;
+            $search_filter['dealer_level > '] = 0;
         } else {
-            $filter['dealer_level'] = $dealer_level;
+            $search_filter['dealer_level'] = $dealer_level;
+        }
+        if(!$search_filter['mobile']){
+            unset($search_filter['mobile']);
         }
 
-        $filter['status'] = 1;
-        $filter['is_enable'] = 1;
+        $search_filter['status'] = 1;
+        $search_filter['is_enable'] = 1;
 
         $area_list = _model('area')->getList(array('area_code >' => 0));
         $area_list_new = array();
@@ -34,7 +36,7 @@ class Action
         }
 
         //这里还没有设置每页显示的数量,以后多了就需要设置$is_excel条件了
-        $user_list = get_data_list('user', $filter, 'ORDER BY id DESC', $page, $this->per_page);
+        $user_list = get_data_list('user', $search_filter, 'ORDER BY id DESC', $page, $this->per_page);
 
         foreach ($user_list as $k=>$item) {
             $price = _model('sku')->read(array('id'=>85));
@@ -89,10 +91,9 @@ class Action
         if($is_excel) {
             $this->export_excel($user_list);
         }
-//        Response::assign('role', user_config::$role_arr[user_config::DIRECTOR]);
-//        Response::assign('role_id', user_config::DIRECTOR);
-//        Response::assign('division_arr', user_config::$division_arr);
+
         Response::assign('user_list', $user_list);
+        Response::assign('search_filter', $search_filter);
         Response::display('admin/dealer_brief.html');
     }
 
