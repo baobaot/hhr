@@ -5,7 +5,7 @@
 
 class Action
 {
-    private $per_page = 500;
+    private $per_page = 10;
 
     /**
      *
@@ -37,14 +37,22 @@ class Action
             $area_list_new[$item['area_code']] = $item['area'];
         }
 
-        //这里还没有设置每页显示的数量,以后多了就需要设置$is_excel条件了
-        $user_list = get_data_list('user', $search_filter, 'ORDER BY id DESC', $page, $this->per_page);
+        $order_count = _model('user')->getTotal(enable_filter($search_filter));
+        $pager = new Pager($this->per_page);
+        if ($pager->generate($order_count)) {
+            Response::assign('pager', $pager);
+        }
+        $order_by = ' ORDER BY `id` DESC ';
+        if (!$is_excel) {
+            $order_by .= $pager->getLimit($page);
+        }
+        $user_list = _model('user')->getList(enable_filter($search_filter), $order_by);
 
         foreach ($user_list as $k=>$item) {
-            $price = _model('sku')->read(array('id'=>85));
+            $price = _model('sku')->read(array('id'=>85)); //只比较散装爆米花的价格
             $user_list[$k]['price'] = $price['price'];
 
-            if($price['diff_price'] && $item['dealer_level'] == 2){
+            if($price['diff_price'] && $item['dealer_level'] == 2){ //二级合伙人找差价
                 $user_list[$k]['price'] = $user_list[$k]['price'] + $price['diff_price'];
             }
 
