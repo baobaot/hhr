@@ -1976,7 +1976,7 @@ END;
 
     /**
      * 获取登陆用户(当用户是助理时)的所有经销商的用户id
-     * @param $user_id 不传默认获取登陆用户的所有经销商的用户id
+     * @param $user_id 不传默认获取登陆用户的所有合伙人的用户id
      * @return array
      */
     public static function get_assistant_dealer_ids($user_id = 0)

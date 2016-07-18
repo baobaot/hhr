@@ -144,12 +144,13 @@
               <a href="{AnUrl("user/admin/director/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
               {elseif $v.role_id == user_config::CINEMA_ASSISTANT}
               <a href="{AnUrl("user/admin/cinema_assistant/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+              {elseif $v.role_id == user_config::MULTIPLE_DIVISION}
+              <a href="{AnUrl("user/admin/multiple/edit?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
               {else}
               <a href="{AnUrl("user/admin/edit?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
               {/if}
 <!--             <a href="{AnUrl("user/admin/edit?id={$v.id}&status={$status}&search_filter[role_id]={$search_filter.role_id}&search_filter[realname]={$search_filter.realname}&search_filter[assistant_user_id]={$search_filter.assistant_user_id}&search_filter[user_name]=&{$search_filter.user_name}&dealer_level={$dealer_level}&only_dealer={$only_dealer}&search_filter[start_time]={$search_filter.start_time}&search_filter[end_time]={$search_filter.end_time}&is_advenced={$is_advenced}&page_no={$page_no}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a> -->
             {if $v.role_id == user_config::MULTIPLE_DIVISION}
-                <a href="{AnUrl("user/admin/multiple/show_multiple_area_list?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>设置／查看地区</a>
                 <a href="{AnUrl("store/admin?is_multiple=1&multiple_id={$v.id}&query_string={$query_string}")}" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>查看地区门店</a>
             {/if}
             {if $status == 1 && $v.id != 1}

@@ -46,6 +46,7 @@ class user_config
 
     /**
      * 助理
+     * 以合伙人为维度管理合伙人和合伙人订单,合伙人下面终端订单
      */
     const ASSISTANT = 21;
 
@@ -95,6 +96,7 @@ class user_config
     
     /**
      * 综合事业部
+     * 以地区为维度管理合伙人,终端,合伙人订单,终端订单
      */
     const MULTIPLE_DIVISION = 24;
 

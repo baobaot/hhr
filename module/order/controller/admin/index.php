@@ -59,7 +59,7 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有经销商的订单
+            // 获取此助理的所有合伙人的订单
             $dealer_ids = user_helper::get_assistant_dealer_ids();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
@@ -120,7 +120,7 @@ class Action
         } else {
             $filter['1'] = 1;
         }
-        // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
+        // added type filter by ninghx 用来区分总部订单、合伙人订单还是影院订单
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }
@@ -299,7 +299,7 @@ class Action
         // 统计流水
         order_helper::save_order_status_log($id, 'transport', $info);
 
-        // 发送短信给经销商
+        // 发送短信给合伙人
         _widget('dealers.message')->transport_order_message($order_info, $express_name, $express_no);
         return 'ok';
     }
