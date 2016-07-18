@@ -28,6 +28,7 @@ class bbcoin_helper
         }
 
         $role_id = user_helper::get_user_role_id($user_id);
+
         if ($role_id == user_config::AGENCY) {
             return $user_info['is_bbcoin_enable'];
         } elseif ($role_id == user_config::STORE_MANAGER || $role_id == user_config::STORE_OWNER) {
@@ -340,6 +341,10 @@ class bbcoin_helper
         self::add_bbcoin_record($data);
 
         return true;
+    }
+
+    public static function get_bbcoin_by_user_id($user_id) {
+        return _uri('user', $user_id, 'bbcoin');
     }
 }
 

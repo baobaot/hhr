@@ -24,7 +24,14 @@ class URLTracker extends Request
     }
 
     public static function parse($values = array(), $update = false) {
+        if (is_string($values)) {
+            parse_str($values, $_Q);
+            $values = $_Q;
+        }
         $C = parse_param(self::$CURRENT, $values);
+        foreach ($C as $k => $v) {
+            $C[$k] = self::reflex($v, self::$RULE[$k]);
+        }
         if ($update) {
             self::$CURRENT = $C;
         }
@@ -57,5 +64,25 @@ class URLTracker extends Request
             }
         }
         return $_n;
+    }
+
+    private static function reflex($value, $default = '') {
+        if (is_string($default)) {
+            return (string)$value;
+        }
+
+        if (is_int($default)) {
+            return (int)$value;
+        }
+
+        if (is_array($default)) {
+            return (array)$value;
+        }
+
+        if (is_float($default)) {
+            return (float)$value;
+        }
+
+        return $value;
     }
 }

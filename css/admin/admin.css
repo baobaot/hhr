@@ -5951,3 +5951,43 @@ a:hover {
     margin-left: 5px;
     color: rgb(255, 0, 97);
 }
+
+/**
+ * label buttons group
+ */
+.label-btn-group {
+    word-break: keep-all;
+    word-wrap: normal;
+    white-space: nowrap;
+    margin: 0 0 2px 0;
+}
+
+.label-btn-group .label,
+.label-btn-group .btn {
+    margin: 0 !important;
+    font-size: 12px !important;
+    padding: 2px 8px !important;
+    border: 1px solid transparent !important;
+    display: inline-block;
+    line-height: 1.5;
+    border-radius: 0;
+    vertical-align: middle !important;
+}
+
+.label-btn-group .label:nth-child(2),
+.label-btn-group .btn:nth-child(2) {
+    min-width: 8em;
+    text-align: right;
+}
+
+.label-btn-group .label:first-child,
+.label-btn-group .btn:first-child {
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+}
+
+.label-btn-group .label:last-child,
+.label-btn-group .btn:last-child {
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
