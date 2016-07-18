@@ -22,7 +22,9 @@ class Action
         } else {
             $search_filter['dealer_level'] = $dealer_level;
         }
-        if(!$search_filter['mobile']){
+
+        if(isset($search_filter['mobile']) && $search_filter['mobile']){
+        } else {
             unset($search_filter['mobile']);
         }
 
