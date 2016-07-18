@@ -20,23 +20,35 @@ class Action
      * 显示用户列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::Get('status', 1);
-        $only_dealer = Request::Get('only_dealer', 0);
-        $dealer_level = Request::Get('dealer_level', 0);
-        $assistant_user_id = Request::Get('assistant_user_id', 0);
-        $test = Request::Get('test', 0);
-        $role_id = Request::Get('role_id', 0);
 
-        $is_advenced = Request::getParam('is_advenced', 0);
-        $search_filter = Request::getParam('search_filter', array());
+        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $is_advenced = $search_filter = null;
+
+        extract(URLTracker::init(array(
+            'page' => 1,
+            'status' => 1,
+            'only_dealer' => 0,
+            'dealer_level' => 0,
+            'assistant_user_id' => 0,
+            // 'role_id' => 0,
+            'is_advenced' => 0,
+            'search_filter' => array()
+        )));
+
+        //        $page_no = Request::Get('page_no', 1);
+        //        $status = Request::Get('status', 1);
+        //        $only_dealer = Request::Get('only_dealer', 0);
+        //        $dealer_level = Request::Get('dealer_level', 0);
+        //        $assistant_user_id = Request::Get('assistant_user_id', 0);
+        //        // $role_id = Request::Get('role_id', 0);
+        //        $is_advenced = Request::getParam('is_advenced', 0);
+        //        $search_filter = Request::getParam('search_filter', array());
 
         // 拼装搜索条件
         $filter = array();
 
         // 拼装查询条件
         $query_string = 'page_no=' .
-                        $page .
+                        $page_no .
                         '&status=' .
                         $status .
                         '&only_dealer=' .
@@ -85,18 +97,9 @@ class Action
                 $filter['id'] = $user_ids;
             }
             $query_string .= '&search_filter[role_id]=' . $search_filter['role_id'];
-
         }
 
         $filter['is_enable'] = 1;
-
-        if (ONDEV || empty($test)) {
-            unset($filter['is_enable']);
-        }
-
-        if (!empty($test)) {
-            $query_string .= '&test=' . $test;
-        }
 
         // 合伙人过滤
         if ($only_dealer) {
@@ -122,14 +125,15 @@ class Action
         $filter['status'] = $status;
 
         $user_list = array();
-        $user_count = _model('user')->getTotal($filter);
+        $user_count = _model('user')->getTotal(enable_filter($filter));
         if ($user_count) {
             $pager = new Pager($this->per_page);
             if ($pager->generate($user_count)) {
                 Response::assign('pager', $pager);
             }
 
-            $user_list = _model('user')->getList($filter, ' ORDER BY `id` DESC ' . $pager->getLimit($page));
+            $user_list = _model('user')->getList(enable_filter($filter), ' ORDER BY `id` DESC ' .
+                                                                         $pager->getLimit($page_no));
         }
 
         if ($user_list) {
@@ -158,7 +162,6 @@ class Action
          * 获取助理列表
          */
         // 助理id是21
-        $user_ids = array();
         $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
         if ($user_ids) {
             foreach ($user_ids as $k => $v) {
