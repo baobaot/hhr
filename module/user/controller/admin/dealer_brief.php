@@ -5,7 +5,7 @@
 
 class Action
 {
-    private $per_page = 10;
+    private $per_page = 50;
 
     /**
      *
