@@ -1518,11 +1518,15 @@ fieldset[disabled] .btn-link:focus {
     margin-left: 5px;
 }
 
+/**
+ * 列表
+ */
+
+/* 筛选项 */
 .list-table-filters {
     margin-bottom: 16px;
 }
 
-/*列表*/
 .list-table {
     border-radius: 2px;
     width: 100%;
@@ -1648,6 +1652,15 @@ select {
 
 .add-form tr td.bg-xgray {
     background: #dddddd;
+}
+
+.add-form tr td .btn {
+    padding: .2em .6em;
+    margin-bottom: .2em;
+}
+
+.add-form tr td .btn-sm .add-f-radio {
+    margin-top:-.2em;
 }
 
 .add-f-label {
