@@ -66,6 +66,15 @@ class Action
                 $filter['agency_id'] = 0;
             }
         }
+//        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
+//            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
+//            if ($province_ids && is_array($province_ids)) {
+//                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
+//                $filter['store_id'] = $stores;
+//            } else {
+//                $filter['store_id'] = '-1';
+//            }
+//        }
 
         if ($status != -1) {
             $filter['status'] = $status;
