@@ -66,6 +66,7 @@ class Action
         // 分页
         if ($total) {
             $pager = new Pager($this->per_page);
+            $order = 'ORDER BY `id` DESC ';
             $list = _model('version')->getList($filter, $order . $pager->getLimit($page));
 
             foreach ($list as $k => $v) {
