@@ -46,8 +46,15 @@ class user_config
 
     /**
      * 助理
+     * 以合伙人为维度管理合伙人和合伙人订单,合伙人下面终端订单
      */
     const ASSISTANT = 21;
+
+    /**
+     * 综合事业部
+     * 以地区为维度管理合伙人,终端,合伙人订单,终端订单
+     */
+    const MULTIPLE_DIVISION = 24;
 
     /**
      * 运营人员
@@ -92,11 +99,6 @@ class user_config
      * 影院事业部
      */
     const CINEMA_DIVISION = 101;
-    
-    /**
-     * 综合事业部
-     */
-    const MULTIPLE_DIVISION = 24;
 
     // 事业部
     public static $division_arr = array(

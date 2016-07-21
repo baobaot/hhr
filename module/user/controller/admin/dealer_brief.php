@@ -5,7 +5,7 @@
 
 class Action
 {
-    private $per_page = 500;
+    private $per_page = 50;
 
     /**
      *
@@ -14,18 +14,22 @@ class Action
         $dealer_level      = Request::Get('dealer_level', 0);
         $page          = Request::Get('page_no', 1);
         $is_excel      = Request::getParam('is_excel', 0);
-
-        $filter = array();
+        $search_filter      = Request::getParam('search_filter', array());
 
         // 合伙人过滤
         if (!$dealer_level) {
-            $filter['dealer_level > '] = 0;
+            $search_filter['dealer_level > '] = 0;
         } else {
-            $filter['dealer_level'] = $dealer_level;
+            $search_filter['dealer_level'] = $dealer_level;
         }
 
-        $filter['status'] = 1;
-        $filter['is_enable'] = 1;
+        if(isset($search_filter['mobile']) && $search_filter['mobile']){
+        } else {
+            unset($search_filter['mobile']);
+        }
+
+        $search_filter['status'] = 1;
+        $search_filter['is_enable'] = 1;
 
         $area_list = _model('area')->getList(array('area_code >' => 0));
         $area_list_new = array();
@@ -33,14 +37,22 @@ class Action
             $area_list_new[$item['area_code']] = $item['area'];
         }
 
-        //这里还没有设置每页显示的数量,以后多了就需要设置$is_excel条件了
-        $user_list = get_data_list('user', $filter, 'ORDER BY id DESC', $page, $this->per_page);
+        $order_count = _model('user')->getTotal(enable_filter($search_filter));
+        $pager = new Pager($this->per_page);
+        if ($pager->generate($order_count)) {
+            Response::assign('pager', $pager);
+        }
+        $order_by = ' ORDER BY `id` DESC ';
+        if (!$is_excel) {
+            $order_by .= $pager->getLimit($page);
+        }
+        $user_list = _model('user')->getList(enable_filter($search_filter), $order_by);
 
         foreach ($user_list as $k=>$item) {
-            $price = _model('sku')->read(array('id'=>85));
+            $price = _model('sku')->read(array('id'=>85)); //只比较散装爆米花的价格
             $user_list[$k]['price'] = $price['price'];
 
-            if($price['diff_price'] && $item['dealer_level'] == 2){
+            if($price['diff_price'] && $item['dealer_level'] == 2){ //二级合伙人找差价
                 $user_list[$k]['price'] = $user_list[$k]['price'] + $price['diff_price'];
             }
 
@@ -67,8 +79,9 @@ class Action
                 'ibeacon' => 0,
                 'game_table' => 0,
                 );
+
             foreach($store_list as $k1=>$item){
-                $relation_info = _model('store_device_relation')->getList(array('store_id' => $item['id'], 'status' => 1));
+                $relation_info = _model('store_device_relation')->getList(array('store_id' => $item['id'], 'status' => 2));
                 foreach($relation_info as $k2 => $v1){
                     if($v1['res_name'] == 'machine'){
                         $device_count['machine'] ++;
@@ -88,10 +101,9 @@ class Action
         if($is_excel) {
             $this->export_excel($user_list);
         }
-//        Response::assign('role', user_config::$role_arr[user_config::DIRECTOR]);
-//        Response::assign('role_id', user_config::DIRECTOR);
-//        Response::assign('division_arr', user_config::$division_arr);
+
         Response::assign('user_list', $user_list);
+        Response::assign('search_filter', $search_filter);
         Response::display('admin/dealer_brief.html');
     }
 

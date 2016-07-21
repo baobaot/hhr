@@ -275,7 +275,7 @@ class adminController implements controllerInterface
                 if ($controller != "index" || $action != "index") {
                     $menu_id = _uri('admin_menu', $filter, 'id');
                     if ($menu_id && !$this->check_menu_auth($menu_id)) {
-                        user_helper::remember_me_expire();
+//                        user_helper::remember_me_expire();
                         throw new AnMessageException('您没有权限进行当前操作！');
                     }
                     $is_type = 1;
@@ -286,7 +286,7 @@ class adminController implements controllerInterface
             if (!$is_type) {
                 $menu_id = _uri('admin_menu', $module_filter, 'id');
                 if ($menu_id && !$this->check_menu_auth($menu_id)) {
-                    user_helper::remember_me_expire();
+//                    user_helper::remember_me_expire();
                     throw new AnMessageException('您没有权限进行当前操作！');
                 }
             }

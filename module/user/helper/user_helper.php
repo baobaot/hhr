@@ -49,7 +49,10 @@ class user_helper
             if(trim($info['mobile']) == '') {
                 return array('手机号不能为空！', 'error', AnUrl('user/admin'));
             }
-            $info['user_name'] = $info['mobile'];
+
+            if(!$info['user_name']){
+                $info['user_name'] = $info['mobile'];
+            }
         }
 
         // 去除 roleid
@@ -265,7 +268,7 @@ class user_helper
             return array();
         }
 
-        return _model('user')->getFields('id', array('realname' => $realname));
+        return _model('user')->getFields('id', array('realname LIKE' => "%$realname%"));
     }
 
     /**
@@ -1973,7 +1976,7 @@ END;
 
     /**
      * 获取登陆用户(当用户是助理时)的所有经销商的用户id
-     * @param $user_id 不传默认获取登陆用户的所有经销商的用户id
+     * @param $user_id 不传默认获取登陆用户的所有合伙人的用户id
      * @return array
      */
     public static function get_assistant_dealer_ids($user_id = 0)

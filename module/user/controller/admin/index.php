@@ -175,6 +175,7 @@ class Action
         Response::assign('dealer_level', $dealer_level);
         Response::assign('user_list', $user_list);
         Response::assign('status', $status);
+        Response::assign('role_list', user_config::$role_arr);
         Response::assign('search_filter', $search_filter);
         Response::assign('query_string', base64_encode($query_string));
         Response::assign('is_advenced', $is_advenced);
@@ -236,7 +237,7 @@ class Action
         }
 
         Response::assign('assistant_list', $user_ids);
-        Response::assign('role', '合伙人');
+        Response::assign('role', user_config::$role_arr[user_config::AGENCY]);
         Response::assign('role_id', user_config::AGENCY);
         Response::assign('role_list', $role_list);
         Response::assign('father_dealer_list', $father_dealer_list);
@@ -246,8 +247,9 @@ class Action
     /**
      * 添加管理员
      */
-    public function add_admin() {
-        Response::assign('role', '管理员');
+    public function add_admin()
+    {
+        Response::assign('role', user_config::$role_arr[user_config::ADMIN]);
         Response::assign('role_id', user_config::ADMIN);
         Response::display('admin/add_user.html');
     }
@@ -264,8 +266,9 @@ class Action
     /**
      * 添加财务管理
      */
-    public function add_financial_management() {
-        Response::assign('role', '财务管理');
+    public function add_financial_management()
+    {
+        Response::assign('role', user_config::$role_arr[user_config::FINANCIAL_MANAGEMENT]);
         Response::assign('role_id', user_config::FINANCIAL_MANAGEMENT);
         Response::display('admin/add_user.html');
     }
@@ -273,8 +276,9 @@ class Action
     /**
      * 添加助理
      */
-    public function add_assistant() {
-        Response::assign('role', '助理');
+    public function add_assistant()
+    {
+        Response::assign('role', user_config::$role_arr[user_config::ASSISTANT]);
         Response::assign('role_id', user_config::ASSISTANT);
         Response::display('admin/add_user.html');
     }
@@ -327,7 +331,7 @@ class Action
             return '参数错误！';
         }
         $user_info = _uri('user', $id);
-        if (!$user_info || $user_info['status'] != 1) {
+        if (!$user_info) {
             return '对不起，您要查看的信息不存在';
         }
 
@@ -396,7 +400,18 @@ class Action
             }
         }
 
+        /*
+         * 获取大区经理列表
+         * */
+        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+        if ($area_managers) {
+            foreach ($area_managers as $k => $v) {
+                $area_managers[$k] = user_helper::get_user_info($v);
+            }
+        }
+
         Response::assign('assistant_list', $user_ids);
+        Response::assign('area_manager_list', $area_managers);
         Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
         Response::assign('status', $status);
@@ -982,7 +997,9 @@ class Action
             if (trim($info['mobile']) == '') {
                 return array('手机号不能为空！', 'error', AnUrl('user/admin'));
             }
-            $info['user_name'] = $info['mobile'];
+            if(!$info['user_name']){
+                $info['user_name'] = $info['mobile'];
+            }
         }
 
         //判断用户信息是否唯一
@@ -1135,18 +1152,19 @@ class Action
         $user_info = _uri('user', $user_id);
 
         if ($user_info['mobile'] != $info['mobile']) {
-            $info['user_name'] = $info['mobile'];
-            //             if ($role_user_info['role_id'] == user_config::STORE_MANAGER) {
-            //                 // 如果是第一家分店则更新总店
-            //                 $store_info = store_helper::get_store_info_by_user_id($user_info['id']);
-            //                 if ($store_info['store_order'] == 1) {
-            //                     $owner_info = user_helper::get_user_info($store_info['owner_id']);
-            //                     _model('user')->update($owner_info['id'], array('user_name'=>$info['mobile'], 'mobile'=>$info['mobile']));
-            //                 }
-            //             } elseif ($role_user_info['role_id'] == user_config::STORE_OWNER) {
-            //                 // 更新第一家分店
-            //                 _model('user')->update(array('user_name'=>$user_info['user_name'].'01', 'mobile'=>$user_info['mobile']), array('user_name'=>$info['mobile'].'01', 'mobile'=>$info['mobile']));
-            //             }
+
+//            $info['user_name'] = $info['mobile'];
+//             if ($role_user_info['role_id'] == user_config::STORE_MANAGER) {
+//                 // 如果是第一家分店则更新总店
+//                 $store_info = store_helper::get_store_info_by_user_id($user_info['id']);
+//                 if ($store_info['store_order'] == 1) {
+//                     $owner_info = user_helper::get_user_info($store_info['owner_id']);
+//                     _model('user')->update($owner_info['id'], array('user_name'=>$info['mobile'], 'mobile'=>$info['mobile']));
+//                 }
+//             } elseif ($role_user_info['role_id'] == user_config::STORE_OWNER) {
+//                 // 更新第一家分店
+//                 _model('user')->update(array('user_name'=>$user_info['user_name'].'01', 'mobile'=>$user_info['mobile']), array('user_name'=>$info['mobile'].'01', 'mobile'=>$info['mobile']));
+//             }
         }
 
         // 判断如果是合伙人,判断合伙人等级
@@ -1455,7 +1473,6 @@ class Action
         echo json_encode($data);
         exit;
     }
-
 }
 
 ?>

@@ -23,8 +23,8 @@ class Action
             Response::assign('info', $user_info);
         }
 
-        Response::assign('role_id', user_config::CINEMA_ASSISTANT);
         Response::assign('role', user_config::$role_arr[user_config::CINEMA_ASSISTANT]);
+        Response::assign('role_id', user_config::CINEMA_ASSISTANT);
 
         $director_list = user_helper::get_director_list();
         if ($director_list) {
