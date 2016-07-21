@@ -32,7 +32,7 @@ class Action
             'search_filter' => array(),
             'is_excel' => '0',
             'store_type' => '-1',
-            'delivery_note_status' => '-1'
+            'delivery_note_status' => -1
         );
 
         extract(URLTracker::init($EXVAL));
@@ -75,10 +75,10 @@ class Action
 
         if (isset($delivery_note_status)) {
             switch ($delivery_note_status) {
-                case 'ALL':
+                case -2:
                     $filter['delivery_note_status <=>'] = '';
                     break;
-                case '-1':
+                case -1:
                     break;
                 default:
                     $filter['delivery_note_status'] = $delivery_note_status;
@@ -206,6 +206,8 @@ class Action
         Response::assign('progress', $progress);
         Response::assign('task_user_id', $task_user_id);
         Response::assign('delivery_note_status', $delivery_note_status);
+
+        var_dump($delivery_note_status);
 
         Response::assign('type', $type);
         Response::assign('store_type', $store_type);

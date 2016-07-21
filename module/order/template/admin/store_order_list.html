@@ -69,8 +69,8 @@
         </p>
         <p>
             <span class="label label-info">送货单</span>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", "-1")}")}' {if $delivery_note_status === "-1"} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", "ALL")}")}' {if $delivery_note_status === "ALL"} class="label label-primary" {else} class="label label-default" {/if}>含送货单</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -1)}")}' {if $delivery_note_status === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -2)}")}' {if $delivery_note_status === -2} class="label label-primary" {else} class="label label-default" {/if}>含送货单</a>
             {foreach order_config::$delivery_status as $k => $v}
             <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", $k)}")}' {if $delivery_note_status === $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
             {/foreach}
