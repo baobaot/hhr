@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  config.php
  * ============================================================================
@@ -11,7 +12,6 @@
  * $Date: 2016-1-8 下午11:34:49 $
  * $Id$
  */
-
 class version_config
 {
     /**
@@ -19,16 +19,16 @@ class version_config
      * @var unknown_type
      */
     public static $app_res_list = array(
-                'store' => '终端',
-                'dealer' => '经销商'
-            );
+        'store' => '终端',
+        'dealer' => '经销商'
+    );
 
     /**
      * app类型
      * @var unknown_type
      */
     public static $app_type_list = array(
-            1 => 'iOS',
-            2 => 'Android'
+        1 => 'iOS',
+        2 => 'Android'
     );
 }
