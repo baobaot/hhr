@@ -239,7 +239,7 @@ class Action
             'mobile' => $user_info['mobile'], // 电话
             'score' => $user_info['score'], // 积分数
             'bbcoin' => $user_info['bbcoin'],// 抱抱币
-            'user_money' => $user_info['user_money'] . '元', // 用户余额
+            'user_money' => $user_info['user_money'], // 用户余额
             // TODO bbcoin 是否开启使用抱抱币
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($user_id),// 是否开启抱抱币
             'store_house' => $dealer_address, // 合伙人默认的仓库地址
