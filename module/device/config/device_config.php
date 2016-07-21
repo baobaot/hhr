@@ -155,12 +155,20 @@ class device_config
         ),
     );
 
-    public static function i_index() {
-        return api_helper::array_to_filelds_assoc('id', self::$SOURCE);
+    public static function res_index(){
+        return self::id_index();
     }
 
-    public static function p_index() {
-        return api_helper::array_to_filelds_assoc('prefix', self::$SOURCE);
+    public static function id_index() {
+        return api_helper::array_to_filelds_assoc('id', self::$TYPES);
+    }
+
+    public static function prefix_index() {
+        return self::$TYPES;
+    }
+
+    public static function name_index() {
+        return api_helper::array_to_filelds_assoc('name', self::$TYPES);
     }
 
     public static function create_config() {
