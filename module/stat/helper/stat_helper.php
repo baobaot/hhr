@@ -18,8 +18,7 @@ class stat_helper
      * 获取分店的所有进货信息
      * @param $store_id
      */
-    public static function get_manager_all_purchase($store_id)
-    {
+    public static function get_manager_all_purchase($store_id) {
         $store_id += 0;
 
         //每月进货商品信息
@@ -33,8 +32,7 @@ class stat_helper
     /**
      * 分店的每月进货信息
      */
-    public static function get_manager_month_purchase($store_id, $month_start_ts = 0, $month_end_ts = 0)
-    {
+    public static function get_manager_month_purchase($store_id, $month_start_ts = 0, $month_end_ts = 0) {
         // 存数据库
         // 存ssdb/redis
         // 存memcached, 查询结果,存入数据库
@@ -84,27 +82,26 @@ class stat_helper
     /**
      * 分店的在售商品种类信息
      */
-    public static function get_manager_goods_category_num($store_id)
-    {
-        if(!$store_id) {
+    public static function get_manager_goods_category_num($store_id) {
+        if (!$store_id) {
             return 0;
         }
         $store_info = _uri('store', $store_id);
-        if(!$store_info) {
+        if (!$store_info) {
             return 0;
         }
         $filter = array(
-                'user_id' => $store_info['user_id'],
-                'progress' => 10
-            );
+            'user_id' => $store_info['user_id'],
+            'progress' => 10
+        );
         $order_ids = _model('order')->getFields('id', $filter);
-        if(!$order_ids) {
+        if (!$order_ids) {
             return 0;
         }
 
         $order_relation_filter = array(
-                'order_id' => $order_ids
-            );
+            'order_id' => $order_ids
+        );
         $sku_ids = _model('order_relation')->getFields('sku_id', $order_relation_filter);
         $sku_unqiue_ids = array_unique($sku_ids);
         return count($sku_unqiue_ids);
@@ -114,8 +111,7 @@ class stat_helper
     /**
      * 分店的每月核销数量
      */
-    public static function get_manager_month_vocher_num($store_id, $month_start_ts = 0, $month_end_ts = 0)
-    {
+    public static function get_manager_month_vocher_num($store_id, $month_start_ts = 0, $month_end_ts = 0) {
         return 0;
 
         $month_start_ts += 0;
@@ -149,8 +145,7 @@ class stat_helper
      * 总店下的所有分店 的采购信息
      * @param $owner_id
      */
-    public static function get_owner_all_purchase($owner_id)
-    {
+    public static function get_owner_all_purchase($owner_id) {
         $stores = store_helper::get_owner_stores($owner_id);
 
         if ($stores) {
@@ -161,9 +156,9 @@ class stat_helper
             $stores_id = rtrim($id, ',');
         } else {
             return array(
-                'purchase_money'       => '0.00',
+                'purchase_money' => '0.00',
                 'purchase_order_count' => '0',
-                'purchase_num'         => '0',
+                'purchase_num' => '0',
             );
 
             $stores_id = '0';
@@ -180,8 +175,7 @@ class stat_helper
     /**
      * 经销商/销售人员的客户数
      */
-    public static function get_customer_num($role_type, $user_id)
-    {
+    public static function get_customer_num($role_type, $user_id) {
         $filter = array(
             'status' => array(
                 store_config::STATUS_NORMAL,
@@ -191,8 +185,10 @@ class stat_helper
 
         if ($role_type == user_config::AGENCY) {
             $filter['agency_id'] = $user_id;
-        } else if ($role_type == user_config::MARKETING) {
-            $filter['marketing_id'] = $user_id;
+        } else {
+            if ($role_type == user_config::MARKETING) {
+                $filter['marketing_id'] = $user_id;
+            }
         }
 
         $num = _model('user_store')->getTotal($filter);
@@ -204,17 +200,18 @@ class stat_helper
     /**
      * 经销商/销售人员的终端数
      */
-    public static function get_store_num($role_type, $user_id)
-    {
+    public static function get_store_num($role_type, $user_id) {
         $filter = array(
-            'status'    => array(1,2,3,4),
+            'status' => array(1, 2, 3, 4),
             'is_delete' => 1
         );
 
         if ($role_type == user_config::AGENCY) {
             $filter['agency_id'] = $user_id;
-        } else if ($role_type == user_config::MARKETING) {
-            $filter['marketing_id'] = $user_id;
+        } else {
+            if ($role_type == user_config::MARKETING) {
+                $filter['marketing_id'] = $user_id;
+            }
         }
 
         $num = _model('store')->getTotal($filter);
@@ -225,10 +222,9 @@ class stat_helper
     /**
      * 获取总店的总积分
      */
-    public static function get_user_store_score($owner_id)
-    {
+    public static function get_user_store_score($owner_id) {
         if (!$owner_id) {
-        	return false;
+            return false;
         }
 
         // 获取总店下的所有分店
@@ -236,12 +232,12 @@ class stat_helper
 
         $score = 0;
         if ($store_list) {
-        	foreach ($store_list as $k => $v) {
-        	    $user_id = $v['user_id'];
-        	    // 获取用户信息
-        	    $user_info = user_helper::get_user_info($user_id);
-        	    $score += $user_info['score'];
-        	}
+            foreach ($store_list as $k => $v) {
+                $user_id = $v['user_id'];
+                // 获取用户信息
+                $user_info = user_helper::get_user_info($user_id);
+                $score += $user_info['score'];
+            }
         }
 
         return $score;
@@ -252,10 +248,9 @@ class stat_helper
     /**
      * 经销商的市场人员数
      */
-    public static function get_marketing_num($user_id)
-    {
+    public static function get_marketing_num($user_id) {
         $filter = array(
-            'status'    => 1,
+            'status' => 1,
             'agency_id' => $user_id,
             'is_delete' => 1
         );
@@ -268,15 +263,14 @@ class stat_helper
     /**
      * 分店的库存数量
      */
-    public static function get_stock_num($user_store_id)
-    {
+    public static function get_stock_num($user_store_id) {
         // $store_id += 0;
         // $where = "store_id = '{$store_id}'";
         // $arr = _model('store_stock')->getRow("select sum(stock) as stock from store_stock WHERE $where");
         // return @$arr['stock'] + 0;
         $filter = array(
-                'store_id' => $user_store_id
-            );
+            'store_id' => $user_store_id
+        );
         $store_goods_sku = _model('store_goods_sku')->getList($filter);
         $count_stock_num = 0;
         foreach ($store_goods_sku as $key => $value) {
@@ -289,8 +283,7 @@ class stat_helper
     /**
      * 分店的库存商品种类
      */
-    public static function get_goods_category_num($store_id)
-    {
+    public static function get_goods_category_num($store_id) {
         $store_id += 0;
         $where = "store_id = '{$store_id}'";
         $arr = _model('store_stock')->getRow("select count(*) as stock from store_stock WHERE $where");
@@ -301,8 +294,7 @@ class stat_helper
     /**
      * 经销商/市场人员的每月销售数量 (商店的进货数量)
      */
-    public static function get_agency_month_sale($role_type, $user_id, $month_start_ts = 0, $month_end_ts = 0)
-    {
+    public static function get_agency_month_sale($role_type, $user_id, $month_start_ts = 0, $month_end_ts = 0) {
 
         $month_start_ts += 0;
         $month_end_ts += 0;
@@ -324,14 +316,20 @@ class stat_helper
 
         if ($role_type == user_config::AGENCY) {
             $user_where = "S.agency_id = $user_id";
-        } else if ($role_type == user_config::MARKETING) {
-            $user_where = "S.marketing_id = $user_id";
-        } else if ($role_type == user_config::STORE_OWNER) {
-            $user_where = "S.owner_id = $user_id";
-        } else if ($role_type == user_config::STORE_MANAGER) {
-            $user_where = "S.user_id = $user_id";
         } else {
-            return false;
+            if ($role_type == user_config::MARKETING) {
+                $user_where = "S.marketing_id = $user_id";
+            } else {
+                if ($role_type == user_config::STORE_OWNER) {
+                    $user_where = "S.owner_id = $user_id";
+                } else {
+                    if ($role_type == user_config::STORE_MANAGER) {
+                        $user_where = "S.user_id = $user_id";
+                    } else {
+                        return false;
+                    }
+                }
+            }
         }
 
         //每月进货商品信息
@@ -346,8 +344,7 @@ class stat_helper
     /**
      * 经销商/市场人员的每天销售数量 (商店的进货数量)
      */
-    public static function get_agency_daily_sale($role_type, $user_id, $day_start_ts = 0, $day_end_ts = 0)
-    {
+    public static function get_agency_daily_sale($role_type, $user_id, $day_start_ts = 0, $day_end_ts = 0) {
 
         $day_start_ts += 0;
         $day_end_ts += 0;
@@ -369,14 +366,20 @@ class stat_helper
 
         if ($role_type == user_config::AGENCY) {
             $user_where = "S.agency_id = $user_id";
-        } else if ($role_type == user_config::MARKETING) {
-            $user_where = "S.marketing_id = $user_id";
-        } else if ($role_type == user_config::STORE_OWNER) {
-            $user_where = "S.owner_id = $user_id";
-        } else if ($role_type == user_config::STORE_MANAGER) {
-            $user_where = "S.user_id = $user_id";
         } else {
-            return false;
+            if ($role_type == user_config::MARKETING) {
+                $user_where = "S.marketing_id = $user_id";
+            } else {
+                if ($role_type == user_config::STORE_OWNER) {
+                    $user_where = "S.owner_id = $user_id";
+                } else {
+                    if ($role_type == user_config::STORE_MANAGER) {
+                        $user_where = "S.user_id = $user_id";
+                    } else {
+                        return false;
+                    }
+                }
+            }
         }
 
         //每月进货商品信息
@@ -387,8 +390,7 @@ class stat_helper
         return $arr;
     }
 
-    public static function get_agency_yesterday_sale($role_type, $user_id)
-    {
+    public static function get_agency_yesterday_sale($role_type, $user_id) {
         $t = time() - 86400;
         $Y = date("Y", $t);
         $N = date("n", $t);
@@ -402,13 +404,12 @@ class stat_helper
     /**
      * 经销商的 未处理的订单
      */
-    public static function get_agency_unassigned_num($user_id)
-    {
+    public static function get_agency_unassigned_num($user_id) {
         $filter = array(
-                'agency_id' => $user_id,
-                'is_assigned' => 0,
-                'progress' => 1,
-                'status'  => 1
+            'agency_id' => $user_id,
+            'is_assigned' => 0,
+            'progress' => 1,
+            'status' => 1
         );
 
         $order_num = _model('order')->getTotal($filter);
@@ -418,12 +419,11 @@ class stat_helper
     /**
      * 经销商的 未发货订单数
      */
-    public static function get_agency_no_deliver_num($user_id)
-    {
+    public static function get_agency_no_deliver_num($user_id) {
         $filter = array(
-                'agency_id' => $user_id,
-                'status'  => 1
-            );
+            'agency_id' => $user_id,
+            'status' => 1
+        );
 
         $order_num = _model('order')->getTotal($filter);
         return $order_num;
@@ -432,13 +432,12 @@ class stat_helper
     /**
      * 经销商进货记录数
      */
-    public static function get_agency_trade_order_num($user_id)
-    {
+    public static function get_agency_trade_order_num($user_id) {
         $filter = array(
-                'user_id' => $user_id,
-                'progress !=' => 15,
-                'status' => 1
-            );
+            'user_id' => $user_id,
+            'progress !=' => 15,
+            'status' => 1
+        );
         $order_num = _model('order')->getTotal($filter);
         return $order_num;
     }
@@ -448,13 +447,12 @@ class stat_helper
      * @param  [type] $user_id [description]
      * @return [type]          [description]
      */
-    public static function get_marketing_no_deliver_num($user_id)
-    {
+    public static function get_marketing_no_deliver_num($user_id) {
         $filter = array(
-                'assigned_id' => $user_id,
-                'status' => 1,
-                'progress' => array(1,5)
-            );
+            'assigned_id' => $user_id,
+            'status' => 1,
+            'progress' => array(1, 5)
+        );
         $order_num = _model('order')->getTotal($filter);
         return $order_num;
     }
@@ -464,11 +462,10 @@ class stat_helper
      * @param  [type] $user_id [description]
      * @return [type]          [description]
      */
-    public static function get_marketing_store_num($user_id)
-    {
+    public static function get_marketing_store_num($user_id) {
         $filter = array(
-                'marketing_id' => $user_id
-            );
+            'marketing_id' => $user_id
+        );
 
         $store_num = _model('store')->getTotal($filter);
         return $store_num;
@@ -477,8 +474,7 @@ class stat_helper
     /**
      * 获取未读消息数
      */
-    public static function get_unread_msg_num($user_id)
-    {
+    public static function get_unread_msg_num($user_id) {
         $filter = array(
             'user_id' => $user_id,
             'is_read' => 1,
@@ -503,29 +499,29 @@ class stat_helper
             return array(
                 // 'noread_num' => $noread_num,
                 'noread_num' => message_center_helper::get_unread_message_num($user_id),
-                'read_num'   => $read_num,
-                'all_num'    => $all_num,
+                'read_num' => $read_num,
+                'all_num' => $all_num,
             );
         }
     }
 
 
-
     /**
      *  xdq -2 合伙人旗下所有影院门店订单欠款总额 未付款
      */
-    public static function get_agency_unpayed_sum($user_id)
-    {
+    public static function count_agency_unpayed($agency_id) {
+
         $filter = array(
-            'agency_id' => $user_id,
+            'agency_id' => $agency_id,
             'is_pay' => 0
         );
 
         //合伙人旗下所有影院门店订单欠款总额 未付款
-    
-        $unpayed_sum = _model('order')->getRow("select IFNULL(sum(O.price),0) as unpayed_money from `order`  WHERE user_id='{$user_id}'and is_pay=0 ");
+        $res = _model('order')->getFields('price', $filter);
 
-        return $unpayed_sum;
+        //$unpayed_sum = _model('order')->getRow("select IFNULL(sum(O.price),0) as unpayed_money from `order` WHERE user_id='{$user_id}'and is_pay=0 ");
+
+        return array_sum($res);
     }
 
 }
