@@ -207,8 +207,6 @@ class Action
         Response::assign('task_user_id', $task_user_id);
         Response::assign('delivery_note_status', $delivery_note_status);
 
-        var_dump($delivery_note_status);
-
         Response::assign('type', $type);
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
