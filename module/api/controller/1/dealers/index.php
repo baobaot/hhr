@@ -1605,6 +1605,11 @@ class Action
         // 订单备注
         $app_version = an_request('v', 0);
 
+        // shinate 2016-07-22
+        $user_money = an_request('user_money', '0.00');
+        $is_user_money = an_request('is_user_money', 0);
+        $bbcoin = an_request('bbcoin', '0.0');
+
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {
@@ -1623,7 +1628,10 @@ class Action
             'deliver_type' => $deliver_type,
             'order_type' => $order_type,
             'cup_list' => $cup_list,
-            'note' => $note
+            'note' => $note,
+            'is_user_money' => $is_user_money,
+            'user_money' => $user_money,
+            'bbcoin' => $bbcoin,
         );
 
         // 验证密钥
@@ -1648,6 +1656,31 @@ class Action
         if ($store_info['user_id'] != $this->user_id) {
             if ($store_info['owner_id'] != $this->user_id) {
                 api_helper::return_data(1, '合伙人商户所属用户与登录用户不符');
+            }
+        }
+
+        $user_info = user_helper::get_user_info($store_info['user_id']);
+
+        // 余额校验
+        if ($is_user_money == 1) {
+            $user_money = floatval($user_money);
+
+            if ($user_money !== floatval($user_info['user_money'])) {
+                api_helper::return_data(1, '您的余额发生了变化，请重新下单', array(
+                    'user_money' => $user_info['user_money'],
+                    'bbcoin' => $user_info['bbcoin']
+                ));
+            }
+        }
+
+        // TODO bbcoin 抱抱币校验, 暂时没有开关
+        if (0) {
+            $bbcoin = floatval($bbcoin);
+            if ($bbcoin !== floatval($user_info['bbcoin'])) {
+                api_helper::return_data(1, '您的抱抱币发生了变化，请重新下单', array(
+                    'user_money' => $user_info['user_money'],
+                    'bbcoin' => $user_info['bbcoin']
+                ));
             }
         }
 
@@ -1814,9 +1847,23 @@ class Action
             $cup_num_data = cup_helper::get_dealer_cup_num($store_id, $order_bulk_goods_num, $box_type_box, $is_double);
         }
 
+        // 使用余额支付
+        if ($is_user_money) {
+            $real_user_money = floatval($user_info['user_money']);
+            $order_price_sum = floatval($order_price_sum);
+            $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
+            // $pay_cash = $order_price_sum - $pay_user_money;
+            user_money_helper::change_user_money(array(
+                'user_id' => $user_info['id'],
+                'user_money' => -1 * $pay_user_money
+            ));
+            $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
+        }
+
         $info = array(
             'type' => $order_type,
             'price' => $order_price_sum,
+            'pay_user_money' => $pay_user_money,
             'user_id' => $this->user_id,
             'store_id' => $store_id,
             // 'mobile'  => $mobile,
@@ -1878,8 +1925,11 @@ class Action
             // 进货完成更新 is_init
             $result = store_helper::update_init_store($store_id);
 
-
-            api_helper::return_data(0, 'success', array('order_id' => $order_id_encode), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array(
+                'order_id' => $order_id_encode,
+                'user_money' => $user_info['user_money'],
+                'bbcoin' => $user_info['bbcoin']
+            ), $this->api_stat_id);
         } else {
             api_helper::return_data(1, '网络原因，提交订单失败');
         }
