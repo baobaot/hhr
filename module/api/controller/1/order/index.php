@@ -330,7 +330,11 @@ class Action
         }
     }
 
-    // 提交订单
+    /**
+     * 门店下单
+     *
+     * @throws AnException
+     */
     public function trade_order() {
 
         // 商品列表
@@ -361,16 +365,19 @@ class Action
         // 版本号
         $app_version = an_request('v', 0);
 
-
         // xdq add 2016-07-13
         $is_ious = an_request('is_ious', 0);
+
+        // shinate 2016-07-21
+        $user_money = an_request('user_money', '0.00');
+        $is_user_money = an_request('is_user_money', 0);
+        $bbcoin = an_request('bbcoin', '0.0');
 
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {
             $note = Request::Post('note');
         }
-
 
         // $cup_type_list = goods_config::$cup_type;
 
@@ -384,10 +391,13 @@ class Action
             'deliver_type' => $deliver_type,
             'order_type' => $order_type,
             'cup_list' => $cup_list,
-            // 'v' => $app_version,
             'is_ious' => $is_ious,
-            'note' => $note
+            'bbcoin' => $bbcoin,
+            'is_user_money' => $is_user_money,
+            'user_money' => $user_money,
+            'note' => $note,
         );
+
         //验证密钥
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
@@ -405,10 +415,11 @@ class Action
             api_helper::return_data(1, '商户不存在或者已删除');
         }
 
+        // 不是分店店长且不是总店店长
         if ($store_info['user_id'] != $this->user_id && $store_info['owner_id'] != $this->user_id) {
             api_helper::return_data(1, '您不能帮此店铺进货');
         }
-        //获取总店信息
+        // 获取总店信息
         $user_store_info = _uri('user_store', array('user_id' => $store_info['owner_id']));
 
         if (order_helper::check_order_ing($store_id)) {
@@ -416,10 +427,40 @@ class Action
             // api_helper::return_data(1, '已经有正在进行的订单，不允许再次下单');
         }
 
+        $user_info = user_helper::get_user_info($store_info['user_id']);
+
+        api_helper::write_log(array('>>>>>>>>>>>>>>>>>> user_info', $user_info));
+
+        // 余额校验
+        if ($is_user_money == 1) {
+            $user_money = floatval($user_money);
+
+            if ($user_money !== floatval($user_info['user_money'])) {
+                api_helper::return_data(1, '您的余额发生了变化，请重新下单', array(
+                    'user_money' => $user_info['user_money'],
+                    'bbcoin' => $user_info['bbcoin']
+                ));
+            }
+        }
+
+        // TODO bbcoin 抱抱币校验, 暂时没有开关
+        if (1) {
+            $bbcoin = floatval($bbcoin);
+            if ($bbcoin !== floatval($user_info['bbcoin'])) {
+                api_helper::return_data(1, '您的抱抱币发生了变化，请重新下单', array(
+                    'user_money' => $user_info['user_money'],
+                    'bbcoin' => $user_info['bbcoin']
+                ));
+            }
+        }
+
         // 查询合伙人信息
         $agency_store_info = _uri('store', array('user_id' => $store_info['agency_id']));
 
+        // 总额
         $order_price_sum = 0.00;
+
+        // 总数量
         $order_goods_num = 0;
 
         // 散装商品数量
@@ -438,11 +479,12 @@ class Action
 
             $filter = array(
                 'sku_id' => $v['sku_id'],
-                'goods_id' => $v['goods_id']
+                'goods_id' => $v['goods_id'],
             );
 
             $filter['store_id'] = $user_store_info['id'];
 
+            // 获取总店的SKU定价
             $store_goods_sku_info = _uri('store_goods_sku', $filter);
 
             if (!$store_goods_sku_info) {
@@ -450,7 +492,7 @@ class Action
                 // if(!$store_goods_sku_info['status']) {
                 //     api_helper::return_data(1, '包含商品不存在或者已经下架');
                 // }
-                //获取合伙人总店信息
+                // 获取合伙人的SKU定价
                 $agency_user_store_info = _uri('user_store', array('user_id' => $agency_store_info['user_id']));
                 $filter['store_id'] = $agency_user_store_info['id'];
                 $store_goods_sku_info = _uri('store_goods_sku', $filter);
@@ -461,6 +503,7 @@ class Action
             } else {
                 api_helper::return_data(1, '包含商品信息有误');
             }
+
             $order_price_sum = $order_price_sum + $tmp_price;
 
             // 先构建order_relation_info数据结构
@@ -563,9 +606,32 @@ class Action
             // exit;
         }
 
+        // 使用余额支付
+        if ($is_user_money) {
+            $real_user_money = floatval($user_info['user_money']);
+            $order_price_sum = floatval($order_price_sum);
+            $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
+            $pay_cash = $order_price_sum - $pay_user_money;
+            user_money_helper::change_user_money(array(
+                'user_id' => $user_info['id'],
+                'user_money' => -1 * $pay_user_money
+            ));
+            $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
+
+            api_helper::write_log(array(
+                '>>>>>>>>>>>>>>>>>>>>',
+                $real_user_money,
+                $order_price_sum,
+                $pay_user_money,
+                $pay_cash,
+                $user_info['user_money']
+            ));
+        }
+
         $info = array(
             'type' => $order_type,
             'price' => $order_price_sum,
+            'pay_user_money' => $pay_user_money,
             'user_id' => $store_info['user_id'],
             'store_id' => $store_id,
             'mobile' => $mobile,
@@ -590,17 +656,6 @@ class Action
         if (user_helper::is_test_dealers_user($store_info['agency_id'])) {
             $info['is_enable'] = 0;
         }
-
-        //        // 是否收款,通过进货掌柜的状态判定,影院才会有允许赊账
-        //        if (100 == $store_info['type']) {
-        //            if (1 == $store_info['is_allow_credit']) {
-        //                $info['is_pay'] = 0;
-        //            }
-        //        }
-        //        // 是否是白条支付
-        //        if ($pay_type == 3) {
-        //            $info['is_pay'] = 0;
-        //        }
 
         // 如果是赊账
         if ($is_ious == 1) {
@@ -638,12 +693,16 @@ class Action
 
             // 如果是赊账，或者影院，需要插入送货单表
             // 2016-07-15 蒙确认 私人影吧 105 不强制上传
-            if ($is_ious == 1 || $store_info['type'] == 100/* || $store_info['type'] == 105*/) {
+            if ($is_ious == 1 || $store_info['type'] == 100) {
                 //默认'status' => 0
                 order_helper::create_order_delivery_note_by_order_id($order_id);
             }
 
-            api_helper::return_data(0, 'success', array('order_id' => $order_id_encode), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array(
+                'order_id' => $order_id_encode,
+                'user_money' => $user_info['user_money'],
+                'bbcoin' => $user_info['bbcoin'],
+            ), $this->api_stat_id);
         } else {
             api_helper::return_data(1, '网络原因，提交订单失败');
         }

@@ -150,7 +150,6 @@ class api_helper
 
         self::write_log($return_data);
 
-
         exit($return_data);
     }
 

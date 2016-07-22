@@ -29,7 +29,7 @@
     <tbody>
       {foreach $user_money_type_list as $k=>$v}
         <tr id="datalist{$v.id}">
-          <td>{$v.res_name}</td>
+          <td>{$v.res_name} ({$v.id})</td>
           <td>
             {if $status == 1}
               <a href="{AnUrl("user_money/admin/user_money_type/edit?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
@@ -42,7 +42,7 @@
         {if $v.type_list}
           {foreach $v.type_list as $key=>$val}
             <tr id="datalist{$v.id}">
-              <td>&nbsp;&nbsp;|--&nbsp;&nbsp;{$val.res_name}</td>
+              <td>&nbsp;&nbsp;|--&nbsp;&nbsp;{$val.res_name} ({$val.id})</td>
               <td>
                 {if $status == 1}
                   <a href="{AnUrl("user_money/admin/user_money_type/edit?id={$val.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
