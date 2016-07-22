@@ -429,8 +429,6 @@ class Action
 
         $user_info = user_helper::get_user_info($store_info['user_id']);
 
-        api_helper::write_log(array('>>>>>>>>>>>>>>>>>> user_info', $user_info));
-
         // 余额校验
         if ($is_user_money == 1) {
             $user_money = floatval($user_money);
@@ -444,7 +442,7 @@ class Action
         }
 
         // TODO bbcoin 抱抱币校验, 暂时没有开关
-        if (1) {
+        if (0) {
             $bbcoin = floatval($bbcoin);
             if ($bbcoin !== floatval($user_info['bbcoin'])) {
                 api_helper::return_data(1, '您的抱抱币发生了变化，请重新下单', array(
@@ -611,21 +609,12 @@ class Action
             $real_user_money = floatval($user_info['user_money']);
             $order_price_sum = floatval($order_price_sum);
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
-            $pay_cash = $order_price_sum - $pay_user_money;
+            // $pay_cash = $order_price_sum - $pay_user_money;
             user_money_helper::change_user_money(array(
                 'user_id' => $user_info['id'],
                 'user_money' => -1 * $pay_user_money
             ));
             $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
-
-            api_helper::write_log(array(
-                '>>>>>>>>>>>>>>>>>>>>',
-                $real_user_money,
-                $order_price_sum,
-                $pay_user_money,
-                $pay_cash,
-                $user_info['user_money']
-            ));
         }
 
         $info = array(
