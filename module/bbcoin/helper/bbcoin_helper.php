@@ -266,7 +266,7 @@ class bbcoin_helper
             'role_id' => 0,
             'admin_id' => 0,
             'bbcoin' => 0,
-            'add_time' => date('Y-m-d H:i:s'),
+            'add_time' => datetime(),
             'res_id' => 2,
             'order_id' => 0,
             'extra' => '',
@@ -324,13 +324,13 @@ class bbcoin_helper
         $new_bbcoin = $data['bbcoin'] + $user_info['bbcoin'];
 
         if ($new_bbcoin < 0) {
-            $new_bbcoin == 0;
+            $new_bbcoin = 0;
         }
 
         if ($data['bbcoin'] != 0) {
             $res = user_helper::update_user_info($data['user_id'], array(
                 'bbcoin' => $new_bbcoin,
-                'update_time' => date('Y-m-d H:i:s')
+                'update_time' => datetime()
             ));
             if (!$res) {
                 return false;

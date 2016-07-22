@@ -106,7 +106,7 @@
               <img width="60" src="{user_helper::avatar($v['id'])}">
           </td> -->
           <td>
-    {if $v.parent_id > 0}父级合伙人:{$v.parent_user_name}<br/>{/if}
+            {if $v.parent_id > 0}父级合伙人:{$v.parent_user_name}<br/>{/if}
             {* 性别：{if $v.gender == 1}男{elseif $v.gender == 0}女{else}未知{/if}<br /> *}
             手机号码：{$v.mobile}<br />
             真实姓名：{$v.realname}
@@ -126,7 +126,7 @@
               <div class="label-btn-group"><span class="label label-info">保金</span><span class="label label-default">{$v.bargain_money}</span><a href="{AnUrl("user_money/admin/bargain_money/add_bargain_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
             {/if*}
             {if $v.role_id == user_config::STORE_MANAGER || $v.role_id == user_config::AGENCY}
-              <div class="label-btn-group"><span class="label label-info">余额</span><span class="label label-default">{$v.user_money}</span><a href="{AnUrl("user_money/admin/add_user_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
+              <div class="label-btn-group"><span class="label label-info">余额</span><span class="label label-default">{$v.user_money}</span><a href="{AnUrl("user_money/admin/user_money/add_user_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-warning">积分</span><span class="label label-default">{$v.score}</span><a href="{AnUrl("score_record/admin/add_score?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-success">抱币</span><span class="label label-default">{$v.bbcoin}</span><a href="{AnUrl("bbcoin/admin/add_bbcoin?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
             {/if}
