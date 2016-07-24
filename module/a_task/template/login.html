@@ -1,20 +1,3 @@
-<style type="text/css">
-
-.input{
-
-    width:50%;
-}
-    .input,.ui button{
-        left: 0%;
-        margin-right: 20%;
-    }
-
-   #form{
-        margin-top: 20%;
-    }
-
-</style>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,70 +5,57 @@
 
     <meta name="viewport"
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <script type="text/javascript"  src="../js_css/jquery-3.0.0.min.js"></script>
-    <script type="text/javascript"  src="../js_css/jquery.min.js"></script>
-    <script type="text/javascript"  src="../js_css/semantic.min.js"></script>
-    <script type="text/javascript"  src="../js_css/script.js"></script>
-    <link   rel="stylesheet" type="text/css" href="../js_css/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/static/semantic.min.css">
+    <script type="text/javascript" src="{$module_path}/static/jquery.min.js"></script>
+    <script type="text/javascript" src="{$module_path}/static/semantic.min.js"></script>
+    <style type="text/css">
+        #login {
+            padding-top: 3rem;
+            width: 80%;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        #login .labeled {
+            margin-bottom: 1.6rem;
+        }
+
+        #login .input .label {
+            width: 5rem;
+        }
+
+        #login .input input {
+        }
+    </style>
     <script type="text/javascript">
-        $('#search-select')
-                .dropdown()
-        ;
+        $('#search-select').dropdown();
+    </script>
+    <script>
+        var Login_url = '{AnUrl("a_task/login")}';
     </script>
 
 </head>
 <body>
 
-<div style="text-align:center">
-    <div class="featured-media" >
-        <a href="/post/laravel-turns-five/">
-            <img src="../images/bbtlogo.jpg" height="30%" width="80%"alt="抱抱堂图标"></a>
+<div>
+    <div class="featured-media" style="text-align: center">
+        <img src="{$module_path}/static/bbtlogo.jpg" height="30%" width="80%" alt="抱抱堂图标">
     </div>
     <hr>
-    <br> <br> <br> <br>
-
-    <form id="form"   class="ui form"  >
-        <div class="ui action input">
-            <input class="input" type="text" placeholder="输入手机号后获取验证码">
-            <button id="codebutton" type="submit" class="ui button">获取验证码</button>
+    <form id="login" class="ui form">
+        <div class="field js-username">
+            <label>用户名</label><span style="display: none" class="tip"></span>
+            <input type="text" name="username" placeholder="请输入用户名">
         </div>
-
-        <br></br><br></br>
-        <div class="ui action input">
-            <input class="input" type="text" placeholder="输入验证码后点登录">
-            <button id="logbutton" type="submit" class="ui button" >验证码登录</button>
+        <div class="field js-password">
+            <label>密码</label><span style="display: none" class="tip"></span>
+            <input type="text" name="password" placeholder="请输入密码">
         </div>
-        <br>
-        <br>
-
+        <button id="login_btn" class="ui primary button" type="button">登&nbsp;&nbsp;录</button>
     </form>
 </div>
+<script type="text/javascript" src="{$module_path}/static/script.js"></script>
 
 </body>
-<script>
-   $('#logbutton').submit(function(e) {
-
-       $.ajax({
-           url:url,
-           async:false,
-           data: data,
-           dataType:'json',
-           success:function(json){
-               if (json.info == 'ok') {
-
-                   window.location.href = "/task.html";
-               } else {
-
-               }
-           },
-           error:function(){
-               fail = 1;
-           }
-       });
-   });
-</script>
-
-
-
 </html>
 

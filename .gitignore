@@ -122,3 +122,6 @@ crashlytics-build.properties
 Session.vim
 .netrwhist
 *~
+
+### windows
+Thumbs.db

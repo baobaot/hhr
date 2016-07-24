@@ -16,10 +16,9 @@
 
     }
 
-    #store_name{
+    #store_address{
 
         margin-top: 0%;
-        width:50%;
     }
 
 
@@ -53,7 +52,6 @@
     <script type="text/javascript"  src="../js_css/jquery.autocomplete.min.js"></script>
     <link   rel="stylesheet" type="text/css" href="../js_css/autocomplete.min.css">
     <link   rel="stylesheet" type="text/css" href="../js_css/semantic.min.css">
-
     <script type="text/javascript">
         $('#search-select')
                 .dropdown()
@@ -61,12 +59,12 @@
 
                 $(function() {
                     var countries = [
-                        { "value": "anited Arab Emirates", "data": "AE" },
-                        { "value": "bnited Kingdom",       "data": "UK" },
-                        { "value": "cnited States",        "data": "US" },
-                        { "value": "eited Arab Emirates", "data": "AE" },
-                        { "value": "enited Kingdom",       "data": "UK" },
-                        { "value": "eited States",        "data": "US" }
+                        { "value": "北京三里屯SOHO", "data": "AE" },
+                        { "value": "北京建外大街",       "data": "UK" },
+                        { "value": "北京朝阳门大街",        "data": "US" },
+                        { "value": "北京朝南陆大街", "data": "AE" },
+                        { "value": "北京朝阳区十里堡",       "data": "UK" },
+                        { "value": "大连北京路岂敢",        "data": "US" }
 
                     ];
 
@@ -92,9 +90,9 @@
 
 <br>
 <div >
-    <a class = "title" >门店名称</a>
+    <a class = "title" >门店地址</a>
     <div class="ui input" >
-        <input id="store_name" type="text" placeholder="门店名称">
+        <input id="store_address" type="text" placeholder="门店地址">
     </div>
 </div>
 <br>
