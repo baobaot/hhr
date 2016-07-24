@@ -133,3 +133,6 @@ nbactions.xml
 nb-configuration.xml
 .nb-gradle/
 
+
+### windows
+Thumbs.db
