@@ -133,6 +133,7 @@ class Action
             $file_path = move_image($file_name);
         }
 
+        $id = 0;
         if ($file_path) {
             //要插入fengshenpic的数据
             $info = array(
@@ -149,17 +150,16 @@ class Action
                 $list = $list[0];
                 $id = _model($table_name)->update(array('id' => $list['id']), $info);
             }
-
-            if ($id) {
-                Response::assign('success', 1);
-                Response::assign('message', '上传成功');
-                Response::display('result.html');
-                exit();
-            }
-
         }
 
-        Response::assign('message', '上传失败, 请稍后重试');
+        if (!$id) {
+            Response::assign('message', '上传失败, 请稍后重试');
+            Response::display('result.html');
+            exit();
+        }
+
+        Response::assign('success', 1);
+        Response::assign('message', '上传成功');
         Response::display('result.html');
     }
 
