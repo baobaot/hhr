@@ -50,6 +50,13 @@ input[type="file"] {
     transition: color .1s ease, border-color .1s ease;
 }
 
+.error input[type="file"] {
+    background: #FFF6F6;
+    border-color: #E0B4B4;
+    color: #9F3A38;
+    box-shadow: none;
+}
+
 .rules {
     margin: .3rem 0 1rem;
     padding: .5rem;

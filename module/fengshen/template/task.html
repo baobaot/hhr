@@ -20,18 +20,19 @@
 <h2 id="task-title" class="ui horizontal divider header">封神传奇</h2>
 
 <div class="main">
-    <form id="task" class="ui form" method="post" action="{AnUrl('fengshen/upload')}" enctype="multipart/form-data">
+    <form id="task" class="ui form" method="post" action="{AnUrl('fengshen/upload')}">
         <div class="field js-store">
             <label>门店名称</label><span style="display: none" class="tip"></span>
             <input id="store_address" type="text" name="store_name" placeholder="请选择门店">
         </div>
-        <div class="field js-pic">
+        <div class="field js-image">
             <label>选择图片上传</label><span style="display: none" class="tip"></span>
-            <input type="file" accept="image/*"/>
+            <input name="image" type="file" accept="image/png,image/jpg,image/jpeg"/>
         </div>
-        <input type="hidden" name="parent_id">
+        <input type="hidden" name="parent_id" value="{$parent_id}">
         <input type="hidden" name="store_id">
-        <button id="uploadInput" class="ui primary button" type="submit">确认上传</button>
+        <input type="hidden" name="image_data">
+        <button id="upload" class="ui primary button">确认上传</button>
     </form>
     <!--<div>-->
     <!--<span class="title">上传数量</span>-->

@@ -11,7 +11,7 @@
  * $Date: 2016-1-6 下午2:28:05 $
  * $Id$
  */
-require MODULE_PATH.'/aliysso/helper/aliyun-oss-php-sdk-master/autoload.php';
+require MODULE_PATH . '/aliysso/helper/aliyun-oss-php-sdk-master/autoload.php';
 
 use OSS\OssClient;
 use OSS\Core\OssException;
@@ -21,11 +21,10 @@ class aliysso_helper
     /**
      * 初始化sso对象
      */
-    private static function get_SSOClient()
-    {
-        $accessKeyId     =  aliysso_config::OSS_ACCESS_ID;
+    private static function get_SSOClient() {
+        $accessKeyId = aliysso_config::OSS_ACCESS_ID;
         $accessKeySecret = aliysso_config::OSS_ACCESS_KEY;
-        $endpoint        = aliysso_config::OSS_ENDPOINT;
+        $endpoint = aliysso_config::OSS_ENDPOINT;
         try {
             $ossClient = new OssClient($accessKeyId, $accessKeySecret, $endpoint, true);
             return $ossClient;
@@ -42,19 +41,20 @@ class aliysso_helper
      * @param unknown_type $image_name
      * @return boolean|string
      */
-    public static function _image($image_name, $thumb = '')
-    {
+    public static function _image($image_name, $thumb = '') {
         $thumb_params = '';
 
         $thumbs = aliysso_config::$oss_thumbs;
-        if (!$image_name) return false;
+        if (!$image_name) {
+            return false;
+        }
         if ($thumb) {
             if (isset($thumbs[$thumb])) {
                 $thumb_params = $thumbs[$thumb];
             }
-            $path = aliysso_config::OSS_CND_HOST.'/'.$image_name.'@'.$thumb_params;
+            $path = aliysso_config::OSS_CND_HOST . '/' . $image_name . '@' . $thumb_params;
         } else {
-            $path = aliysso_config::OSS_CND_HOST.'/'.$image_name;
+            $path = aliysso_config::OSS_CND_HOST . '/' . $image_name;
         }
         return $path;
     }
@@ -66,10 +66,9 @@ class aliysso_helper
      * @return array
      * @author gaojj@alltosun.com
      */
-    public static function get_res_thumb()
-    {
+    public static function get_res_thumb() {
         $res_thumb = aliysso_config::$oss_thumbs;
-        if(!$res_thumb) {
+        if (!$res_thumb) {
             $res_thumb = array();
         }
 
@@ -83,19 +82,18 @@ class aliysso_helper
      * @param unknown_type $path 要上传的图片路径，绝对路径
      * @return boolean
      */
-    public static function sso_upload_file($name, $path)
-    {
+    public static function sso_upload_file($name, $path) {
         $bucket = aliysso_config::OSS_BUCKET;
         $ossClient = self::get_SSOClient();
 
-        $file_dir  = date('Y/m/d/');
+        $file_dir = date('Y/m/d/');
         if (!$ossClient->doesObjectExist($bucket, $file_dir)) {
             if (NULL != $ossClient->createObjectDir($bucket, $file_dir)) {
                 return false;
             }
         }
 
-        $object = $file_dir.uniqid().$name;
+        $object = $file_dir . uniqid() . $name;
         if ($ossClient->uploadFile($bucket, $object, $path) == NULL) {
             unlink($path);
             return $object;
@@ -110,8 +108,7 @@ class aliysso_helper
      * @param $is_attachment 是否插入附件表
      *
      */
-    public static function upload_file($file_info, $is_attachment = false, $res_name = '')
-    {
+    public static function upload_file($file_info, $is_attachment = false, $res_name = '') {
         // php.ini限制的post大小
         $POST_MAX_SIZE = ini_get('post_max_size');
         $unit = strtoupper(substr($POST_MAX_SIZE, -1));
@@ -122,7 +119,7 @@ class aliysso_helper
             throw new Exception('对不起，上传文件超过服务器限制大小。');
         }
 
-        $allow_type  = array_merge(Config::get('allow_image_type'), Config::get('allow_flash_type'));
+        $allow_type = array_merge(Config::get('allow_image_type'), Config::get('allow_flash_type'));
         $upload_path = UPLOAD_PATH;
 
         // 上传验证
@@ -134,7 +131,7 @@ class aliysso_helper
         // 扩展名
         $file = $file_info['name'];
         $ext_file_name = substr($file, -4);
-        $new_file_name = uniqid().$ext_file_name;
+        $new_file_name = uniqid() . $ext_file_name;
 
         // 阿里云上传
         $file_path = self::sso_upload_file($new_file_name, $file_info['tmp_name']);
@@ -148,11 +145,11 @@ class aliysso_helper
             $attachment_type = get_attachment_type($file_path);
 
             $attachment_info = array(
-                    'path'       => $file_path,
-                    'user_id'    => user_helper::get_user_id(),
-                    'type'       => $attachment_type,
-                    'size'       => $file_info['size'],
-                    'file_name'      => htmlspecialchars($file_info['name'], ENT_NOQUOTES)
+                'path' => $file_path,
+                'user_id' => user_helper::get_user_id(),
+                'type' => $attachment_type,
+                'size' => $file_info['size'],
+                'file_name' => htmlspecialchars($file_info['name'], ENT_NOQUOTES)
             );
 
             $attachment_id = _model('attachment')->create($attachment_info);
@@ -162,7 +159,7 @@ class aliysso_helper
             }
         }
 
-        return array('id'=>$attachment_id, 'file_path'=>$file_path);
+        return array('id' => $attachment_id, 'file_path' => $file_path);
     }
 
 }

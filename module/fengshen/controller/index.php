@@ -7,7 +7,8 @@ class Action
 {
 
     public function index() {
-        $module_path = join('/', array_slice(explode('/', substr(dirname(__FILE__), 0, -11)), -2, 2));
+
+        $module_path = '/module/fengshen';
 
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
@@ -27,6 +28,7 @@ class Action
                 $S[] = array('id' => $item['id'], 'title' => $item['title'] . '-' . $item['title_branch']);
             }
 
+            Response::assign('parent_id', $user_id);
             Response::assign('store_list', json_encode($S));
             Response::display('task.html');
         } else {
@@ -62,7 +64,7 @@ class Action
         if (empty($roleinfo)) {
             api_helper::return_data(1, 'failed');
         }
-        
+
         $roleinfo = $roleinfo[0];
 
         //判断是否为合伙人或市场人员
@@ -84,50 +86,78 @@ class Action
 
     public function upload() {
 
+        $module_path = '/module/fengshen';
 
-        $store_id = Request::Post('store_id', 0);    //门店
-        $store_name = Request::Post('store_name', 0);    //门店
-        $image = Request::Post('image', 0);    //门店对应的图片
+        Response::assign('module_path', $module_path);
+        Response::assign('success', 0);
 
-        $check_result = check_size('x.png', $image);
-        if (!$check_result['result']) {
-            api_helper::return_data(1, '图片超过2M');
-        }
+        $parent_id = Request::Post('parent_id', '');    //门店
 
-        if (!ONDEV) {
-            $result = aliysso_helper::sso_upload_file($check_result['tmp_file'], '/tmp/'.$check_result['tmp_file']);
-        } else {
-            $result = move_image($check_result['tmp_file']);
-        }
-
-        if(!$result){
+        if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] !== $parent_id) {
+            Response::redirect('fengshen');
             return false;
         }
+        $store_id = Request::Post('store_id', 0);    //门店
+        // $store_name = Request::Post('store_name', 0);    //门店
+        $image = Request::Post('image', '');    //门店对应的图片
+        $image_data = Request::Post('image_data', '');
 
-        $user_id = !empty($_SESSION['user_id']) ? $_SESSION['user_id'] : '';
-
-        //要插入fengshenpic的数据
-        $info = array(
-            'parent_id' => $user_id,
-            'store_id' => $store_id,
-            'src' => $result,
-            'status' => 0
-        );
-
-        $list = _model('fengshenpic')->getList(array('store_id'=>$store_id));
-        if(empty($list)){
-            $id = _model('fengshenpic')->create($info);
-        }else{
-            $id = _model('fengshenpic')->update($list[id],$info);
+        $extname = pathinfo($image, PATHINFO_EXTENSION);
+        if ($extname == 'jpeg') {
+            $extname = 'jpg';
         }
 
-        if (!$id) {
-            api_helper::return_data(1, 'failed');
+        if (!$image || !$image_data || !$store_id) {
+            Response::assign('message', '上传失败, 请确认门店与图片');
+            Response::display('result.html');
+            exit();
         }
 
-        api_helper::return_data(0, 'success');
+        $table_name = 'topic_fengshen';
+        $file_name = md5($image . datetime()) . '.' . $extname;
 
-        //Response::display('task.html');
+        // 图片上传
+        file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
+
+        //        $check_result = check_size($file_name, $image);
+        //        if (!$check_result['result']) {
+        //            api_helper::return_data(1, '图片超过2M');
+        //        }
+
+        if (!ONDEV) {
+            $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
+        } else {
+            $file_path = move_image($file_name);
+        }
+
+        if ($file_path) {
+            //要插入fengshenpic的数据
+            $info = array(
+                'parent_id' => $parent_id,
+                'store_id' => $store_id,
+                'src' => $file_path
+            );
+
+            $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
+
+            if (empty($list)) {
+                $id = _model($table_name)->create($info);
+            } else {
+                $list = $list[0];
+                $id = _model($table_name)->update(array('id' => $list['id']), $info);
+            }
+
+            if ($id) {
+                Response::assign('success', 1);
+                Response::assign('message', '上传成功');
+                Response::display('result.html');
+                exit();
+            }
+
+        }
+
+        Response::assign('message', '上传失败, 请稍后重试');
+        Response::display('result.html');
     }
 
 }
