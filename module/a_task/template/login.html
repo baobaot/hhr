@@ -1,0 +1,91 @@
+<style type="text/css">
+
+.input{
+
+    width:50%;
+}
+    .input,.ui button{
+        left: 0%;
+        margin-right: 20%;
+    }
+
+   #form{
+        margin-top: 20%;
+    }
+
+</style>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="../js_css/jquery-3.0.0.min.js"></script>
+    <script type="text/javascript"  src="../js_css/jquery.min.js"></script>
+    <script type="text/javascript"  src="../js_css/semantic.min.js"></script>
+    <script type="text/javascript"  src="../js_css/script.js"></script>
+    <link   rel="stylesheet" type="text/css" href="../js_css/semantic.min.css">
+    <script type="text/javascript">
+        $('#search-select')
+                .dropdown()
+        ;
+    </script>
+
+</head>
+<body>
+
+<div style="text-align:center">
+    <div class="featured-media" >
+        <a href="/post/laravel-turns-five/">
+            <img src="../images/bbtlogo.jpg" height="30%" width="80%"alt="抱抱堂图标"></a>
+    </div>
+    <hr>
+    <br> <br> <br> <br>
+
+    <form id="form"   class="ui form"  >
+        <div class="ui action input">
+            <input class="input" type="text" placeholder="输入手机号后获取验证码">
+            <button id="codebutton" type="submit" class="ui button">获取验证码</button>
+        </div>
+
+        <br></br><br></br>
+        <div class="ui action input">
+            <input class="input" type="text" placeholder="输入验证码后点登录">
+            <button id="logbutton" type="submit" class="ui button" >验证码登录</button>
+        </div>
+        <br>
+        <br>
+
+    </form>
+</div>
+
+</body>
+<script>
+   $('#logbutton').submit(function(e) {
+
+       $.ajax({
+           url:url,
+           async:false,
+           data: data,
+           dataType:'json',
+           success:function(json){
+               if (json.info == 'ok') {
+
+                   window.location.href = "/task.html";
+               } else {
+
+               }
+           },
+           error:function(){
+               fail = 1;
+           }
+       });
+   });
+</script>
+
+
+
+</html>
+
