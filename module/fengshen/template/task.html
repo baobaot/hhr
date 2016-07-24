@@ -21,6 +21,11 @@
 
 <div class="main">
     <form id="task" class="ui form" method="post" action="{AnUrl('fengshen/upload')}">
+        <div class="ui ignored message">
+            <div class="content">
+                <div class="header">您好: {$parent_name}</div>
+            </div>
+        </div>
         <div class="field js-store">
             <label>门店名称</label><span style="display: none" class="tip"></span>
             <input id="store_address" type="text" name="store_name" placeholder="请选择门店">

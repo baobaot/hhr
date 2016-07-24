@@ -22,12 +22,15 @@ class Action
                     break;
             }
 
+            $user_info = user_helper::get_user_info($user_id);
+
             $S = array();
 
             foreach ($store_list as $item) {
                 $S[] = array('id' => $item['id'], 'title' => $item['title'] . '-' . $item['title_branch']);
             }
 
+            Response::assign('parent_name', $user_info['realname']);
             Response::assign('parent_id', $user_id);
             Response::assign('store_list', json_encode($S));
             Response::display('task.html');
