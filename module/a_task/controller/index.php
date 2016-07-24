@@ -76,10 +76,9 @@ class Action
 
         //要插入fengshenpic的数据
         $info = array(
-            'userid' => $user_id,
+            'parent_id' => $user_id,
             'store_id' => $store_id,
             'src' => $result,
-            'time' => datetime(),
             'status' => 0
         );
 
