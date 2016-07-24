@@ -10,42 +10,73 @@ class Action
         $module_path = join('/', array_slice(explode('/', substr(dirname(__FILE__), 0, -11)), -2, 2));
 
         Response::assign('module_path', $module_path);
-        Response::display('login.html');
+        if (isset($_SESSION['user_id'])) {
+            $user_id = $_SESSION['user_id'];
+            switch ($_SESSION['user_role_id']) {
+                case user_config::AGENCY:
+                    $store_list = _model('store')->getList(array('agency_id' => $user_id));
+                    break;
+                case user_config::MARKETING:
+                    $store_list = _model('store')->getList(array('markting_id' => $user_id));
+                    break;
+            }
+
+            $S = array();
+
+            foreach ($store_list as $item) {
+                $S[] = array('id' => $item['id'], 'title' => $item['title'] . '-' . $item['title_branch']);
+            }
+
+            Response::assign('store_list', json_encode($S));
+            Response::display('task.html');
+        } else {
+            Response::display('login.html');
+        }
     }
 
+    public function logout() {
+        if (isset($_SESSION['user_id'])) {
+            unset($_SESSION['user_id']);
+        }
+        Response::redirect('fengshen');
+    }
 
-    public function login()
-    {
-        $mobile = Request::Post('username', 0);     //手机号
-        $code   = Request::Post('password', 0);     //密码
+    public function login() {
+        $username = Request::Post('username', 0);     //手机号
+        $password = Request::Post('password', 0);     //密码
 
         //验证手机号
-        if(!(user_helper::is_mobile($mobile))){
+        if (!(user_helper::is_mobile($username))) {
             api_helper::return_data(1, 'failed');
         }
 
         //用手机号取用户信息
-        $userinfo = _model('user')->getList(array('mobile'=>$mobile));
-        if(!$userinfo){
+        $userinfo = _model('user')->getList(array('user_name' => $username));
+        if (empty($userinfo)) {
             api_helper::return_data(1, 'failed');
         }
+        $userinfo = $userinfo[0];
 
         //用用户ID取角色信息
-        $roleinfo = _model('role_user')->getList(array('user_id'=> $userinfo['user_id']));
-        if(!$roleinfo){
+        $roleinfo = _model('role_user')->getList(array('user_id' => $userinfo['id']));
+        if (empty($roleinfo)) {
             api_helper::return_data(1, 'failed');
         }
+        
+        $roleinfo = $roleinfo[0];
 
         //判断是否为合伙人或市场人员
-        if( !(user_config::AGENCY == $roleinfo['role_id'] || user_config::MARKETING == $roleinfo['role_id'] )){
+        if (!(user_config::AGENCY == $roleinfo['role_id'] || user_config::MARKETING == $roleinfo['role_id'])) {
             api_helper::return_data(1, 'failed');
         }
 
         //验证密码
-        if( $userinfo['password'] != user_helper::md5_password($code) ){
+        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
             api_helper::return_data(1, 'failed');
         }
 
+        $_SESSION['user_role_id'] = $roleinfo['role_id'];
+        $_SESSION['user_id'] = $userinfo['id'];
         api_helper::return_data(0, 'success');
 
     }

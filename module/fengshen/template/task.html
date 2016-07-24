@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <link rel="stylesheet" type="text/css" href="{$module_path}/static/autocomplete.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/static/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/static/style.css">
+    <script src="{$module_path}/static/jquery-3.0.0.min.js"></script>
+    <script src="{$module_path}/static/semantic.min.js"></script>
+    <script src="{$module_path}/static/jquery.autocomplete.min.js"></script>
+    <script>
+        var STORE_LIST = {$store_list};
+    </script>
+
+</head>
+<body>
+<h2 id="task-title" class="ui horizontal divider header">封神传奇</h2>
+
+<div class="main">
+    <form id="task" class="ui form" method="post" action="{AnUrl('fengshen/upload')}" enctype="multipart/form-data">
+        <div class="field js-store">
+            <label>门店名称</label><span style="display: none" class="tip"></span>
+            <input id="store_address" type="text" name="store_name" placeholder="请选择门店">
+        </div>
+        <div class="field js-pic">
+            <label>选择图片上传</label><span style="display: none" class="tip"></span>
+            <input type="file" accept="image/*"/>
+        </div>
+        <input type="hidden" name="parent_id">
+        <input type="hidden" name="store_id">
+        <button id="uploadInput" class="ui primary button" type="submit">确认上传</button>
+    </form>
+    <!--<div>-->
+    <!--<span class="title">上传数量</span>-->
+    <!--<em type="text" id="picNum">40</em>/-->
+    <!--<em type="text">40</em>-->
+    <!--</div>-->
+
+    <h4 class="rules-title">任务规则</h4>
+    <ol class="rules">
+        <li>所传照片必须和门店相对应，如果在列表中没有找到对应门店，请在APP中完成签约；</li>
+        <li>所传照片需清晰符合标准，不合格的照片不会计入任务总数；</li>
+        <li>如存在作弊行为（例如一图多用、内容经技术处理等）将取消活动资格；</li>
+        <li>仅支持从相册中选择图片上传，请先拍好照片再上传；</li>
+        <li>最终完成时间以最后一张合格照片上传时间为准；</li>
+        <li>活动期间为：2016年7月27日－2016年8月10日。</li>
+        <li>活动规则参见：<br><a href="http://www.e7wei.com/v-U707219B8W7G7CFV">http://www.e7wei.com/v-U707219B8W7G7CFV</a>
+        </li>
+    </ol>
+</div>
+<script type="text/javascript" src="{$module_path}/static/task.js"></script>
+</body>
+</html>
+
+
