@@ -27,6 +27,7 @@
                 }
             }
             alert('登录失败');
+            form.find('.js-username input,.js-password input').val('');
         });
     });
 
