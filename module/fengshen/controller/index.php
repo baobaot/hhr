@@ -84,62 +84,53 @@ class Action
 
     public function upload() {
 
-        $id = Request::getParam('id', 0);        //id
-        $store = Request::getParam('store', 0);    //门店
-        $image = Request::getParam('image', 0);    //门店对应的图片
 
+        $store_id = Request::Post('store_id', 0);    //门店
+        $store_name = Request::Post('store_name', 0);    //门店
+        $image = Request::Post('image', 0);    //门店对应的图片
 
-        if ($code != $codetext) {
+        $check_result = check_size('x.png', $image);
+        if (!$check_result['result']) {
+            api_helper::return_data(1, '图片超过2M');
+        }
+
+        if (!ONDEV) {
+            $result = aliysso_helper::sso_upload_file($check_result['tmp_file'], '/tmp/'.$check_result['tmp_file']);
+        } else {
+            $result = move_image($check_result['tmp_file']);
+        }
+
+        if(!$result){
             return false;
         }
 
+        $user_id = !empty($_SESSION['user_id']) ? $_SESSION['user_id'] : '';
 
-        //调用  upload_img接口
-
-
-        $userinfo = _model('user')->getList(array('user_id' => $id));
-        if (!$userinfo) {
-            return false;
-        }
-
+        //要插入fengshenpic的数据
         $info = array(
-            'userid_id' => $store_id,
-            'store' => $store,
-            'src' => $image,
-            'reason' => $reason
+            'parent_id' => $user_id,
+            'store_id' => $store_id,
+            'src' => $result,
+            'status' => 0
         );
 
-
-        $storeinfo = _model('store')->create(array('cinema_assistant_id' => $userinfo['cinema_assistant_id']));
-        if (!$storeinfo) {
-            return false;
+        $list = _model('fengshenpic')->getList(array('store_id'=>$store_id));
+        if(empty($list)){
+            $id = _model('fengshenpic')->create($info);
+        }else{
+            $id = _model('fengshenpic')->update($list[id],$info);
         }
 
-
-        $storeinfo['title'];
-        $storeinfo['title_branch'];
-        $storeinfo['address'];
-
-        if ($storeinfo) {
-            foreach ($storeinfo as $k => $v) {
-
-                // 旗下员工列表
-                $storelist[$k]['store'] = $storeinfo['title'] . $storeinfo['title_branch'];
-
-            }
+        if (!$id) {
+            api_helper::return_data(1, 'failed');
         }
 
+        api_helper::return_data(0, 'success');
 
-        $list['storelist'] = $storelist;
-        $list['user_id'] = $storeinfo['cinema_assistant_id'];
-        $list['user_name'] = $userinfo['nickname'];
-
-
-        Response::assign('list', $list);
-        Response::display('task.html');
+        //Response::display('task.html');
     }
 
-
 }
+
 
 ?>
