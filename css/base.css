@@ -68,3 +68,6 @@ textarea { overflow: auto; vertical-align: top; }
 .h15{ height:15px;}
 .h23{ height:23px;}
 .h20{ height:20px;}
+
+/*常用*/
+.hr{border-bottom:1px solid #CCC;margin-bottom:10px;padding-top:10px}

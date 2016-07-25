@@ -88,7 +88,7 @@ class Action
 
         _model('user_money_type')->create($info);
 
-        Response::redirect('user_money/admin/user_money_type_list.html');
+        Response::redirect('user_money/admin/user_money_type.html');
 
     }
 
@@ -132,7 +132,7 @@ class Action
              _model('user_money_type')->update($id, array('res_name'=>$user_money_type['res_name']));
         }
         Response::assign('status', 1);
-        Response::redirect('user_money/admin/user_money_type_list.html');
+        Response::redirect('user_money/admin/user_money_type.html');
     }
 
     /**

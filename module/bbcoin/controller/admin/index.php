@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com 抱抱币记录控制器 index.php
  * ============================================================================
@@ -10,60 +11,30 @@
  * $Author: 高昂 (gaoa@alltosun.com) $
  * $Date: 2014-11-17 下午6:41:46 $
  * $Id: index.php 156254 2015-12-17 03:28:07Z gaoa $
-*/
-
+ */
 class Action
 {
     private $per_page = 20;
-    
+
     /**
      * 为用户添加抱抱币
      */
-    public function add_bbcoin()
-    {
+    public function add_bbcoin() {
         $id = Request::getParam('id', 0);
-        
+
         if (!$id) {
-        	return false;
+            return false;
         }
-        
+
         $user_info = _uri('user', $id);
         if (!$user_info) {
-        	return '此用户不存在!';
+            return '此用户不存在!';
         }
-        
-        $filter = array();
-        $parent_type_list = _model('bbcoin_type')->getList(array('parent_id'=>0, 'status'=>1));
-    
-        $parent_ids      = array();
-        $bbcoin_type_list = array();
-        if ($parent_type_list) {
-            foreach ($parent_type_list as $key => $value) {
-    
-                array_push($parent_ids, $value['id']);
-                $bbcoin_type_list[$key]['id'] = $value['id'];
-    
-                $bbcoin_type_list[$key]['res_name'] = $value['res_name'];
-                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array('parent_id'=>$value['id'], 'status'=>1));
-    
-            }
-        }
-        
-        Response::assign('user_info', $user_info);    
-        Response::assign('bbcoin_type_list', $bbcoin_type_list);
-        Response::display('admin/add_bbcoin.html');
-    }
-    
-    
-    /**
-    * 为用户添加抱抱币
-    */
-    public function add()
-    {
-        $filter = array();
-        $parent_type_list = _model('bbcoin_type')->getList(array('parent_id'=>0, 'status'=>1));
 
-        $parent_ids      = array();
+        $filter = array();
+        $parent_type_list = _model('bbcoin_type')->getList(array('parent_id' => 0, 'status' => 1));
+
+        $parent_ids = array();
         $bbcoin_type_list = array();
         if ($parent_type_list) {
             foreach ($parent_type_list as $key => $value) {
@@ -72,7 +43,40 @@ class Action
                 $bbcoin_type_list[$key]['id'] = $value['id'];
 
                 $bbcoin_type_list[$key]['res_name'] = $value['res_name'];
-                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array('parent_id'=>$value['id'], 'status'=>1));
+                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array(
+                    'parent_id' => $value['id'],
+                    'status' => 1
+                ));
+
+            }
+        }
+
+        Response::assign('user_info', $user_info);
+        Response::assign('bbcoin_type_list', $bbcoin_type_list);
+        Response::display('admin/add_bbcoin.html');
+    }
+
+
+    /**
+     * 为用户添加抱抱币
+     */
+    public function add() {
+        $filter = array();
+        $parent_type_list = _model('bbcoin_type')->getList(array('parent_id' => 0, 'status' => 1));
+
+        $parent_ids = array();
+        $bbcoin_type_list = array();
+        if ($parent_type_list) {
+            foreach ($parent_type_list as $key => $value) {
+
+                array_push($parent_ids, $value['id']);
+                $bbcoin_type_list[$key]['id'] = $value['id'];
+
+                $bbcoin_type_list[$key]['res_name'] = $value['res_name'];
+                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array(
+                    'parent_id' => $value['id'],
+                    'status' => 1
+                ));
 
             }
         }
@@ -83,10 +87,9 @@ class Action
     }
 
     /**
-    * 添加
-    */
-    public function create()
-    {
+     * 添加
+     */
+    public function create() {
         $bbcoin_info = Request::getParam('bbcoin', array());
 
         $user_id = $bbcoin_info['user_id'];
@@ -94,20 +97,20 @@ class Action
         $admin_id = user_helper::get_admin_id();
 
         $bbcoin = array();
-        $bbcoin['user_id']  = $user_id;
+        $bbcoin['user_id'] = $user_id;
         $bbcoin['admin_id'] = $admin_id;
-        $bbcoin['bbcoin']   = $bbcoin_info['bbcoin'];
+        $bbcoin['bbcoin'] = $bbcoin_info['bbcoin'];
         $bbcoin['add_time'] = date('Y-m-d H:i:s', time());
-        $bbcoin['res_id']   = $bbcoin_info['res_id'];
-        $bbcoin['extra']    = $bbcoin_info['extra'];
+        $bbcoin['res_id'] = $bbcoin_info['res_id'];
+        $bbcoin['extra'] = $bbcoin_info['extra'];
 
         $id = _model('bbcoin_record')->create($bbcoin);
         //增加用户的总抱抱币
         $user_info = _uri('user', $user_id);
-        
+
         if ($user_info) {
-        	$new_bbcoin = $bbcoin['bbcoin'] + $user_info['bbcoin'];
-        	_model('user')->update($user_id, array('bbcoin'=>$new_bbcoin));
+            $new_bbcoin = $bbcoin['bbcoin'] + $user_info['bbcoin'];
+            _model('user')->update($user_id, array('bbcoin' => $new_bbcoin));
         } else {
             return '未找到此用户信息!';
         }
@@ -119,13 +122,12 @@ class Action
 
 
     /**
-    * 抱抱币记录列表
-    */
-    public function index()
-    {
-        $page          = Request::Get('page_no', 1);
-        $status        = Request::Get('status', 1);
-        $is_advenced   = Request::Get('is_advenced', 0);
+     * 抱抱币记录列表
+     */
+    public function index() {
+        $page = Request::Get('page_no', 1);
+        $status = Request::Get('status', 1);
+        $is_advenced = Request::Get('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
 
         //过滤条件
@@ -143,14 +145,16 @@ class Action
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'].' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
 
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'].' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
-        if (!$filter) $filter['user_id >'] = 0;
+        if (!$filter) {
+            $filter['user_id >'] = 0;
+        }
 
         $table_name = 'bbcoin_record';
         $bbcoin_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page, $this->per_page);
@@ -181,8 +185,8 @@ class Action
     }
 
     /**
-    * 添加数据不用
-    */
+     * 添加数据不用
+     */
     /*public function add_record()
     {
         for ($i=0; $i < 100; $i++) {
@@ -198,10 +202,9 @@ class Action
     }*/
 
     /**
-    * 伪删除
-    */
-    public function delete()
-    {
+     * 伪删除
+     */
+    public function delete() {
         $id = Request::getParam('id');
 
         $ids = explode(',', $id);
@@ -213,10 +216,9 @@ class Action
     }
 
     /**
-    * 恢复
-    */
-    public function change_status()
-    {
+     * 恢复
+     */
+    public function change_status() {
         //接收id
         $id = Request::Get('id', 1);
 
@@ -227,10 +229,9 @@ class Action
     }
 
     /**
-    * 物理删除
-    */
-    public function delete_record()
-    {
+     * 物理删除
+     */
+    public function delete_record() {
         //接收id
         $id = Request::getParam('id');
 
@@ -243,10 +244,9 @@ class Action
     }
 
     /**
-    * 接受ajax传递的用户名,进行查询
-    */
-    public function ajax_search()
-    {
+     * 接受ajax传递的用户名,进行查询
+     */
+    public function ajax_search() {
         $user_name = Request::getParam('user_name', '');
 
         if (!$user_name) {
@@ -270,10 +270,9 @@ class Action
     }
 
     /**
-    * 接受ajax传递的用户id,获取对应旗下的分店列表
-    */
-    public function ajax_search_store_list()
-    {
+     * 接受ajax传递的用户id,获取对应旗下的分店列表
+     */
+    public function ajax_search_store_list() {
         $user_id = Request::getParam('user_id', 1);
 
         if (!$user_id) {

@@ -10,7 +10,7 @@
  * ============================================================================
  * $Author: 钱有明 (qianym@alltosun.com) $
  * $Date: 2015-7-3 上午10:11:24 $
- * $Id: api_helper.php 188252 2016-05-14 06:42:24Z gaoa $
+ * $Id: api_helper.php 188252M 2016-05-14 06:42:24Z (local) $
  */
 class api_helper
 {
@@ -19,14 +19,14 @@ class api_helper
      * @param unknown_type $app_id
      * @param unknown_type $arr
      */
-    public static function encode_sign($check_params)
-    {
-        // 签名验证
+    public static function encode_sign($check_params) {
         $params['key'] = api_config::$source_key;
         $params = array_merge($params, $check_params);
-        // 按照屏排序
+
+        // 排序
         ksort($params, SORT_STRING);
         $params_str = join($params, '');
+
         return md5($params_str);
     }
 
@@ -34,11 +34,10 @@ class api_helper
      * 统一的接口验证
      * @param array $params
      */
-    public static function check_sign($check_params, $need_token = 0)
-    {
+    public static function check_sign($check_params, $need_token = 0) {
         // 接口名称
         // $api_path = Request::get('url', '');
-        $api_path = $_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+        $api_path = $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         $this_in = an_request('test_in', '0');
 
         if (ONDEV && !$this_in) {
@@ -62,12 +61,12 @@ class api_helper
         // =========== start 记接口请求的log ===============================
         $res_params = array(
             'post' => $_POST,
-            'get'  => $_GET
+            'get' => $_GET
         );
         $stat_info = array(
-            'api_path'       => $api_path,
+            'api_path' => $api_path,
             'request_params' => json_encode($res_params),
-            'source'         => $source
+            'source' => $source
         );
         $api_stat_id = _widget('stat.api_stat')->record($stat_info);
 
@@ -79,14 +78,14 @@ class api_helper
 
         // 签名验证
         $params = array(
-            'token'  => $token,
-            'time'   => $time,
+            'token' => $token,
+            'time' => $time,
             'source' => $source,
-            'key'    => api_config::$source_key
+            'key' => api_config::$source_key
         );
         $params = array_merge($params, $check_params);
         ksort($params, SORT_STRING);
-        $params_str = join($params, '');
+        $params_str = join($params, '');//reversed?
         $real_sign = md5($params_str);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
@@ -114,8 +113,7 @@ class api_helper
     /**
      * 检查 是否有权修改
      */
-    public static function check_store_key()
-    {
+    public static function check_store_key() {
         //经销商 可以修改
     }
 
@@ -126,12 +124,11 @@ class api_helper
      * @param array $info
      * @return $string
      */
-    public static function return_data($flag, $message, $info = array(), $api_stat_id = 0, $do_des = 1)
-    {
+    public static function return_data($flag, $message, $info = array(), $api_stat_id = 0, $do_des = 1) {
         header('Content-type: application/json');
 
         $return_data = array(
-            'flag'    => $flag,
+            'flag' => $flag,
             'message' => $message,
         );
 
@@ -153,7 +150,6 @@ class api_helper
 
         self::write_log($return_data);
 
-
         exit($return_data);
     }
 
@@ -161,8 +157,7 @@ class api_helper
      * 通过token取用户身份
      * @return array
      */
-    public static function get_user_info()
-    {
+    public static function get_user_info() {
         // 用户身份
         $token = an_request('token');
 
@@ -195,8 +190,7 @@ class api_helper
      * @param $param 参数集合
      * @param $keys 密钥
      */
-    public static function verification_key($string, $param = array())
-    {
+    public static function verification_key($string, $param = array()) {
         $keys = 'v3i8K48GmvF';
         $data = '';
 
@@ -223,8 +217,7 @@ class api_helper
         }
     }
 
-    public static function write_log($msg)
-    {
+    public static function write_log($msg) {
         if (D_BUG || ONDEV) {
             if (!is_dir(APP_LOG_DIR)) {
                 $isok = @mkdir(APP_LOG_DIR, 0777, true);
@@ -263,21 +256,20 @@ class api_helper
             file_put_contents($path, $str . "\n", FILE_APPEND);
         }
     }
-    
+
     /**
      * 将从数据库中取出的数据以以其中一个字段为键转化为新的数组
      * @param unknown $field
      * @param unknown $data_list
      * @return multitype:|multitype:unknown
      */
-    public static function array_to_filelds_assoc($field, $data_list)
-    {
+    public static function array_to_filelds_assoc($field, $data_list) {
         if (!$data_list || !is_array($data_list)) {
             return array();
         }
-        
+
         $list = array();
-        foreach ($data_list as $k=>$v) {
+        foreach ($data_list as $k => $v) {
             if (!isset($v[$field])) {
                 continue;
             }
@@ -285,7 +277,6 @@ class api_helper
         }
         return $list;
     }
-    
 }
 
 ?>

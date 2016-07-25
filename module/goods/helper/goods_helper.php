@@ -1191,5 +1191,14 @@ class goods_helper
         $affected = _model('store_goods_sku')->update($filter, $info);
         return $affected;
     }
+    /**
+     *
+     */
+    public static function get_goods_by_channel_id($channel_id) {
+        if($channel_id){
+            return _model('channel_goods_sku_relation')->getFields('goods_id', array('channel_id' => $channel_id));
+        }
+        return array();
+    }
 }
 ?>
