@@ -270,11 +270,11 @@ class Action
 
         // TODO 计算实际支付金额
         $order_info['actual_payment'] = array(
-            array('type' => 'bbcoin', 'value' => '0.0', 'name' => '抱抱币'),
-            array('type' => 'balance', 'value' => '0.0', 'name' => '余额'),
+            array('type' => 'bbcoin', 'value' => $order_info['pay_bbcoin'], 'name' => '抱抱币'),
+            array('type' => 'balance', 'value' => $order_info['pay_user_money'], 'name' => '余额'),
         );
 
-        $order_info['actual_price'] = $order_info['price'];
+        $order_info['actual_price'] = num_keep_two_round($order_info['price'] - $order_info['pay_user_money']);
 
 
         //xdq add 2016-07-13
@@ -604,23 +604,9 @@ class Action
             // exit;
         }
 
-        // 使用余额支付
-        if ($is_user_money) {
-            $real_user_money = floatval($user_info['user_money']);
-            $order_price_sum = floatval($order_price_sum);
-            $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
-            // $pay_cash = $order_price_sum - $pay_user_money;
-            user_money_helper::change_user_money(array(
-                'user_id' => $user_info['id'],
-                'user_money' => -1 * $pay_user_money
-            ));
-            $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
-        }
-
         $info = array(
             'type' => $order_type,
             'price' => $order_price_sum,
-            'pay_user_money' => $pay_user_money,
             'user_id' => $store_info['user_id'],
             'store_id' => $store_id,
             'mobile' => $mobile,
@@ -656,12 +642,31 @@ class Action
             }
         }
 
+        // 使用余额支付
+        if ($is_user_money == 1) {
+            $real_user_money = floatval($user_info['user_money']);
+            $order_price_sum = floatval($order_price_sum);
+            $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
+            // $pay_cash = $order_price_sum - $pay_user_money;
+            $info['pay_user_money'] = $pay_user_money;
+        }
+
         $order_id = _model('order')->create($info);
         if (!$order_id) {
             api_helper::return_data(1, '网络原因，提交订单失败');
         }
 
         if ($order_id) {
+
+            // 成功再扣余额
+            if (isset($info['pay_user_money'])) {
+                user_money_helper::change_user_money(array(
+                    'user_id' => $user_info['id'],
+                    'user_money' => -1 * $pay_user_money
+                ));
+                $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
+            }
+
             //构架order_relation 关联表
             foreach ($order_goods_list as $k => $v) {
                 $tmp_str = 'order_relation_info_' . $k;
