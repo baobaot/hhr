@@ -1,0 +1,118 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="任务管理"}
+  <div class="page-header border-bottom clearfix">
+    <h2 class="left">任务管理<span>任务列表</span></h2>
+  </div>
+
+  <!--<div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>-->
+    <!--<form action="device/admin" method="get">-->
+      <!--<input type="hidden" name="is_advenced" value="0">-->
+      <!--<input type="hidden" name="status" value="{$status}">-->
+      <!--<input type="text" class="left" name="search_filter[device_no]" value="{$search_filter.device_no}" placeholder="序列号">-->
+      <!--<button type="submit" class="btn btn-success btn-sm left">搜索</button>-->
+    <!--</form>-->
+  <!--</div>-->
+
+  <!--<div class="list-table-filters">-->
+    <!--<p>-->
+      <!--<span class="label label-info">按类型</span>-->
+      <!--<a href='{AnUrl("device/admin?status=$status&res_name=machine")}' {if $res_name == 'machine'} class="label label-primary" {else} class="label label-default" {/if}>保温箱</a>-->
+      <!--<a href='{AnUrl("device/admin?status=$status&res_name=adbox")}' {if $res_name == 'adbox'} class="label label-primary" {else} class="label label-default" {/if}>广告机</a>-->
+      <!--<a href='{AnUrl("device/admin?status=$status&res_name=ibeacon")}' {if $res_name == 'ibeacon'} class="label label-primary" {else} class="label label-default" {/if}>外置摇一摇</a>-->
+      <!--<a href='{AnUrl("device/admin?status=$status&res_name=game_table")}' {if $res_name == 'game_table'} class="label label-primary" {else} class="label label-default" {/if}>游戏桌</a>-->
+    <!--</p>-->
+    <!--<p>-->
+      <!--<span class="label label-info">按状态</span>-->
+      <!--<a href='{AnUrl("device/admin?status=-1&res_name={$res_name}")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
+      <!--{foreach machine_config::$status_list as $k => $v}-->
+      <!--<a href='{AnUrl("device/admin?status={$k}&res_name={$res_name}")}' {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>-->
+      <!--{/foreach}-->
+    <!--</p>-->
+  <!--</div>-->
+  <!--start:列表-->
+  <table class="list-table">
+    <thead>
+      <tr>
+        <th>序号</th>
+        <th>上传时间</th>
+        <th>照片</th>
+        <th>合伙人id</th>
+        <th>合伙人名称</th>
+        <th>店铺id</th>
+        <th>店铺名称</th>
+        <th>状态</th>
+        <th style="min-width:60px;">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {foreach $photo_list as $k=>$v}
+        <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+          <td>{$v.id}</td>
+          <td>{$v.upload_time}</td>
+          <td>
+            <img src="{store_helper::cover($v.src)}" style="width:100px;">
+          </td>
+          <td>{$v.parent_id}</td>
+          <td>{$v['dealer_info']['realname']}</td>
+          <td>{$v.store_id}</td>
+          <td>{$v['store_info']['title']}</td>
+          <td>{$v.status}</td>
+          <td>
+            {if $v.status}
+            <a href="{AnUrl("fengshen/admin/change_status?id={$v.id}&status=0")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>驳回审核</a>
+            {else}
+          <a href="{AnUrl("fengshen/admin/change_status?id={$v.id}&status=1")}" class="btn btn-info btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>通过审核</a>
+            {/if}
+            </td>
+        </tr>
+      {foreachelse}
+          <tr><td class="txtleft" colspan="9">暂无数据</td></tr>
+      {/foreach}
+    </tbody>
+  </table>
+  <script type="text/javascript">
+  $(function(){
+    // 高级搜索
+    $('.js_advanced').click(function(e){
+      e.preventDefault();
+      var thisObj = $(this);
+      var outBox  = thisObj.closest('form');
+      if (thisObj.hasClass('js_isOpen')) {
+        thisObj.removeClass('js_isOpen open');
+        outBox.find('input').show();
+        outBox.find('button').show();
+        $('.js_advancedForm').hide();
+      } else {
+        thisObj.addClass('js_isOpen open');
+        outBox.find('input').hide();
+        outBox.find('button').hide();
+        $('.js_advancedForm').show();
+      }
+    });
+
+
+    $(".js_changeStatus").live('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+
+      var notice = '确定执行此操作吗?';
+      var clickObj = $(this);
+      var url = clickObj.attr("href");
+
+      showConfirm(notice, 1, function(){
+        $.post(url, {}, function(json){
+          if (json.info != 'ok') {
+            alert(json.info);
+          }
+        }, 'json');
+      });
+      return false;
+    });
+
+  });
+  </script>
+  {include_core file="admin/lib/pager.html"}
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+{include_core file="admin/lib/footer.html"}

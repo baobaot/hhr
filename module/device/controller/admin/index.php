@@ -41,7 +41,7 @@ class Action
         if (-1 != $status) {
             $filter['status'] = $status;
         } else {
-            $filter['status'] = '>= 0';
+            $filter['status >='] = '0';
         }
 
         if (!$res_name) {
