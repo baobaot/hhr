@@ -25,7 +25,7 @@
         <tr>
             <th><label for="" class="add-f-label">影院名称：</label></th>
             <td>
-                {$store_info.title}
+                <input name="info[title]" value="{$store_info.title}"  style="width:490px;" class="add-f-ipt1">
             </td>
         </tr>
       <tr>
@@ -97,6 +97,20 @@
                 <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许</option>
             </td>
         </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所在地区</label></th>
+            <td>
+                <select name="info[province_id]" class="js_provinceList" style="width:150px;">
+                    <option value="">请选择省份</option>
+                </select>
+                <select name="info[city_id]" class="js_cityList" style="width:150px;display:none">
+                    <option value="">请选择城市</option>
+                </select>
+                <select name="info[district_id]" class="js_countyList" style="width:150px;display:none">
+                    <option value="">请选择地区</option>
+                </select>
+            </td>
+        </tr>
       <tr>
         <th><label for="" class="add-f-label">详细地址:</label></th>
         <td>
@@ -138,40 +152,6 @@
 <script>
 
 $(function(){
-    // 初始化影院编辑页面
-    if ("{$store_info.dealer_level}" > 0) {
-        $('.js_aboutDealer').slideDown();
-        // 设置默认助理
-        $('select[name="info[assistant]"]').val('{$store_info.assistant}');
-    } else {
-        $('.js_aboutDealer').slideUp();
-    }
-    
-    if ($('.js_movieType').val() == 3) {
-        $('.js_cinemaType').val('');
-        $('.js_cinemaType').parents('tr').slideUp();
-    } else {
-        $('.js_cinemaType').val('{$store_info.cinemaType}');
-        $('.js_cinemaType').parents('tr').slideDown();
-    }
-    
-    {if $store_info.type == 100}
-      {if $store_info.movie_type == 1 || $store_info.movie_type == 2}
-        {if $store_info.cinema_type}
-          $('.js_cinemaType').val('{$store_info.cinema_type}');
-        {/if}
-      {/if}
-    {/if}
-    
-    
-    $('.js_movieType').change(function(){
-        if ($(this).val() == 3) {
-            $('.js_cinemaType').parents('tr').slideUp();
-        } else {
-            $('.js_cinemaType').parents('tr').slideDown();
-        }
-    });
-    
   //初始化省份列表
     $.ajax({
       url : 'area/admin/ajax_get_provinces',
@@ -179,21 +159,17 @@ $(function(){
       dataType : 'json',
       success : function(province_list){
         for (var i in province_list) {
-          
           var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
           $('.js_provinceList').append(opt);
         }
 
         {if $area['province_info']}
-          $('select[name="province"]').val("{$area.province_info.area_code}");
-          
+          $('.js_provinceList').val("{$area.province_info.area_code}");
           $('.js_provinceList').change();
-          
         {/if}
 
         {if $area['city_info']}
           $('.js_provinceList').val("{$area.province_info.area_code}");
-          
           $('.js_cityList').val("{$area.city_info.area_code}");
           $('.js_cityList').change();
           $('.js_countyList').val("{$area['county_info']['area_code']}");
@@ -213,7 +189,6 @@ $(function(){
           $('.js_cityList').val('');
           $('.js_countyList').fadeOut();
           $('.js_countyList').val('');
-          
           return false;
         }
         $('.js_cityList').empty();
