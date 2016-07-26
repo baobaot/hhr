@@ -20,43 +20,67 @@ class Action
      * 显示列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::getParam('status', -1);
-        $search_filter = Request::getParam('search_filter', array());
-        $res_name = Request::getParam('res_name', 'machine');
+
+        $page_no = $status = $search_filter = $res_name = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => -1,
+            'search_filter' => array(),
+            'res_name' => 'old_machine',
+        )));
 
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
 
-        if (isset($search_filter['id']) && $search_filter['id']) {
-            $filter['id'] = $search_filter['id'];
-        }
-
-        if (isset($search_filter['device_no']) && $search_filter['device_no']) {
-            $res_name = machine_helper::get_device_type($search_filter['device_no']);
-            $filter[$res_name . '_no'] = $search_filter['device_no'];
-        }
-
         if (-1 != $status) {
             $filter['status'] = $status;
         } else {
-            $filter['status >='] = '0';
+            $filter['status >= '] = '0';
         }
 
-        if (!$res_name) {
-            return '请选择设备类型';
+        $device_type_list = device_config::id_index();
+
+        if (isset($search_filter['device_no']) && $search_filter['device_no']) {
+            $type = device_helper::get_device_type_by_code($search_filter['device_no']);
+            $table = device_config::$TYPES[$type]['table'];
+            $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
+            if ($type === 'ZX') {
+                $field = 'machine_no';
+            }
+            $filter[$field] = $search_filter['device_no'];
+            $res_name = device_config::$TYPES[$type]['id'];
         } else {
-            if (!in_array($res_name, machine_config::$type_list)) {
-                return '设备类型不存在';
+            if (!$res_name) {
+                return '请选择设备类型';
+            } else {
+                if (!array_key_exists($res_name, $device_type_list)) {
+                    return '设备类型不存在';
+                }
+            }
+
+            $type = $device_type_list[$res_name]['prefix'];
+            $table = $device_type_list[$res_name]['table'];
+            $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
+
+            switch ($table) {
+                case 'machine':
+                    if ($type === 'ZX') {
+                        $field = 'machine_no';
+                    }
+                    $filter["$field LIKE "] = $type . '%';
+                    break;
+                case 'device':
+                    $filter['type'] = $type;
+                    break;
             }
         }
 
-        $device_list = array();
-        $device_list = get_data_list($res_name, $filter, 'ORDER BY id DESC', $page);
+        $device_list = get_data_list($table, $filter, 'ORDER BY id DESC', $page_no);
         if ($device_list) {
             foreach ($device_list as $k => $v) {
-                $device_list[$k]['device_no'] = $v[$res_name . '_no'];
+                $device_list[$k]['device_no'] = $v[$field];
                 if ($v['status'] == 2) {
                     $relation = array(
                         'res_id' => $v['id'],
