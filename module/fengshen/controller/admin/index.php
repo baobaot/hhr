@@ -28,22 +28,60 @@ class Action
         // 拼装搜索条件
         $filter = array();
 
+        //姓名
         if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
-
-
             $userinfo = _model('user')->getList(array('realname' => $search_filter['dealer_name']));
             if (empty($userinfo)) {
                 return '未查到用户ID';
             }
             $userinfo = $userinfo[0];
-
-            var_dump( $userinfo['id']);
-
             $filter['parent_id'] =  $userinfo['id'];
         }
 
-        if (isset($search_filter['id']) && $search_filter['id']) {
-            $filter['id'] = $search_filter['id'];
+        //店铺名称
+        $list = array();
+        $storefilter= array();
+        if (isset($search_filter['title']) && $search_filter['title']) {
+            $storefilter['title'] = $search_filter['title'];
+        }
+
+        //地域筛选
+        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
+
+            $storefilter['district_id'] = $search_filter['district_id'];
+            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
+            Response::assign('area', $area);
+        }
+        elseif(isset($search_filter['city_id']) && $search_filter['city_id']) {
+
+            $storefilter['city_id'] = $search_filter['city_id'];
+            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
+            Response::assign('area', $area);
+        }
+        elseif(isset($search_filter['province_id']) && $search_filter['province_id']) {
+
+            $storefilter['province_id'] = $search_filter['province_id'];
+            $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
+            Response::assign('area', $area);
+        }
+        else{
+
+        }
+
+
+        if($storefilter){
+            $storeinfo = _model('store')->getList($storefilter);
+
+            if (!empty($storeinfo)) {
+
+                foreach ($storeinfo as $k => $v) {
+                    array_push($list,$v['id']);
+                }
+                $filter['`store_id`'] = $list;
+            }
+            else{
+                $filter['`store_id`'] = '-1';//所输条件没有查到店铺
+            }
         }
 
         if (-1 != $status) {
@@ -51,7 +89,6 @@ class Action
         } else {
             $filter['status >='] = '0';
         }
-
 
         $photo_list = get_data_list('topic_fengshen', $filter, 'ORDER BY upload_time DESC', $page, $this->per_page);
 
@@ -86,9 +123,9 @@ class Action
             }
         }
 
+        Response::assign('status', $status);
         Response::assign('photo_list', $photo_list);
         Response::assign('search_filter', $search_filter);
-
         Response::display('admin/list.html');
     }
 
