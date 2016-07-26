@@ -139,8 +139,7 @@ class Action
             $info = array(
                 'parent_id' => $parent_id,
                 'store_id' => $store_id,
-                'src' => $file_path,
-                'upload_time' => date('Y-m-d H:i:s'),
+                'src' => $file_path
             );
 
             $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
