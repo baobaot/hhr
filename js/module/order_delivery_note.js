@@ -14,7 +14,8 @@
     var is_pay = false; // 是否付款
     var is_ious = false; // 是否使用赊账
     var is_verify = false; // 是否审核
-    var is_return = false; // 是否已发抱抱币
+    var is_return_bbcoin = false; // 是否已发抱抱币
+    var is_return_cash = false; // 是否已下发余额
 
     /**
      * 审核送货单
@@ -38,7 +39,8 @@
         is_pay = detail.is_pay == '1' ? true : false; // 已付款
         is_ious = detail.is_ious == '1' ? true : false; // 使用赊账
         is_verify = detail.order_delivery_note.status == '2' ? true : false; // 已审核
-        is_return = detail.order_delivery_note.is_return == '1' ? true : false;
+        is_return_bbcoin = detail.order_delivery_note.is_return_bbcoin == '1' ? true : false; // 是否已下发抱抱币
+        is_return_cash = detail.order_delivery_note.is_return_cash == '1' ? true : false; // 是否已下发余额
 
         step_1();
         showConfirmLayer();
@@ -164,6 +166,7 @@
             '成本金额' +
             '<b class="js-display-cash">' + original_price + '</b>' +
             '<input type="hidden" name="original_price" value="' + original_price + '">' +
+            (is_return_cash ? '<span class="gray">已返还</span>' : '') +
             '</p>'
         Layer.find('.js-return-form').append(tmp);
     }
@@ -173,7 +176,7 @@
             '抱抱币' +
             '<b class="js-display-bbcoin">' + original_bbcoin + '</b>' +
             '<input type="hidden" name="original_bbcoin" value="' + original_bbcoin + '">' +
-            (is_return ? '<span class="gray">已下发</span>' : '<a class="btn btn-success js-change-bbcoin-btn" href="javascript:void(0)">调整</a>') +
+            (is_return_bbcoin ? '<span class="gray">已下发</span>' : '<a class="btn btn-success js-change-bbcoin-btn" href="javascript:void(0)">调整</a>') +
             '</p>';
         Layer.find('.js-return-form').append(tmp);
     }
@@ -285,7 +288,7 @@
             verified_data.original_bbcoin = data.original_bbcoin;
             if (data.changed_bbcoin != null && data.changed_bbcoin !== '' && data.changed_bbcoin !== original_bbcoin) {
                 tmp += '<p>抱抱币<span class="js-display-bbcoin">' + data.original_bbcoin + '</span>';
-                if (data.changed_bbcoin) {
+                if (data.changed_bbcoin !== '') {
                     tmp += '&#61;&gt;<span class="js-display-bbcoin">' + data.changed_bbcoin + '</span>';
                 }
                 tmp += '</p>';
@@ -296,7 +299,7 @@
                 verified_data.changed_bbcoin = data.changed_bbcoin;
                 verified_data.changed_reason = data.changed_reason;
             } else {
-                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + (is_return ? 0 : data.original_bbcoin) + '</span></td></p>';
+                tmp += '<p>抱抱币<span class="js-display-bbcoin">' + (is_return_bbcoin ? 0 : data.original_bbcoin) + '</span></td></p>';
             }
         }
         verified_data.action = 'accept';

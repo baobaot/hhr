@@ -188,7 +188,7 @@
                 {else}
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
-                <p style="height:10px"></p>
+                <hr/>
                 {if $type == 1}
                   <a class="btn btn-xs btn-success" href="{AnUrl("order/admin/order_detail?id={$v.id}&status=$status")}">订单详情</a>
                     {if $v.status != 0}

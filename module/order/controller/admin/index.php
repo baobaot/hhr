@@ -195,7 +195,6 @@ class Action
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
-        Response::assign('status', $status);
         Response::assign('progress', $progress);
         Response::assign('task_user_id', $task_user_id);
 
@@ -1099,16 +1098,20 @@ class Action
                 if ($order_detail['is_ious'] === '1') {
 
                     // 已上传, 未回款, 返还余额
-                    if ($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '0') {
+                    if ($order_delivery_note['status'] === '1') {
+
+                        // 置 => 送货单状态为已审核
+                        $set_delivery['status'] = '2';
+
                         // 下发余额
                         if ($order_delivery_note['is_return_cash'] != 1) {
                             $return_cash = $order_delivery_note['return_cash'];
                             $extra = '白条支付自动返还，金额 ' . $return_cash . ';';
 
                             // user_id: 合伙人
-                            $res = user_money_helper::change(array(
+                            $res = user_money_helper::change_user_money(array(
                                 'user_id' => $order_detail['agency_id'],
-                                'bbcoin' => $return_cash,
+                                'user_money' => $return_cash,
                                 'order_id' => $order_detail['id'],
                                 'store_id' => $order_detail['store_id'],
                                 'res_id' => 10, // TODO 线上可能不是10
@@ -1126,20 +1129,20 @@ class Action
                         }
                     }
 
-                    // 已上传, 已付款, 返还抱抱币
-                    if (($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1') ||
-                        $order_delivery_note['status'] === '2'
+                    // 已上传, 已回(影院)/付(普通门店)款, 已审过(影院), 返还抱抱币
+                    if ($order_delivery_note['status'] === '2' ||
+                        ($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1')
                     ) {
                         // 置 => 送货单状态为完成
                         $set_delivery['status'] = '4';
 
                         // 下发抱抱币
-                        if ($order_delivery_note['is_bbcoin_return'] != 1) {
+                        if ($order_delivery_note['is_return_bbcoin'] != 1) {
                             $return_bbcoin = $order_delivery_note['return_bbcoin'];
                             $extra = '白条支付自动返还，数量 ' . $return_bbcoin . ';';
 
                             if (is_numeric($P['changed_bbcoin'])) {
-                                if (empty($P['changed_reason'])) {
+                                if (trim($P['changed_reason']) == '') {
                                     api_helper::return_data(1, '抱抱币更改理由不能为空');
                                 }
                                 $return_bbcoin = $P['changed_bbcoin'];
@@ -1163,12 +1166,15 @@ class Action
                             }
                             $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
                             $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
-                            $set_delivery['is_bbcoin_return'] = 1; // 标识已下发抱抱币
+                            $set_delivery['is_return_bbcoin'] = 1; // 标识已下发抱抱币
                         }
 
-                    } elseif ($order_delivery_note['status'] === '1') {
+                    }
+
+                    if ($order_delivery_note['status'] === '1') {
                         // 置 => 送货单状态为已审核
-                        $set_delivery['status'] = '2';
+                        // $set_delivery['status'] = '2';
+                        // 审核时间
                         $set_delivery['verify_time'] = datetime();
                     }
 

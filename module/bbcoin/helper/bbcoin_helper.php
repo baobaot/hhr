@@ -312,7 +312,7 @@ class bbcoin_helper
 
         $data = parse_param($rule, $param);
 
-        if (!$data['user_id'] || !$data['bbcoin'] || !is_numeric($data['bbcoin'])) {
+        if (!$data['user_id'] || !is_numeric($data['bbcoin'])) {
             return false;
         }
 
@@ -327,15 +327,15 @@ class bbcoin_helper
             $new_bbcoin = 0;
         }
 
-        if ($data['bbcoin'] != 0) {
-            $res = user_helper::update_user_info($data['user_id'], array(
-                'bbcoin' => $new_bbcoin,
-                'update_time' => datetime()
-            ));
-            if (!$res) {
-                return false;
-            }
+        // if ($data['bbcoin'] != 0) {
+        $res = user_helper::update_user_info($data['user_id'], array(
+            'bbcoin' => $new_bbcoin,
+            'update_time' => datetime()
+        ));
+        if (!$res) {
+            return false;
         }
+        // }
 
         // 仅仅是记录一下
         self::add_bbcoin_record($data);

@@ -21,10 +21,10 @@ class Action
      */
     public function index() {
 
-        $page = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
 
-        $EXVAL = array(
-            'page' => '1',
+        extract(URLTracker::init(array(
+            'page_no' => '1',
             'status' => '1',
             'progress' => '-1',
             'task_user_id' => '-1',
@@ -33,9 +33,7 @@ class Action
             'is_excel' => '0',
             'store_type' => '-1',
             'delivery_note_status' => -1
-        );
-
-        extract(URLTracker::init($EXVAL));
+        )));
 
         //        $page = Request::Get('page_no', 1);
         //        $status = Request::getParam('status', 1);
@@ -174,7 +172,7 @@ class Action
                 }
                 $order_by = ' ORDER BY `id` DESC ';
                 if (!$is_excel) {
-                    $order_by .= $pager->getLimit($page);
+                    $order_by .= $pager->getLimit($page_no);
                 }
                 $order_list = _model('order')->getList(enable_filter($filter), $order_by);
                 foreach ($order_list as $k => $v) {

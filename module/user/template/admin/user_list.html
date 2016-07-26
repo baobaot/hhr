@@ -63,8 +63,8 @@
         <a href="{AnUrl("user/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已禁用</a>
       </span><br/>
       <span>按条件：
-        <a href="{AnUrl("user/admin?{URLTracker::parse('dealer_level=0&only_dealer=0')}")}" {if $dealer_level == 0 && $only_dealer == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("user/admin?{URLTracker::parse('dealer_level=-1&only_dealer=1')}")}" {if $dealer_level == -1 && $only_dealer == 1} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
+        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=0&only_dealer=0")}")}" {if $dealer_level == 0 && $only_dealer == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=-1&only_dealer=1")}")}" {if $dealer_level == -1 && $only_dealer == 1} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=1&only_dealer=1")}")}" {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=2&only_dealer=1")}")}" {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
       </span><br/>
@@ -131,7 +131,7 @@
               <div class="label-btn-group"><span class="label label-info">保金</span><span class="label label-default">{num_keep_two_round($v.bargain_money)}</span><a href="{AnUrl("user_money/admin/bargain_money/add_bargain_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
             {/if}
             {if $v.role_id == user_config::STORE_MANAGER || $v.role_id == user_config::AGENCY}
-              <div class="label-btn-group"><span class="label label-info">余额</span><span class="label label-default">{num_keep_two_round($v.user_money)}</span><a href="{AnUrl("user_money/admin/add_user_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
+              <div class="label-btn-group"><span class="label label-info">余额</span><span class="label label-default">{num_keep_two_round($v.user_money)}</span><a href="{AnUrl("user_money/admin/user_money/add_user_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-warning">积分</span><span class="label label-default">{intval($v.score)}</span><a href="{AnUrl("score_record/admin/add_score?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-success">抱币</span><span class="label label-default">{intval($v.bbcoin)}</span><a href="{AnUrl("bbcoin/admin/add_bbcoin?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
             {/if}

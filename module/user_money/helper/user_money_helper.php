@@ -313,7 +313,7 @@ class user_money_helper
 
         $data = parse_param($rule, $param);
 
-        if (!$data['user_id'] || !$data['user_money'] || !is_numeric($data['user_money'])) {
+        if (!$data['user_id'] || !is_numeric($data['user_money'])) {
             return false;
         }
 
@@ -329,15 +329,15 @@ class user_money_helper
             $new_user_money = 0;
         }
 
-        if ($data['user_money'] != 0) {
-            $res = user_helper::update_user_info($data['user_id'], array(
-                'user_money' => $new_user_money,
-                'update_time' => datetime()
-            ));
-            if (!$res) {
-                return false;
-            }
+        // if ($data['user_money'] != 0) {
+        $res = user_helper::update_user_info($data['user_id'], array(
+            'user_money' => $new_user_money,
+            'update_time' => datetime()
+        ));
+        if (!$res) {
+            return false;
         }
+        // }
 
         // 仅仅是记录一下
         self::add_user_money_record($data);
