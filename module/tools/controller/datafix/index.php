@@ -2,7 +2,10 @@
 
 class Action
 {
-    public function index() {
+    // 移动门店抱抱币/余额至门店的第一分店
+    public function store_money_bbcoin() {
+
+        return false;
 
         $verify = Request::Get('verify', 0);
 
