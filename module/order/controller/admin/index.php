@@ -20,15 +20,18 @@ class Action
      * 显示订单列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::getParam('status', 1);
-        $progress = Request::getParam('progress', '-1');
-        $task_user_id = Request::getParam('task_user_id', '-1');
-        $type = Request::getParam('type', 1);
-        $search_filter = Request::getParam('search_filter', array());
-        $is_excel = Request::getParam('is_excel', 0);
-        $status = Request::getParam('status', 1);
-        $test = Request::getParam('test', 0);
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => 1,
+            'progress' => '-1',
+            'task_user_id' => '-1',
+            'type' => 1,
+            'search_filter' => array(),
+            'is_excel' => 0,
+            'status' => 1,
+        )));
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -66,15 +69,15 @@ class Action
                 $filter['agency_id'] = 0;
             }
         }
-//        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-//            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
-//            if ($province_ids && is_array($province_ids)) {
-//                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
-//                $filter['store_id'] = $stores;
-//            } else {
-//                $filter['store_id'] = '-1';
-//            }
-//        }
+        //        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
+        //            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
+        //            if ($province_ids && is_array($province_ids)) {
+        //                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
+        //                $filter['store_id'] = $stores;
+        //            } else {
+        //                $filter['store_id'] = '-1';
+        //            }
+        //        }
 
         if ($status != -1) {
             $filter['status'] = $status;
@@ -87,10 +90,6 @@ class Action
             $filter['progress'] = 15;
         } else {
             $filter['progress <'] = 15;
-        }
-
-        if ($test != 1) {
-            $filter['is_enable'] = 1;
         }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
@@ -136,7 +135,7 @@ class Action
 
         $order_list = array();
         if (!$is_empty) {
-            $order_count = _model('order')->getTotal($filter);
+            $order_count = _model('order')->getTotal(enable_filter($filter));
             if ($order_count) {
                 $pager = new Pager($this->per_page);
                 if ($pager->generate($order_count)) {
@@ -144,9 +143,9 @@ class Action
                 }
                 $order_by = ' ORDER BY `id` DESC ';
                 if (!$is_excel) {
-                    $order_by .= $pager->getLimit($page);
+                    $order_by .= $pager->getLimit($page_no);
                 }
-                $order_list = _model('order')->getList($filter, $order_by);
+                $order_list = _model('order')->getList(enable_filter($filter), $order_by);
                 foreach ($order_list as $k => $v) {
                     // 获取订单分支表信息
                     $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
