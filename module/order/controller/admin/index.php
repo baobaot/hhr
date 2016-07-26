@@ -1095,15 +1095,46 @@ class Action
             case 1:
             case '1':
             case 'accept':
+                // 白条支付
                 if ($order_detail['is_ious'] === '1') {
+
+                    // 已上传, 未回款, 返还余额
+                    if ($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '0') {
+                        // 下发余额
+                        if ($order_delivery_note['is_return_cash'] != 1) {
+                            $return_cash = $order_delivery_note['return_cash'];
+                            $extra = '白条支付自动返还，金额 ' . $return_cash . ';';
+
+                            // user_id: 合伙人
+                            $res = user_money_helper::change(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'bbcoin' => $return_cash,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => 10, // TODO 线上可能不是10
+                                'role_id' => user_helper::get_admin_role_id(),
+                                'admin_id' => user_helper::get_admin_id(),
+                                'extra' => $extra,
+                            ));
+
+                            if (!$res) {
+                                api_helper::return_data(1, '余额下发失败，请稍后重试');
+                            }
+
+                            $set_delivery['return_cash_time'] = datetime(); // 下发余额时间
+                            $set_delivery['is_return_cash'] = 1; // 标识已下发余额
+                        }
+                    }
+
+                    // 已上传, 已付款, 返还抱抱币
                     if (($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1') ||
                         $order_delivery_note['status'] === '2'
                     ) {
-                        // 置 => 送货单状态为已回款
+                        // 置 => 送货单状态为完成
                         $set_delivery['status'] = '4';
-                        // 下发抱抱币
 
-                        if ($order_delivery_note['is_return'] != 1) {
+                        // 下发抱抱币
+                        if ($order_delivery_note['is_bbcoin_return'] != 1) {
                             $return_bbcoin = $order_delivery_note['return_bbcoin'];
                             $extra = '白条支付自动返还，数量 ' . $return_bbcoin . ';';
 
@@ -1126,12 +1157,13 @@ class Action
                                 'admin_id' => user_helper::get_admin_id(),
                                 'extra' => $extra,
                             ));
+
                             if (!$res) {
                                 api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
                             }
                             $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
                             $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
-                            $set_delivery['is_return'] = 1; // 标识已下发抱抱币
+                            $set_delivery['is_bbcoin_return'] = 1; // 标识已下发抱抱币
                         }
 
                     } elseif ($order_delivery_note['status'] === '1') {

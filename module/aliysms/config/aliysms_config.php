@@ -586,9 +586,39 @@ class aliysms_config
         ),
 
         /**
-         * 订单 - 送货单
+         * ==========================================================
+         * = 送货单
+         * ==========================================================
          */
+        //[O] 订单-送货单-白条-审核通过
+        'order_delivery_ious_cinema_verify_success_for_dealer' => array(
+            'sms_code' => 'SMS_12765250',
+            'sms_template' => '${target}的送货单审核通过、已下发${cash}元现金余额，请到个人中心查看，次批${bbcoin}个抱抱币将在影院回款后到账。敬请留意。',
+        ),
 
+        // [O] 订单-送货单-确认回款
+        'order_delivery_ious_cinema_paied_for_dealer' => array(
+            'sms_code' => 'SMS_12735353',
+            'sms_template' => '${target}影院已向总部结账，订单剩余抱抱币${bbcoin}个已到账，请到个人中心查看。',
+        ),
+
+        // [O] 订单-送货单-白条-确认送货单且回款
+        'order_delivery_ious_store_verify_success_for_dealer' => array(
+            'sms_code' => 'SMS_12760335',
+            'sms_template' => '${target}已向总部付款，订单金额分别以${cash}元现金余额及${bbcoin}个抱抱币到账，请到个人中心查看。',
+        ),
+
+        // [O] 订单-送货单-驳回 (通用)
+        'order_delivery_ious_verify_reject_for_dealer' => array(
+            'sms_code' => 'SMS_12730308',
+            'sms_template' => '很抱歉的通知您、${target}的送货单审核不通过 原因为：${reason}，请在App重新上传。',
+        ),
+
+        // [O] 订单-送货单-影院-白条-订单确认送达
+        'order_delivery_ious_cinema_arrived' => array(
+            'sms_code' => 'SMS_12680214',
+            'sms_template' => '${target}影院是先货后款客户且订单已确认到货。请尽快在app内上传送货单、上传后将可获得订单同等进货额度到账，影院向总部结账后此单利润将以抱抱币到账。如有疑问，请咨询400客服电话。',
+        ),
     );
 
 }
