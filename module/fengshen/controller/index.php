@@ -139,7 +139,8 @@ class Action
             $info = array(
                 'parent_id' => $parent_id,
                 'store_id' => $store_id,
-                'src' => $file_path
+                'src' => $file_path,
+                'upload_time' => datetime()   //后加的，新上传的时间也要变
             );
 
             $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
@@ -148,10 +149,13 @@ class Action
                 $id = _model($table_name)->create($info);
             } else {
                 $list = $list[0];
+
                 if($list['status'] == 1){
-                    Response::assign('message', '此门店图已审核通过');
+                   
+                    Response::assign('message', '此图片已审核通过不允许再次上传');
                     Response::display('result.html');
                     exit();
+
                 }
                 $id = _model($table_name)->update(array('id' => $list['id']), $info);
             }
