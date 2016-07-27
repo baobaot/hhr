@@ -18,7 +18,7 @@ class Action
                     $store_list = _model('store')->getList(array('agency_id' => $user_id));
                     break;
                 case user_config::MARKETING:
-                    $store_list = _model('store')->getList(array('markting_id' => $user_id));
+                    $store_list = _model('store')->getList(array('marketing_id' => $user_id));
                     break;
             }
 
@@ -42,6 +42,7 @@ class Action
     public function logout() {
         if (isset($_SESSION['user_id'])) {
             unset($_SESSION['user_id']);
+            unset($_SESSION['user_role_id']);
         }
         Response::redirect('fengshen');
     }
@@ -50,37 +51,29 @@ class Action
         $username = Request::Post('username', 0);     //手机号
         $password = Request::Post('password', 0);     //密码
 
-        //验证手机号
+        // 验证手机号
         if (!(user_helper::is_mobile($username))) {
             api_helper::return_data(1, 'failed');
         }
 
-        //用手机号取用户信息
-        $userinfo = _model('user')->getList(array('user_name' => $username));
-        if (empty($userinfo)) {
+        // 验证用户名密码
+        $user_id = user_helper::get_user_id_by_password($username, $password);
+        if (empty($user_id)) {
             api_helper::return_data(1, 'failed');
         }
-        $userinfo = $userinfo[0];
-
-        //用用户ID取角色信息
-        $roleinfo = _model('role_user')->getList(array('user_id' => $userinfo['id']));
-        if (empty($roleinfo)) {
-            api_helper::return_data(1, 'failed');
-        }
-
-        $roleinfo = $roleinfo[0];
+        $userinfo = user_helper::get_user_info($user_id);
 
         //判断是否为合伙人或市场人员
-        if (!(user_config::AGENCY == $roleinfo['role_id'] || user_config::MARKETING == $roleinfo['role_id'])) {
+        if (!(user_config::AGENCY == $userinfo['role_type'] || user_config::MARKETING == $userinfo['role_type'])) {
             api_helper::return_data(1, 'failed');
         }
+        //
+        //        //验证密码
+        //        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
+        //            api_helper::return_data(1, 'failed');
+        //        }
 
-        //验证密码
-        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
-            api_helper::return_data(1, 'failed');
-        }
-
-        $_SESSION['user_role_id'] = $roleinfo['role_id'];
+        $_SESSION['user_role_id'] = intval($userinfo['role_type']);
         $_SESSION['user_id'] = $userinfo['id'];
         api_helper::return_data(0, 'success');
 
@@ -150,8 +143,8 @@ class Action
             } else {
                 $list = $list[0];
 
-                if($list['status'] == 1){
-                   
+                if ($list['status'] == 1) {
+
                     Response::assign('message', '此图片已审核通过不允许再次上传');
                     Response::display('result.html');
                     exit();
