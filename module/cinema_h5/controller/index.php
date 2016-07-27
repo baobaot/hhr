@@ -10,12 +10,64 @@ class Action
 
         $module_path = '/module/cinema_h5';
 
+        $_SESSION['user_id'] = '45204';  //临时写死的
+
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
 
-            Response::assign('parent_name', $user_info['realname']);
-            Response::assign('parent_id', $user_id);
-            Response::assign('store_list', json_encode($S));
+
+            //临时写成sign_user_id 以后再改
+            $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
+
+            // 拼装搜索条件
+            //当日
+            $filter_day = array(
+                'sign_user_id' => $_SESSION['user_id'],
+                'sign_time'         => date("Y-m-d",strtotime("-1 day"))
+            );
+            $add_day = _model('store')->getTotal($filter_day);
+
+            //当月
+            $filter_month = array(
+                'sign_user_id' => $_SESSION['user_id'],
+                '`sign_time` >'         => date("Y-m-d",strtotime("last month"))
+            );
+            $add_month = _model('store')->getTotal($filter_month);
+
+
+            //当年
+            $filter_season = array(
+                'sign_user_id' => $_SESSION['user_id'],
+                '`sign_time`>'         => date("Y-m-d",strtotime("last year"))
+            );
+            $add_season = _model('store')->getTotal($filter_season);
+
+            //var_dump($filter_season);
+
+            //当日
+            $filter_day = array(
+                'agency_id'      => $_SESSION['user_id'],
+                // 'sign_time'      => date("Y-m-d",strtotime("-1 day"))
+            );
+            $output['amount'] = _model('order')->getTotal($filter_day);
+            if ( !$output['amount']) {
+                $output['amount'] = 0;
+            }
+
+            $output['money'] = _model('order')->getFields('price', $filter_day);
+            if ( $output['money']) {
+                $output['money'] =  array_sum($output['money']);
+            }else{
+                $output['money'] = 0;
+            }
+
+            Response::assign('output', $output);
+            
+
+            Response::assign('total', $total);
+            Response::assign('add_day', $add_day);
+            Response::assign('add_month', $add_month);
+            Response::assign('add_season', $add_season);
             Response::display('output.html');
         } else {
             Response::display('login.html');
@@ -40,110 +92,64 @@ class Action
         }
 
         // 验证用户名密码
-        $user_id = user_helper::get_user_id_by_password($username, $password);
-        if (empty($user_id)) {
-            api_helper::return_data(1, 'failed');
-        }
-        $userinfo = user_helper::get_user_info($user_id);
+//        $user_id = user_helper::get_user_id_by_password($username, $password);
+//        if (empty($user_id)) {
+//            api_helper::return_data(1, 'failed');
+//        }
+//        $userinfo = user_helper::get_user_info($user_id);
 
         //判断是否为合伙人或市场人员
-        if (!(user_config::AGENCY == $userinfo['role_type'] || user_config::MARKETING == $userinfo['role_type'])) {
-            api_helper::return_data(1, 'failed');
-        }
+ //       if (!(user_config::AGENCY == $userinfo['role_type'] || user_config::MARKETING == $userinfo['role_type'])) {
+//            api_helper::return_data(1, 'failed');
+//        }
         //
         //        //验证密码
         //        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
         //            api_helper::return_data(1, 'failed');
         //        }
 
-        $_SESSION['user_role_id'] = intval($userinfo['role_type']);
-        $_SESSION['user_id'] = $userinfo['id'];
+        $_SESSION['user_id'] = $username;//$userinfo['id'];
         api_helper::return_data(0, 'success');
 
     }
 
 
-    public function upload() {
+    public function day() {
 
-        $module_path = '/module/fengshen';
+        $module_path = '/module/cinema_h5';
         $success = 0;
-        $message = '上传失败, 请稍后重试';
+        $message = '查询失败, 请稍后重试';
 
         Response::assign('module_path', $module_path);
         Response::assign('success', 0);
 
-        $parent_id = Request::Post('parent_id', '');    //门店
+        $date = Request::getParam('date');
 
-        if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] !== $parent_id) {
-            Response::redirect('fengshen');
+
+        if (!isset($_SESSION['user_id'])) {
+            Response::redirect('cinema_h5');
             return false;
         }
-        $store_id = Request::Post('store_id', 0);    //门店
-        // $store_name = Request::Post('store_name', 0);    //门店
-        $image = Request::Post('image', '');    //门店对应的图片
-        $image_data = Request::Post('image_data', '');
 
-        $extname = pathinfo($image, PATHINFO_EXTENSION);
-        if ($extname == 'jpeg') {
-            $extname = 'jpg';
+
+        //当日
+        $filter_day = array(
+            'agency_id'      => $_SESSION['user_id'],
+             'sign_time'      =>$date
+        );
+        $output['amount'] = _model('order')->getTotal($filter_day);
+        if ( !$output['amount']) {
+            $output['amount'] = 0;
         }
 
-        if (!$image || !$image_data || !$store_id) {
-            $message = '上传失败, 请确认门店与图片';
-        } else {
-            $table_name = 'topic_fengshen';
-            $file_name = md5($image . datetime()) . '.' . $extname;
-
-            // 图片上传
-            file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
-
-            //        $check_result = check_size($file_name, $image);
-            //        if (!$check_result['result']) {
-            //            api_helper::return_data(1, '图片超过2M');
-            //        }
-
-            if (!ONDEV) {
-                $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
-            } else {
-                $file_path = move_image($file_name);
-            }
-
-            if ($file_path) {
-                //要插入fengshenpic的数据
-                $info = array(
-                    'parent_id' => $parent_id,
-                    'store_id' => $store_id,
-                    'src' => $file_path,
-                    'upload_time' => datetime()   //后加的，新上传的时间也要变
-                );
-
-                $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
-
-                $id = 0;
-                if (empty($list)) {
-                    $id = _model($table_name)->create($info);
-                    if (!$id) {
-                        $message = '上传失败, 请稍后重试';
-                    }
-                } else {
-                    $list = $list[0];
-                    if ($list['status'] == 1) {
-                        $message = '此图片已审核通过, 不允许再次上传';
-                    } else {
-                        $id = _model($table_name)->update(array('id' => $list['id']), $info);
-                        if (!$id) {
-                            $message = '上传失败, 请稍后重试';
-                        }
-                    }
-                }
-
-                if ($id) {
-                    $message = '上传成功';
-                    $success = 1;
-                }
-            }
+        $output['money'] = _model('order')->getFields('price', $filter_day);
+        if ( $output['money']) {
+            $output['money'] =  array_sum($output['money']);
+        }else{
+            $output['money'] = 0;
         }
 
+        Response::assign('output', $output);
         Response::assign('success', $success);
         Response::assign('message', $message);
         Response::display('result.html');
