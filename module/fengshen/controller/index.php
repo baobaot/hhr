@@ -83,6 +83,8 @@ class Action
     public function upload() {
 
         $module_path = '/module/fengshen';
+        $success = 0;
+        $message = '上传失败, 请稍后重试';
 
         Response::assign('module_path', $module_path);
         Response::assign('success', 0);
@@ -104,64 +106,63 @@ class Action
         }
 
         if (!$image || !$image_data || !$store_id) {
-            Response::assign('message', '上传失败, 请确认门店与图片');
-            Response::display('result.html');
-            exit();
-        }
-
-        $table_name = 'topic_fengshen';
-        $file_name = md5($image . datetime()) . '.' . $extname;
-
-        // 图片上传
-        file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
-
-        //        $check_result = check_size($file_name, $image);
-        //        if (!$check_result['result']) {
-        //            api_helper::return_data(1, '图片超过2M');
-        //        }
-
-        if (!ONDEV) {
-            $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
+            $message = '上传失败, 请确认门店与图片';
         } else {
-            $file_path = move_image($file_name);
-        }
+            $table_name = 'topic_fengshen';
+            $file_name = md5($image . datetime()) . '.' . $extname;
 
-        $id = 0;
-        if ($file_path) {
-            //要插入fengshenpic的数据
-            $info = array(
-                'parent_id' => $parent_id,
-                'store_id' => $store_id,
-                'src' => $file_path,
-                'upload_time' => datetime()   //后加的，新上传的时间也要变
-            );
+            // 图片上传
+            file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
 
-            $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
+            //        $check_result = check_size($file_name, $image);
+            //        if (!$check_result['result']) {
+            //            api_helper::return_data(1, '图片超过2M');
+            //        }
 
-            if (empty($list)) {
-                $id = _model($table_name)->create($info);
+            if (!ONDEV) {
+                $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
             } else {
-                $list = $list[0];
+                $file_path = move_image($file_name);
+            }
 
-                if ($list['status'] == 1) {
+            if ($file_path) {
+                //要插入fengshenpic的数据
+                $info = array(
+                    'parent_id' => $parent_id,
+                    'store_id' => $store_id,
+                    'src' => $file_path,
+                    'upload_time' => datetime()   //后加的，新上传的时间也要变
+                );
 
-                    Response::assign('message', '此图片已审核通过不允许再次上传');
-                    Response::display('result.html');
-                    exit();
+                $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
 
+                $id = 0;
+                if (empty($list)) {
+                    $id = _model($table_name)->create($info);
+                    if (!$id) {
+                        $message = '上传失败, 请稍后重试';
+                    }
+                } else {
+                    $list = $list[0];
+                    if ($list['status'] == 1) {
+                        $message = '此图片已审核通过, 不允许再次上传';
+                    } else {
+                        $id = _model($table_name)->update(array('id' => $list['id']), $info);
+                        if (!$id) {
+                            $message = '上传失败, 请稍后重试';
+                        }
+                    }
                 }
-                $id = _model($table_name)->update(array('id' => $list['id']), $info);
+
+                if ($id) {
+                    $message = '上传成功';
+                    $success = 1;
+                }
             }
         }
 
-        if (!$id) {
-            Response::assign('message', '上传失败, 请稍后重试');
-            Response::display('result.html');
-            exit();
-        }
-
-        Response::assign('success', 1);
-        Response::assign('message', '上传成功');
+        Response::assign('success', $success);
+        Response::assign('message', $message);
         Response::display('result.html');
     }
 
