@@ -22,8 +22,7 @@ class user_helper
      * 获取所有有效的用户id
      * @param $time 指定日期的时间戳,不传则返回当前所有,传则返回指定时间之前的
      */
-    public static function get_enable_user_ids($time = 0, $filter = array(), $order = '')
-    {
+    public static function get_enable_user_ids($time = 0, $filter = array(), $order = '') {
         $filter['status'] = 1;
         $filter['is_enable'] = 1;
         if ($time) {
@@ -37,20 +36,19 @@ class user_helper
      * @param unknown_type $info
      * @return multitype:string
      */
-    public static function common_check_save($info)
-    {
-        if($info['email']) {
-            if(!filter_var($info['email'], FILTER_VALIDATE_EMAIL)) {
+    public static function common_check_save($info) {
+        if ($info['email']) {
+            if (!filter_var($info['email'], FILTER_VALIDATE_EMAIL)) {
                 return array('邮箱格式不正确！', 'error', AnUrl('user/admin'));
             }
         }
 
-        if($info['mobile']) {
-            if(trim($info['mobile']) == '') {
+        if ($info['mobile']) {
+            if (trim($info['mobile']) == '') {
                 return array('手机号不能为空！', 'error', AnUrl('user/admin'));
             }
 
-            if(!$info['user_name']){
+            if (!$info['user_name']) {
                 $info['user_name'] = $info['mobile'];
             }
         }
@@ -69,18 +67,17 @@ class user_helper
      * @param unknown_type $id
      * @return multitype:string
      */
-    public static function common_update_user_info($info, $password, $hash, $id)
-    {
+    public static function common_update_user_info($info, $password, $hash, $id) {
         $info['nickname'] = $info['realname'];
 
         // 不提交密码，不更新密码
         if ($info['password']) {
 
-            if(!user_helper::is_strlen_scope($password, 6)) {
+            if (!user_helper::is_strlen_scope($password, 6)) {
                 return array('密码长度不符合要求！', 'error', AnUrl('user/admin'));
             }
 
-            $info['hash']     = $hash;
+            $info['hash'] = $hash;
             $info['password'] = user_helper::md5_password(trim($password), $hash);
         } else {
             unset($info['password']);
@@ -99,28 +96,27 @@ class user_helper
      * @param unknown_type $id
      * @return multitype:string
      */
-    public static function common_create_user_info($info, $password, $role_id, $hash)
-    {
+    public static function common_create_user_info($info, $password, $role_id, $hash) {
         // 判断用户信息是否唯一
         $unique_info = user_helper::user_info_unique($info['user_name'], $info['email'], $info['mobile']);
-        if($unique_info['info'] == 'error') {
+        if ($unique_info['info'] == 'error') {
             return array($unique_info['msg'], 'error', AnUrl('user/admin'));
         }
 
-        if(user_helper::is_pwd_null($password)) {
+        if (user_helper::is_pwd_null($password)) {
             return array('密码内不能包含空字符！', 'error', AnUrl('user/admin'));
         }
 
-        if(!user_helper::is_strlen_scope($password, 6)) {
+        if (!user_helper::is_strlen_scope($password, 6)) {
             return array('密码长度不符合要求！', 'error', AnUrl('user/admin'));
         }
 
-        $info['hash']     = $hash;
+        $info['hash'] = $hash;
         $info['password'] = user_helper::md5_password(trim($password), $hash);
         $info['nickname'] = $info['realname'];
 
-        $user_id   = _model('user')->create($info);
-        if($user_id) {
+        $user_id = _model('user')->create($info);
+        if ($user_id) {
             _model('role_user')->create(array('user_id' => $user_id, 'role_id' => $role_id));
         }
         return array(true, $user_id);
@@ -129,9 +125,8 @@ class user_helper
     /**
      * 获取总监列表
      */
-    public static function get_director_list()
-    {
-        $filter = array('role_id'=>user_config::DIRECTOR, 'is_enable' => 1);
+    public static function get_director_list() {
+        $filter = array('role_id' => user_config::DIRECTOR, 'is_enable' => 1);
         $ids = _model('role_user')->getFields('user_id', $filter);
         if ($ids) {
             return _model('user')->getList($ids);
@@ -146,9 +141,8 @@ class user_helper
      * @param unknown_type $id
      * @param unknown_type $status
      */
-    public static function update_mutil_user_status($ids, $status)
-    {
-        return _model('user')->update($ids, array('status'=>$status));
+    public static function update_mutil_user_status($ids, $status) {
+        return _model('user')->update($ids, array('status' => $status));
     }
 
     /**
@@ -156,16 +150,14 @@ class user_helper
      * @param unknown_type $id
      * @param unknown_type $status
      */
-    public static function update_user_status($id, $status)
-    {
-        return _model('user')->update($id, array('status'=>$status));
+    public static function update_user_status($id, $status) {
+        return _model('user')->update($id, array('status' => $status));
     }
 
     /**
      * 通过filter获取用户信息
      */
-    public static function get_user_info_by_filter($filter)
-    {
+    public static function get_user_info_by_filter($filter) {
         if (!$filter) {
             return array();
         }
@@ -178,8 +170,7 @@ class user_helper
      * @param unknown $user_info 用户信息
      * @return boolean
      */
-    public static function create_login_record($user_info)
-    {
+    public static function create_login_record($user_info) {
         if (!$user_info) {
             return false;
         }
@@ -193,14 +184,14 @@ class user_helper
         $week = user_helper::get_date('week');
         $month = user_helper::get_date('month');
 
-        $record_info = _uri('login_record', array('user_id'=>$user_info['id']));
+        $record_info = _uri('login_record', array('user_id' => $user_info['id']));
 
         $record = array();
-        $record['role_id']  = $role_id;
-        $record['user_id']  = $user_info['id'];
-        $record['date']     = $date;
-        $record['week']     = $week;
-        $record['month']    = $month;
+        $record['role_id'] = $role_id;
+        $record['user_id'] = $user_info['id'];
+        $record['date'] = $date;
+        $record['week'] = $week;
+        $record['month'] = $month;
         $record['update_time'] = date('Y-m-d H:i:s');
 
         if (!$record_info) {
@@ -211,8 +202,7 @@ class user_helper
         }
     }
 
-    public static function get_user_ids_by_mobile($mobile, $filter = array())
-    {
+    public static function get_user_ids_by_mobile($mobile, $filter = array()) {
         if (!$mobile) {
             return array();
         }
@@ -228,8 +218,7 @@ class user_helper
      * @param unknown $fitler
      * @return multitype:|Ambigous <multitype:, string, unknown, ModelRes, Model>
      */
-    public static function get_user_info_by_mobile($mobile, $fitler = array())
-    {
+    public static function get_user_info_by_mobile($mobile, $fitler = array()) {
         if (!$mobile) {
             return array();
         }
@@ -246,8 +235,7 @@ class user_helper
      * @param unknown $filter
      * @return multitype:|Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
      */
-    public static function get_user_list_by_mobile($mobile, $filter = array())
-    {
+    public static function get_user_list_by_mobile($mobile, $filter = array()) {
         if (!$mobile) {
             return array();
         }
@@ -262,8 +250,7 @@ class user_helper
      * @param unknown $realname
      * @return boolean
      */
-    public static function get_user_ids_by_realname($realname)
-    {
+    public static function get_user_ids_by_realname($realname) {
         if (!$realname) {
             return array();
         }
@@ -276,13 +263,12 @@ class user_helper
      * @param unknown $realname
      * @return multitype:
      */
-    public static function get_user_list_by_realname($realname)
-    {
+    public static function get_user_list_by_realname($realname) {
         if (!$realname) {
             return array();
         }
 
-        $user_list = _model('user')->getList(array('realname'=>$realname));
+        $user_list = _model('user')->getList(array('realname' => $realname));
 
         return $user_list;
     }
@@ -293,8 +279,7 @@ class user_helper
      * @param unknown $filter
      * @return multitype:
      */
-    public static function get_user_ids_by_nickname($nickname, $filter = array())
-    {
+    public static function get_user_ids_by_nickname($nickname, $filter = array()) {
         if (!$nickname) {
             return array();
         }
@@ -311,8 +296,7 @@ class user_helper
      * @param unknown $filter
      * @return multitype:|Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
      */
-    public static function get_user_list_by_nickname($nickname, $filter = array())
-    {
+    public static function get_user_list_by_nickname($nickname, $filter = array()) {
         if (!$nickname) {
             return array();
         }
@@ -327,8 +311,7 @@ class user_helper
      * 根据昵称获取用户信息
      * @param unknown $nickname
      */
-    public static function get_user_info_by_nickname($nickname, $filter = array())
-    {
+    public static function get_user_info_by_nickname($nickname, $filter = array()) {
         if (!$nickname) {
             return array();
         }
@@ -348,8 +331,7 @@ class user_helper
      * 根据用户ID获取用户手机号
      * @param unknown_type $user_id
      */
-    public static function is_test_dealers_user($user_id)
-    {
+    public static function is_test_dealers_user($user_id) {
         $user_info = user_helper::get_user_info($user_id);
         if (!$user_info) {
             return false;
@@ -363,19 +345,18 @@ class user_helper
      * @param unknown_type $user_id
      * @return multitype:unknown Ambigous <>
      */
-    public static function format_user_info($user_id)
-    {
+    public static function format_user_info($user_id) {
         $user_info_profile = array();
 
         $user_info = self::get_user_info($user_id);
         if ($user_info) {
 
-            $user_info_profile['id']        = $user_info['id'];
-            $user_info_profile['avatar']    = $user_info['avatar'];
-            $user_info_profile['mobile']    = $user_info['mobile'];
-            $user_info_profile['realname']  = $user_info['realname'];
+            $user_info_profile['id'] = $user_info['id'];
+            $user_info_profile['avatar'] = $user_info['avatar'];
+            $user_info_profile['mobile'] = $user_info['mobile'];
+            $user_info_profile['realname'] = $user_info['realname'];
             $user_info_profile['user_name'] = $user_info['user_name'];
-            $user_info_profile['gender']    = $user_info['gender'];
+            $user_info_profile['gender'] = $user_info['gender'];
         }
 
         return $user_info_profile;
@@ -386,8 +367,7 @@ class user_helper
      * @param unknown $user_id
      * @return boolean
      */
-    public static function update_access_token($user_id)
-    {
+    public static function update_access_token($user_id) {
         if (empty($user_id)) {
             return false;
         }
@@ -410,9 +390,12 @@ class user_helper
     /**
      * 获取手机号验证码
      */
-    public static function getMobileCode($mobile, $send_type, $status = 0)
-    {
-        $code_info = _model('mobile_code')->read(array('mobile' => $mobile, 'res_name' => $send_type, 'status' => $status), 'ORDER BY `id` DESC');
+    public static function getMobileCode($mobile, $send_type, $status = 0) {
+        $code_info = _model('mobile_code')->read(array(
+            'mobile' => $mobile,
+            'res_name' => $send_type,
+            'status' => $status
+        ), 'ORDER BY `id` DESC');
         if ($code_info) {
             return $code_info;
         } else {
@@ -425,8 +408,7 @@ class user_helper
      * 获取地址
      * liw mod 添加随机数 uc浏览器
      */
-    public static function get_jump_url($rfUrl = '', $default_url = '')
-    {
+    public static function get_jump_url($rfUrl = '', $default_url = '') {
         if (empty($rfUrl)) {
             $rfUrl = Request::getParam('rfUrl', '');
         }
@@ -455,8 +437,7 @@ class user_helper
      * 判断用户名是否符合长度
      * @return boolean
      */
-    public static function is_username_len($user_name)
-    {
+    public static function is_username_len($user_name) {
         if (empty($user_name)) {
             return false;
         }
@@ -471,8 +452,7 @@ class user_helper
     /**
      * 用户名是否唯一
      */
-    public static function is_username_unique($username, $user_id = 0)
-    {
+    public static function is_username_unique($username, $user_id = 0) {
         $username = trim(AnFilter::filter_string($username));
         if (!empty($username)) {
             $user_info = _uri('user', array('user_name' => $username));
@@ -486,8 +466,7 @@ class user_helper
     /**
      * 邮箱是否唯一
      */
-    public static function is_email_unique($email, $user_id = 0)
-    {
+    public static function is_email_unique($email, $user_id = 0) {
         $email = trim(AnFilter::filter_string($email));
         if (!empty($email)) {
             $user_info = _uri('user', array('email' => $email));
@@ -501,8 +480,7 @@ class user_helper
     /**
      * 手机号码是否唯一
      */
-    public static function is_mobile_unique($mobile, $user_id = 0)
-    {
+    public static function is_mobile_unique($mobile, $user_id = 0) {
         $mobile = trim(AnFilter::filter_string($mobile));
         if (!empty($mobile)) {
             $user_info = _uri('user', array('mobile' => $mobile));
@@ -516,8 +494,7 @@ class user_helper
     /**
      * 获取用户在用户表hash值
      */
-    public static function user_hash($user_id)
-    {
+    public static function user_hash($user_id) {
         $hash = _uri('user', $user_id, 'hash');
         return $hash;
     }
@@ -528,8 +505,7 @@ class user_helper
      * @return int $user_id
      * @author weisd
      */
-    public static function get_user_id_by_access_token($access_token)
-    {
+    public static function get_user_id_by_access_token($access_token) {
         $access_token = trim($access_token);
         if (empty($access_token)) {
             return 0;
@@ -545,8 +521,7 @@ class user_helper
     /**
      * 更新用户在线状态
      */
-    public static function updata_active()
-    {
+    public static function updata_active() {
         $user_id = user_helper::get_user_id();
         $company_id = company_helper::get_company_id();
         $now = time();
@@ -569,8 +544,7 @@ class user_helper
      * @param string $email
      * @return bool 是返回真,否则返回假
      */
-    public static function is_company_domain($email)
-    {
+    public static function is_company_domain($email) {
         $email = trim($email);
         $domain = array_pop(explode('@', $email));
         $company_id = company_helper::get_company_id();
@@ -586,8 +560,7 @@ class user_helper
      * @param string $user_name 要转换的汉字
      * @param string 汉字编码字符集 默认UTF8, 可选"gb2312"
      */
-    public static function get_first_word($user_name, $type = "all", $code = 'UTF8')
-    {
+    public static function get_first_word($user_name, $type = "all", $code = 'UTF8') {
         require_once MODULE_CORE . '/helper/Pinyin.php';
 
         return Pinyin::trans($user_name, $type, $code);
@@ -609,8 +582,7 @@ class user_helper
      * $a = authcode('abc', 'ENCODE', 'key', 3600);
      * $b = authcode('abc', 'DECODE', 'key'); // 在一个小时内，$b(abc)，否则 $b 为空
      */
-    public static function authcode($string, $operation = 'DECODE', $key = '', $expiry = 0)
-    {
+    public static function authcode($string, $operation = 'DECODE', $key = '', $expiry = 0) {
 
         $ckey_length = 4;
         // 随机密钥长度 取值 0-32;
@@ -622,12 +594,16 @@ class user_helper
         $key = md5($key ? $key : 'key'); //这里可以填写默认key值
         $keya = md5(substr($key, 0, 16));
         $keyb = md5(substr($key, 16, 16));
-        $keyc = $ckey_length ? ($operation == 'DECODE' ? substr($string, 0, $ckey_length) : substr(md5(microtime()), -$ckey_length)) : '';
+        $keyc = $ckey_length ? ($operation == 'DECODE' ? substr($string, 0, $ckey_length)
+            : substr(md5(microtime()), -$ckey_length)) : '';
 
         $cryptkey = $keya . md5($keya . $keyc);
         $key_length = strlen($cryptkey);
 
-        $string = $operation == 'DECODE' ? base64_decode(substr($string, $ckey_length)) : sprintf('%010d', $expiry ? $expiry + time() : 0) . substr(md5($string . $keyb), 0, 16) . $string;
+        $string = $operation == 'DECODE'
+            ? base64_decode(substr($string, $ckey_length))
+            : sprintf('%010d', $expiry
+                ? $expiry + time() : 0) . substr(md5($string . $keyb), 0, 16) . $string;
         $string_length = strlen($string);
 
         $result = '';
@@ -655,7 +631,9 @@ class user_helper
         }
 
         if ($operation == 'DECODE') {
-            if ((substr($result, 0, 10) == 0 || substr($result, 0, 10) - time() > 0) && substr($result, 10, 16) == substr(md5(substr($result, 26) . $keyb), 0, 16)) {
+            if ((substr($result, 0, 10) == 0 || substr($result, 0, 10) - time() > 0) &&
+                substr($result, 10, 16) == substr(md5(substr($result, 26) . $keyb), 0, 16)
+            ) {
                 return substr($result, 26);
             } else {
                 return '';
@@ -669,8 +647,7 @@ class user_helper
     /**
      * 判断密码是否有空字符
      */
-    public static function is_pwd_null($pwd)
-    {
+    public static function is_pwd_null($pwd) {
         if (preg_match('/\s/', $pwd)) {
             return true;
         } else {
@@ -679,8 +656,7 @@ class user_helper
     }
 
     //发送激活邮箱
-    public static function set_mail_send($email, $uid, $type, $code = '')
-    {
+    public static function set_mail_send($email, $uid, $type, $code = '') {
         //生成code
         if (empty($code)) {
             $code = user_helper::random_hash(20);
@@ -688,12 +664,12 @@ class user_helper
 
         $times = time();
         $info = array(
-            'code'     => $code,
-            'email'    => $email,
-            'user_id'  => $uid,
-            'times'    => $times,
+            'code' => $code,
+            'email' => $email,
+            'user_id' => $uid,
+            'times' => $times,
             'res_name' => $type,
-            'status'   => '0'
+            'status' => '0'
         );
         $code_id = _model('email_code')->create($info);
         if ($code_id) {
@@ -701,7 +677,13 @@ class user_helper
             //获取邮箱模板
             $mail_url = ROOT_PATH . '/template/default/mail/' . $type . '.html';
             $mail_str = file_get_contents($mail_url);
-            $email_url = urlencode(AnUrl('user/register/check_email') . '?code=' . $code . '&email=' . $email . '&type=' . $type);
+            $email_url = urlencode(AnUrl('user/register/check_email') .
+                                   '?code=' .
+                                   $code .
+                                   '&email=' .
+                                   $email .
+                                   '&type=' .
+                                   $type);
             $content = str_replace('(此处是链接)', AnUrl('user/mail_jump?email_url=' . $email_url), $mail_str);
             $return_status = mail_helper::mail($email, $title, $content, 'HTML');
             if ($return_status) {
@@ -720,8 +702,7 @@ class user_helper
      * @modifier        Hey Jun <admin@dinghaijun.com>
      * @lastmodified    Hey Jun   2012-12-10 13:20
      */
-    public static function des_encrypt($string, $key)
-    {
+    public static function des_encrypt($string, $key) {
         $size = mcrypt_get_block_size('des', 'ecb');
         $string = mb_convert_encoding($string, 'GBK', 'UTF-8');
         $pad = $size - (strlen($string) % $size);
@@ -744,8 +725,7 @@ class user_helper
      * @modifier        Hey Jun <admin@dinghaijun.com>
      * @lastmodified    Hey Jun   2012-12-10 13:20
      */
-    public static function des_decrypt($string, $key)
-    {
+    public static function des_decrypt($string, $key) {
         $string = base64_decode($string);
         $td = mcrypt_module_open('des', '', 'ecb', '');
         $iv = @mcrypt_create_iv(mcrypt_enc_get_iv_size($td), MCRYPT_RAND);
@@ -771,8 +751,7 @@ class user_helper
      * @param array $info 用户信息数组
      * @param string 登录方式
      */
-    public static function session_update($info, $login_way = 'account')
-    {
+    public static function session_update($info, $login_way = 'account') {
         Cookie::set_path(Config::get('cookie_path'));
         Cookie::set_domain(Config::get('cookie_domain'));
 
@@ -789,8 +768,7 @@ class user_helper
      * @param $admin_id 默认为当前登录用户的admin_id
      * @return bool
      */
-    public static function have_privilege($admin_id = 0)
-    {
+    public static function have_privilege($admin_id = 0) {
         $admin_id = (int)$admin_id;
 
         if (empty($admin_id)) {
@@ -811,12 +789,12 @@ class user_helper
                 return TRUE;
             }
         }
-//         foreach ($role_ids as $v) {
-//             $user_role_type = _uri('role', $v, 'type');
-//             if (in_array($user_role_type, array(1))) {
-//                 return TRUE;
-//             }
-//         }
+        //         foreach ($role_ids as $v) {
+        //             $user_role_type = _uri('role', $v, 'type');
+        //             if (in_array($user_role_type, array(1))) {
+        //                 return TRUE;
+        //             }
+        //         }
 
         return FALSE;
         // @FIXME 临时采用privilege来给菜单赋权限 END
@@ -847,8 +825,7 @@ class user_helper
     /**
      * QQ授权登录提示
      */
-    public static function qq_alert_msg($msg)
-    {
+    public static function qq_alert_msg($msg) {
         echo <<<END
                     <script type="text/javascript">
                         alert('{$msg}');
@@ -868,8 +845,7 @@ END;
      * @param unknown_type $str
      * @return number
      */
-    public static function dstrlen($str)
-    {
+    public static function dstrlen($str) {
         if (strtolower(UC_CHARSET) != 'utf-8') {
             return strlen($str);
         }
@@ -878,17 +854,20 @@ END;
             $value = ord($str[$i]);
             if ($value > 127) {
                 $count++;
-                if ($value >= 192 && $value <= 223) $i++;
-                elseif ($value >= 224 && $value <= 239) $i = $i + 2;
-                elseif ($value >= 240 && $value <= 247) $i = $i + 3;
+                if ($value >= 192 && $value <= 223) {
+                    $i++;
+                } elseif ($value >= 224 && $value <= 239) {
+                    $i = $i + 2;
+                } elseif ($value >= 240 && $value <= 247) {
+                    $i = $i + 3;
+                }
             }
             $count++;
         }
         return $count;
     }
 
-    public static function check_username($username)
-    {
+    public static function check_username($username) {
         $username = addslashes(trim(stripslashes($username)));
         $guestexp = '\xA1\xA1|\xAC\xA3|^Guest|^\xD3\xCE\xBF\xCD|\xB9\x43\xAB\xC8';
         $len = user_helper::dstrlen($username);
@@ -902,18 +881,21 @@ END;
     /**
      * 隐藏部分用户邮箱
      */
-    public static function hide_email($email)
-    {
+    public static function hide_email($email) {
         $arr = explode('@', $email);
         $str_len = user_helper::dstrlen($arr[0]);
         if (!$str_len) {
             return false;
-        } else if ($str_len <= 2) {
-            $arr[0] = substr_replace($arr[0], "***", -1, 1);
-        } else if ($str_len <= 6) {
-            $arr[0] = substr_replace($arr[0], "***", -1, 3);
         } else {
-            $arr[0] = substr_replace($arr[0], "****", -2, 4);
+            if ($str_len <= 2) {
+                $arr[0] = substr_replace($arr[0], "***", -1, 1);
+            } else {
+                if ($str_len <= 6) {
+                    $arr[0] = substr_replace($arr[0], "***", -1, 3);
+                } else {
+                    $arr[0] = substr_replace($arr[0], "****", -2, 4);
+                }
+            }
         }
         return join('@', $arr);
 
@@ -922,16 +904,14 @@ END;
     /**
      * 隐藏部分用户手机号
      */
-    public static function hide_mobile($mobile)
-    {
+    public static function hide_mobile($mobile) {
         return substr_replace($mobile, '****', 3, 4);
     }
 
     /**
      * 判断必填信息是否唯一
      */
-    public static function user_info_unique($username, $email, $mobile = '', $user_id = 0)
-    {
+    public static function user_info_unique($username, $email, $mobile = '', $user_id = 0) {
         if (!user_helper::is_username_unique($username, $user_id)) {
             return array('msg' => '当前用户名已被注册，不能重复注册！', 'info' => 'error');
         }
@@ -950,8 +930,7 @@ END;
      * 记住登录的账户名和昵称
      * @param array $info 用户信息数组（必须含id和hash键）
      */
-    public static function remember_user_name($user_name, $user_id)
-    {
+    public static function remember_user_name($user_name, $user_id) {
         $nick_name = user_helper::get_nick_name($user_id);
 
         $user_hash = $user_name . Config::get('cookie_delimiter') . $nick_name;
@@ -965,8 +944,7 @@ END;
     /**
      * 根据ID获取用户名
      */
-    public static function get_username_by_id($user_id)
-    {
+    public static function get_username_by_id($user_id) {
         $username = _uri('user', $user_id, 'user_name');
         return $username;
     }
@@ -974,8 +952,7 @@ END;
     /**
      * 根据ID获取是否完善资料
      */
-    public static function is_perfect_by_id($user_id)
-    {
+    public static function is_perfect_by_id($user_id) {
         $perfect = _uri('user', $user_id, 'is_perfect');
         return $perfect;
     }
@@ -983,8 +960,7 @@ END;
     /**
      * 去除登录用户名
      */
-    public static function get_user_name()
-    {
+    public static function get_user_name() {
         $remember_user = Cookie::get('remember_user');
         $delimiter = Config::get('cookie_delimiter');
         $remember_user = convert_uudecode($remember_user);
@@ -997,8 +973,7 @@ END;
     /**
      * 获取用户昵称
      */
-    public static function get_nick_name($user_id = '')
-    {
+    public static function get_nick_name($user_id = '') {
         if ($user_id == '') {
             $user_id = user_helper::get_user_id();
         }
@@ -1026,8 +1001,7 @@ END;
     /**
      * 获取用户昵称--（完整版）
      */
-    public static function get_user_nick_name($user_id = '')
-    {
+    public static function get_user_nick_name($user_id = '') {
         if ($user_id == '') {
             return '';
         }
@@ -1100,8 +1074,7 @@ END;
     /**
      * 加密密码
      */
-    public static function pw_encrypt($string, $op = 'encode')
-    {
+    public static function pw_encrypt($string, $op = 'encode') {
         if (!$string) {
             throw new AnMessageException('pw_encrypt string empty.');
         }
@@ -1129,17 +1102,16 @@ END;
     /**
      * 生成
      */
-    public static  function gen_pass($string)
-    {
+    public static function gen_pass($string) {
         isset($_SERVER['HTTP_USER_AGENT']) || $_SERVER['HTTP_USER_AGENT'] = __FUNCTION__;
-        $key     = strtr($_SERVER['HTTP_USER_AGENT'].__FILE__, ' ', '');
-        $key     = 'alltosun';
+        $key = strtr($_SERVER['HTTP_USER_AGENT'] . __FILE__, ' ', '');
+        $key = 'alltosun';
         $key_len = strlen($key);
         $str_len = strlen($string);
 
         $code = '';
         for ($i = 0; $i < $str_len; ++$i) {
-            $k     = $i % $key_len;
+            $k = $i % $key_len;
             $code .= $string[$i] ^ $key[$k];
         }
 
@@ -1163,8 +1135,7 @@ END;
     /**
      * 使用户的remember_me状态失效
      */
-    public static function remember_me_expire()
-    {
+    public static function remember_me_expire() {
         $domain = Config::get('cookie_domain');
         Cookie::set_path(Config::get('cookie_path'));
         Cookie::set_domain($domain);
@@ -1183,8 +1154,7 @@ END;
     /**
      * 记住用户登录状态
      */
-    public static function remember_me()
-    {
+    public static function remember_me() {
         // 已经登录
         if (!empty($_SESSION['user_id'])) {
             return TRUE;
@@ -1229,22 +1199,22 @@ END;
         return TRUE;
     }
 
-    private static function encrypt($value)
-    {
+    private static function encrypt($value) {
         // 空值不加密
-        if (!$value) return '';
+        if (!$value) {
+            return '';
+        }
 
         $cookie_key = defined("SITE_COOKIE_KEY") ? SITE_COOKIE_KEY : '';
-        return $value.substr(md5($value.$cookie_key.self::$publickey), 0, 16);
+        return $value . substr(md5($value . $cookie_key . self::$publickey), 0, 16);
     }
 
     /**
      * 设置用户的永久登录状态
      * @param array $info 用户信息数组（必须含id和hash键）
      */
-    public static function remember_me_set($user_info)
-    {
-        $id_hash = $user_info['id'].Config::get('cookie_delimiter').$user_info['hash'];
+    public static function remember_me_set($user_info) {
+        $id_hash = $user_info['id'] . Config::get('cookie_delimiter') . $user_info['hash'];
 
         $api_genpass = convert_uuencode(user_helper::gen_pass($id_hash));
         $genpass = base64_encode(convert_uuencode(user_helper::gen_pass($id_hash)));
@@ -1262,8 +1232,7 @@ END;
     /**
      * 删除公司cookie信息
      */
-    public static function remember_company_expire()
-    {
+    public static function remember_company_expire() {
         Cookie::set_path(Config::get('cookie_path'));
         Cookie::set_domain(Config::get('cookie_domain'));
         Cookie::del('remember_company');
@@ -1278,8 +1247,7 @@ END;
      * @param int $length 随机数的长度
      * @return string
      */
-    public static function random_hash($length = 4)
-    {
+    public static function random_hash($length = 4) {
         $salt = array_merge(range('A', 'Z'), range('a', 'z'), range(0, 9));
         $count = count($salt);
         $hash = '';
@@ -1294,8 +1262,7 @@ END;
      * @param int $length 随机数的长度
      * @return string
      */
-    public static function random_number_hash($length = 4)
-    {
+    public static function random_number_hash($length = 4) {
         $salt = range(0, 9);
         $count = count($salt);
         $hash = '';
@@ -1310,8 +1277,7 @@ END;
      * @param string $user_code
      * @return int
      */
-    public static function get_user_id_by_code($user_code)
-    {
+    public static function get_user_id_by_code($user_code) {
         if (!$user_code) {
             return 0;
         }
@@ -1325,8 +1291,7 @@ END;
      * @param int $type
      * @return array
      */
-    public static function get_company_user_ids($company_id, $type = 0)
-    {
+    public static function get_company_user_ids($company_id, $type = 0) {
         $filter = array(
             'company_id' => $company_id
         );
@@ -1340,32 +1305,28 @@ END;
     /**
      * 是否是ace内部员工
      */
-    public static function is_ace_staff($user_id = 0)
-    {
+    public static function is_ace_staff($user_id = 0) {
         return user_helper::is_certain_role(9, 0, $user_id);
     }
 
     /**
      * 是否是公司的IT管理员
      */
-    public static function is_company_it_manager($company_id, $user_id = 0)
-    {
+    public static function is_company_it_manager($company_id, $user_id = 0) {
         return user_helper::is_certain_role(11, $company_id, $user_id);
     }
 
     /**
      * 是否是公司的人事
      */
-    public static function is_company_human_manager($company_id, $user_id = 0)
-    {
+    public static function is_company_human_manager($company_id, $user_id = 0) {
         return user_helper::is_certain_role(12, $company_id, $user_id);
     }
 
     /**
      * 是否是公司的总经理
      */
-    public static function is_company_admin_manager($company_id, $user_id = 0)
-    {
+    public static function is_company_admin_manager($company_id, $user_id = 0) {
         return user_helper::is_certain_role(10, $company_id, $user_id);
     }
 
@@ -1375,8 +1336,7 @@ END;
      * @param int $user_id
      * @return bool
      */
-    public static function is_company_manager($company_id = 0, $user_id = 0)
-    {
+    public static function is_company_manager($company_id = 0, $user_id = 0) {
         if (empty($company_id)) {
             $company_id = company_helper::get_company_id();
         }
@@ -1385,8 +1345,9 @@ END;
             $user_id = user_helper::get_user_id();
         }
 
-        if (user_helper::is_company_human_manager($company_id, $user_id) || user_helper::is_company_it_manager($company_id, $user_id)
-            || user_helper::is_company_admin_manager($company_id, $user_id)
+        if (user_helper::is_company_human_manager($company_id, $user_id) ||
+            user_helper::is_company_it_manager($company_id, $user_id) ||
+            user_helper::is_company_admin_manager($company_id, $user_id)
         ) {
             return TRUE;
         }
@@ -1397,8 +1358,7 @@ END;
     /**
      * 是否是某个公司的人员
      */
-    public static function is_in_company($company_id, $user_id = 0)
-    {
+    public static function is_in_company($company_id, $user_id = 0) {
         if (!$user_id) {
             $user_id = user_helper::get_user_id();
             if (!$user_id) {
@@ -1414,8 +1374,7 @@ END;
      * @param int $company_id
      * @param int $user_id
      */
-    public static function is_certain_role($role_type, $company_id = 0, $user_id = 0)
-    {
+    public static function is_certain_role($role_type, $company_id = 0, $user_id = 0) {
         if (!$user_id) {
             $user_id = user_helper::get_user_id();
             if (!$user_id) {
@@ -1446,8 +1405,7 @@ END;
      * @param int $company_id
      * @return boolean
      */
-    public static function is_company_admin($user_id = 0)
-    {
+    public static function is_company_admin($user_id = 0) {
         if (!$user_id) {
             $user_id = user_helper::get_user_id();
         }
@@ -1462,8 +1420,7 @@ END;
      * @param int $admin_id 被访问者的id
      * @return bool
      */
-    public static function is_admin($admin_id = 0)
-    {
+    public static function is_admin($admin_id = 0) {
         if (!$admin_id) {
             static $static_is_admin = NULL;
         } else {
@@ -1488,8 +1445,7 @@ END;
      * 获取当前登录的admin_id
      * @return int
      */
-    public static function get_admin_id()
-    {
+    public static function get_admin_id() {
         static $static_get_admin_id = NULL;
         if ($static_get_admin_id === NULL) {
             $static_get_admin_id = isset($_SESSION['admin_id']) ? $_SESSION['admin_id'] : 0;
@@ -1501,8 +1457,7 @@ END;
      * 获取当前登录的用户id
      * @return int
      */
-    public static function get_user_id()
-    {
+    public static function get_user_id() {
         //if (ONDEV) return 1;
         static $static_get_user_id = NULL;
         if ($static_get_user_id === NULL) {
@@ -1524,8 +1479,7 @@ END;
     /**
      * 获取登录方式
      */
-    public static function get_login_way()
-    {
+    public static function get_login_way() {
         if (isset($_SESSION['login_way'])) {
             return $_SESSION['login_way'];
         } else {
@@ -1533,8 +1487,7 @@ END;
         }
     }
 
-    public static function get_lenovo_st()
-    {
+    public static function get_lenovo_st() {
         $user_id = user_helper::get_user_id();
         $connect_info = _uri('connect_lenovo', array('user_id' => $user_id));
         if ($connect_info && $connect_info['st']) {
@@ -1559,8 +1512,7 @@ END;
      * 取得所有用户
      * @return array
      */
-    public static function get_all_user_ids()
-    {
+    public static function get_all_user_ids() {
         return _model('user')->getFields('id', array('status' => 1));
     }
 
@@ -1569,8 +1521,7 @@ END;
      * @param int $user_id
      * @return array
      */
-    public static function get_user_info($user_id = 0)
-    {
+    public static function get_user_info($user_id = 0) {
         static $users;
 
         if (!$user_id) {
@@ -1600,8 +1551,7 @@ END;
      * @param unknown_type $userame
      * @return Ambigous <multitype:, string, unknown, Obj, mixed, number>
      */
-    public static function get_user_info_by_relname($userame)
-    {
+    public static function get_user_info_by_relname($userame) {
         $info = _uri('user', array('realname' => $userame));
         if (!empty($info)) {
             $role_id = user_helper::get_user_role_id($info['id']);
@@ -1616,8 +1566,7 @@ END;
      * @param unknown_type $userame
      * @return Ambigous <multitype:, string, unknown, Obj, mixed, number>
      */
-    public static function get_user_info_by_username($userame)
-    {
+    public static function get_user_info_by_username($userame) {
         $info = _uri('user', array('user_name' => $userame));
         if (!empty($info)) {
             $role_id = user_helper::get_user_role_id($info['id']);
@@ -1631,8 +1580,7 @@ END;
      * 获取当前被访问的用户id
      * @return int
      */
-    public static function get_visit_id()
-    {
+    public static function get_visit_id() {
         static $static_get_visit_id = NULL;
         if ($static_get_visit_id === NULL) {
             $url = AnUrl::getInstance();
@@ -1655,8 +1603,7 @@ END;
      * 检查当前登录的用户是否是自己
      * @return bool
      */
-    public static function is_self()
-    {
+    public static function is_self() {
         static $static_is_self = NULL;
         if ($static_is_self === NULL) {
             $static_is_self = user_helper::get_user_id() && user_helper::get_user_id() == user_helper::get_visit_id();
@@ -1669,20 +1616,18 @@ END;
      * @param int $user_id 用户id
      * @return int
      */
-    public static function get_user_company_id($user_id = 0)
-    {
-//         if (!$user_id) {
-//             $user_id = user_helper::get_user_id();
-//         }
+    public static function get_user_company_id($user_id = 0) {
+        //         if (!$user_id) {
+        //             $user_id = user_helper::get_user_id();
+        //         }
 
-//         return _uri('user', $user_id, 'company_id');
+        //         return _uri('user', $user_id, 'company_id');
     }
 
     /**
      * 获取用户性别
      */
-    public static function get_user_gender($gender_type = 2)
-    {
+    public static function get_user_gender($gender_type = 2) {
         $gender_type_arr = user_config::$user_gender_type;
         return $gender_type_arr[$gender_type];
 
@@ -1695,8 +1640,7 @@ END;
      * @param $is_hide_mobile 是否隐藏手机号中间四位
      * @param $display_name_type 1: 备注和微信号都展示 2: 展示微信名 3:展示备注名
      */
-    public static function display_name($user_id = 0, $len = 0, $is_hide_mobile = false, $display_name_type = 1)
-    {
+    public static function display_name($user_id = 0, $len = 0, $is_hide_mobile = false, $display_name_type = 1) {
         if (!$user_id) {
             $user_id = self::get_user_id();
             if (!$user_id) {
@@ -1748,8 +1692,7 @@ END;
      * @param int $user_id
      * @return string
      */
-    public static function real_name($user_id)
-    {
+    public static function real_name($user_id) {
         static $static_real_name = array();
 
         if (!isset($static_real_name[$user_id])) {
@@ -1776,8 +1719,7 @@ END;
      * @param $user_id
      * @return string
      */
-    public static function avatar($user_id, $size = 'middle')
-    {
+    public static function avatar($user_id, $size = 'middle') {
         $default_avatar = STATIC_URL . '/images/checkin_default.jpg';
 
         if (empty($user_id)) {
@@ -1788,8 +1730,10 @@ END;
 
         if (empty($user_avatar)) {
             return $default_avatar;
-        } else if (strpos($user_avatar, 'http://') !== false) {
-            return $user_avatar;
+        } else {
+            if (strpos($user_avatar, 'http://') !== false) {
+                return $user_avatar;
+            }
         }
 
         return _image($user_avatar, $size);
@@ -1801,14 +1745,13 @@ END;
      * @param $password 明文密码
      * @return id
      */
-    public static function get_user_id_by_password($user_name, $password)
-    {
+    public static function get_user_id_by_password($user_name, $password) {
         $user_info = _uri('user', array('user_name' => $user_name));
         if (empty($user_info)) {
             return 0;
         }
 
-        $encrypt_passwd = md5($password . $user_info['hash']);
+        $encrypt_passwd = md5(md5($password) . $user_info['hash']);
 
         // 新系统的密码，md5
         if (strlen($user_info['password']) == 32 && $encrypt_passwd == $user_info['password']) {
@@ -1821,8 +1764,7 @@ END;
     /**
      * 密码加密
      */
-    public static function md5_password($password, $hash)
-    {
+    public static function md5_password($password, $hash) {
         $md5_password = md5(md5($password) . $hash);
         return $md5_password;
     }
@@ -1830,8 +1772,7 @@ END;
     /**
      * 第三方密码加密
      */
-    public static function auth_md5_password($id)
-    {
+    public static function auth_md5_password($id) {
         $md5id = md5($id);
         $newstr = substr($md5id, 2, 8);
         return $newstr;
@@ -1843,8 +1784,7 @@ END;
      * @param $password 明文密码
      * @return id
      */
-    public static function get_user_id_by_mobile($mobile, $password)
-    {
+    public static function get_user_id_by_mobile($mobile, $password) {
         $user_info = _uri('user', array('mobile' => $mobile));
         if (empty($user_info)) {
             return 0;
@@ -1865,8 +1805,7 @@ END;
      * @param $name
      * @return int
      */
-    public static function get_user_id_by_name($name)
-    {
+    public static function get_user_id_by_name($name) {
         $company_id = company_helper::get_company_id();
         //$user_info = _uri('user', array('company_id'=> $company_id, 'user_name'=>$name));
         $user_info = _uri('user', array('real_name' => $name));
@@ -1881,8 +1820,7 @@ END;
      * @param $name
      * @return int
      */
-    public static function get_user_id_by_real_name($name)
-    {
+    public static function get_user_id_by_real_name($name) {
         $user_profile_info = _uri('user_profile', array('real_name' => $name));
         if (empty($user_profile_info)) {
             return 0;
@@ -1895,8 +1833,7 @@ END;
      * @param $name
      * @return array()
      */
-    public static function get_user_ids_by_name($name)
-    {
+    public static function get_user_ids_by_name($name) {
         if (empty($name)) {
             return array();
         }
@@ -1909,8 +1846,7 @@ END;
      * @param $name
      * @return array()
      */
-    public static function get_user_names_by_name($name)
-    {
+    public static function get_user_names_by_name($name) {
         $user_names = array();
         if (empty($name)) {
             return $user_names;
@@ -1928,8 +1864,7 @@ END;
      * @param string $order 排序以及LIMIT限制，默认所有角色id
      * @return array
      */
-    public static function get_user_role_ids($user_id, $order = 'ORDER BY `id` DESC')
-    {
+    public static function get_user_role_ids($user_id, $order = 'ORDER BY `id` DESC') {
         if (empty($user_id)) {
             return array();
         }
@@ -1946,8 +1881,7 @@ END;
     /**
      * 获取后台登陆用户角色id
      */
-    public static function get_admin_role_id()
-    {
+    public static function get_admin_role_id() {
         $admin_id = user_helper::get_admin_id();
         return user_helper::get_user_role_id($admin_id);
     }
@@ -1956,8 +1890,7 @@ END;
      * 判断用户是否有此操作权限
      * @param 允许此操作的角色id数组
      */
-    public static function is_allow_action($allow_role)
-    {
+    public static function is_allow_action($allow_role) {
         if (!is_array($allow_role)) {
             return false;
         }
@@ -1979,8 +1912,7 @@ END;
      * @param $user_id 不传默认获取登陆用户的所有合伙人的用户id
      * @return array
      */
-    public static function get_assistant_dealer_ids($user_id = 0)
-    {
+    public static function get_assistant_dealer_ids($user_id = 0) {
         $admin_id = 0;
         if ($user_id && is_numeric($user_id)) {
             $admin_id = $user_id;
@@ -1996,7 +1928,11 @@ END;
             return array();
         }
 
-        return _model('user')->getFields('id', array('`dealer_level` >'=>0, 'assistant_user_id'=>$admin_id, 'status'=>1));
+        return _model('user')->getFields('id', array(
+            '`dealer_level` >' => 0,
+            'assistant_user_id' => $admin_id,
+            'status' => 1
+        ));
 
     }
 
@@ -2006,8 +1942,7 @@ END;
      * @param unknown $user_id
      * @return multitype:|unknown|number
      */
-    public static function get_user_role_id($user_id)
-    {
+    public static function get_user_role_id($user_id) {
         if (empty($user_id)) {
             return array();
         }
@@ -2029,8 +1964,7 @@ END;
      * @param string $order 排序以及LIMIT限制，默认所有角色id
      * @return array
      */
-    public static function get_user_role_type($user_id, $order = 'ORDER BY `id` DESC')
-    {
+    public static function get_user_role_type($user_id, $order = 'ORDER BY `id` DESC') {
         if (empty($user_id)) {
             return array();
         }
@@ -2043,8 +1977,7 @@ END;
         return $role_info['type'];
     }
 
-    public static function get_user_role_info($role_id)
-    {
+    public static function get_user_role_info($role_id) {
         $role_info = _uri('role', $role_id);
         return $role_info;
     }
@@ -2055,13 +1988,12 @@ END;
      * @param string $order 排序以及LIMIT限制，默认100位用户id
      * @return array
      */
-    public static function get_role_user_ids($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array())
-    {
+    public static function get_role_user_ids($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array()) {
         if (empty($role_id)) {
             return array();
         }
 
-        $user_ids = _model('role_user')->getFields('user_id', array('role_id'=>$role_id), $order);
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id), $order);
         if ($user_ids) {
             $filter['id'] = $user_ids;
             $user_ids = _model('user')->getFields('id', $filter);
@@ -2075,8 +2007,7 @@ END;
      * @param mixed $id
      * @return string 生成的html
      */
-    public static function get_selected_user_html($id)
-    {
+    public static function get_selected_user_html($id) {
         $result = '';
         if (!$id) {
             return $result;
@@ -2086,7 +2017,11 @@ END;
         }
         foreach ($id as $k => $v) {
             $user_name = user_helper::display_name($v);
-            $result .= '<div class="selectedUserName"><span>' . $user_name . '</span><a href="javascript:void(0);" class="selectedUser' . $v . '">×</a></div>';
+            $result .= '<div class="selectedUserName"><span>' .
+                       $user_name .
+                       '</span><a href="javascript:void(0);" class="selectedUser' .
+                       $v .
+                       '">×</a></div>';
         }
 
         return $result;
@@ -2098,8 +2033,7 @@ END;
      * @param $pad_string
      * @author gaojj@alltosun.com
      */
-    public static function fill_space_between_name($name, $pad_string = '　')
-    {
+    public static function fill_space_between_name($name, $pad_string = '　') {
         if (mb_strlen($name, 'utf-8') == 2) {
             return mb_substr($name, 0, 1, 'utf-8') . $pad_string . mb_substr($name, 1, 1, 'utf-8');
         }
@@ -2111,8 +2045,7 @@ END;
      * @param int $user_id
      * @author ninghx@alltosun.com
      */
-    public static function be($user_id)
-    {
+    public static function be($user_id) {
         if (user_helper::is_admin($_SESSION['admin_id']) || user_helper::is_staff($_SESSION['admin_id'])) {
             $_SESSION['user_id'] = $user_id;
         }
@@ -2124,8 +2057,7 @@ END;
      * @param array $info
      * @return boolean
      */
-    public static function update_user_info($user_id, $info)
-    {
+    public static function update_user_info($user_id, $info) {
         if (!$user_id) {
             return FALSE;
         }
@@ -2139,8 +2071,7 @@ END;
      * @param $hash 用户hash
      * @return 返回接好的密码
      */
-    public static function set_pwd($password, $hash)
-    {
+    public static function set_pwd($password, $hash) {
         //return md5($password.$hash);
 
         $savepassword = base64_encode(sha1($password . $hash, true) . $hash);
@@ -2152,8 +2083,7 @@ END;
      * @param 用户名 $username
      * @return number 1 邮箱 2 手机号 3 用户名
      */
-    public static function get_user_login_way($username)
-    {
+    public static function get_user_login_way($username) {
         $int = 0;
         // 邮箱
         //preg_match("/^[0-9a-z_]+@(([0-9a-z]+)[.]){1,2}[a-z]{2,3}$/",$username);
@@ -2177,8 +2107,7 @@ END;
      * @param unknown $email
      * @return number
      */
-    public static function is_email($email)
-    {
+    public static function is_email($email) {
         $filter = "/^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/";
         return preg_match($filter, $email);
     }
@@ -2186,8 +2115,7 @@ END;
     /**
      * 验证用户名是否为数字
      */
-    public static function is_number($username)
-    {
+    public static function is_number($username) {
         $filter = "/^\d*$/";
         return preg_match($filter, $username);
     }
@@ -2197,11 +2125,10 @@ END;
      * 字符串是否在规定的长度内
      * @return boolean
      */
-    public static function is_strlen_scope($str, $min, $max = 100)
-    {
-//         if(empty(trim($str))) {
-//             return false;
-//         }
+    public static function is_strlen_scope($str, $min, $max = 100) {
+        //         if(empty(trim($str))) {
+        //             return false;
+        //         }
         if (mb_strlen($str) >= $min && mb_strlen($str) <= $max) {
             return true;
         } else {
@@ -2214,8 +2141,7 @@ END;
      * @param unknown $mobile
      * @return number
      */
-    public static function is_mobile($mobile)
-    {
+    public static function is_mobile($mobile) {
         $filter = "/^1[3,5,8,4,7][0-9]{1}[0-9]{8}$/";
         return preg_match($filter, $mobile);
     }
@@ -2226,8 +2152,7 @@ END;
      * @param int $user_id
      * @return array
      */
-    public static function get_fields_user_info($user_id, $fields = array())
-    {
+    public static function get_fields_user_info($user_id, $fields = array()) {
         if (!$fields) {
             $fields = array('user_name', 'avatar');
         }
@@ -2248,8 +2173,7 @@ END;
      * @param int $type 1法定直属 10业务领导
      * @return array
      */
-    public static function get_user_sup_ids($user_id, $type = 0)
-    {
+    public static function get_user_sup_ids($user_id, $type = 0) {
         $filter = array(
             'user_id' => $user_id
         );
@@ -2265,8 +2189,7 @@ END;
      * @param int $type 1法定直属 10业务领导
      * @return array
      */
-    public static function get_user_sub_ids($user_id, $type = 0)
-    {
+    public static function get_user_sub_ids($user_id, $type = 0) {
         $filter = array(
             'leader_id' => $user_id
         );
@@ -2280,8 +2203,7 @@ END;
      * 通讯录   获取当前通讯录中用户所属分组
      * @param unknown $user_id
      */
-    public static function get_address_group_name($user_id)
-    {
+    public static function get_address_group_name($user_id) {
         if (!$user_id) {
             return '';
         }
@@ -2300,8 +2222,7 @@ END;
      * @param int $group_id -1 互粉 -2 关注 -3 粉丝  其他为自建分组
      * @param return array
      */
-    public static function get_group_user_ids($group_id, $user_id = 0)
-    {
+    public static function get_group_user_ids($group_id, $user_id = 0) {
         if (!$group_id) {
             return array();
         }
@@ -2316,35 +2237,40 @@ END;
 
         if ($group_id == -1) {
             $user_ids = $friend_ids;
-        } else if ($group_id == -2) {
-            $user_ids = $follow_ids;
-        } else if ($group_id == -3) {
-            $user_ids = $fans_ids;
-        } else if ($group_id == -4) {
-            // 获取未分组的user_ids
-            $outer_user_ids = user_helper::get_company_user_ids(company_helper::get_company_id(), 10);// 全部客户的user_ids
-            $group_user_ids = _model('address_list_relation')->getFields('user_id', array('status' => 1));// 已分租的user_ids
-            $user_ids = array_diff($outer_user_ids, $group_user_ids);// 取差集
-            //an_dump($outer_user_ids, $group_user_ids, $user_ids);exit;
         } else {
-            // 查询该分组是否存在，并且有权查看
-            $filter = array();
-            $filter['id'] = $group_id;
-            $filter['user_id'] = $user_id;
-            $filter['status'] = 1;
-            $group_info = _model('address_list_group')->read($filter);
-            if (!$group_info) {
-                return array();
-            }
+            if ($group_id == -2) {
+                $user_ids = $follow_ids;
+            } else {
+                if ($group_id == -3) {
+                    $user_ids = $fans_ids;
+                } else {
+                    if ($group_id == -4) {
+                        // 获取未分组的user_ids
+                        $outer_user_ids = user_helper::get_company_user_ids(company_helper::get_company_id(), 10);// 全部客户的user_ids
+                        $group_user_ids = _model('address_list_relation')->getFields('user_id', array('status' => 1));// 已分租的user_ids
+                        $user_ids = array_diff($outer_user_ids, $group_user_ids);// 取差集
+                        //an_dump($outer_user_ids, $group_user_ids, $user_ids);exit;
+                    } else {
+                        // 查询该分组是否存在，并且有权查看
+                        $filter = array();
+                        $filter['id'] = $group_id;
+                        $filter['user_id'] = $user_id;
+                        $filter['status'] = 1;
+                        $group_info = _model('address_list_group')->read($filter);
+                        if (!$group_info) {
+                            return array();
+                        }
 
-            $user_ids = _model('address_list_relation')->getFields('user_id', array('group_id' => $group_id));
+                        $user_ids = _model('address_list_relation')->getFields('user_id', array('group_id' => $group_id));
+                    }
+                }
+            }
         }
 
         return $user_ids;
     }
 
-    public static function address_list_res_name($type)
-    {
+    public static function address_list_res_name($type) {
         $config = array(
             '1' => '同事',
             '2' => '客户',
@@ -2370,8 +2296,7 @@ END;
      * @param int $user_id
      * @return array
      */
-    public static function get_job_info($user_id = 0)
-    {
+    public static function get_job_info($user_id = 0) {
         if (!$user_id) {
             $user_id = user_helper::get_user_id();
         }
@@ -2385,8 +2310,7 @@ END;
      * @return bool
      */
     // @FIXME 未使用
-    public static function check_privilege($action_name = '')
-    {
+    public static function check_privilege($action_name = '') {
         $admin_id = user_helper::get_admin_id();
 
         if (empty($action_name)) {
@@ -2436,8 +2360,7 @@ END;
      * 根据用户的ID，生成用户唯一token
      * @param int $user_id
      */
-    public static function create_token($user_id, $hash)
-    {
+    public static function create_token($user_id, $hash) {
 
         $token_key = 'alltosun2013';
         $time = time();
@@ -2448,8 +2371,7 @@ END;
     }
 
     //临时生成用户
-    public static function create_user($user_info, $role_type, $password = '')
-    {
+    public static function create_user($user_info, $role_type, $password = '') {
 
         $hash = user_helper::random_hash();
         if (!$password) {
@@ -2470,8 +2392,7 @@ END;
     }
 
     //重置用户密码和用户组
-    public static function reset_password($user_id, $other_info = array(), $role_type = 0, $password = 0)
-    {
+    public static function reset_password($user_id, $other_info = array(), $role_type = 0, $password = 0) {
         $hash = user_helper::random_hash();
         if (!$password) {
             $password = user_helper::random_number_hash(6);
@@ -2482,7 +2403,7 @@ END;
         }
         $info = array(
             'password' => $new_password,
-            'hash'     => $hash
+            'hash' => $hash
         );
         if ($other_info) {
             $info = array_merge($info, $other_info);
@@ -2499,8 +2420,7 @@ END;
      * @param string $token
      * @return array
      */
-    public static function get_user_info_by_token($token, $use_cache = 1)
-    {
+    public static function get_user_info_by_token($token, $use_cache = 1) {
         static $info;
 
         if ($info && $use_cache) {
@@ -2521,13 +2441,11 @@ END;
      * @param $mobile
      * @param $store_order
      */
-    public static function get_store_manger_username($mobile, $store_order)
-    {
+    public static function get_store_manger_username($mobile, $store_order) {
         return sprintf("%s%02d", $mobile, $store_order);
     }
 
-    public static function cert_image($image)
-    {
+    public static function cert_image($image) {
         if (!$image) {
             return '';
         } else {
@@ -2540,27 +2458,26 @@ END;
      * @param $area_code 地区代码 默认是000000时,返回所有的经销商数量
      * @return int
      */
-    public static function get_dealer_num_by_area_code($area_code = '000000')
-    {
+    public static function get_dealer_num_by_area_code($area_code = '000000') {
         if (!$area_code) {
-        	return false;
+            return false;
         }
 
         if ('000000' == $area_code) {
             // 返回全部的经销商数量
-        	return _model('role_user')->getTotal(array('role_id'=>user_config::AGENCY));
+            return _model('role_user')->getTotal(array('role_id' => user_config::AGENCY));
         }
 
         // 判断传入的参数是省份代码还是城市代码,还是区县代码
         if (0 == $area_code % 10000) {
-        	// 省份
-        	return _model('dealer_code')->getTotal(array('province_code'=>$area_code), 'GROUP BY `user_id`');
+            // 省份
+            return _model('dealer_code')->getTotal(array('province_code' => $area_code), 'GROUP BY `user_id`');
         } elseif (0 == $area_code % 100) {
             // 城市
-            return _model('dealer_code')->getTotal(array('city_code'=>$area_code), 'GROUP BY `user_id`');
+            return _model('dealer_code')->getTotal(array('city_code' => $area_code), 'GROUP BY `user_id`');
         } else {
             // 区县
-            return _model('dealer_code')->getTotal(array('county_code'=>$area_code), 'GROUP BY `user_id`');
+            return _model('dealer_code')->getTotal(array('county_code' => $area_code), 'GROUP BY `user_id`');
         }
 
     }
@@ -2568,63 +2485,60 @@ END;
     /**
      * 获取指定区域下经销商列表信息
      */
-    public static function get_dealer_list_by_area_code($area_code = '000000')
-    {
+    public static function get_dealer_list_by_area_code($area_code = '000000') {
         if (!$area_code) {
-        	return false;
+            return false;
         }
 
         $dealer_id = array();
 
         if ('000000' == $area_code) {
-        	 $dealer_id = _model('role_user')->getFields('user_id', array('role_id'=>user_config::AGENCY));
+            $dealer_id = _model('role_user')->getFields('user_id', array('role_id' => user_config::AGENCY));
         }
 
         // 判断代码是省份,城市还是区县
         if (0 == $area_code % 10000) {
             // 省份
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('province_code'=>$area_code), 'GROUP BY `user_id`');
+            $dealer_id = _model('dealer_code')->getFields('user_id', array('province_code' => $area_code), 'GROUP BY `user_id`');
         } elseif (0 == $area_code % 100) {
             // 城市
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('city_code'=>$area_code), 'GROUP BY `user_id`');
+            $dealer_id = _model('dealer_code')->getFields('user_id', array('city_code' => $area_code), 'GROUP BY `user_id`');
         } else {
             // 区县
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('county_code'=>$area_code), 'GROUP BY `user_id`');
+            $dealer_id = _model('dealer_code')->getFields('user_id', array('county_code' => $area_code), 'GROUP BY `user_id`');
         }
 
         // 根据经销商id获取经销商用户信息
-        return _model('user')->getList(array('id'=>$dealer_id));
+        return _model('user')->getList(array('id' => $dealer_id));
 
     }
 
     /**
      * 获取指定销售助理的所有经销商的列表
      */
-    public static function get_dealer_list_by_assistant_user_id($user_id)
-    {
+    public static function get_dealer_list_by_assistant_user_id($user_id) {
         if (!$user_id) {
             return array();
         }
 
-        return _model('user')->getList(array('assistant_user_id'=>$user_id));
+        return _model('user')->getList(array('assistant_user_id' => $user_id));
     }
 
     /**
      * 统计指定角色的数量
      * @param $role_id 不传则返回所有用户数量
      */
-    public static function get_user_num_by_role_id($role_id = 0, $filter = array())
-    {
+    public static function get_user_num_by_role_id($role_id = 0, $filter = array()) {
         $user_ids = array();
         if ($role_id) {
-            $user_ids = _model('role_user')->getFields('user_id', array('role_id'=>$role_id));
+            $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id));
         } else {
-            $user_ids = _model('role_user')->getFields('user_id', array(1=>1));
+            $user_ids = _model('role_user')->getFields('user_id', array(1 => 1));
         }
 
         if ($user_ids) {
-            $filter['id']        = $user_ids;
-            $filter['status']    = 1;
+            $filter['id'] = $user_ids;
+            $filter['status'] = 1;
             $filter['is_enable'] = 1;
             return _model('user')->getTotal($filter);
         } else {
@@ -2636,8 +2550,7 @@ END;
     /**
      * 用户数量格式化
      */
-    public static function get_format_user_num($user_num = 0)
-    {
+    public static function get_format_user_num($user_num = 0) {
         if (!is_numeric($user_num)) {
             return 0;
         }
@@ -2645,7 +2558,7 @@ END;
         $user_num = (int)$user_num;
 
         if ($user_num > 10000) {
-            return round($user_num / 10000, 1).'万';
+            return round($user_num / 10000, 1) . '万';
         } else {
             return $user_num;
         }
@@ -2654,8 +2567,7 @@ END;
     /**
      * 统计某角色用户的格式化数量
      */
-    public static function get_format_user_num_by_role_id($role_id)
-    {
+    public static function get_format_user_num_by_role_id($role_id) {
         if (!is_numeric($role_id)) {
             return 0;
         }
@@ -2671,8 +2583,7 @@ END;
      * @return int
      * @author gaoa@alltosun.com
      */
-    public static function create_dealer_address($area_code, $dealer_address, $user_id, $is_default = 0)
-    {
+    public static function create_dealer_address($area_code, $dealer_address, $user_id, $is_default = 0) {
         if (!$user_id || !$area_code || 6 != strlen($area_code) || !$dealer_address) {
             return 0;
         }
@@ -2684,11 +2595,11 @@ END;
         $dealer_address_info = array();
         $area_info = _widget('area')->get_area_info_by_area_code($area_code);
         if (isset($area_info['county_info'])) {
-            $dealer_address_info['county_code']   = $area_info['county_info']['area_code'];
-            $dealer_address_info['city_code']     = $area_info['city_info']['area_code'];
+            $dealer_address_info['county_code'] = $area_info['county_info']['area_code'];
+            $dealer_address_info['city_code'] = $area_info['city_info']['area_code'];
             $dealer_address_info['province_code'] = $area_info['province_info']['area_code'];
         } elseif (isset($area_info['city_info'])) {
-            $dealer_address_info['city_code']     = $area_info['city_info']['area_code'];
+            $dealer_address_info['city_code'] = $area_info['city_info']['area_code'];
             $dealer_address_info['province_code'] = $area_info['province_info']['area_code'];
         } elseif (isset($area_info['province_info'])) {
             $dealer_address_info['province_code'] = $area_info['province_info']['area_code'];
@@ -2697,15 +2608,15 @@ END;
         }
 
         $dealer_address_info['dealer_address'] = $dealer_address;
-        $dealer_address_info['user_id']     = $user_id;
+        $dealer_address_info['user_id'] = $user_id;
 
         $res = _uri('dealer_address', $dealer_address_info);
         if ($res) {
             return $res['id'];
         } else {
-            $dealer_address_info['add_time']    = date('Y-m-d H:i:s');
+            $dealer_address_info['add_time'] = date('Y-m-d H:i:s');
             $dealer_address_info['update_time'] = date('Y-m-d H:i:s');
-            $dealer_address_info['is_default']  = $is_default;
+            $dealer_address_info['is_default'] = $is_default;
 
             return _model('dealer_address')->create($dealer_address_info);
         }
@@ -2715,21 +2626,25 @@ END;
     /**
      * 通过用户的真实姓名或者是昵称获取用户的id
      */
-    public static function get_user_id_by_realname($realname)
-    {
+    public static function get_user_id_by_realname($realname) {
         if (!$realname) {
             return 0;
         }
 
         $nickname = $realname;
-        $real_user_ids = _model('user')->getFields('id', array('`realname` LIKE '=>'%'.$realname.'%'));
-        $nick_user_ids = _model('user')->getFields('id', array('`nickname` LIKE '=>'%'.$nickname.'%'));
+        $real_user_ids = _model('user')->getFields('id', array('`realname` LIKE ' => '%' . $realname . '%'));
+        $nick_user_ids = _model('user')->getFields('id', array('`nickname` LIKE ' => '%' . $nickname . '%'));
         $user_ids = array_unique(array_merge($real_user_ids, $nick_user_ids));
         if ($user_ids) {
-            foreach ($user_ids as $k=>$user_id) {
+            foreach ($user_ids as $k => $user_id) {
                 // 判断查询结果是否是后台用户角色
                 $role_id = user_helper::get_user_role_id($user_id);
-                if (in_array($role_id, array(user_config::ADMIN, user_config::ASSISTANT, user_config::FINANCIAL_MANAGEMENT, user_config::OPERATOR))) {
+                if (in_array($role_id, array(
+                    user_config::ADMIN,
+                    user_config::ASSISTANT,
+                    user_config::FINANCIAL_MANAGEMENT,
+                    user_config::OPERATOR
+                ))) {
                     return $user_id;
                 }
             }
@@ -2742,17 +2657,22 @@ END;
      * @param unknown_type $time
      * @return string
      */
-    public static function get_date($type, $time = '')
-    {
-        if (!$time)  $time = time();
+    public static function get_date($type, $time = '') {
+        if (!$time) {
+            $time = time();
+        }
 
         if ($type == 'day') {
             $date = date('Y-m-d', $time);
-        } else if ($type == 'week') {
-            // 第几周
-            $date = strftime('%Y%W', $time);
-        } else if ($type == 'month') {
-            $date = date('Ym', $time);
+        } else {
+            if ($type == 'week') {
+                // 第几周
+                $date = strftime('%Y%W', $time);
+            } else {
+                if ($type == 'month') {
+                    $date = date('Ym', $time);
+                }
+            }
         }
         return $date;
     }
