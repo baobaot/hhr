@@ -1,0 +1,74 @@
+<style type="text/css">
+    #login_button {
+        width: 60%;
+        margin-bottom: 13px;
+        font-size: 16px;
+    }
+
+    .input-group{
+        margin-left: 5%;
+        margin-right: 5%;
+        background-color: #987cb9;
+    }
+
+</style>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link  href="../js_css/css/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="../js_css/css/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="../js_css/css/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="../js_css/css/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="../js_css/js/jquery-3.0.0.min.js"></script>
+    <script type="text/javascript"  src="../js_css/js/bootstrap.min.js"></script>
+    <script>
+        var Login_url = '{AnUrl("fengshen/login")}';
+        var Main_page = '{AnUrl("fengshen/task")}';
+    </script>
+</head>
+<body>
+
+<h1 class="logo" style="text-align: center"></h1>
+
+<div class="main">
+    <form id="login" class="ui form">
+        <div class="field js-username">
+            <label>用户名</label><span style="display: none" class="tip"></span>
+            <input type="text" name="username" placeholder="请输入用户名">
+        </div>
+        <div class="field js-password">
+            <label>密码</label><span style="display: none" class="tip"></span>
+            <input type="password" name="password" placeholder="请输入密码">
+        </div>
+        <button id="login_btn" class="ui primary button" type="button">登&nbsp;&nbsp;录</button>
+    </form>
+</div>
+<script type="text/javascript" src="{$module_path}/resource/login.js"></script>
+
+    <div class="input-group" style="text-align:center ">
+        <span  class="input-group-addon" id="basic-addon1">
+           <span class="glyphicon glyphicon-earphone" aria-hidden="true"> </span>
+        </span>
+        <input class="form-control" placeholder="电话" aria-describedby="basic-addon1">
+    </div>
+    <br>
+    <div class="input-group"  >
+        <span  class="input-group-addon" id="basic-addon2">
+            <span class="glyphicon glyphicon-modal-window" aria-hidden="true"></span>
+        </span>
+
+        <input class="form-control" placeholder="密码" aria-describedby="basic-addon1">
+    </div>
+
+    <br></br>   <br></br>   <br></br>
+    <a  class="btn btn-primary btn-large" id="login_button" >登录</a>
+
+</div>
+
+</body>
+</html>
