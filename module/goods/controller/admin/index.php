@@ -87,6 +87,8 @@ class Action
                     $value['price'] = goods_helper::get_price_by_id($value['id']);
                     // 获取商品库存
                     $value['stock'] = goods_helper::get_stock_by_id($value['id']);
+                    // 商品抱抱币
+                    $value['bbcoin'] = goods_helper::get_bbcoin_by_id($value['id']);
                 }
             }
         }
