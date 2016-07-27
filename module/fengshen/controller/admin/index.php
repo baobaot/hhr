@@ -135,6 +135,9 @@ class Action
     public function change_status() {
         $id = Request::getParam('id', 0);
         $status = Request::getParam('status', 0);
+
+        $page = Request::Get('page_no', 1);
+        $search_filter = Request::getParam('search_filter', array());
         if (!$id) {
             return '请选择要更改的内容';
         }
@@ -145,6 +148,7 @@ class Action
 //        }
 
         _model('topic_fengshen')->update($id, array('status' => $status));
+
 
         return 'ok';
     }
