@@ -18,7 +18,7 @@ class Action
                     $store_list = _model('store')->getList(array('agency_id' => $user_id));
                     break;
                 case user_config::MARKETING:
-                    $store_list = _model('store')->getList(array('markting_id' => $user_id));
+                    $store_list = _model('store')->getList(array('marketing_id' => $user_id));
                     break;
             }
 
@@ -42,6 +42,7 @@ class Action
     public function logout() {
         if (isset($_SESSION['user_id'])) {
             unset($_SESSION['user_id']);
+            unset($_SESSION['user_role_id']);
         }
         Response::redirect('fengshen');
     }
@@ -50,37 +51,29 @@ class Action
         $username = Request::Post('username', 0);     //手机号
         $password = Request::Post('password', 0);     //密码
 
-        //验证手机号
+        // 验证手机号
         if (!(user_helper::is_mobile($username))) {
             api_helper::return_data(1, 'failed');
         }
 
-        //用手机号取用户信息
-        $userinfo = _model('user')->getList(array('user_name' => $username));
-        if (empty($userinfo)) {
+        // 验证用户名密码
+        $user_id = user_helper::get_user_id_by_password($username, $password);
+        if (empty($user_id)) {
             api_helper::return_data(1, 'failed');
         }
-        $userinfo = $userinfo[0];
-
-        //用用户ID取角色信息
-        $roleinfo = _model('role_user')->getList(array('user_id' => $userinfo['id']));
-        if (empty($roleinfo)) {
-            api_helper::return_data(1, 'failed');
-        }
-
-        $roleinfo = $roleinfo[0];
+        $userinfo = user_helper::get_user_info($user_id);
 
         //判断是否为合伙人或市场人员
-        if (!(user_config::AGENCY == $roleinfo['role_id'] || user_config::MARKETING == $roleinfo['role_id'])) {
+        if (!(user_config::AGENCY == $userinfo['role_type'] || user_config::MARKETING == $userinfo['role_type'])) {
             api_helper::return_data(1, 'failed');
         }
+        //
+        //        //验证密码
+        //        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
+        //            api_helper::return_data(1, 'failed');
+        //        }
 
-        //验证密码
-        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
-            api_helper::return_data(1, 'failed');
-        }
-
-        $_SESSION['user_role_id'] = $roleinfo['role_id'];
+        $_SESSION['user_role_id'] = intval($userinfo['role_type']);
         $_SESSION['user_id'] = $userinfo['id'];
         api_helper::return_data(0, 'success');
 
@@ -90,6 +83,8 @@ class Action
     public function upload() {
 
         $module_path = '/module/fengshen';
+        $success = 0;
+        $message = '上传失败, 请稍后重试';
 
         Response::assign('module_path', $module_path);
         Response::assign('success', 0);
@@ -111,64 +106,63 @@ class Action
         }
 
         if (!$image || !$image_data || !$store_id) {
-            Response::assign('message', '上传失败, 请确认门店与图片');
-            Response::display('result.html');
-            exit();
-        }
-
-        $table_name = 'topic_fengshen';
-        $file_name = md5($image . datetime()) . '.' . $extname;
-
-        // 图片上传
-        file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
-
-        //        $check_result = check_size($file_name, $image);
-        //        if (!$check_result['result']) {
-        //            api_helper::return_data(1, '图片超过2M');
-        //        }
-
-        if (!ONDEV) {
-            $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
+            $message = '上传失败, 请确认门店与图片';
         } else {
-            $file_path = move_image($file_name);
-        }
+            $table_name = 'topic_fengshen';
+            $file_name = md5($image . datetime()) . '.' . $extname;
 
-        $id = 0;
-        if ($file_path) {
-            //要插入fengshenpic的数据
-            $info = array(
-                'parent_id' => $parent_id,
-                'store_id' => $store_id,
-                'src' => $file_path,
-                'upload_time' => datetime()   //后加的，新上传的时间也要变
-            );
+            // 图片上传
+            file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
 
-            $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
+            //        $check_result = check_size($file_name, $image);
+            //        if (!$check_result['result']) {
+            //            api_helper::return_data(1, '图片超过2M');
+            //        }
 
-            if (empty($list)) {
-                $id = _model($table_name)->create($info);
+            if (!ONDEV) {
+                $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
             } else {
-                $list = $list[0];
+                $file_path = move_image($file_name);
+            }
 
-                if($list['status'] == 1){
-                   
-                    Response::assign('message', '此图片已审核通过不允许再次上传');
-                    Response::display('result.html');
-                    exit();
+            if ($file_path) {
+                //要插入fengshenpic的数据
+                $info = array(
+                    'parent_id' => $parent_id,
+                    'store_id' => $store_id,
+                    'src' => $file_path,
+                    'upload_time' => datetime()   //后加的，新上传的时间也要变
+                );
 
+                $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
+
+                $id = 0;
+                if (empty($list)) {
+                    $id = _model($table_name)->create($info);
+                    if (!$id) {
+                        $message = '上传失败, 请稍后重试';
+                    }
+                } else {
+                    $list = $list[0];
+                    if ($list['status'] == 1) {
+                        $message = '此图片已审核通过, 不允许再次上传';
+                    } else {
+                        $id = _model($table_name)->update(array('id' => $list['id']), $info);
+                        if (!$id) {
+                            $message = '上传失败, 请稍后重试';
+                        }
+                    }
                 }
-                $id = _model($table_name)->update(array('id' => $list['id']), $info);
+
+                if ($id) {
+                    $message = '上传成功';
+                    $success = 1;
+                }
             }
         }
 
-        if (!$id) {
-            Response::assign('message', '上传失败, 请稍后重试');
-            Response::display('result.html');
-            exit();
-        }
-
-        Response::assign('success', 1);
-        Response::assign('message', '上传成功');
+        Response::assign('success', $success);
+        Response::assign('message', $message);
         Response::display('result.html');
     }
 
