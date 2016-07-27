@@ -148,6 +148,11 @@ class Action
                 $id = _model($table_name)->create($info);
             } else {
                 $list = $list[0];
+                if($list['status'] == 1){
+                    Response::assign('message', '此门店图已审核通过');
+                    Response::display('result.html');
+                    exit();
+                }
                 $id = _model($table_name)->update(array('id' => $list['id']), $info);
             }
         }
