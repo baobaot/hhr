@@ -1,35 +1,34 @@
 <?php
-/**
-* alltosun.com 订单控制器 index.php
-* ============================================================================
-* 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
-* 网站地址: http://www.alltosun.com
-* ----------------------------------------------------------------------------
-* 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
-* ============================================================================
-* $Author: 吴松键 (wusj@alltosun.com) $
-* $Date: 2014-8-8 下午6:47:43 $
-* $Id$
-*/
 
+/**
+ * alltosun.com 订单控制器 index.php
+ * ============================================================================
+ * 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
+ * 网站地址: http://www.alltosun.com
+ * ----------------------------------------------------------------------------
+ * 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
+ * ============================================================================
+ * $Author: 吴松键 (wusj@alltosun.com) $
+ * $Date: 2014-8-8 下午6:47:43 $
+ * $Id$
+ */
 class Action
 {
     private $per_page = 100;
 
-     /**
+    /**
      * 显示订单列表
      */
-    public function index()
-    {
-        $page          = Request::Get('page_no', 1);
-        $status        = Request::getParam('status', 1);
-        $progress      = Request::getParam('progress', '-1');
-        $task_user_id  = Request::getParam('task_user_id', '-1');
-        $type          = Request::getParam('type', 1);
+    public function index() {
+        $page = Request::Get('page_no', 1);
+        $status = Request::getParam('status', 1);
+        $progress = Request::getParam('progress', '-1');
+        $task_user_id = Request::getParam('task_user_id', '-1');
+        $type = Request::getParam('type', 1);
         $search_filter = Request::getParam('search_filter', array());
-        $is_excel      = Request::getParam('is_excel', 0);
-        $status        = Request::getParam('status', 1);
-        $test          = Request::getParam('test', 0);
+        $is_excel = Request::getParam('is_excel', 0);
+        $status = Request::getParam('status', 1);
+        $test = Request::getParam('test', 0);
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -45,14 +44,14 @@ class Action
 
         if (isset($search_filter['order_code']) && $search_filter['order_code']) {
             $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
-            if(is_numeric($decoded_id)) {
+            if (is_numeric($decoded_id)) {
                 $filter['id'] = $decoded_id;
             }
         }
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
             $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
-            if(is_numeric($decoded_id)) {
+            if (is_numeric($decoded_id)) {
                 $filter['id'] = $decoded_id;
             }
         }
@@ -60,21 +59,30 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有经销商的订单
+            // 获取此助理的所有合伙人的订单
             $dealer_ids = user_helper::get_assistant_dealer_ids();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
                 $filter['agency_id'] = 0;
             }
         }
+//        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
+//            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
+//            if ($province_ids && is_array($province_ids)) {
+//                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
+//                $filter['store_id'] = $stores;
+//            } else {
+//                $filter['store_id'] = '-1';
+//            }
+//        }
 
         if ($status != -1) {
             $filter['status'] = $status;
         }
 
-//         if ($status == 1) {
-//             $filter['progress <'] = 15;
-//         }
+        //         if ($status == 1) {
+        //             $filter['progress <'] = 15;
+        //         }
         if ($progress == 15) {
             $filter['progress'] = 15;
         } else {
@@ -98,10 +106,10 @@ class Action
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'].' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'].' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
@@ -110,8 +118,10 @@ class Action
         // 代理
         if ($task_user_id == 1) {
             $filter['task_user_id > '] = 0;
-        } else if ($task_user_id == 0) {
-            $filter['task_user_id'] = 0;
+        } else {
+            if ($task_user_id == 0) {
+                $filter['task_user_id'] = 0;
+            }
         }
 
         if ($progress != '-1' || $status == 0) {
@@ -119,7 +129,7 @@ class Action
         } else {
             $filter['1'] = 1;
         }
-        // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
+        // added type filter by ninghx 用来区分总部订单、合伙人订单还是影院订单
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }
@@ -133,13 +143,13 @@ class Action
                     Response::assign('pager', $pager);
                 }
                 $order_by = ' ORDER BY `id` DESC ';
-                if(!$is_excel) {
+                if (!$is_excel) {
                     $order_by .= $pager->getLimit($page);
                 }
                 $order_list = _model('order')->getList($filter, $order_by);
-                foreach ($order_list as $k=>$v) {
+                foreach ($order_list as $k => $v) {
                     // 获取订单分支表信息
-                    $order_branch_info = _uri('order_branch', array('order_id'=>$v['id']));
+                    $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
                     $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
                     if (1 == $order_branch_info['receiver_type']) {
                         $order_list[$k]['receiver_extra'] = '合伙人确认到货';
@@ -150,10 +160,10 @@ class Action
                     } else {
                         $order_list[$k]['receiver_extra'] = '';
                     }
-                    
+
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
-                                    'order_id'=>$v['id'],
-                                    'status'  => 1
+                        'order_id' => $v['id'],
+                        'status' => 1
                     ));
                     $order_list[$k]['pay_time_long'] = '';
                     $order_list[$k]['deliver_time_long'] = '';
@@ -161,7 +171,7 @@ class Action
                         $add_time_tmp = strtotime($v['add_time']);
                         $pay_time_tmp = strtotime($v['pay_time']);
                         $pay_time_long = $pay_time_tmp - $add_time_tmp;
-                        $order_list[$k]['pay_time_long'] =order_helper::time_format($pay_time_long);
+                        $order_list[$k]['pay_time_long'] = order_helper::time_format($pay_time_long);
                         if ($v['deliver_time']) {
                             $deliver_time_tmp = strtotime($v['deliver_time']);
                             if ($deliver_time_tmp) {
@@ -170,17 +180,17 @@ class Action
                             }
                         }
                     }
-                    
+
                 }
 
-                if($is_excel) {
+                if ($is_excel) {
                     $this->export_excel($order_list);
                 }
                 Response::assign('count', $order_count);
             }
         }
 
-        $express_list = _model('express')->getList(array('status'=>1));
+        $express_list = _model('express')->getList(array('status' => 1));
 
         Response::assign('role_id', $role_id);
         Response::assign('express_list', $express_list);
@@ -196,8 +206,7 @@ class Action
         Response::display('admin/order_list.html');
     }
 
-    public function order_detail()
-    {
+    public function order_detail() {
         $id = an_request('id', 0);
         $status = Request::getParam('status', 1);
 
@@ -206,7 +215,7 @@ class Action
         }
 
         $order_info = order_helper::get_order_info($id);
-        if(!$order_info) {
+        if (!$order_info) {
             return '访问的订单不存在';
         }
 
@@ -216,18 +225,45 @@ class Action
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
         Response::assign('status', $status);
+        Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
         Response::assign('order_relation_list', $order_relation_list);
         Response::display('admin/order_detail.html');
     }
 
+
+    public function print_detail() {
+        $id = an_request('id', 0);
+        $status = Request::getParam('status', 1);
+
+        if (!$id) {
+            return '访问链接有误，请确认重试';
+        }
+
+        $order_info = order_helper::get_order_info($id);
+        if (!$order_info) {
+            return '访问的订单不存在';
+        }
+
+        $order_relation_list = order_helper::get_order_relation_by_order_id($id);
+
+        // 杯型信息
+        $cup_list_info = cup_helper::get_order_cup_data($id);
+
+        Response::assign('status', $status);
+        Response::assign('order_id', $id);
+        Response::assign('cup_list_info', $cup_list_info);
+        Response::assign('order_info', $order_info);
+        Response::assign('order_relation_list', $order_relation_list);
+        Response::display('admin/print_detail.html');
+    }
+
     /**
      * 发货
      * @return array
      */
-    public function shipping()
-    {
+    public function shipping() {
 
         // 助理,超级管理员允许发货
         $allow_role = array(user_config::ADMIN, user_config::ASSISTANT);
@@ -235,8 +271,8 @@ class Action
             return '没有此操作权限';
         }
 
-        $id           = an_request('id', 0);
-        $express_no   = an_request('express_no');
+        $id = an_request('id', 0);
+        $express_no = an_request('express_no');
         $express_name = an_request('express_name');
         $express_note = an_request('express_note');
 
@@ -244,15 +280,15 @@ class Action
             return '请选择要发货的订单';
         }
 
-//         if (!$express_name) {
-//             return '请填写物流公司';
-//         }
+        //         if (!$express_name) {
+        //             return '请填写物流公司';
+        //         }
 
-//         if (!$express_no) {
-//             return '请填写物流编号';
-//         }
+        //         if (!$express_no) {
+        //             return '请填写物流编号';
+        //         }
 
-        $order_info = _uri('order', array('id'=>(int)$id, 'status'=>1));
+        $order_info = _uri('order', array('id' => (int)$id, 'status' => 1));
         if (!$order_info) {
             return '该订单不存在或失效';
         }
@@ -261,18 +297,18 @@ class Action
         }
 
         $info = array(
-                'progress'=>5,
-                'deliver_time'=> date('Y-m-d H:i:s', time()),
-                'express_no'=>$express_no,
-                'express_name' => $express_name,
-                'express_note' => $express_note
-            );
+            'progress' => 5,
+            'deliver_time' => date('Y-m-d H:i:s', time()),
+            'express_no' => $express_no,
+            'express_name' => $express_name,
+            'express_note' => $express_note
+        );
         _model('order')->update($id, $info);
 
         // 统计流水
         order_helper::save_order_status_log($id, 'transport', $info);
 
-        // 发送短信给经销商
+        // 发送短信给合伙人
         _widget('dealers.message')->transport_order_message($order_info, $express_name, $express_no);
         return 'ok';
     }
@@ -281,8 +317,7 @@ class Action
      * 收款
      * @return array
      */
-    public function confirm_pay()
-    {
+    public function confirm_pay() {
 
         // 允许确认收款的只有财务和超级管理员
         $allow_role = array(user_config::FINANCIAL_MANAGEMENT, user_config::ADMIN);
@@ -290,7 +325,7 @@ class Action
             return '没有此操作权限';
         }
 
-        $id           = an_request('id', 0);
+        $id = an_request('id', 0);
         $confirm_money_note = an_request('confirm_money_note');
         if (!$id) {
             return '请选择要收款的订单！';
@@ -306,7 +341,7 @@ class Action
             return '请填写要收款的时间！';
         }
 
-        $order_info = _uri('order', array('id'=>(int)$id, 'status'=>1));
+        $order_info = _uri('order', array('id' => (int)$id, 'status' => 1));
         if (!$order_info) {
             return '该订单不存在或失效';
         }
@@ -315,19 +350,19 @@ class Action
         }
 
         $info = array(
-                'confirm_money_note' => $confirm_money_note,
-                'confirm_money_name' => $confirm_money_name,
-                'confirm_money_time' => $confirm_money_time,
-                'progress'=>3,
-                'pay_time'=> date('Y-m-d H:i:s', time())
-            );
+            'confirm_money_note' => $confirm_money_note,
+            'confirm_money_name' => $confirm_money_name,
+            'confirm_money_time' => $confirm_money_time,
+            'progress' => 3,
+            'pay_time' => date('Y-m-d H:i:s', time())
+        );
         _model('order')->update($id, $info);
 
         $data = array(
-                    'confirm_money_note' => $confirm_money_note,
-                    'confirm_money_name' => $confirm_money_name,
-                    'confirm_money_time' => $confirm_money_time,
-                );
+            'confirm_money_note' => $confirm_money_note,
+            'confirm_money_name' => $confirm_money_name,
+            'confirm_money_time' => $confirm_money_time,
+        );
 
         // 记录流水
         order_helper::save_order_status_log($id, 'payment', $data);
@@ -341,35 +376,33 @@ class Action
     /**
      * 确认到货
      */
-    public function finish_dealer_order()
-    {
-        $order_id       = Request::getParam('id', 0);
+    public function finish_dealer_order() {
+        $order_id = Request::getParam('id', 0);
         $receiver_extra = Request::getParam('receiver_extra', '');
         if (!$order_id) {
             return '订单ID未知';
         }
-        
+
         if (!$receiver_extra) {
             return '确认到货备注不能为空';
         }
-        
+
         $order_no = order_helper::order_id_encode($order_id, 1);
-        
+
         $result = _widget('order')->confirm_order_progress($order_no, 2, $receiver_extra);
-        
+
         if ($result['flag']) {
             return 'ok';
         } else {
             return $result["info"];
         }
     }
-    
+
     /**
      * 取消订单
      * @return string
      */
-    public function cancel_order()
-    {
+    public function cancel_order() {
         // 只有财务,助理,超级管理员允许
         $allow_role = array(user_config::ADMIN, user_config::ASSISTANT);
         if (!user_helper::is_allow_action($allow_role)) {
@@ -388,11 +421,11 @@ class Action
         }
 
         $info = array(
-                'progress' => 15,
-                'reason'   => $reason,
-                'cancel_order_time' => date('Y-m-d H:i:s'),
-                'cancel_order_user_id' => user_helper::get_admin_id()
-            );
+            'progress' => 15,
+            'reason' => $reason,
+            'cancel_order_time' => date('Y-m-d H:i:s'),
+            'cancel_order_user_id' => user_helper::get_admin_id()
+        );
 
         // 记录流水
         order_helper::save_order_status_log($id, 'cancel', array('desc' => $reason));
@@ -405,8 +438,7 @@ class Action
      * 删除
      * @return array
      */
-    public function delete()
-    {
+    public function delete() {
         $id = Request::getParam('id');
 
         if (!$id) {
@@ -414,7 +446,7 @@ class Action
         }
 
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -425,7 +457,7 @@ class Action
             }
 
             if (1 == $order_info['status']) {
-                _model('order')->update($v, array('status'=>0));
+                _model('order')->update($v, array('status' => 0));
             }
         }
 
@@ -436,7 +468,7 @@ class Action
      * 更改状态(还原)
      * @return array
      */
-    public function change_status(){
+    public function change_status() {
         $id = Request::getParam('id', 0);
         $status = Request::getParam('status', 1);
 
@@ -450,7 +482,7 @@ class Action
         }
 
         if (0 == $order_info['status']) {
-            _model('order')->update($id, array('status'=>1));
+            _model('order')->update($id, array('status' => 1));
         }
 
         return 'ok';
@@ -460,30 +492,28 @@ class Action
      * ajax查看快递号
      * @return array
      */
-    public function check_express()
-    {
+    public function check_express() {
         $order_id = Request::getParam('order_id', 0);
         if (!$order_id) {
             return '请选择要更改的内容';
         }
 
         $order_info = _uri('order', $order_id);
-        foreach ($order_info as $k=>$v) {
+        foreach ($order_info as $k => $v) {
             if (!is_numeric($v)) {
                 $order_info[$k] = trim(AnFilter::filter_string($v));
             }
         }
 
-        return array('info'=>'ok', 'order_info'=>$order_info, 'express_no'=>$order_info['express_no']);
+        return array('info' => 'ok', 'order_info' => $order_info, 'express_no' => $order_info['express_no']);
     }
 
     /**
      * ajax发货
      * @return array
      */
-    public function send_goods()
-    {
-        $order_id   = Request::getParam('order_id', 0);
+    public function send_goods() {
+        $order_id = Request::getParam('order_id', 0);
         $express_no = Request::getParam('express_no', '');
 
         if (!$order_id) {
@@ -493,11 +523,20 @@ class Action
             return '请输入正确的快递单号';
         }
         $express_time = date('Y-m-d H:i:s', time());
-        $send = _model('order')->update($order_id, array('order_status'=>3, 'express_no'=>$express_no, 'deliver_time'=>$express_time));
+        $send = _model('order')->update($order_id, array(
+            'order_status' => 3,
+            'express_no' => $express_no,
+            'deliver_time' => $express_time
+        ));
         $pay_method = _uri('order', $order_id, 'pay_method');
 
         if ($send) {
-            return array('info'=>'ok', 'order_code'=>order_helper::order_id_encode($order_id), 'express_no'=>$express_no, 'pay_method'=>$pay_method);
+            return array(
+                'info' => 'ok',
+                'order_code' => order_helper::order_id_encode($order_id),
+                'express_no' => $express_no,
+                'pay_method' => $pay_method
+            );
         } else {
             return '未做任何改变！';
         }
@@ -506,9 +545,8 @@ class Action
     /**
      * 显示退款商品列表
      */
-    public function check_refund()
-    {
-        $id     = Request::getParam('order_id', 0);
+    public function check_refund() {
+        $id = Request::getParam('order_id', 0);
         $status = Request::getParam('status', 0);
 
         if (!$id) {
@@ -517,7 +555,7 @@ class Action
 
         $order_info = _uri('order', $id);
         $order_relation_list = order_helper::get_order_relation_by_order_id($id, 'goods_price');
-        $coupon_price        = coupon_helper::get_coupon_price($order_info['coupon_code']);
+        $coupon_price = coupon_helper::get_coupon_price($order_info['coupon_code']);
 
         if ($order_info['order_status'] != 4) {
             return '当前订单不能退款';
@@ -525,44 +563,56 @@ class Action
 
         // 获取退款列表
         $refund_list = array();
-        foreach ($order_relation_list as $k=>$v) {
+        foreach ($order_relation_list as $k => $v) {
             $info = $v;
-            $info['refund_price'] = $v['goods_price']*$v['goods_num'];
+            $info['refund_price'] = $v['goods_price'] * $v['goods_num'];
             if (order_helper::check_is_refund($v['id'])) {
                 if ($status && order_helper::check_refund_status($v['id']) == $status) {
                     $refund_list[] = $info;
-                } else if(!$status) {
-                    $refund_list[] = $info;
+                } else {
+                    if (!$status) {
+                        $refund_list[] = $info;
+                    }
                 }
             }
         }
         $goods_total = 0;
-        foreach ($refund_list as $k=>$v) {
+        foreach ($refund_list as $k => $v) {
             if (order_helper::check_refund_status($v['id']) == 1) {
                 $refund_list[$k]['refund_status'] = '买家申请退款';
-            } else if (order_helper::check_refund_status($v['id']) == 2) {
-                $refund_list[$k]['refund_status'] = '退款处理中';
-            } else if (order_helper::check_refund_status($v['id']) == 3) {
-                $refund_list[$k]['refund_status'] = '成功退款';
-            } else if (order_helper::check_refund_status($v['id']) == 4) {
-                $refund_list[$k]['refund_status'] = '退款失败';
+            } else {
+                if (order_helper::check_refund_status($v['id']) == 2) {
+                    $refund_list[$k]['refund_status'] = '退款处理中';
+                } else {
+                    if (order_helper::check_refund_status($v['id']) == 3) {
+                        $refund_list[$k]['refund_status'] = '成功退款';
+                    } else {
+                        if (order_helper::check_refund_status($v['id']) == 4) {
+                            $refund_list[$k]['refund_status'] = '退款失败';
+                        }
+                    }
+                }
             }
             $refund_list[$k]['goods_title'] = cut_str($v['goods_title'], 12, '...');
-            $goods_total += $v['goods_price']*$v['goods_num'];
+            $goods_total += $v['goods_price'] * $v['goods_num'];
         }
 
         if (!$goods_total) {
             return '当前退款不存在';
         }
 
-        return array('info'=>'ok', 'coupon_price'=>$coupon_price, 'refund_list'=> $refund_list, 'total_price'=>$goods_total);
+        return array(
+            'info' => 'ok',
+            'coupon_price' => $coupon_price,
+            'refund_list' => $refund_list,
+            'total_price' => $goods_total
+        );
     }
 
     /**
      * 同意退款
      */
-    public function refund_agree()
-    {
+    public function refund_agree() {
         $ids = Request::getParam('ids', '');
         $ids = explode(',', $ids);
 
@@ -570,11 +620,11 @@ class Action
             return '请选择同意退款的商品';
         }
 
-        foreach ($ids as $k=>$v) {
-            $filter = array('order_relation_id'=>$v, 'status'=>1);
+        foreach ($ids as $k => $v) {
+            $filter = array('order_relation_id' => $v, 'status' => 1);
             $refund_info = _uri('refund', $filter);
             if (!empty($refund_info)) {
-                _model('refund')->update($filter, array('status'=>3));
+                _model('refund')->update($filter, array('status' => 3));
             }
         }
 
@@ -584,8 +634,7 @@ class Action
     /**
      * 不同意退款
      */
-    public function refund_cancel()
-    {
+    public function refund_cancel() {
         $ids = Request::getParam('ids', '');
         $ids = explode(',', $ids);
 
@@ -593,31 +642,30 @@ class Action
             return '请选择同意退款的商品';
         }
 
-        foreach ($ids as $k=>$v) {
-            $filter = array('order_relation_id'=>$v, 'status'=>1);
+        foreach ($ids as $k => $v) {
+            $filter = array('order_relation_id' => $v, 'status' => 1);
             $refund_info = _uri('refund', $filter);
             if (!empty($refund_info)) {
-                _model('refund')->update($filter, array('status'=>4));
+                _model('refund')->update($filter, array('status' => 4));
             }
         }
 
         return 'ok';
     }
 
-    public function get_goods()
-    {
+    public function get_goods() {
         $pid = Request::Post('pid', 0);
         $method = Request::Post('method', '');
         $number = Request::Post('number', '');
 
         if ($pid < 0) {
-            return array('info'=>'ok', 'data'=>'');
+            return array('info' => 'ok', 'data' => '');
         }
 
         if ($method == 'sku_info') {
             $sku_info = _uri('sku', $pid);
-            $sku_info['sku_relation'] = _model('sku_relation')->getList(array('sku_id'=>$pid));
-            return array('info'=>'ok', 'data'=>$sku_info);
+            $sku_info['sku_relation'] = _model('sku_relation')->getList(array('sku_id' => $pid));
+            return array('info' => 'ok', 'data' => $sku_info);
         }
 
         $list = array();
@@ -625,53 +673,62 @@ class Action
         $end = '';
         $class = '';
         $tmp_number = '';
-        $list = _model('category')->getList(array('parent_id'=>$pid, 'res_name'=>'goods', 'status'=>1));
+        $list = _model('category')->getList(array('parent_id' => $pid, 'res_name' => 'goods', 'status' => 1));
 
         if ($list) {
             $tmp = '分类';
-            $htmlid = 'category'.$pid;
+            $htmlid = 'category' . $pid;
             $class = 'js_category';
         } else {
             $tmp = '商品';
             $end = 'data-info="end"';
             $htmlid = 'goods';
             $class = 'js_goods';
-            $goods_ids = _model('goods')->getFields('id', array('category_id'=>$pid, 'status'=>1));
+            $goods_ids = _model('goods')->getFields('id', array('category_id' => $pid, 'status' => 1));
             if (!$goods_ids) {
-                return array('info'=>'ok', 'data'=>'<div style="padding:10px;">该分类下没有商品</div>');
+                return array('info' => 'ok', 'data' => '<div style="padding:10px;">该分类下没有商品</div>');
             }
-            $list = _model('sku')->getList(array('goods_id'=>$goods_ids, 'status'=>1));
-            foreach ($list as $k=>$v) {
-                $tmp_title = _uri('goods', array('id'=>$v['goods_id']), 'title');
+            $list = _model('sku')->getList(array('goods_id' => $goods_ids, 'status' => 1));
+            foreach ($list as $k => $v) {
+                $tmp_title = _uri('goods', array('id' => $v['goods_id']), 'title');
                 $property_value = array();
-                $property_value = _model('sku_relation')->getFields('tmp_value', array('sku_id'=>$v['id']));
+                $property_value = _model('sku_relation')->getFields('tmp_value', array('sku_id' => $v['id']));
                 sort($property_value);
                 $property = join(' ', $property_value);
-                $list[$k]['title'] = $tmp_title.' '.$property;
+                $list[$k]['title'] = $tmp_title . ' ' . $property;
             }
             if ($number == 'number') {
                 $tmp_number = '<div style="padding:10px;">数　　　量: <input class="goods_number" value="1"></div>';
             }
         }
 
-        $info = '<div style="padding:10px;">请选择'.$tmp.': <select id="'.$htmlid.'" class="'.$class.'" '.$end.'><option value="-1">请选择'.$tmp.'</option>';
+        $info = '<div style="padding:10px;">请选择' .
+                $tmp .
+                ': <select id="' .
+                $htmlid .
+                '" class="' .
+                $class .
+                '" ' .
+                $end .
+                '><option value="-1">请选择' .
+                $tmp .
+                '</option>';
 
         foreach ($list as $v) {
-            $info .= '<option value="'.$v['id'].'">'.$v['title'].'</option>';
+            $info .= '<option value="' . $v['id'] . '">' . $v['title'] . '</option>';
         }
 
-        $info .= '</select></div>'.$tmp_number;
+        $info .= '</select></div>' . $tmp_number;
 
-        return array('info'=>'ok', 'data'=>$info);
+        return array('info' => 'ok', 'data' => $info);
 
-//         Response::assign('list', $list);
-//         Response::assign('htmlid', $htmlid);
-//         Response::assign('method', $method);
-//         Response::display('admin/get_goods.html');
+        //         Response::assign('list', $list);
+        //         Response::assign('htmlid', $htmlid);
+        //         Response::assign('method', $method);
+        //         Response::display('admin/get_goods.html');
     }
 
-    public function add_order_goods()
-    {
+    public function add_order_goods() {
         $id = Request::Post('id', 0);
         $order_id = Request::Post('order_id', 0);
         $number = Request::Post('number', 0);
@@ -702,26 +759,26 @@ class Action
             return '库存不够';
         }
 
-        $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_id, 'status'=>1));
+        $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id, 'status' => 1));
 
-        foreach ($order_relation_list as $k=>$v) {
+        foreach ($order_relation_list as $k => $v) {
             if ($sku_info['id'] == $v['sku_id'] && $sku_info['price'] == $v['goods_price']) {
                 $relation_number = $v['goods_num'] + $number;
                 $order_price = $order_info['price'] + ($sku_info['price'] * $number);
-                _model('order_relation')->update($v['id'], array('goods_num'=>$relation_number));
-                _model('order')->update($v['order_id'], array('price'=>$order_price));
+                _model('order_relation')->update($v['id'], array('goods_num' => $relation_number));
+                _model('order')->update($v['order_id'], array('price' => $order_price));
                 return 'ok';
             }
         }
         $info = array(
-                'order_id'=>$order_id,
-                'user_id' =>$order_info['user_id'],
-                'goods_id'=>$sku_info['goods_id'],
-                'sku_id'  =>$sku_info['id'],
-                'sku_snapshot_id'=>0,
-                'goods_num'=>$number,
-                'goods_price'=>$sku_info['price'],
-                'status'=>1
+            'order_id' => $order_id,
+            'user_id' => $order_info['user_id'],
+            'goods_id' => $sku_info['goods_id'],
+            'sku_id' => $sku_info['id'],
+            'sku_snapshot_id' => 0,
+            'goods_num' => $number,
+            'goods_price' => $sku_info['price'],
+            'status' => 1
         );
 
         $order_price = $order_info['price'] + ($number * $sku_info['price']);
@@ -733,8 +790,8 @@ class Action
             _model('order_relation')->delete($new_id);
             return '添加失败';
         }
-        _model('order_relation')->update($new_id, array('sku_snapshot_id'=>$sku_snapshot_id));
-        _model('order')->update($order_id, array('price'=>$order_price));
+        _model('order_relation')->update($new_id, array('sku_snapshot_id' => $sku_snapshot_id));
+        _model('order')->update($order_id, array('price' => $order_price));
 
         return 'ok';
     }
@@ -742,10 +799,9 @@ class Action
     /**
      * 更新snCode编码
      */
-    public function update_sn_code()
-    {
-        $sn_code      = Request::getParam('sn_code', '');
-        $invoice_no   = trim(Request::getParam('invoice_no', ''));
+    public function update_sn_code() {
+        $sn_code = Request::getParam('sn_code', '');
+        $invoice_no = trim(Request::getParam('invoice_no', ''));
         $invoice_code = trim(Request::getParam('invoice_code', ''));
         if (!$sn_code) {
             return '请填写sn编码';
@@ -756,14 +812,14 @@ class Action
 
         $sn_arr = explode('#', $sn_code);
         $order_id = '';
-        foreach ($sn_arr as $k=>$v) {
+        foreach ($sn_arr as $k => $v) {
             $relation_arr = explode(':', $v);
-            _model('order_relation')->update($relation_arr[0], array('sn_code'=>$relation_arr[1]));
+            _model('order_relation')->update($relation_arr[0], array('sn_code' => $relation_arr[1]));
             if (!$order_id) {
                 $order_id = _uri('order_relation', $relation_arr[0], 'order_id');
             }
         }
-        _model('order')->update($order_id, array('invoice_no'=>$invoice_no, 'invoice_code'=>$invoice_code));
+        _model('order')->update($order_id, array('invoice_no' => $invoice_no, 'invoice_code' => $invoice_code));
 
         return false;
     }
@@ -771,8 +827,7 @@ class Action
     /**
      * 用户订单表
      */
-    public function export_excel($list = array())
-    {
+    public function export_excel($list = array()) {
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -782,18 +837,48 @@ class Action
         // 哪几列
         $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
         // 第一排的标题
-        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '仓库地址');
-        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'dealer_address');
+        $col_title_arr = array(
+            '序号',
+            '订单编号',
+            '商品名称',
+            '单价',
+            '实际支付',
+            '商品数量',
+            '总数量',
+            '总价',
+            '商家信息',
+            '杯型信息(杯)',
+            '订单类型',
+            '订单状态',
+            '支付方式',
+            '仓库地址'
+        );
+        $col_content_arr = array(
+            'number',
+            'order_id',
+            'goods_title',
+            'goods_price',
+            'real_price',
+            'goods_num',
+            'sum',
+            'price',
+            'store_info',
+            'cup_info',
+            'order_type',
+            'progress',
+            'pay_type',
+            'dealer_address'
+        );
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
             //设置4个列的宽度
-            if(in_array($v, array('A'))) {
+            if (in_array($v, array('A'))) {
                 $objActSheet->getColumnDimension($v)->setWidth(8);
             } else {
                 $objActSheet->getColumnDimension($v)->setWidth(20);
             }
             //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v."1", $col_title_arr[$k]);
+            $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
             $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
@@ -803,19 +888,19 @@ class Action
         // 填充单元格
         $key = 2;
         $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
-        foreach ($list as $k=>$v) {
+        foreach ($list as $k => $v) {
             $mergeCells = count($v['order_relation']);
             if ($mergeCells > 1) {
-                $objActSheet->mergeCells('A'.$key.':A'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('B'.$key.':B'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('G'.$key.':G'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('H'.$key.':H'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('I'.$key.':I'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('J'.$key.':J'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('K'.$key.':K'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
-                $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('A' . $key . ':A' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('B' . $key . ':B' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('G' . $key . ':G' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('H' . $key . ':H' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('I' . $key . ':I' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('J' . $key . ':J' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('K' . $key . ':K' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('L' . $key . ':L' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('M' . $key . ':M' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('N' . $key . ':N' . ($key + $mergeCells - 1));
             }
 
             $order_type_list = order_config::$order_type;
@@ -823,8 +908,8 @@ class Action
             $pay_type_list = order_config::$pay_type;
             $order_progress = order_config::$progress;
             // 先将合并的信息填入excl
-            foreach ($col_arr as $k2=>$v2) {
-                $place = $v2.$key;
+            foreach ($col_arr as $k2 => $v2) {
+                $place = $v2 . $key;
                 $col_content = $col_content_arr[$k2];
                 if (!in_array($v2, $mergeArr)) {
                     continue;
@@ -832,27 +917,27 @@ class Action
 
                 $value = '';
                 if ($col_content == 'order_id') {
-                    $value = ' '.order_helper::order_id_encode($v['id']);
+                    $value = ' ' . order_helper::order_id_encode($v['id']);
                 } elseif ($col_content == 'price') {
-                    $value = ' '.$v['price'];
+                    $value = ' ' . $v['price'];
                 } elseif ($col_content == 'pay_type') {
                     $value = $pay_type_list[$v['pay_type']];
                 } elseif ($col_content == 'sum') {
                     //订单总商品数
-                    $value = ' '.$v['goods_num'];
+                    $value = ' ' . $v['goods_num'];
                 } elseif ($col_content == 'store_info') {
                     // 商家信息
                     $user_info = user_helper::get_user_info($v['user_id']);
-                    $value = "收货人：".@$user_info['realname']."\r手机号码：".@$user_info['mobile'];
+                    $value = "收货人：" . @$user_info['realname'] . "\r手机号码：" . @$user_info['mobile'];
                 } elseif ($col_content == 'cup_info') {
                     // 杯型信息
                     $cup_list_info = cup_helper::get_order_cup_data($v['id']);
-                    if(!$cup_list_info) {
+                    if (!$cup_list_info) {
                         $value = '没有散装商品';
                     } else {
                         $value = '';
                         foreach ($cup_list_info as $cup_k => $cup_v) {
-                            $value .= $cup_name_list[$cup_v['cup_type']].'：'.$cup_v['true_cup_num']."\r";
+                            $value .= $cup_name_list[$cup_v['cup_type']] . '：' . $cup_v['true_cup_num'] . "\r";
                         }
                     }
                 } elseif ($col_content == 'order_type') {
@@ -860,7 +945,7 @@ class Action
                 } elseif ($col_content == 'progress') {
                     $value = $order_progress[$v['progress']];
                 } elseif ($col_content == 'number') {
-                    $value = $k+1;
+                    $value = $k + 1;
                 } elseif ($col_content == 'dealer_address') {
                     $value = $v['dealer_address'];
                 }
@@ -868,16 +953,16 @@ class Action
                 $objActSheet->setCellValue($place, $value);
             }
             foreach ($v['order_relation'] as $r_k => $order_relation_info) {
-                $num = $key+$r_k;
+                $num = $key + $r_k;
                 $goods_info = goods_helper::get_goods_info($order_relation_info['goods_id']);
-                $goods_title   = $goods_info['title'];
-                $goods_price   = $order_relation_info['goods_price'];
-                $goods_num     = $order_relation_info['goods_num'];
-                $real_price     = $order_relation_info['real_price'];
-                $objActSheet->setCellValue('C'.$num, $goods_title);
-                $objActSheet->setCellValue('D'.$num, ' '.$goods_price);
-                $objActSheet->setCellValue('E'.$num, $real_price);
-                $objActSheet->setCellValue('F'.$num, $goods_num);
+                $goods_title = $goods_info['title'];
+                $goods_price = $order_relation_info['goods_price'];
+                $goods_num = $order_relation_info['goods_num'];
+                $real_price = $order_relation_info['real_price'];
+                $objActSheet->setCellValue('C' . $num, $goods_title);
+                $objActSheet->setCellValue('D' . $num, ' ' . $goods_price);
+                $objActSheet->setCellValue('E' . $num, $real_price);
+                $objActSheet->setCellValue('F' . $num, $goods_num);
             }
 
             if ($mergeCells > 1) {
@@ -897,12 +982,12 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d')."订单信息.xls";
+        $title = date('Y-m-d') . "订单信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
-        if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
+        if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
         }
-        header("Content-Disposition: attachment; filename=".$title);
+        header("Content-Disposition: attachment; filename=" . $title);
         header("Content-Transfer-Encoding: binary");
         //最后修改时间
         header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
@@ -918,8 +1003,7 @@ class Action
     /**
      * 统计订单数
      */
-    public function count_order_num()
-    {
+    public function count_order_num() {
         $admin_id = user_helper::get_admin_id();
 
         return order_helper::get_assistant_dealer_order_total_num($admin_id);
@@ -928,54 +1012,194 @@ class Action
     /**
      * ajax提交支付凭证
      */
-    public function create_payoff()
-    {
-        $id            = Request::getParam('id', 0);
+    public function create_payoff() {
+        $id = Request::getParam('id', 0);
         $payoff_person = Request::getParam('payoff_person', '');
         $payoff_money = Request::getParam('payoff_money', '');
-        $payoff_time   = Request::getParam('payoff_time', '0000-00-00');
-        $payoff_extra  = Request::getParam('payoff_extra', '');
-        
+        $payoff_time = Request::getParam('payoff_time', '0000-00-00');
+        $payoff_extra = Request::getParam('payoff_extra', '');
+
         if (!$id) {
             return '未选择订单!';
         }
-        
+
         if (!$payoff_person || !$payoff_time) {
             return '支付凭证信息不完整!';
         }
-        
+
         $reg = '/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$/';
         if (!preg_match($reg, $payoff_time)) {
             return '支付日期格式不正确!';
         }
-        
+
         if (!is_numeric($payoff_money) || !$payoff_money) {
             return '付款金额格式不正确';
         }
-        
+
         $order_info = _uri('order', $id);
         if (!$order_info) {
             return '此订单不存在';
         }
-        
+
         // 用来判断只能改一次
-//         if ($order_info['payoff_person'] || $order_info['payoff_time']) {
-//             return '不允许重复修改支付凭证';
-//         }
+        //         if ($order_info['payoff_person'] || $order_info['payoff_time']) {
+        //             return '不允许重复修改支付凭证';
+        //         }
 
         $info = array(
-            'payoff_person'       => $payoff_person,
-            'payoff_money'        => $payoff_money,
-            'payoff_time'         => $payoff_time,
-            'payoff_extra'        => $payoff_extra,
-            'is_payoff'           => 1,
+            'payoff_person' => $payoff_person,
+            'payoff_money' => $payoff_money,
+            'payoff_time' => $payoff_time,
+            'payoff_extra' => $payoff_extra,
+            'is_payoff' => 1,
             'confirm_payoff_time' => date('Y-m-d H:i:s')
         );
-        
+
         _model('order')->update($id, $info);
-        
+
         return 'ok';
     }
-    
+
+    public function ajax_delivery_note_verify() {
+
+        $P = array();
+
+        $P['order_id'] = an_request('order_id', 0);
+        $P['delivery_status'] = an_request('delivery_status');
+        $P['reject_reason'] = an_request('reject_reason');
+        $P['action'] = an_request('action');
+        $P['changed_bbcoin'] = an_request('changed_bbcoin');
+        $P['changed_reason'] = trim(an_request('changed_reason'));
+
+        if (!$P['action']) {
+            api_helper::return_data(1, '无任何操作!');
+        }
+
+        if (!$P['order_id']) {
+            api_helper::return_data(1, '订单编号错误');
+        }
+
+        $order_detail = _model('order')->getList(array('id' => $P['order_id']));
+        if (count($order_detail)) {
+            $order_detail = array_shift($order_detail);
+        }
+        $order_delivery_note = order_helper::get_order_delivery_note_info_by_order_id($P['order_id']);
+
+        if ($P['delivery_status'] != $order_delivery_note['status']) {
+            api_helper::return_data(1, '送货单状态已变更，请刷新页面');
+        }
+
+        $set_delivery = array();
+        $set_order = array();
+
+        switch ($P['action']) {
+            case 1:
+            case '1':
+            case 'accept':
+                if ($order_detail['is_ious'] === '1') {
+                    if (($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1') ||
+                        $order_delivery_note['status'] === '2'
+                    ) {
+                        // 置 => 送货单状态为已回款
+                        $set_delivery['status'] = '4';
+                        // 下发抱抱币
+
+                        if ($order_delivery_note['is_return'] != 1) {
+                            $return_bbcoin = $order_delivery_note['return_bbcoin'];
+                            $extra = '白条支付自动返还，数量 ' . $return_bbcoin . ';';
+
+                            if (is_numeric($P['changed_bbcoin'])) {
+                                if (empty($P['changed_reason'])) {
+                                    api_helper::return_data(1, '抱抱币更改理由不能为空');
+                                }
+                                $return_bbcoin = $P['changed_bbcoin'];
+                                $extra .= ' 变更为: ' . $return_bbcoin . '; 变更备注: ' . $P['changed_reason'];
+                            }
+
+                            // user_id: 合伙人
+                            $res = bbcoin_helper::change_bbcoin(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'bbcoin' => $return_bbcoin,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => 10, // TODO 线上可能不是10
+                                'role_id' => user_helper::get_admin_role_id(),
+                                'admin_id' => user_helper::get_admin_id(),
+                                'extra' => $extra,
+                            ));
+                            if (!$res) {
+                                api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
+                            }
+                            $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
+                            $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
+                            $set_delivery['is_return'] = 1; // 标识已下发抱抱币
+                        }
+
+                    } elseif ($order_delivery_note['status'] === '1') {
+                        // 置 => 送货单状态为已审核
+                        $set_delivery['status'] = '2';
+                        $set_delivery['verify_time'] = datetime();
+                    }
+
+                    if ($order_delivery_note['status'] === '2') {
+                        // 置 => 状态为已支付
+                        $set_order['is_pay'] = '1';
+                        $set_order['pay_time'] = datetime();
+                        $ret = _model('order')->update(array('id' => $P['order_id']), $set_order);
+                        if (!$ret) {
+                            api_helper::return_data(1, '操作失败，无法设置支付状态');
+                        }
+                    }
+                } else { // 影院的, 单独审核, 直接过
+                    $set_delivery['status'] = '4';
+                    $set_delivery['verify_time'] = datetime();
+                }
+
+                if (count($set_delivery)) {
+                    _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if ($ret) {
+                        api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                        // TODO 发送短信
+                    }
+                    api_helper::return_data(1, '操作失败，请稍后重试');
+                }
+
+                break;
+
+            case 0:
+            case '0':
+            case 'reject':
+                $P['reject_reason'] = trim($P['reject_reason']);
+                if (!$P['reject_reason']) {
+                    api_helper::return_data(1, '驳回理由不能为空');
+                }
+                // 驳回
+                $set_delivery['reject_reason'] = $P['reject_reason'];
+                $set_delivery['status'] = '3';
+                $set_delivery['verify_time'] = datetime();
+
+                _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                if ($ret) {
+                    api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
+                    // TODO 发送短信
+                }
+
+                api_helper::return_data(1, '驳回失败，请稍后重试');
+                break;
+        }
+
+        api_helper::return_data(1, '无效的操作');
+
+        // 未审核
+    }
+
+    // 暂时无用
+    public function delivery_note_pay_back_verify() {
+
+    }
+
 }
+
 ?>

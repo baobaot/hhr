@@ -15,9 +15,10 @@
   <!--start:列表-->
   <table class="list-table">
     <thead><tr>
-      <th style="min-width:130px;">成员用户名</th>
-      <th style="min-width:130px;">角色组名</th>
-      <th style="min-width:130px;">添加时间</th>
+      <th>成员用户名</th>
+      <th>手机</th>
+      <th>角色组名</th>
+      <th>添加时间</th>
       <th style="width:80px;">操作</th>
     </tr></thead>
     <tbody>
@@ -26,7 +27,8 @@
           {if $status == 1}
           <td><input type="checkbox" class="listSelect"></td>
           {/if}
-          <td>{$user_info = _uri('user', $v.user_id)}{if $user_info.user_name}{$user_info.user_name}{else}{$user_info.mobile}{/if}</td>
+          <td>{$user_info = _uri('user', $v.user_id)}{$user_info.realname}</td>
+          <td>{$user_info.mobile}</td>
           <td>
               {$role_info.title}
           </td>

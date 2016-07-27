@@ -1,0 +1,276 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="影院展示"}
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">影院管理<span>编辑影院</span></h2>
+  <a href="{if $store_type == 100}{AnUrl("store/admin/movie_store")}{else}{AnUrl("cinema/admin/cinema_manage/index")}{/if}" class="btn btn-default btn-sm right">&lt;&nbsp;返回影院列表</a>
+</div>
+<!--start:影院新增-->
+<div class="add-form">
+  <form class="js_creatForm" action="{AnUrl('cinema/admin/cinema_manage/update')}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="info[id]" value="{$store_info.id}">
+    <input type="hidden" name="store_type" value="{$store_type}">
+    <table class="table" cellpadding="0" cellspacing="0">
+      <tr>
+        <th><label for="" class="add-f-label">影院负责人：</label></th>
+        <td>
+            {$store_info.user_name}
+        </td>
+      </tr>
+        <tr>
+            <th><label for="" class="add-f-label">负责人电话：</label></th>
+            <td>
+                {$store_info.mobile}
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">影院名称：</label></th>
+            <td>
+                <input name="info[title]" value="{$store_info.title}"  style="width:490px;" class="add-f-ipt1">
+            </td>
+        </tr>
+      <tr>
+        <th><label for="" class="add-f-label">影院后缀名：</label></th>
+        <td>
+          <input name="info[title_branch]" style="width:490px;" class="add-f-ipt1" value="{$store_info.title_branch}" />
+        </td>
+      </tr>
+        <tr>
+            <th><label for="" class="add-f-label">专资办编码：</label></th>
+            <td>
+                <input name="info[zzb_id]" style="width:490px;" class="add-f-ipt1" value="{$store_info.zzb_id}" >
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属合伙人：</label></th>
+            <td>
+                <select name="info[agency_id]">
+                    <option value="0">请选择所属合伙人</option>
+                {foreach $agency_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.agency_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                {/foreach}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属影院专员：</label></th>
+            <td>
+                <select name="info[cinema_assistant_id]">
+                    <option value="0">请选择所属影院专员</option>
+                    {foreach $cinema_assistant_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.cinema_assistant_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                    {/foreach}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属院线账号：</label></th>
+            <td>
+                <select name="info[cinema_manager_id]">
+                    <option value="0">请选择所属院线账号</option>
+                    {foreach $cinema_manager_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.cinema_manager_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                    {/foreach}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所属影投账号：</label></th>
+            <td>
+                <select name="info[cinema_investment_manager_id]">
+                    <option value="0">请选择所属影投账号</option>
+                    {foreach $cinema_investment_manager_info as $k=>$v}
+                    <option value="{$v.id}" {if $v.id == $store_info.cinema_investment_manager_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                    {/foreach}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">私人影吧：</label></th>
+            <td>
+                <input type="checkbox" value="105" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">是否允许赊账:</label></th>
+            <td>
+                <input type="radio" name="info[is_allow_credit]" value="1"{if $store_info.is_allow_credit==1} checked{/if}>允许</option>&nbsp;&nbsp;
+                <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许</option>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">所在地区</label></th>
+            <td>
+                <select name="info[province_id]" class="js_provinceList" style="width:150px;">
+                    <option value="">请选择省份</option>
+                </select>
+                <select name="info[city_id]" class="js_cityList" style="width:150px;display:none">
+                    <option value="">请选择城市</option>
+                </select>
+                <select name="info[district_id]" class="js_countyList" style="width:150px;display:none">
+                    <option value="">请选择地区</option>
+                </select>
+            </td>
+        </tr>
+      <tr>
+        <th><label for="" class="add-f-label">详细地址:</label></th>
+        <td>
+          <input name="info[address]" style="width:490px;" type="text" value="{$store_info.address}" class="add-f-ipt1">
+          <div class="tips"><span style="line-height: 2em;color: #f00;margin-right: 10px;">*</span>输入详细地址</div>
+        </td>
+      </tr>
+      <tr>
+        <th valign="top"><label class="add-f-label" for="">门头图：</label></th>
+        <td class="perUpOuter">
+          <div class="clearfix">
+            <div class="btn-upload left">
+              <a href="javascript:void(0);"><i class="icon-upload"></i>门头图</a>
+              <input type="file" class="js_upFile" name="cover">
+            </div>
+            <!-- <span class="tips left">&nbsp;&nbsp;&nbsp;图片比例：528*333</span> -->
+          </div>
+          <div class="js_upFileBox">
+              <div class="js_upFileBox">
+              <img src="{if $store_info.cover}{_image($store_info.cover)}{else}{store_helper::cover($store_info.cover)}{/if}" width="270">
+              <!-- <img src="{$smarty.const.SITE_URL}/images/m/default/focus_default.jpg" width="270"> -->
+          </div>
+          </div>
+        </td>
+      </tr>
+        <tr>
+            <th><label for="" class="add-f-label">影院状态：</label></th>
+            <td>
+                {foreach store_config::$status_arr as $k=>$v}
+                    <input type="radio" value="{$k}" name="info[status]" {if $store_info.status == $k}checked="checked"{/if} />{$v} &nbsp;&nbsp;
+                {/foreach}
+            </td>
+        </tr>
+      <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
+    </table>
+  </form>
+</div>
+<!--end:影院新增-->
+<script>
+
+$(function(){
+  //初始化省份列表
+    $.ajax({
+      url : 'area/admin/ajax_get_provinces',
+      type : 'get',
+      dataType : 'json',
+      success : function(province_list){
+        for (var i in province_list) {
+          var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
+          $('.js_provinceList').append(opt);
+        }
+
+        {if $area['province_info']}
+          $('.js_provinceList').val("{$area.province_info.area_code}");
+          $('.js_provinceList').change();
+        {/if}
+
+        {if $area['city_info']}
+          $('.js_provinceList').val("{$area.province_info.area_code}");
+          $('.js_cityList').val("{$area.city_info.area_code}");
+          $('.js_cityList').change();
+          $('.js_countyList').val("{$area['county_info']['area_code']}");
+        {/if}
+      }
+    });
+    
+    $('.js_provinceList').change(function(){
+        //获取值
+        if($(this).val() !== ''){
+          var province = $(this).val();
+          $('.js_cityList').fadeIn();
+          $('.js_countyList').fadeOut();
+          $('.js_countyList').val('');
+        }else{
+          $('.js_cityList').fadeOut();
+          $('.js_cityList').val('');
+          $('.js_countyList').fadeOut();
+          $('.js_countyList').val('');
+          return false;
+        }
+        $('.js_cityList').empty();
+        $('.js_cityList').append('<option value="">请选择城市</option>');
+        $('.js_countyList').empty();
+        $('.js_countyList').append('<option value="">请选择区(县)</option>');
+
+        //发送ajax
+        $.ajax({
+          url : 'area/admin/ajax_get_citys?province_code='+province,
+          success : function(city_list){
+            for (var i in city_list) {
+              var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
+              $('.js_cityList').append(opt);
+            }
+
+            {if $area.city_info}
+              $('.js_cityList').val("{$area.city_info.area_code}");
+            {/if}
+          },
+          type : 'get',
+          dataType : 'json',
+          async : false,
+        });
+
+
+      });
+      //城市
+      $('.js_cityList').change(function(){
+        if ( $('.js_provinceList').val() === '' || $('.js_cityList').val() === '') {
+          $('.js_countyList').fadeOut();
+          $('.js_countyList').val('');
+          return false;
+        } else {
+          $('.js_countyList').fadeIn();
+        }
+
+        $('.js_countyList').empty();
+        $('.js_countyList').append('<option value="">请选择区(县)</option>');
+
+        //获取省份的key和值
+        var province_code = $('.js_provinceList').val();
+        var pro_text = $('.js_provinceList').text();
+
+        //获取城市的值
+        var city_code = $(this).val();
+
+        //发送ajax
+        $.ajax({
+          url : 'area/admin/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
+          type : 'get',
+          dataType : 'json',
+          success : function(county_list){
+            for (var i in county_list) {
+              var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
+              $('.js_countyList').append(opt);
+            }
+
+            {if $area['county_info']}
+              $('.js_countyList').fadeIn();
+              $('.js_countyList').val("{$area['county_info']['area_code']}");
+            {/if}
+          }
+        });
+        
+      });
+    
+    
+  // 提交验证
+  $('.js_submit').click(function(e){
+    e.preventDefault();
+    
+    $('.js_creatForm').submit();
+  });
+  
+//上传图片预览
+    $(".js_upFile").change(function(e){
+      handleFileSelect($(this), 270);
+    });
+  
+  
+});
+
+</script>
+{include_core file="admin/lib/footer.html"}

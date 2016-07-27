@@ -14,7 +14,7 @@
 
 class Action
 {
-    private $per_page = 30;
+    private $per_page = 50;
     
     /**
      * 显示订单列表
@@ -55,7 +55,7 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         $cur_admin_id = user_helper::get_admin_id();
         if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有经销商的订单
+            // 获取此助理的所有合伙人的订单
             $dealer_ids = user_helper::get_assistant_dealer_ids();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['agency_id'] = $dealer_ids;
@@ -65,7 +65,8 @@ class Action
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
                 if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', array('is_enable'=>1, 'is_delete' => 1, 'agency_id' => $address_dealer_ids));                    $filter['store_id'] = $store_ids;
+                    $store_ids = _model('store')->getFields('id', array('is_enable'=>1, 'is_delete' => 1, 'agency_id' => $address_dealer_ids));
+                    $filter['store_id'] = $store_ids;
                 } else {
                     $filter['store_id'] = 0;
                 }
@@ -110,7 +111,7 @@ class Action
         } else {
             $filter['1'] = 1;
         }
-        // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
+        // added type filter by ninghx 用来区分总部订单、合伙人订单还是影院订单
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }

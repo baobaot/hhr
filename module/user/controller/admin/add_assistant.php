@@ -19,10 +19,17 @@ class Action
      */
     public function index()
     {
-        Response::assign('role', '助理');
+        $id = Request::Get('id', 0);
+        if ($id) {
+            $user_info          = _uri('user', $id);
+            Response::assign('info', $user_info);
+        }
+
+        Response::assign('role', user_config::$role_arr[user_config::ASSISTANT]);
         Response::assign('role_id', user_config::ASSISTANT);
         Response::display('admin/add_user.html');
     }
+
 }
 
 

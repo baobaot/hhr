@@ -14,9 +14,9 @@
           <select class="add-f-slt1 js_role" name="info[role_id]">
             <option value="0" selected>所属用户组</option>
             {foreach $role_list as $v}
-              {if in_array($v['type'], array(1,5))}
+              {*if in_array($v['type'], array(1,5))*}
               <option value="{$v.id}">{$v.title}</option>
-              {/if}
+              {*/if*}
             {/foreach}
           </select>
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请选择用户所属组</div>

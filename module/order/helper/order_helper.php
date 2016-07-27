@@ -1,18 +1,17 @@
 <?php
 
 /**
-* alltosun.com 订单公用函数 order_helper.php
-* ============================================================================
-* 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
-* 网站地址: http://www.alltosun.com
-* ----------------------------------------------------------------------------
-* 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
-* ============================================================================
-* $Author: 吴松键 (wusj@alltosun.com) $
-* $Date: 2014-8-8 下午6:52:59 $
-* $Id$
-*/
-
+ * alltosun.com 订单公用函数 order_helper.php
+ * ============================================================================
+ * 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
+ * 网站地址: http://www.alltosun.com
+ * ----------------------------------------------------------------------------
+ * 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
+ * ============================================================================
+ * $Author: 吴松键 (wusj@alltosun.com) $
+ * $Date: 2014-8-8 下午6:52:59 $
+ * $Id$
+ */
 class order_helper
 {
 
@@ -22,13 +21,12 @@ class order_helper
      * @param unknown $cur_user_info 登录人用户信息
      * @param unknown $store_info 如果是合伙人下达则不需传store_info
      */
-    public static function create_order_branch($order_id, $cur_user_info, $store_info = array())
-    {
+    public static function create_order_branch($order_id, $cur_user_info, $store_info = array()) {
         $data_order_branch = array(
             'order_id' => $order_id
         );
-        
-        $order_info = _uri('order', array('id'=>$order_id));
+
+        $order_info = _uri('order', array('id' => $order_id));
         if (!$order_info) {
             return false;
         }
@@ -37,24 +35,23 @@ class order_helper
         if ($is_bbcoin_enable) {
             $bbcoin = bbcoin_helper::get_bbcoin_by_order_id($order_id);
             $data_order_branch['bbcoin'] = $bbcoin;
-            $data_order_branch['is_bbcoin_enable']  = $is_bbcoin_enable;
+            $data_order_branch['is_bbcoin_enable'] = $is_bbcoin_enable;
         }
         if ($store_info) {
             $data_order_branch['store_type'] = $store_info['type'];
         }
         return _model('order_branch')->create($data_order_branch);
     }
-    
+
     /**
      * 经销商向总部进货订单列表
      * @param unknown_type $agency_id
      * @return unknown
      */
-    public static function get_dealers_order_list($agency_id)
-    {
+    public static function get_dealers_order_list($agency_id) {
         // 经销商向总部进货订单列表
         $order_list = array();
-        $order_filter['type']      = 1;
+        $order_filter['type'] = 1;
         $order_filter['user_id'] = $agency_id;
         $order_filter['status'] = 1;
         $order_filter['is_enable'] = 1;
@@ -69,13 +66,12 @@ class order_helper
      * @param unknown_type $agency_id
      * @return unknown
      */
-    public static function get_dealers_store_order_list($agency_id)
-    {
+    public static function get_dealers_store_order_list($agency_id) {
 
         $order_list = array();
-        $order_filter['type']      = 5;
+        $order_filter['type'] = 5;
         $order_filter['agency_id'] = $agency_id;
-        $order_filter['status']    = 1;
+        $order_filter['status'] = 1;
         $order_filter['is_enable'] = 1;
 
         $order_list = _model('order')->getList($order_filter);
@@ -91,9 +87,8 @@ class order_helper
      * @param unknown_type $order
      * @return array
      */
-    public static function is_order_enough_stock($order_id)
-    {
-        $result = array('info'=>true);
+    public static function is_order_enough_stock($order_id) {
+        $result = array('info' => true);
 
         $order_info = self::get_order_detail($order_id);
         if (!$order_info) {
@@ -102,9 +97,10 @@ class order_helper
 
         // 当前订单商品的数量
         $goods_sku_list = self::get_order_goods_stock($order_id);
+        //write_log($goods_sku_list);
 
         // 已经指派的订单商品数量
-        $other_order_sku_list   = self::get_order_assigned_stock($order_info['agency_id']);
+        $other_order_sku_list = self::get_order_assigned_stock($order_info['agency_id']);
         $other_order_sku_list[] = $goods_sku_list;
 
         // 所有订单和当前订单的预计使用的库存
@@ -122,22 +118,24 @@ class order_helper
         if ($agency_store_stock_info) {
             foreach ($order_sku_stock as $k => $v) {
                 if ($agency_store_stock_info[$k] < $v) {
-                    $result['info']   = false;
+                    $result['info'] = false;
                     $result['sku_id'] = $k;
                 }
             }
         }
 
+        //write_log($result);
         return $result;
-   }
+    }
 
     /**
      * 计算当前经销商已分派的订单商品数量
      */
-    private static function sum_order_goods_stock($goods_sku_list)
-    {
+    private static function sum_order_goods_stock($goods_sku_list) {
         $goods = array();
-        if (!$goods_sku_list) return false;
+        if (!$goods_sku_list) {
+            return false;
+        }
 
         foreach ($goods_sku_list as $k => $sku_list) {
             foreach ($sku_list as $v) {
@@ -159,13 +157,12 @@ class order_helper
      * 获取经销商下所有分配订单的商品库存
      * @param unknown_type $user_id
      */
-    private static function get_order_assigned_stock($user_id)
-    {
+    private static function get_order_assigned_stock($user_id) {
         $data = array();
-        $filter['agency_id']   = $user_id;
+        $filter['agency_id'] = $user_id;
         $filter['is_assigned'] = 1;
-        $filter['progress <']  = 10;
-        $filter['status']      = 1;
+        $filter['progress <'] = 10;
+        $filter['status'] = 1;
 
         $order_list = _model('order')->getList($filter);
         if ($order_list) {
@@ -181,13 +178,12 @@ class order_helper
      * 获取当前订单的商品数量列表
      * @param unknown_type $order_id
      */
-    private static function get_order_goods_stock($order_id)
-    {
+    private static function get_order_goods_stock($order_id) {
         $order_relation_list = self::get_order_relation_by_order_id($order_id);
         if ($order_relation_list) {
             foreach ($order_relation_list as $v) {
-                $info['sku_id']    = $v['sku_id'];
-                $info['goods_id']  = $v['goods_id'];
+                $info['sku_id'] = $v['sku_id'];
+                $info['goods_id'] = $v['goods_id'];
                 $info['goods_num'] = $v['goods_num'];
 
                 $goods_sku_list[] = $info;
@@ -202,33 +198,32 @@ class order_helper
      * @param unknown_type $order_id
      * @return multitype:unknown Ambigous <>
      */
-    public static function format_store_sub_info($order_id)
-    {
+    public static function format_store_sub_info($order_id) {
         $data = array();
         $order_info = self::get_order_info($order_id);
         if ($order_info) {
-            $data['add_time']              = $order_info['add_time'];
-            $data['agency_id']             = $order_info['agency_id'];
-            $data['assigned_id']           = $order_info['assigned_id'];
-            $data['deliver_time']          = $order_info['deliver_time'];
-            $data['deliver_type']          = $order_info['deliver_type'];
-            $data['goods_num']             = $order_info['goods_num'];
-            $data['is_assigned']           = $order_info['is_assigned'];
-            $data['mobile']                = $order_info['mobile'];
-            $data['note']                  = $order_info['note'];
-            $data['order_no']              = $order_info['order_no'];
+            $data['add_time'] = $order_info['add_time'];
+            $data['agency_id'] = $order_info['agency_id'];
+            $data['assigned_id'] = $order_info['assigned_id'];
+            $data['deliver_time'] = $order_info['deliver_time'];
+            $data['deliver_type'] = $order_info['deliver_type'];
+            $data['goods_num'] = $order_info['goods_num'];
+            $data['is_assigned'] = $order_info['is_assigned'];
+            $data['mobile'] = $order_info['mobile'];
+            $data['note'] = $order_info['note'];
+            $data['order_no'] = $order_info['order_no'];
             $data['other_assigned_mobile'] = $order_info['other_assigned_mobile'];
-            $data['other_assigned_name']   = $order_info['other_assigned_name'];
-            $data['price']                 = $order_info['price'];
-            $data['progress']              = $order_info['progress'];
-            $data['store_id']              = $order_info['store_id'];
-            $data['type']                  = $order_info['type'];
-            $data['user_id']               = $order_info['user_id'];
-            $data['pay_type']              = $order_info['pay_type'];
-            $data['receiver_time']         = $order_info['receiver_time'];
-            $data['cancel_order_type']     = $order_info['cancel_order_type'];
-            $data['cancel_order_time']     = $order_info['cancel_order_time'];
-            $data['cancel_order_user_id']  = $order_info['cancel_order_user_id'];
+            $data['other_assigned_name'] = $order_info['other_assigned_name'];
+            $data['price'] = $order_info['price'];
+            $data['progress'] = $order_info['progress'];
+            $data['store_id'] = $order_info['store_id'];
+            $data['type'] = $order_info['type'];
+            $data['user_id'] = $order_info['user_id'];
+            $data['pay_type'] = $order_info['pay_type'];
+            $data['receiver_time'] = $order_info['receiver_time'];
+            $data['cancel_order_type'] = $order_info['cancel_order_type'];
+            $data['cancel_order_time'] = $order_info['cancel_order_time'];
+            $data['cancel_order_user_id'] = $order_info['cancel_order_user_id'];
         }
 
         return $data;
@@ -237,10 +232,9 @@ class order_helper
     /**
      * 获取市场人员的未处理的订单
      */
-    public static function get_market_unprocess_order_num($user_id)
-    {
+    public static function get_market_unprocess_order_num($user_id) {
         $filter['assigned_id'] = $user_id;
-        $filter['progress']    = 1;
+        $filter['progress'] = 1;
         $filter['status'] = 1;
 
         return _model('order')->getTotal($filter);
@@ -252,12 +246,11 @@ class order_helper
      * @param unknown_type $res_name
      * @param unknown_type $desc
      */
-    public static function save_order_status_log($order_id, $res_name, $desc)
-    {
+    public static function save_order_status_log($order_id, $res_name, $desc) {
         $data['user_id'] = user_helper::get_user_id();
         $data['order_id'] = $order_id;
         $data['res_name'] = $res_name;
-        $data['desc']    =  json_encode($desc);
+        $data['desc'] = json_encode($desc);
         $data['add_time'] = date('Y-m-d H:i:s');
         return _model('order_status')->create($data);
     }
@@ -266,54 +259,53 @@ class order_helper
      * 调用接口，停止掉支付宝端的订单支付
      * @return $err_msg or boolean true
      */
-    public static function alipay_close_trade($order_id_or_info)
-    {
-        if(is_numeric($order_id_or_info)) {
+    public static function alipay_close_trade($order_id_or_info) {
+        if (is_numeric($order_id_or_info)) {
             $order_id_or_info = (int)$order_id_or_info;
-            if(!$order_id_or_info) {
+            if (!$order_id_or_info) {
                 return "订单ID不存在";
             }
             $order_info = _model('order')->read($order_id_or_info);
         } else {
             $order_info = $order_id_or_info;
         }
-        if(!$order_info) {
+        if (!$order_info) {
             return "订单不存在";
         }
-        if($order_info['pay_type'] != 1) {
+        if ($order_info['pay_type'] != 1) {
             return "此订单不是支付宝交易订单";
         }
 
         $order_id = $order_info['id'];
 
         // 判断订单状态是否处于已取消状态
-        if(!in_array($order_info['progress'], array('0', '1'))) {
+        if (!in_array($order_info['progress'], array('0', '1'))) {
             return "订单没有处于取消（或未支付）状态，不能关闭交易";
         }
 
-        require_once MODULE_PATH.'/openapi/config/alipay_config.php';
-        require_once MODULE_PATH.'/openapi/helper/alipay/alipay_submit.class.php';
+        require_once MODULE_PATH . '/openapi/config/alipay_config.php';
+        require_once MODULE_PATH . '/openapi/helper/alipay/alipay_submit.class.php';
 
         $alipay_config = array(
-                        // @fixed by liw 此三个参数由订单获取
-                        //'partner'            => Config::get('partner'),
-                        //'key'                => Config::get('alipay_key'),
-                        //'seller_email'       => Config::get('seller_email'),
-                        'input_charset'      => Config::get('input_charset'),
-                        'transport'          => Config::get('transport'),
-                        'sign_type'          => Config::get('sign_type'),
-                        'cacert'             => Config::get('cacert'),
-                        'alipay_gateway_new' => Config::get('alipay_gateway_new'),
+            // @fixed by liw 此三个参数由订单获取
+            //'partner'            => Config::get('partner'),
+            //'key'                => Config::get('alipay_key'),
+            //'seller_email'       => Config::get('seller_email'),
+            'input_charset' => Config::get('input_charset'),
+            'transport' => Config::get('transport'),
+            'sign_type' => Config::get('sign_type'),
+            'cacert' => Config::get('cacert'),
+            'alipay_gateway_new' => Config::get('alipay_gateway_new'),
         );
         $alipay_config = array_merge($alipay_config, openapi_helper::get_order_pay_account($order_id));
 
         //构造要请求的参数数组，无需改动
         $parameter = array(
-                        "service"        => "close_trade",
-                        "partner"        => $alipay_config['partner'],
-                        "trade_no"       => $order_info['transaction_id'],
-                        "out_order_no"   => self::order_id_encode($order_id),
-                        "_input_charset" => trim(strtolower($alipay_config['input_charset']))
+            "service" => "close_trade",
+            "partner" => $alipay_config['partner'],
+            "trade_no" => $order_info['transaction_id'],
+            "out_order_no" => self::order_id_encode($order_id),
+            "_input_charset" => trim(strtolower($alipay_config['input_charset']))
         );
         //建立请求
         $alipaySubmit = new AlipaySubmit($alipay_config);
@@ -325,28 +317,27 @@ class order_helper
 
         // 记录log
         _model('close_trade_log')->create(array(
-                        'order_id' => $order_id,
-                        'transaction_id' => $order_info['transaction_id'],
-                        'ret_msg' => $html_text
+            'order_id' => $order_id,
+            'transaction_id' => $order_info['transaction_id'],
+            'ret_msg' => $html_text
         ));
 
         //解析XML
-        if( !empty($doc->getElementsByTagName( "alipay" )->item(0)->nodeValue)) {
-            $is_success = $doc->getElementsByTagName( "alipay" )->item(0)->childNodes->item(0)->nodeValue;
-            if($is_success == 'T') {
+        if (!empty($doc->getElementsByTagName("alipay")->item(0)->nodeValue)) {
+            $is_success = $doc->getElementsByTagName("alipay")->item(0)->childNodes->item(0)->nodeValue;
+            if ($is_success == 'T') {
                 return true;
             } else {
-                return "关闭交易错误：".$doc->getElementsByTagName( "alipay" )->item(0)->childNodes->item(1)->nodeValue;
+                return "关闭交易错误：" . $doc->getElementsByTagName("alipay")->item(0)->childNodes->item(1)->nodeValue;
             }
-        } elseif($html_text) {
+        } elseif ($html_text) {
             return $html_text;
         } else {
             return "接口请求失败";
         }
     }
 
-    public static function get_goods_num_by_id($order_id)
-    {
+    public static function get_goods_num_by_id($order_id) {
         $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id, 'status' => 1));
         $goods_num = 0;
         foreach ($order_relation_list as $key => $value) {
@@ -355,14 +346,13 @@ class order_helper
         return $goods_num;
     }
 
-    public static function get_order_detail($order_id)
-    {
-        if(!$order_id) {
+    public static function get_order_detail($order_id) {
+        if (!$order_id) {
             return array();
         }
         $order_info = _uri('order', $order_id);
 
-        if($order_info) {
+        if ($order_info) {
             $order_info['order_no'] = order_helper::order_id_encode($order_id);
             return $order_info;
         } else {
@@ -371,8 +361,7 @@ class order_helper
     }
 
     //获取订单里面有几款商品
-    public static function get_order_goods_total_by_id($order_id)
-    {
+    public static function get_order_goods_total_by_id($order_id) {
         $order_goods_total = _model('order_relation')->getTotal(array('order_id' => $order_id, 'status' => 1));
         return $order_goods_total;
     }
@@ -383,18 +372,17 @@ class order_helper
      * @param number $type
      * @return number
      */
-    public static function get_order_num_by_progress($progress = array(), $type = 1, $filter = array())
-    {
+    public static function get_order_num_by_progress($progress = array(), $type = 1, $filter = array()) {
         if (!$progress) {
             return 0;
         }
-        $filter['progress']  = $progress;
-        $filter['type']      = $type;
-        $filter['status']    = 1;
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
         if (!isset($filter['is_enable'])) {
             $filter['is_enable'] = 1;
         }
-        $filter['status']    = 1;
+        $filter['status'] = 1;
 
         return _model('order')->getTotal($filter);
     }
@@ -402,14 +390,13 @@ class order_helper
     /**
      * 根据订单状态和类型统计订单金额
      */
-    public static function get_order_money_by_progress($progress = array(), $type = 1, $filter = array())
-    {
+    public static function get_order_money_by_progress($progress = array(), $type = 1, $filter = array()) {
         if (!$progress) {
             return 0;
         }
         $filter['progress'] = $progress;
-        $filter['type']     = $type;
-        $filter['status']   = 1;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
 
         $order_list = _model('order')->getList($filter);
         if (!$order_list) {
@@ -417,7 +404,7 @@ class order_helper
         }
 
         $total_money = 0;
-        foreach ($order_list as $k=>$v) {
+        foreach ($order_list as $k => $v) {
             $total_money += $v['price'];
         }
         return $total_money;
@@ -426,14 +413,13 @@ class order_helper
     /**
      * 根据订单状态和类型统计订单商品总数量
      */
-    public static function get_order_goods_num($progress = array(), $type = 1, $filter = array())
-    {
+    public static function get_order_goods_num($progress = array(), $type = 1, $filter = array()) {
         if (!$progress) {
             return 0;
         }
         $filter['progress'] = $progress;
-        $filter['type']     = $type;
-        $filter['status']   = 1;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
 
         $order_list = _model('order')->getList($filter);
         if (!$order_list) {
@@ -441,7 +427,7 @@ class order_helper
         }
 
         $total_goods_num = 0;
-        foreach ($order_list as $k=>$v) {
+        foreach ($order_list as $k => $v) {
             $total_goods_num += $v['goods_num'];
         }
         return $total_goods_num;
@@ -466,8 +452,7 @@ class order_helper
     /**
      * 获取订单数量
      */
-    public static function get_order_total($progress = 1)
-    {
+    public static function get_order_total($progress = 1) {
         $user_id = user_helper::get_user_id();
         $filter = array(
             'user_id' => $user_id,
@@ -477,39 +462,37 @@ class order_helper
         return _model('order')->getTotal($filter);
     }
 
-    public static function get_order_info($order_id)
-    {
-        if(!$order_id) {
+    public static function get_order_info($order_id) {
+        if (!$order_id) {
             return array();
         }
 
         $order_info = _uri('order', $order_id);
-        $order_branch_info = _uri('order_branch', array('order_id'=>$order_id));
+        $order_branch_info = _uri('order_branch', array('order_id' => $order_id));
         if ($order_branch_info) {
             $order_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
-            $order_info['bbcoin']           = $order_branch_info['bbcoin'];
-            $order_info['store_type']       = $order_branch_info['store_type'];
+            $order_info['bbcoin'] = $order_branch_info['bbcoin'];
+            $order_info['store_type'] = $order_branch_info['store_type'];
         } else {
             $order_info['is_bbcoin_enable'] = 0;
-            $order_info['bbcoin']           = 0;
-            $order_info['store_type']       = 0;
+            $order_info['bbcoin'] = 0;
+            $order_info['store_type'] = 0;
         }
-        
+
         return $order_info;
     }
 
     /**
      *通过订单表id，查询该订单的详细信息
-     *@param  int 订单id号
-     *@return array()
+     * @param  int 订单id号
+     * @return array()
      */
-    public static function get_order_relation_by_order_id($order_id, $order_by = '', $filter = array())
-    {
+    public static function get_order_relation_by_order_id($order_id, $order_by = '', $filter = array()) {
         if (!$order_id) {
             return array();
         }
         if ($order_by != '') {
-            $order_by = ' ORDER BY `'.$order_by.'` DESC ';
+            $order_by = ' ORDER BY `' . $order_by . '` DESC ';
         }
 
         $filter['order_id'] = $order_id;
@@ -519,7 +502,7 @@ class order_helper
             return array();
         }
 
-        foreach ($order_relation_list as $k=>$v) {
+        foreach ($order_relation_list as $k => $v) {
             // $snapshot_info = goods_helper::get_snapshot_info($v['id']);
             // $order_relation_list[$k]['goods_title'] = $snapshot_info['goods_title'];
             // if (!isset($snapshot_info['sku_cover']) || $snapshot_info['sku_cover'] == '' || strlen($snapshot_info['sku_cover']) == 0) {
@@ -533,17 +516,16 @@ class order_helper
     }
 
     //检查是否有订单正在进行
-    public static function check_order_ing($store_id)
-    {
+    public static function check_order_ing($store_id) {
         $filter = array(
-                'store_id' => $store_id,
-                'status' => 1
-            );
+            'store_id' => $store_id,
+            'status' => 1
+        );
         $order_list = _model('order')->getList($filter);
 
         $is_order = 0;
-        foreach($order_list as $k => $v) {
-            if(in_array($v['progress'], array(1, 3, 5))) {
+        foreach ($order_list as $k => $v) {
+            if (in_array($v['progress'], array(1, 3, 5))) {
                 $is_order = $v['id'];
                 break;
             }
@@ -553,20 +535,19 @@ class order_helper
 
     /**
      *通过订单表id，查询该订单的商品标题
-     *@param   string 商品标题
-     *@return  array()
+     * @param   string 商品标题
+     * @return  array()
      */
-    public static function get_goods_title($order_id)
-    {
+    public static function get_goods_title($order_id) {
         if (!$order_id) {
             return '';
         }
 
         $order_title = '';
-        $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_id));
+        $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id));
         if ($order_relation_list) {
             $order_info = $order_relation_list[0];
-            $order_title = _uri('sku_snapshot', $order_info['sku_snapshot_id'], 'goods_title').'等商品';
+            $order_title = _uri('sku_snapshot', $order_info['sku_snapshot_id'], 'goods_title') . '等商品';
         }
 
         return $order_title;
@@ -574,28 +555,26 @@ class order_helper
 
     /**
      *通过订单id 查询当前订单的支付方式
-     *@param   $order_id  int
-     *@return  string
+     * @param   $order_id  int
+     * @return  string
      */
-    public static function get_pay_method($order_id)
-    {
+    public static function get_pay_method($order_id) {
         return $order_id;
-//         if (!$order_id) {
-//             return '操作的订单不存在';
-//         }
+        //         if (!$order_id) {
+        //             return '操作的订单不存在';
+        //         }
 
-//         $pay_method = _uri('order', $order_id, 'pay_method');
+        //         $pay_method = _uri('order', $order_id, 'pay_method');
 
-//         return $pay_method;
+        //         return $pay_method;
     }
 
     /**
      *订单id转订单编码
-     *@param   $order_id  int
-     *@return  string
+     * @param   $order_id  int
+     * @return  string
      */
-    public static function order_id_encode($order_id, $type = 1)
-    {
+    public static function order_id_encode($order_id, $type = 1) {
         // liw modified
         // return $order_id;
 
@@ -605,10 +584,10 @@ class order_helper
 
         if ($type == 2) {
             $refund_time = _uri('refund', (int)$order_id, 'add_time');
-            $order_code = date('Ymd', strtotime($refund_time)).'2'.$order_id;
+            $order_code = date('Ymd', strtotime($refund_time)) . '2' . $order_id;
         } else {
             $add_time = _uri('order', (int)$order_id, 'add_time');
-            $order_code = date('Ymd', strtotime($add_time)).'1'.$order_id;
+            $order_code = date('Ymd', strtotime($add_time)) . '1' . $order_id;
         }
 
         return $order_code;
@@ -616,20 +595,19 @@ class order_helper
 
     /**
      *订单编码转订单id
-     *@param   $order_code  int
-     *@return  string
+     * @param   $order_code  int
+     * @return  string
      */
-    public static function order_id_decode($order_code)
-    {
+    public static function order_id_decode($order_code) {
         $order_id = substr($order_code, 9);
-        $type     = substr($order_code, 8, 1);
+        $type = substr($order_code, 8, 1);
         if ($type == 1) {
             $add_time = _uri('order', (int)$order_id, 'add_time');
             if (!$add_time) {
                 return '操作的订单不存在';
             }
 
-            $new_order_code = date('Ymd', strtotime($add_time)).'1'.$order_id;
+            $new_order_code = date('Ymd', strtotime($add_time)) . '1' . $order_id;
 
             if ($new_order_code == $order_code) {
                 return $order_id;
@@ -654,46 +632,44 @@ class order_helper
      * 更新订单状态
      * @param   int or array() $order_id
      */
-    public static function check_order_status($order_id = null)
-    {
-        $time = date('Y-m-d H:i:s', time() - 15*24*3600);
+    public static function check_order_status($order_id = null) {
+        $time = date('Y-m-d H:i:s', time() - 15 * 24 * 3600);
         $filter = array(
-                'order_status'      => 3,
-                'status'            => 1,
-                '`express_time` <> ' => '',
-                '`express_time` < ' => $time,
-            );
+            'order_status' => 3,
+            'status' => 1,
+            '`express_time` <> ' => '',
+            '`express_time` < ' => $time,
+        );
         if ($order_id != null) {
             $filter['id'] = $order_id;
         }
 
-        _model('order')->update($filter, array('order_status'=>4, 'sure_time'=>date('Y-m-d H:i:s')));
+        _model('order')->update($filter, array('order_status' => 4, 'sure_time' => date('Y-m-d H:i:s')));
     }
 
     /**
      * 更新订单取消状态
      * @param   int or array() $order_id
      */
-    public static function cancel_order($order_id = null)
-    {
-        $time = date('Y-m-d H:i:s', time() - 3*24*3600);
+    public static function cancel_order($order_id = null) {
+        $time = date('Y-m-d H:i:s', time() - 3 * 24 * 3600);
         $filter = array(
-                'order_status'      => 1,
-                'status'            => 1,
-                '`add_time` < '     => $time,
+            'order_status' => 1,
+            'status' => 1,
+            '`add_time` < ' => $time,
         );
         if ($order_id != null) {
             $filter['id'] = $order_id;
         }
 
-        _model('order')->update($filter, array('order_status'=>5));
+        _model('order')->update($filter, array('order_status' => 5));
 
         // 返还库存
         $order_ids = _model('order')->getFields('id', $filter);
         if (!empty($order_ids)) {
-            $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_ids));
-            foreach ($order_relation_list as $k=>$v) {
-                _model('sku')->update($v['sku_id'], ' SET `stock` = `stock` + '.$v['goods_num']);
+            $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_ids));
+            foreach ($order_relation_list as $k => $v) {
+                _model('sku')->update($v['sku_id'], ' SET `stock` = `stock` + ' . $v['goods_num']);
             }
         }
     }
@@ -701,13 +677,12 @@ class order_helper
     /**
      * 查看当前订单是否退款
      */
-    public static function check_is_refund($order_relation_id)
-    {
+    public static function check_is_refund($order_relation_id) {
         if (!$order_relation_id) {
             return false;
         }
 
-        $refund_info = _uri('refund', array('order_relation_id'=>$order_relation_id));
+        $refund_info = _uri('refund', array('order_relation_id' => $order_relation_id));
 
         if (!empty($refund_info)) {
             return true;
@@ -719,23 +694,22 @@ class order_helper
     /**
      * 查看当前订单是否退款
      */
-    public static function check_refund_order_status($order_id)
-    {
+    public static function check_refund_order_status($order_id) {
         if (!$order_id) {
             return false;
         }
 
-        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id'=>$order_id));
-        $refund_list = _model('refund')->getList(array('order_relation_id'=>$order_relation_ids));
+        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id' => $order_id));
+        $refund_list = _model('refund')->getList(array('order_relation_id' => $order_relation_ids));
         $wait_refund = 0;
-        $refunding   = 0;
+        $refunding = 0;
         if (!empty($refund_list)) {
-            foreach ($refund_list as $k=>$v) {
+            foreach ($refund_list as $k => $v) {
                 if ($v['status'] == 1) {
-                    $wait_refund ++;
+                    $wait_refund++;
                     break;
                 } elseif ($v['status'] == 2) {
-                    $refunding ++;
+                    $refunding++;
                 }
             }
             if ($wait_refund > 0) {
@@ -753,14 +727,13 @@ class order_helper
     /**
      * 查看当前订单是否处于退款状态
      */
-    public static function check_refund_status($order_relation_id)
-    {
+    public static function check_refund_status($order_relation_id) {
         if (!$order_relation_id) {
             return false;
         }
 
         if (order_helper::check_is_refund($order_relation_id)) {
-            $refund_status = _uri('refund', array('order_relation_id'=>$order_relation_id), 'status');
+            $refund_status = _uri('refund', array('order_relation_id' => $order_relation_id), 'status');
             return $refund_status;
         }
 
@@ -770,29 +743,28 @@ class order_helper
     /**
      * 查看当前订单是否处于全部退款状态
      */
-    public static function check_order_refund($order_id)
-    {
+    public static function check_order_refund($order_id) {
         if (!$order_id) {
             return false;
         }
 
         $order_info = _uri('order', $order_id);
-        $is_timeing = strtotime($order_info['sure_time']) + 7*24*3600 - time();
+        $is_timeing = strtotime($order_info['sure_time']) + 7 * 24 * 3600 - time();
         if ($is_timeing < 0) {
             return '交易关闭';
         }
 
-        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id'=>$order_id));
+        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id' => $order_id));
 
         $is_refunding = 0;
         $refund = 0;
         if (!empty($order_relation_ids)) {
-            foreach ($order_relation_ids as $k=>$v) {
-                $refund_info = _uri('refund', array('order_relation_id'=>$v));
+            foreach ($order_relation_ids as $k => $v) {
+                $refund_info = _uri('refund', array('order_relation_id' => $v));
                 if (empty($refund_info)) {
                     continue;
-                }elseif ($refund_info['status'] < 3) {
-                    $is_refunding ++;
+                } elseif ($refund_info['status'] < 3) {
+                    $is_refunding++;
                 } else {
                     $refund++;
                 }
@@ -812,9 +784,8 @@ class order_helper
     /**
      * 获取退款金额
      */
-    public static function get_refund_price($order_id)
-    {
-        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id'=>$order_id));
+    public static function get_refund_price($order_id) {
+        $order_relation_ids = _model('order_relation')->getFields('id', array('order_id' => $order_id));
         if (empty($order_relation_ids)) {
             return 0;
         }
@@ -825,106 +796,104 @@ class order_helper
      * 增加销量
      */
     public static function add_sale_num($order_id) {
-        $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_id));
+        $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id));
         foreach ($order_relation_list as $k => $v) {
             $sku_info = _uri('sku', $v['sku_id']);
-            _model('goods')->update($sku_info['goods_id'], ' SET `sale_count` = `sale_count` + '.$v['goods_num']);
+            _model('goods')->update($sku_info['goods_id'], ' SET `sale_count` = `sale_count` + ' . $v['goods_num']);
         }
     }
 
     /**
      * 返还商品销量
      */
-    public static function refund_sale_num($order_id)
-    {
+    public static function refund_sale_num($order_id) {
         if (!$order_id) {
             return;
         }
 
-        $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_id));
+        $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id));
         if (!$order_relation_list) {
             return;
         }
-        foreach ($order_relation_list as $k=>$v) {
-            _model('goods')->update($v['goods_id'], ' SET `sale_count` = `sale_count` - '.$v['goods_num']);
+        foreach ($order_relation_list as $k => $v) {
+            _model('goods')->update($v['goods_id'], ' SET `sale_count` = `sale_count` - ' . $v['goods_num']);
         }
     }
 
     /**
      * 计算订单杯数
      */
-    public static function count_cup_num($cup_type, $num)
-    {
+    public static function count_cup_num($cup_type, $num) {
         switch ($cup_type) {
             case '1':
-                $small_cup  = 75 * $num;
+                $small_cup = 75 * $num;
                 $middle_cup = 0 * $num;
-                $big_cup    = 0 * $num;
+                $big_cup = 0 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '5':
-                $small_cup  = 0 * $num;
+                $small_cup = 0 * $num;
                 $middle_cup = 35 * $num;
-                $big_cup    = 0 * $num;
+                $big_cup = 0 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '10':
-                $small_cup  = 0 * $num;
+                $small_cup = 0 * $num;
                 $middle_cup = 0 * $num;
-                $big_cup    = 25 * $num;
+                $big_cup = 25 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '15':
-                $small_cup  = 37 * $num;
+                $small_cup = 37 * $num;
                 $middle_cup = 18 * $num;
-                $big_cup    = 0 * $num;
+                $big_cup = 0 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '20':
-                $small_cup  = 0 * $num;
+                $small_cup = 0 * $num;
                 $middle_cup = 18 * $num;
-                $big_cup    = 13 * $num;
+                $big_cup = 13 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '25':
-                $small_cup  = 37 * $num;
-                $middle_cup = 0  * $num;
-                $big_cup    = 13 * $num;
+                $small_cup = 37 * $num;
+                $middle_cup = 0 * $num;
+                $big_cup = 13 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             case '30':
-                $small_cup  = 25 * $num;
-                $middle_cup = 9  * $num;
-                $big_cup    = 8  * $num;
+                $small_cup = 25 * $num;
+                $middle_cup = 9 * $num;
+                $big_cup = 8 * $num;
                 return array(
-                        'small_cup'  => $small_cup,
-                        'middle_cup' => $middle_cup,
-                        'big_cup'    => $big_cup
-                    );
+                    'small_cup' => $small_cup,
+                    'middle_cup' => $middle_cup,
+                    'big_cup' => $big_cup
+                );
                 break;
             default:
                 return array();
@@ -935,18 +904,17 @@ class order_helper
     /**
      * 返回订单库存
      */
-    public static function refund_stock($order_id)
-    {
+    public static function refund_stock($order_id) {
         if (!$order_id) {
             return;
         }
 
-        $order_relation_list = _model('order_relation')->getList(array('order_id'=>$order_id));
+        $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_id));
         if (!$order_relation_list) {
             return;
         }
-        foreach ($order_relation_list as $k=>$v) {
-            _model('sku')->update($v['sku_id'], ' SET `stock` = `stock` + '.$v['goods_num']);
+        foreach ($order_relation_list as $k => $v) {
+            _model('sku')->update($v['sku_id'], ' SET `stock` = `stock` + ' . $v['goods_num']);
         }
     }
 
@@ -955,8 +923,7 @@ class order_helper
      * @param  [type]
      * @return [int] 订单状态
      */
-    public static function auto_status($order_id, $pay_time = 1, $deliver_time =15)
-    {
+    public static function auto_status($order_id, $pay_time = 1, $deliver_time = 15) {
         if (!$order_id) {
             return 0;
         }
@@ -968,22 +935,25 @@ class order_helper
 
         if ($order_info['progress'] == 1) {
             $buy_time = strtotime($order_info['add_time']);
-            if (($buy_time + 3600*24*$pay_time) > time()) { // 24小时未付款 自动取消订单
+            if (($buy_time + 3600 * 24 * $pay_time) > time()) { // 24小时未付款 自动取消订单
                 return 1;
             }
 
-            _model('order')->update(array('id'=>$order_id), array('progress'=>0));
+            _model('order')->update(array('id' => $order_id), array('progress' => 0));
 
             self::refund_stock($order_id); //返回库存
 
             return 0;
         } elseif ($order_info['progress'] == 15) {
             $deliver_time = strtotime($order_info['deliver_time']);
-            if (($deliver_time + 3600*24*$deliver_time) > time()) {  // 15天未收货 自动收获
+            if (($deliver_time + 3600 * 24 * $deliver_time) > time()) {  // 15天未收货 自动收获
                 return 15;
             }
 
-            _model('order')->update(array('id'=>$order_id), array('progress'=>20, 'receiver_time'=>date('Y-m-d H:i:s')));
+            _model('order')->update(array('id' => $order_id), array(
+                'progress' => 20,
+                'receiver_time' => date('Y-m-d H:i:s')
+            ));
 
             return 20;
         }
@@ -995,8 +965,7 @@ class order_helper
     /**
      * 发送发货短信
      */
-    public static function sendExpressMessage($send_type, $code, $mobile = '', $email = '')
-    {
+    public static function sendExpressMessage($send_type, $code, $mobile = '', $email = '') {
         $template = sms_config::$replace_template;
         if (isset($template[$send_type])) {
             $template = $template[$send_type];
@@ -1025,12 +994,12 @@ class order_helper
         }
         if ($email != '') {
             $send_mail_content = mail_config::$send_mail_content;
-            $send_title        = $send_mail_content[$send_type]['title'];
+            $send_title = $send_mail_content[$send_type]['title'];
 
             if ($code != '') {
-                $mail_url = ROOT_PATH.'/template/default/mail/'.$send_type.'.html';
+                $mail_url = ROOT_PATH . '/template/default/mail/' . $send_type . '.html';
                 $mail_str = file_get_contents($mail_url);
-                $content  = str_replace($template, $code, $mail_str);
+                $content = str_replace($template, $code, $mail_str);
             } else {
                 $content = $send_mail_content[$send_type]['content'];
             }
@@ -1042,27 +1011,26 @@ class order_helper
     /**
      * 查询订单是否可以显示给用户电子发票链接，可以则返回电子发票链接
      */
-    public static function get_order_refund_url($order_id)
-    {
+    public static function get_order_refund_url($order_id) {
         $order_info = _uri('order', $order_id);
-        if(!$order_info) {
+        if (!$order_info) {
             return false;
         }
-        if($order_info['status'] == 0 || $order_info['progress'] != 20) {
+        if ($order_info['status'] == 0 || $order_info['progress'] != 20) {
             return false;
         }
-        if(!$order_info['Einvoice_id']) {
+        if (!$order_info['Einvoice_id']) {
             return false;
         }
         $Einvoice_info = _uri('Einvoice', $order_info['Einvoice_id']);
-        if(!$Einvoice_info) {
+        if (!$Einvoice_info) {
             return false;
         }
-        $refund_info = _model('refund')->read(array('order_id'=>$order_id, 'type'=>'1', 'status'=>'1'));
-        if(!$refund_info) {
+        $refund_info = _model('refund')->read(array('order_id' => $order_id, 'type' => '1', 'status' => '1'));
+        if (!$refund_info) {
             return $Einvoice_info['pdf_url'];
         }
-        if($refund_info['refund_status'] == 20) {
+        if ($refund_info['refund_status'] == 20) {
             return false;
         }
         return $Einvoice_info['pdf_url'];
@@ -1074,13 +1042,13 @@ class order_helper
      */
     public static function get_order_pay_url($order_id) {
         $order_info = _uri('order', $order_id);
-        if($order_info['pay_type'] == 2) {
-            return AnUrl('order/'.$order_id.'?showwxpaytitle=1&direct_pay=1');
+        if ($order_info['pay_type'] == 2) {
+            return AnUrl('order/' . $order_id . '?showwxpaytitle=1&direct_pay=1');
         } else {
-            if(user_helper::get_login_way() == 'lenovowap') {
-                return AnUrl('order/'.$order_id.'?direct_pay=1');
+            if (user_helper::get_login_way() == 'lenovowap') {
+                return AnUrl('order/' . $order_id . '?direct_pay=1');
             } else {
-                return AnUrl(openapi_config::$pay_type[$order_info['pay_type']]['module'].'?order_id='.$order_id);
+                return AnUrl(openapi_config::$pay_type[$order_info['pay_type']]['module'] . '?order_id=' . $order_id);
             }
         }
     }
@@ -1092,9 +1060,9 @@ class order_helper
      */
     public static function get_store_order_num($store_id) {
         $filter = array(
-                'store_id' => $store_id,
-                'status'   => 1
-            );
+            'store_id' => $store_id,
+            'status' => 1
+        );
         $order_num = _model('order')->getTotal($filter);
         return $order_num;
     }
@@ -1102,15 +1070,14 @@ class order_helper
     /**
      * 对比两个经销商用户进货价是否相同
      */
-    public static function contrast_user_price($user_id, $other_user_id)
-    {
-        if(!$user_id || !$other_user_id) {
+    public static function contrast_user_price($user_id, $other_user_id) {
+        if (!$user_id || !$other_user_id) {
             return false;
         }
         $user_store_info = _uri('user_store', array('user_id' => $user_id));
         $other_user_store_info = _uri('user_store', array('user_id' => $other_user_id));
 
-        if($user_store_info['addon_price'] == $other_user_store_info['addon_price']) {
+        if ($user_store_info['addon_price'] == $other_user_store_info['addon_price']) {
             return 1;
         } else {
             return 0;
@@ -1122,16 +1089,14 @@ class order_helper
      * @param  [type]  $store_id [description]
      * @return boolean           [description]
      */
-    public static function is_first_trade($store_id)
-    {
+    public static function is_first_trade($store_id) {
 
     }
 
     /**
      * 获取销售助理所属经销商的所有的订单数量
      */
-    public static function get_assistant_dealer_order_total_num($user_id)
-    {
+    public static function get_assistant_dealer_order_total_num($user_id) {
         if (!$user_id) {
             return 0;
         }
@@ -1154,21 +1119,19 @@ class order_helper
     /**
      * 查询某用户的订单数
      */
-    public static function get_order_num_by_user_id($user_id)
-    {
+    public static function get_order_num_by_user_id($user_id) {
         if (!$user_id) {
             return 0;
         }
 
-        return _model('order')->getTotal(array('user_id'=>$user_id, 'progress'=>array(1, 3)));
+        return _model('order')->getTotal(array('user_id' => $user_id, 'progress' => array(1, 3)));
 
     }
 
     /**
      * 获取指定门店的所有订单列表
      */
-    public static function get_store_order_list($store_id, $filter = array())
-    {
+    public static function get_store_order_list($store_id, $filter = array()) {
         if (!$store_id) {
             return array();
         }
@@ -1182,36 +1145,118 @@ class order_helper
     /**
      * 更新订单时间
      */
-    public static function update_order_time($order_id, $time_type)
-    {
+    public static function update_order_time($order_id, $time_type) {
         if (!$order_id && !$time_type) {
             return false;
         }
-        _model('order')->update($order_id, array("$time_type"=>date('Y-m-d H:i:s')));
+        _model('order')->update($order_id, array("$time_type" => date('Y-m-d H:i:s')));
     }
 
     /**
      * 时长格式化
      */
-    public static function time_format($time_long)
-    {
+    public static function time_format($time_long) {
         $format = '';
         if ($time_long >= 86400) {
-            $format .= floor($time_long / 86400).'天';
+            $format .= floor($time_long / 86400) . '天';
             $time_long = $time_long % 86400;
         }
         if ($time_long >= 3600) {
-            $format .= floor($time_long / 3600).'小时';
+            $format .= floor($time_long / 3600) . '小时';
             $time_long = $time_long % 3600;
         }
         if ($time_long >= 60) {
-            $format .= floor($time_long / 60).'分';
+            $format .= floor($time_long / 60) . '分';
             $time_long = $time_long % 60;
         }
-        $format .= $time_long.'秒';
-        
+        $format .= $time_long . '秒';
+
         return $format;
     }
-    
+
+    /**
+     * 根据订单id获取送货单状态
+     *
+     * @param $order_id
+     * @return null
+     * @throws AnException
+     */
+    public static function get_order_delivery_note_status_by_order_id($order_id) {
+        $list = _model('order_delivery_note')->getFields('status', array('order_id' => $order_id));
+        return count($list) ? $list[0] : null;
+    }
+
+    /**
+     * 根据订单id获取送货单详情
+     *
+     * @param $order_id
+     * @return array
+     * @throws AnException
+     */
+    public static function get_order_delivery_note_info_by_order_id($order_id) {
+        $list = _model('order_delivery_note')->getList(array('order_id' => $order_id));
+        if (!empty($list) && isset($list[0])) {
+            $list[0]['path'] = _image($list[0]['path']);
+            return $list[0];
+        }
+        return array();
+    }
+
+    /**
+     * 根据订单id创建送货单
+     *
+     * @param $order_id
+     * @throws AnException
+     */
+    public static function create_order_delivery_note_by_order_id($order_id) {
+        // TODO 直接使用 self::count_original_price_by_order_id($order_id) 计算成本及抱抱币
+        //成本
+        $original_price = order_helper::count_original_price_by_order_id($order_id);
+        //订单总金额
+        //$price = _model('order')->getFields( 'price', array( 'id'=>$order_id ) );
+        $order_info = _model('order')->getList(array('id' => $order_id));
+        if (!$order_info) {
+            return false;
+        }
+        $price = $order_info[0]['price'];
+        //应返抱抱币
+        $bbcoin = $price - $original_price;
+
+        $info = array(
+            //'id'自增，不需要添加
+            'order_id' => $order_id,
+            'status' => 0,
+            'return_cash' => $original_price,
+            'return_bbcoin' => $bbcoin,
+        );
+
+        _model('order')->update(array('id' => $order_id), array('delivery_note_status' => 0));
+        $ret = _model('order_delivery_note')->create($info);
+        if (!$ret) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * 计算成本/余额   xdq added on 2016-07-06
+     *
+     * @param $order_id
+     * @return {array}
+     * @throws AnException
+     */
+    public static function count_original_price_by_order_id($order_id) {
+        $filter['order_id'] = $order_id;
+        $order_balance = 0;
+        $order_relation = _model('order_relation')->getList($filter);
+        foreach ($order_relation as $k => $v) {
+            $sku_info = _uri('sku', array('id' => $v['sku_id']));
+            $order_balance += $sku_info['price'] * $v['goods_num'];
+        }
+
+        return $order_balance;
+    }
 }
+
 ?>
