@@ -150,43 +150,5 @@ class Action
     }
 
 
-    /**
-     * 获取设备好记录列表
-     */
-    public function get_device_no_record() {
-        $id = Request::getParam('id', 0);
-        $device_no = Request::getParam('device_no', '');
-        $res_name = Request::getParam('res_name', 'machine');
-        if (!$id || !$device_no) {
-            return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
-        }
-
-        $record_list = array();
-        $record_list = _widget('store')->get_device_no_record($id, $device_no);
-        if ($record_list) {
-            foreach ($record_list as $k => $v) {
-                $store_info = store_helper::get_store($v['store_id']);
-                if ($store_info) {
-                    $province_info = area_helper::get_area_info(@$store_info['province_id']);
-                    $city_info = area_helper::get_area_info(@$store_info['city_id']);
-                    $county_info = area_helper::get_area_info(@$store_info['district_id']);
-                    $store_info['province'] = @$province_info['area'];
-                    $store_info['city'] = @$city_info['area'];
-                    $store_info['county'] = @$county_info['area'];
-                } else {
-                    $store_info['province'] = '';
-                    $store_info['city'] = '';
-                    $store_info['county'] = '';
-                }
-
-                $record_list[$k]['store_info'] = $store_info;
-            }
-        }
-
-        Response::assign('res_name', $res_name);
-        Response::assign('record_list', $record_list);
-        Response::assign('device_no', $device_no);
-        Response::display('admin/device_no_record.html');
-
-    }
+   
 }
