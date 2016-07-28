@@ -217,9 +217,8 @@
           <td>
             {*xdq add 2016-07*}
             <select class="add-f-slt1 js_goodsUnit" name="info[unit]">
-            {$goods_info = goods_config::$unit}
-            {foreach $goods_info as $k=>$v}
-             <option value="{$v}" {if $k == 0}selected="selected"{/if}>{$v}</option>
+            {foreach goods_config::$unit as $k => $v}
+             <option value="{$v}" {if $goods_info.unit == $v}selected="selected"{/if}>{$v}</option>
             {/foreach}
              </select>
             <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>选择并设置商品的单位</div>
@@ -244,6 +243,13 @@
           <td>
             <input name="info[diff_price]" style="width:100px;" type="text" class="add-f-ipt1 js_price" value="{$goods_info.diff_price}">
             <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>二级经销商加价</div>
+          </td>
+        </tr>
+        <tr>
+          <th><label for="" class="add-f-label">抱抱币：</label></th>
+          <td>
+            <input name="info[bbcoin]" style="width:100px;" type="text" class="add-f-ipt1 js_price" value="{$goods_info.bbcoin}">
+            <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>抱抱币兑换价格，留空则设置为与出厂价格等值</div>
           </td>
         </tr>
         {*{$property_list = property_helper::get_property_by_category_id($category_id)}
