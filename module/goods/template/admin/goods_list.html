@@ -111,7 +111,13 @@
             商品简介：{$v.intro}
           </td>
           <td style="text-align: right">
-            <span class="label label-info">出厂价 {num_keep_two_round($v.price)}</span><br/><span class="label label-default">终端供货 {num_keep_two_round($v.market_price)}</span><br/><span class="label label-warning">抱币兑换 {intval($v.bbcoin)}</span>
+              <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
+              <span class="label label-default">终端供货 {num_keep_two_round($v.market_price)}</span><br/>
+              {if $v.bbcoin == 0}
+              <span class="label label-warning">抱币不可兑</span>
+              {else}
+              <span class="label label-info">抱币兑 {intval($v.bbcoin)}</span>
+              {/if}
           </td>
           <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
           <td>{$v.sale_count}</td>
