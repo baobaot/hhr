@@ -382,7 +382,7 @@ class Action
             }
         }
 
-        var_dump($info);
+        var_dump($info, $sku);
 
         foreach ($sku as $k => $v) {
             if (is_array($v)) {
@@ -395,6 +395,10 @@ class Action
                 $info[$k] = trim(AnFilter::filter_string($v));
             }
         }
+
+        var_dump($info);
+
+        exit();
 
         if (!isset($info['title']) || !$info['title']) {
             return '请填写商品标题';
