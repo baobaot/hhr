@@ -1,5 +1,5 @@
 (function ($) {
-    $('#login_btn').click(function (e) {
+    $('#login_button').click(function (e) {
 
         e.preventDefault();
 

@@ -116,15 +116,15 @@ class Action
 
     public function day() {
 
+        $date = Request::getParam('date','');
+
+
         $module_path = '/module/cinema_h5';
         $success = 0;
         $message = '查询失败, 请稍后重试';
 
         Response::assign('module_path', $module_path);
         Response::assign('success', 0);
-
-        $date = Request::getParam('date');
-
 
         if (!isset($_SESSION['user_id'])) {
             Response::redirect('cinema_h5');
@@ -135,7 +135,7 @@ class Action
         //当日
         $filter_day = array(
             'agency_id'      => $_SESSION['user_id'],
-             'sign_time'      =>$date
+             '`add_time` <'      =>$date
         );
         $output['amount'] = _model('order')->getTotal($filter_day);
         if ( !$output['amount']) {
@@ -149,10 +149,8 @@ class Action
             $output['money'] = 0;
         }
 
-        Response::assign('output', $output);
-        Response::assign('success', $success);
-        Response::assign('message', $message);
-        Response::display('result.html');
+        echo json_encode($output);
+       // Response::display('result.html');
     }
 
 }

@@ -29,29 +29,6 @@
     });
 
 
-    $('#datePicdadadadaker').change(function (e) {
-
-        e.preventDefault();
-
-        var form = $(this).closest('form');
-        var data = {};
-        form.serializeArray().forEach(function (item) {
-            data[item['name']] = item['value'];
-        });
-
-        $.post(Day_url, data, function (ret) {
-            if (ret) {
-                if (ret.flag === 0) {
-                    window.location.reload();
-                    return false;
-                }
-            }
-            alert('查询失败');
-            form.find('.js-username input,.js-password input').val('');
-        });
-    });
-
-
     $('#datePicker').change(function(){
         //获取值
         if($(this).val() !== '0') {
@@ -64,10 +41,11 @@
             type : 'get',
             dataType : 'json',
             async : false,
-            success : function($output){
-                $('.js_countyList').append('<option value="0">请选择区(县)</option>');
-                $('#datePicker').replaceWith($("#datePicker"));
-                }
+            success : function(res){
+                var output = res;
+                $('#output_money').html(output.money);
+                $('#output_amount').html(output.amount);
+            }
 
         })
 
