@@ -83,13 +83,16 @@ class Action
 
                 $goods_list = _model('goods')->getList($filter, ' ORDER BY `view_order` DESC, `id` DESC ' .
                                                                 $pager->getLimit($page));
+
+                // 哪个SB写的???
+                // 取实际SKU信息
                 foreach ($goods_list as $key => $value) {
                     // 获取商品价格
-                    $value['price'] = goods_helper::get_price_by_id($value['id']);
+                    $goods_list[$key]['price'] = goods_helper::get_price_by_id($value['id']);
                     // 获取商品库存
-                    $value['stock'] = goods_helper::get_stock_by_id($value['id']);
+                    $goods_list[$key]['stock'] = goods_helper::get_stock_by_id($value['id']);
                     // 商品抱抱币
-                    $value['bbcoin'] = goods_helper::get_bbcoin_by_id($value['id']);
+                    $goods_list[$key]['bbcoin'] = goods_helper::get_bbcoin_by_id($value['id']);
                 }
             }
         }
@@ -382,8 +385,6 @@ class Action
             }
         }
 
-        var_dump($info, $sku);
-
         foreach ($sku as $k => $v) {
             if (is_array($v)) {
                 foreach ($v as $key => $value) {
@@ -395,10 +396,6 @@ class Action
                 $info[$k] = trim(AnFilter::filter_string($v));
             }
         }
-
-        var_dump($info);
-
-        exit();
 
         if (!isset($info['title']) || !$info['title']) {
             return '请填写商品标题';
@@ -418,6 +415,12 @@ class Action
 
         $tmp_sku['price'] = $info['price'];
         $tmp_sku['stock'] = $info['stock'];
+
+        // 如果未设置抱抱币, 则设置为同出厂价
+        if (empty($info['bbcoin'])) {
+            $info['bbcoin'] = $info['price'];
+        }
+        $tmp_sku['bbcoin'] = $info['bbcoin'];
 
         $tmp_sku['diff_price'] = $info['diff_price'];
         unset($info['diff_price']);
@@ -471,7 +474,6 @@ class Action
                 }
             }
         }
-
 
         if ($is_same == $old_property_count && $old_property_count != 0) {
             // 更新icon列表信息

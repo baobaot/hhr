@@ -337,7 +337,7 @@ class goods_helper
 
     /**
      *通过商品的id  查询商品的抱抱币兑换价
-     * @param string $type 暂时无用
+     * @param string $type TODO 暂时无用
      * @return string 商品价格区间
      */
     public static function get_bbcoin_by_id($id, $type = '') {
@@ -345,7 +345,7 @@ class goods_helper
             return false;
         }
         
-        $sku_bbcoin_prices = _uri('sku', array('goods_id' => (int)$id), 'price');
+        $sku_bbcoin_prices = _uri('sku', array('goods_id' => (int)$id), 'bbcoin');
 
         return $sku_bbcoin_prices ? $sku_bbcoin_prices : 0;
     }
