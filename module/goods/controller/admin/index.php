@@ -309,8 +309,6 @@ class Action
             $goods_info['bbcoin'] = goods_helper::get_bbcoin_by_id($id);
             $goods_info['diff_price'] = goods_helper::get_sku_info_by_goods_id($id);
 
-            var_dump($goods_info);
-
             $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
             $sku_ids = array_unique($sku_ids);
 
@@ -383,6 +381,8 @@ class Action
                 $info[$k] = trim(AnFilter::filter_string($v));
             }
         }
+
+        var_dump($info);
 
         foreach ($sku as $k => $v) {
             if (is_array($v)) {
