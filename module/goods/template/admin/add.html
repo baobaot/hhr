@@ -217,9 +217,8 @@
           <td>
             {*xdq add 2016-07*}
             <select class="add-f-slt1 js_goodsUnit" name="info[unit]">
-            {$goods_info = goods_config::$unit}
-            {foreach $goods_info as $k=>$v}
-             <option value="{$v}" {if $k == 0}selected="selected"{/if}>{$v}</option>
+            {foreach goods_config::$unit as $k=>$v}
+             <option value="{$v}"{if $v == $goods_info.unit} selected="selected"{/if}>{$v}</option>
             {/foreach}
              </select>
             <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>选择并设置商品的单位</div>
