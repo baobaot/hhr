@@ -166,10 +166,10 @@ class Action
         $export_date = Request::getParam('export_date', 0);
 
         $filter = array(
-            '`upload_time`>' => 0
+            '1' => 1
         );
 
-        $photo_list = get_data_list('topic_fengshen', $filter, 'ORDER BY upload_time DESC', '');
+        $photo_list = _model('topic_fengshen')->getList($filter, 'ORDER BY upload_time DESC');
         if (count($photo_list) > 20000) {
             $this->error('导出数据过多会导致内存溢出！请分别查询导出！');
         }
@@ -178,11 +178,10 @@ class Action
         echo iconv('utf-8', 'gb2312//IGNORE', "序号,合伙人,商铺ID,商铺名称,上传时间,状态\n");
         $row = array();
         if ($photo_list) {
-            set_time_limit(0);
             foreach ($photo_list as $k => $v) {
                 $store_info = store_helper::get_store($v['store_id']);
 
-                $photo_list[$k]['store_info'] = $store_info['title'] . $store_info['title_branch'];
+                $photo_list[$k]['store_info'] = $store_info['title'] . "-" . $store_info['title_branch'];
 
                 $dealer_info = user_helper::get_user_info($v['parent_id']);
                 if (empty($dealer_info)) {
@@ -200,7 +199,7 @@ class Action
                     $v['id'],
                     $dealer_info['realname'],
                     $v['store_id'],
-                    $photo_list[$k]['store_info'],
+                    str_replace(array("\n", "\t", "\r"), '', $photo_list[$k]['store_info']),
                     $v['upload_time'],
                     $v['status'],
                 ));
