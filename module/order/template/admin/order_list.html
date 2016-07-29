@@ -76,10 +76,11 @@
     <thead>
       <tr>
         <th style="width:15%;">订单编号</th>
+        <th style="width:1em">&nbsp;</th>
         <th style="width:15%;">商品</th>
-        <th style="width:5%;">单价</th>
+        <th style="width:2%;">单价</th>
         <th style="width:2%;">数量</th>
-        <th style="width:5%;">单项汇总</th>
+        <th style="width:2%;">单项汇总</th>
         <th style="width:3%;">总量</th>
         <th style="min-width:100px;text-align:right">价格汇总</th>
         <th style="width:20%;">商家信息</th>
@@ -89,7 +90,7 @@
     </thead>
     <tbody>
       {foreach $order_list as $k=>$v}
-      <tr><td colspan="10" class="hr">&nbsp;</td></tr>
+      <tr><td colspan="11" class="hr">&nbsp;</td></tr>
         {if $v.order_relation_count}
             {foreach $v.order_relation as $key => $order_relation_info}
               <tr data-id="{$v.id}" id="dataList{$v.id}">
@@ -109,6 +110,9 @@
                     <p style="color:#2A7FB8">确认发货时长：<br/>{if !$v.deliver_time_long}暂无{else}{$v.deliver_time_long}{/if}</p>
                     {/if}
                   </td>
+                {/if}
+                {if $key == 0}
+                  <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
                 {/if}
                 {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
                 <td style="overflow:hidden;">
@@ -235,7 +239,10 @@
         {if $v.order_exchange_relation_count}
             {foreach $v.order_exchange_relation as $key => $order_exchange_relation_info}
                 {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
-                <tr style="background-color: #FFFFE0">
+                <tr style="background-color:#fffeec">
+                    {if $key == 0}
+                    <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_relation_count}"> 兑 换</td>
+                    {/if}
                     <td style="overflow:hidden;">
                         <span class="label label-warning">{$goods_info['title']}</span><br/>
                         分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
@@ -253,7 +260,7 @@
             {/foreach}
         {/if}
       {foreachelse}
-        <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
+        <tr><td class="txtleft" colspan="11">暂无数据</td></tr>
       {/foreach}
     </tbody>
   </table>

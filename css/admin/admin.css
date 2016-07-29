@@ -1532,6 +1532,11 @@ fieldset[disabled] .btn-link:focus {
     width: 100%;
 }
 
+.list-table .abs-center {
+    text-align: center;
+    vertical-align: middle;
+}
+
 .table {
     width: 100%;
     _width: auto;
