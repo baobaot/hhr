@@ -1603,6 +1603,14 @@ fieldset[disabled] .btn-link:focus {
     margin: 0 0 2px;
 }
 
+.list-table tbody tr td.hr {
+    overflow: hidden;
+    height: 3px;
+    font-size: 0;
+    padding: 0;
+    background-color: #e9e9e9;
+}
+
 .list-table tbody p {
     margin-bottom: 5px;
 }

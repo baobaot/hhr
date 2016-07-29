@@ -18,7 +18,7 @@
     {if user_config::ADMIN == $role_id}
     <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
     {/if}
-    
+
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('order/admin')}" method="get" class="js_orderSearchForm">
@@ -77,11 +77,11 @@
       <tr>
         <th style="width:15%;">订单编号</th>
         <th style="width:15%;">商品</th>
-        <th style="width:5%;">单价(元)</th>
-        {*<th style="width:5%;">实际支付(元)</th>*}
+        <th style="width:5%;">单价</th>
         <th style="width:2%;">数量</th>
+        <th style="width:5%;">单项汇总</th>
         <th style="width:3%;">总量</th>
-        <th style="min-width:100px;text-align:right">价格汇总(元)</th>
+        <th style="min-width:100px;text-align:right">价格汇总</th>
         <th style="width:20%;">商家信息</th>
         <th style="width:15%;">备注信息</th>
         <th style="width:3%;">交易状态</th>
@@ -89,146 +89,169 @@
     </thead>
     <tbody>
       {foreach $order_list as $k=>$v}
-        {$order_count = count($v.order_relation)}
-        {foreach $v.order_relation as $key=>$order_relation_info}
-          <tr data-id="{$v.id}" id="dataList{$v.id}">
-            {if $key == 0}
-              <td rowspan="{$order_count}">
-                订单号：<br>{order_helper::order_id_encode($v.id)}<br />
-                下单时间：<br>{$v.add_time}<br /><br />
-                {if $v.task_user_id}代理下单：<br>{user_helper::display_name($v.task_user_id)}<br /><br />{/if}
-                {if $v.task_desc}代理备注：<br>{$v.task_desc}<br /><br />{/if}
-                {if $v.transaction_id}
-                交易号:<br /><br/>{$v.transaction_id}
-                {/if}
-                {if $v.pay_time == '0000-00-00 00:00:00'}
-                <p style="color:#2A7FB8">确认收款时间：<br/>{if $v.pay_time=='0000-00-00 00:00:00'}暂无{else}{$v.pay_time}{/if}</p>
-                <p style="color:#2A7FB8">确认收款时长：<br/>{if !$v.pay_time_long}暂无{else}{$v.pay_time_long}{/if}</p>
-                <p style="color:#2A7FB8">确认发货时间：<br/>{if $v.deliver_time=='0000-00-00 00:00:00' || !$v.deliver_time}暂无{else}{$v.deliver_time}{/if}</p>
-                <p style="color:#2A7FB8">确认发货时长：<br/>{if !$v.deliver_time_long}暂无{else}{$v.deliver_time_long}{/if}</p>
-                {/if}
-              </td>
-            {/if}
-            {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
-            <td style="overflow:hidden;">分类：{_uri('category', $goods_info['category_id'], 'title')}
-            <br/>商品名称：<br>{$goods_info['title']}&nbsp;&nbsp;
-            <br/>商品简介：<br>{$goods_info['intro']}</td>
-            <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)}</span></td>
-            {*<td>{$order_relation_info.real_price}</td>*}
-            <td>{$order_relation_info.goods_num}</td>
-            {if $key == 0}
-              <td rowspan="{$order_count}">{$v.goods_num}</td>
-              <td rowspan="{$order_count}" style="text-align:right;">
-                <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
-                {if $v.pay_user_money > 0}
-                <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
-                {/if}
-                <hr/>
-                <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
-              </td>
-              <td rowspan="{$order_count}">
-                {if $v.pay_time != '0000-00-00 00:00:00'}
-                <p>付款时间：{$v.pay_time}</p>
-                <p>　</p>
-                {/if}
-                {$user_info = user_helper::get_user_info($v.user_id)}
-                <p>合伙人：{$user_info.realname}</p>
-                <p>合伙人电话：{$user_info.mobile}</p>
-                    {$user_role_id = user_helper::get_user_role_id($v.user_id)}
-                    {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
-                    <br>
-                    <p>掌柜名：{$user_info.realname}</p>
-                    {$store_info = store_helper::get_store($v.store_id)}
-                    <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
-                    <p>掌柜电话：{$user_info.mobile}</p>
-                    <p>店铺地址：
-                    <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
-                    <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
-                    <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
-                    <br/>详细地址：{$store_info.address}</p>
+      <tr><td colspan="10" class="hr">&nbsp;</td></tr>
+        {if $v.order_relation_count}
+            {foreach $v.order_relation as $key => $order_relation_info}
+              <tr data-id="{$v.id}" id="dataList{$v.id}">
+                {if $key == 0}
+                  <td rowspan="{$v.sku_count}">
+                    订单号：<br>{order_helper::order_id_encode($v.id)}<br />
+                    下单时间：<br>{$v.add_time}<br /><br />
+                    {if $v.task_user_id}代理下单：<br>{user_helper::display_name($v.task_user_id)}<br /><br />{/if}
+                    {if $v.task_desc}代理备注：<br>{$v.task_desc}<br /><br />{/if}
+                    {if $v.transaction_id}
+                    交易号:<br /><br/>{$v.transaction_id}
                     {/if}
-                <br/>
-                <p>收货人：<span> {if $v.receiver} {$v.receiver} {else} {$user_info.realname} {/if}</span></p>
-                <p>收货人电话：<span> {if $v.mobile} {$v.mobile} {else} {$user_info.mobile}  {/if}</span></p>
-                <p>收货地址：<span> <br>{if $v.dealer_address}{$v.dealer_address}{else}{$user_info.store_house}{/if}</span></p>
-                {*{if $v.invoice_title}
-                <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
+                    {if $v.pay_time == '0000-00-00 00:00:00'}
+                    <p style="color:#2A7FB8">确认收款时间：<br/>{if $v.pay_time=='0000-00-00 00:00:00'}暂无{else}{$v.pay_time}{/if}</p>
+                    <p style="color:#2A7FB8">确认收款时长：<br/>{if !$v.pay_time_long}暂无{else}{$v.pay_time_long}{/if}</p>
+                    <p style="color:#2A7FB8">确认发货时间：<br/>{if $v.deliver_time=='0000-00-00 00:00:00' || !$v.deliver_time}暂无{else}{$v.deliver_time}{/if}</p>
+                    <p style="color:#2A7FB8">确认发货时长：<br/>{if !$v.deliver_time_long}暂无{else}{$v.deliver_time_long}{/if}</p>
+                    {/if}
+                  </td>
                 {/if}
-                {$express_title = _uri('express',$v.express_id,'title')}
-                <p>物流公司：{$express_title}</p>
-                {if $v.express_no}
-                <p>物流单号：{$v.express_no}</p>
-                {/if}
-                {if $v.deliver_type}
-                <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
-                {/if}*}
-              </td>
-              <td rowspan="{$order_count}">
-                {if $v.confirm_money_note}<p>确认收款备注：<span>{$v.confirm_money_note}</span></p>{/if}
-                {if $v.express_note}<p>发货备注：<span> {$v.express_note}</span></p>{/if}
-                {if $v.task_desc}<p>任务备注：<span> {$v.task_desc}</span></p>{/if}
-                {if $v.note}<p>其他备注：<span> {$v.note}</span></p>{/if}
-                {if $v.receiver_extra}<p>确认到货备注：<span> {$v.receiver_extra}</span></p>{/if}
-                {if $v.diff_sum_price * 100 > 100}
-                <p>二级代理商差价：<span> {$v.diff_sum_price}</span></p>
-                {/if}
-                <p style="color:red">付款户名：<span class="js_payoffPersonContent">{if $v.payoff_person}{$v.payoff_person}{else}暂无{/if}</span></p>
-                <p style="color:red">付款金额：<span class="js_payoffMoneyContent">{if $v.payoff_money != '0.0'}{$v.payoff_money}元{else}暂无{/if}</span></p>
-                <p style="color:red">付款时间：<span class="js_payoffTimeContent">{if $v.payoff_time != '0000-00-00 00:00:00'}{$v.payoff_time}{else}暂无{/if}</span></p>
-                <p style="color:red">支付凭证备注信息：<span class="js_payoffExtraContent">{if $v.payoff_extra}{$v.payoff_extra}{else}暂无{/if}</span></p>
-              </td>
-              {$order_progress_list = order_config::$progress}
-              <td rowspan="{$order_count}">
-                {if $v.progress == 1}
-                  <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 10}
-                  <span class="label label-success">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 15}
-                  <span class="label label-default">{$order_progress_list[$v.progress]}</span>
-                {else}
-                  <span class="label label-info">{$order_progress_list[$v.progress]}</span>
-                {/if}
-                <hr/>
-                {if $type == 1}
-                  <a class="btn btn-xs btn-success" href="{AnUrl("order/admin/order_detail?id={$v.id}&status=$status")}">订单详情</a>
-                    {if $v.status != 0}
-                      {if $v.progress == 1}
-                        {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN}
-                            {if $v.is_payoff}
-                              <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
+                {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+                <td style="overflow:hidden;">
+                  <span class="label label-default">{$goods_info['title']}</span><br/>
+                  分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+                  商品简介：<br/><p class="">{$goods_info['intro']}</p>
+                </td>
+                <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)} 元</span></td>
+                <td>{$order_relation_info.goods_num}</td>
+                <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)} 元</span></td>
+                {if $key == 0}
+                  <td rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
+                  <td rowspan="{$v.order_relation_count}" style="text-align:right;">
+                    <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                    {if $v.pay_user_money > 0}
+                    <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+                    {/if}
+                    <hr/>
+                    <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                  </td>
+                  <td rowspan="{$v.sku_count}">
+                    {if $v.pay_time != '0000-00-00 00:00:00'}
+                    <p>付款时间：{$v.pay_time}</p>
+                    <p>　</p>
+                    {/if}
+                    {$user_info = user_helper::get_user_info($v.user_id)}
+                    <p>合伙人：{$user_info.realname}</p>
+                    <p>合伙人电话：{$user_info.mobile}</p>
+                        {$user_role_id = user_helper::get_user_role_id($v.user_id)}
+                        {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
+                        <br>
+                        <p>掌柜名：{$user_info.realname}</p>
+                        {$store_info = store_helper::get_store($v.store_id)}
+                        <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
+                        <p>掌柜电话：{$user_info.mobile}</p>
+                        <p>店铺地址：
+                        <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
+                        <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
+                        <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
+                        <br/>详细地址：{$store_info.address}</p>
+                        {/if}
+                    <br/>
+                    <p>收货人：<span> {if $v.receiver} {$v.receiver} {else} {$user_info.realname} {/if}</span></p>
+                    <p>收货人电话：<span> {if $v.mobile} {$v.mobile} {else} {$user_info.mobile}  {/if}</span></p>
+                    <p>收货地址：<span> <br>{if $v.dealer_address}{$v.dealer_address}{else}{$user_info.store_house}{/if}</span></p>
+                    {*{if $v.invoice_title}
+                    <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
+                    {/if}
+                    {$express_title = _uri('express',$v.express_id,'title')}
+                    <p>物流公司：{$express_title}</p>
+                    {if $v.express_no}
+                    <p>物流单号：{$v.express_no}</p>
+                    {/if}
+                    {if $v.deliver_type}
+                    <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
+                    {/if}*}
+                  </td>
+                  <td rowspan="{$v.sku_count}">
+                    {if $v.confirm_money_note}<p>确认收款备注：<span>{$v.confirm_money_note}</span></p>{/if}
+                    {if $v.express_note}<p>发货备注：<span> {$v.express_note}</span></p>{/if}
+                    {if $v.task_desc}<p>任务备注：<span> {$v.task_desc}</span></p>{/if}
+                    {if $v.note}<p>其他备注：<span> {$v.note}</span></p>{/if}
+                    {if $v.receiver_extra}<p>确认到货备注：<span> {$v.receiver_extra}</span></p>{/if}
+                    {if $v.diff_sum_price * 100 > 100}
+                    <p>二级代理商差价：<span> {$v.diff_sum_price}</span></p>
+                    {/if}
+                    <p style="color:red">付款户名：<span class="js_payoffPersonContent">{if $v.payoff_person}{$v.payoff_person}{else}暂无{/if}</span></p>
+                    <p style="color:red">付款金额：<span class="js_payoffMoneyContent">{if $v.payoff_money != '0.0'}{$v.payoff_money}元{else}暂无{/if}</span></p>
+                    <p style="color:red">付款时间：<span class="js_payoffTimeContent">{if $v.payoff_time != '0000-00-00 00:00:00'}{$v.payoff_time}{else}暂无{/if}</span></p>
+                    <p style="color:red">支付凭证备注信息：<span class="js_payoffExtraContent">{if $v.payoff_extra}{$v.payoff_extra}{else}暂无{/if}</span></p>
+                  </td>
+                  {$order_progress_list = order_config::$progress}
+                  <td rowspan="{$v.sku_count}">
+                    {if $v.progress == 1}
+                      <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
+                    {elseif $v.progress == 10}
+                      <span class="label label-success">{$order_progress_list[$v.progress]}</span>
+                    {elseif $v.progress == 15}
+                      <span class="label label-default">{$order_progress_list[$v.progress]}</span>
+                    {else}
+                      <span class="label label-info">{$order_progress_list[$v.progress]}</span>
+                    {/if}
+                    <hr/>
+                    {if $type == 1}
+                      <a class="btn btn-xs btn-success" href="{AnUrl("order/admin/order_detail?id={$v.id}&status=$status")}">订单详情</a>
+                        {if $v.status != 0}
+                          {if $v.progress == 1}
+                            {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN}
+                                {if $v.is_payoff}
+                                  <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
+                                {/if}
                             {/if}
-                        {/if}
-                        {*<a class="btn btn-xs btn-primary js_addGoods">添加商品</a>*}
-                        {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
-                            {if !$v.is_payoff}
-                              <a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认凭证</a>
+                            {*<a class="btn btn-xs btn-primary js_addGoods">添加商品</a>*}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                                {if !$v.is_payoff}
+                                  <a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认凭证</a>
+                                {/if}
+                              <a class="btn btn-xs btn-primary js_cancelOrderBtn">取消订单</a>
                             {/if}
-                          <a class="btn btn-xs btn-primary js_cancelOrderBtn">取消订单</a>
+                          {elseif $v.progress == 3}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                              <a class="btn btn-xs btn-primary js_deliveryBtn" data-express_id="{$v.id}">订单发货</a>
+                            {/if}
+                          {elseif $v.progress == 5}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                              <a class="btn btn-xs btn-warning js_finishDealerOrder" data-express_id="{$v.id}">确认到货</a>
+                            {/if}
+                          {/if}
                         {/if}
-                      {elseif $v.progress == 3}
-                        {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
-                          <a class="btn btn-xs btn-primary js_deliveryBtn" data-express_id="{$v.id}">订单发货</a>
-                        {/if}
-                      {elseif $v.progress == 5}
-                        {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
-                          <a class="btn btn-xs btn-warning js_finishDealerOrder" data-express_id="{$v.id}">确认到货</a>
-                        {/if}
+                    {/if}
+                    {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
+                      {if $status}
+                        <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
+                      {else}
+                        <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
                       {/if}
                     {/if}
+                    {* <a class="btn btn-xs btn-primary js_showLogBtn" data-res_name="order" data-res_id="{$v.id}">订单日志</a> *}
+                  </td>
                 {/if}
-                {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
-                  {if $status}
-                    <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
-                  {else}
-                    <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
-                  {/if}
-                {/if}
-                {* <a class="btn btn-xs btn-primary js_showLogBtn" data-res_name="order" data-res_id="{$v.id}">订单日志</a> *}
-              </td>
-              
-            {/if}
-          </tr>
-        {/foreach}
+              </tr>
+            {/foreach}
+        {/if}
+        {if $v.order_exchange_relation_count}
+            {foreach $v.order_exchange_relation as $key => $order_exchange_relation_info}
+                {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+                <tr style="background-color: #FFFFE0">
+                    <td style="overflow:hidden;">
+                        <span class="label label-warning">{$goods_info['title']}</span><br/>
+                        分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+                        商品简介：<br/><p class="">{$goods_info['intro']}</p>
+                    </td>
+                    <td><span class="label label-warning">{intval($order_exchange_relation_info.goods_price)} 币</span></td>
+                    <td>{$order_exchange_relation_info.goods_num}</td>
+                    <td><span class="label label-warning">{intval($order_exchange_relation_info.real_price)} 币</span></td>
+                    {if $key == 0}
+                    <td rowspan="{$v.order_exchange_relation_count}" style="text-align:right;">
+                        <span class="label label-warning">抱币总计 {intval($v.pay_bbcoin)}</span>
+                    </td>
+                    {/if}
+                </tr>
+            {/foreach}
+        {/if}
       {foreachelse}
         <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
       {/foreach}
@@ -258,7 +281,7 @@ $(function(){
     }
     thisObj.closest('form').submit();
   });
-  
+
   /* $('#payoffDate').datepicker({
       dateFormat: 'yy-mm-dd',
       showButtonPanel: true,
@@ -279,7 +302,7 @@ $(function(){
     var order_id = $(this).closest('tr').data('id');
     showConfirmDiv($('.js_recommendDiv'), order_id);
   })
-  
+
   // 确认支付凭证
   $('#js_confirmPayoffBtn').click(function(){
       var id = $('.js_confirmPayoffDiv').data('id');
@@ -287,7 +310,7 @@ $(function(){
       var payoff_money = $.trim($('input[name="payoff_money"]').val());
       var payoff_time   = $.trim($('input[name="payoff_time"]').val());
       var payoff_extra  = $.trim($('textarea[name="payoff_extra"]').val());
-      
+
       if (!payoff_person ||!payoff_time || payoff_time == '0000-00-00' || payoff_time == '0000-00-00 00:00:00' || !payoff_money) {
           showMsg('支付凭证信息不完整');
           return false;
@@ -299,14 +322,14 @@ $(function(){
           showMsg('日期格式不正确');
           return false;
       }
-      
+
       if (isNaN(payoff_money)) {
           showMsg('付款金额格式不正确');
           return false;
       }
-      
+
       showMask('正在提交中...', 1);
-      
+
       $.ajax({
           url : "{AnUrl('order/admin/create_payoff')}",
           data : { id:id, payoff_person:payoff_person, payoff_money:payoff_money, payoff_time:payoff_time, payoff_extra:payoff_extra },
@@ -321,10 +344,10 @@ $(function(){
           dataType : 'json',
           async : false
       });
-      
+
   });
 
-  
+
   //触发显示支付凭证事件
   $('.js_confirmPayoff').click(function(){
     var order_id = $(this).closest('tr').data('id');
@@ -336,7 +359,7 @@ $(function(){
     if (payoff_time == '0000-00-00 00:00:00' || payoff_time == '0000-00-00') {
         payoff_time = '';
     }
-    
+
     /* if (payoff_person != '' && payoff_time != '') {
         $('.js_confirmPayoffDiv').find('input[name="payoff_person"]').attr('disabled', 'true').val(payoff_person);
         $('.js_confirmPayoffDiv').find('input[name="payoff_time"]').attr('disabled', 'true').val(payoff_time);
@@ -353,14 +376,14 @@ $(function(){
     $('input[name="payoff_time"]').val(payoff_time);
     $('textarea[name="payoff_extra"]').val(payoff_extra);
   })
-  
+
   // 同意发货操作
   $('#js_allow').click(function(){
     var express_name = $.trim($('.js_express_name').val());
     var express_no = $.trim($('.js_express_no').val());
     var express_note = $.trim($('.js_express_note').val());
     var id = $('.js_recommendDiv').data('id');
-    
+
 /*     if (!express_name || express_name == '') {
       showMsg('请填写物流公司名称');
       return false;
@@ -369,7 +392,7 @@ $(function(){
       showMsg('请填写物流单号');
       return false;
     } */
-    
+
     showMask('正在提交中...', 1);
     $.post(
       "{AnUrl('order/admin/shipping')}",
@@ -399,7 +422,7 @@ $(function(){
     var id = $('.js_confirm_moneyDiv').data('id');
     var params = {};
     params.id = id;
-    
+
     if (!confirm_money_name) {
         alert('请填写收款人姓名!');
         return;
@@ -411,7 +434,7 @@ $(function(){
         return;
     }
     params.confirm_money_time = confirm_money_time;
-    
+
     if (confirm_money_note) {
         params.confirm_money_note = confirm_money_note;
     }
@@ -428,13 +451,13 @@ $(function(){
       'json'
     );
   });
-  
+
     // 确认到货显示
     $('.js_finishDealerOrder').click(function(){
       var order_id = $(this).closest('tr').data('id');
       showConfirmDiv($('.js_finishDealerOrderDiv'), order_id);
     });
-    
+
  // 确认到货操作
     $('#js_finishDealerOrderBtn').click(function(){
       var receiver_extra = $.trim($('.js_receiverExtra').val());
@@ -442,13 +465,13 @@ $(function(){
       var id = $('.js_finishDealerOrderDiv').data('id');
       var params = {};
       params.id = id;
-      
+
       if (!receiver_extra) {
           alert('确认到货备注不能为空!');
           return;
       }
       params.receiver_extra = receiver_extra;
-      
+
       showMask('正在提交中...', 1);
       $.post(
         "{AnUrl('order/admin/finish_dealer_order')}",
@@ -462,7 +485,7 @@ $(function(){
         'json'
       );
     });
-  
+
   // added by ninghx 2012-07-31 将页面中的时间插件转移到公用的js中
 /*   $('#js_confirm_money_time').datepicker({
     dateFormat: 'yy-mm-dd',
@@ -473,7 +496,7 @@ $(function(){
     maxDate: new Date(),
     yearSuffix: ''
   }); */
-  
+
   //取消订单事件
   $('.js_cancelOrderBtn').click(function(){
     var order_id = $(this).closest('tr').data('id');
@@ -484,14 +507,14 @@ $(function(){
   $('#js_cancelOrderAllow').click(function(){
     var order_reason = $.trim($('.js_cancelOrderReason').val());
     var id = $('.js_cancelOrderDiv').data('id');
-    
+
     if (!order_reason || order_reason == '') {
       showMsg('请填写取消订单的理由');
       return false;
     }
-    
+
     showMask('正在提交中...', 1);
-    
+
     $.post(
       "{AnUrl('order/admin/cancel_order')}",
       { order_reason:order_reason, id:id },
@@ -504,7 +527,7 @@ $(function(){
       'json'
     );
   });
-  
+
   // 单个订单删除
   $(".js_deleteOrder,.js_changeStatus").live('click',function(e){
     e.preventDefault();
@@ -514,12 +537,12 @@ $(function(){
     if (!selectId) {
       alert('请选择要操作记录');
     }
-    
+
     var clickObj = $(this);
     var url = clickObj.attr("href");
     var cardListBox = clickObj.closest('.cardListBox');
     var lines = $(this).parent().attr('rowspan');
-    var notice = {if $status == 1}'确定要删除此订单吗？'{else}'确定执行此操作吗?'{/if}; 
+    var notice = {if $status == 1}'确定要删除此订单吗？'{else}'确定执行此操作吗?'{/if};
     showConfirm(notice, 1, function(){
       $.post(url, {  'id':selectId }, function(json){
         if (json.info != 'ok') {
@@ -546,7 +569,7 @@ $(function(){
               }
             }
             location.href = location.href;
-            
+
           });
         }
       }, 'json');

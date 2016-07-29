@@ -164,6 +164,17 @@ class Action
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+                    $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+                    $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                        'order_id' => $v['id'],
+                        'status' => 1
+                    ));
+                    $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+
+                    $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
+                                                   $order_list[$k]['order_exchange_relation_count'];
+
                     $order_list[$k]['pay_time_long'] = '';
                     $order_list[$k]['deliver_time_long'] = '';
                     if ($v['pay_time'] != '0000-00-00 00:00:00') {
