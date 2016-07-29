@@ -153,6 +153,21 @@ class Action
         return 'ok';
     }
 
+    /**
+     * 导出
+     */
+    public function export() {
+        $date = Request::getParam('date', 0);
 
-   
+        _model('topic_fengshen')->update($id, array('status' => $status));
+
+
+        $data = 0;
+
+        
+
+
+
+        return 'ok';
+    }
 }
