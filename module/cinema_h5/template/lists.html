@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/lists.css" rel="stylesheet" type="text/css"/>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
+</head>
+<body>
+
+
+<div style="text-align:center">
+
+    <div class="center-block">
+
+        <div class="page_title ">
+
+            <span class="glyphicon glyphicon-chevron-left" ></span>
+            <span class="hallList" >影院列表</span>
+            <span class="glyphicon glyphicon-plus-sign" ></span>
+            <HR  width="100%" color=#000000 SIZE=2>
+        </div>
+
+        <div class="input-group"  style="margin-top:-5%">
+                        <span class="input-group-btn">
+                         <button class="btn btn-default" type="button">搜索</button>
+                        </span>
+            <input type="text" class="form-control" placeholder="门店名称/签约人">
+        </div>
+
+        <div class = "xdq-filter">
+            <ol class="breadcrumb" id="duration">
+                <li class="filter" id="area"><a href="#">区域
+                    <span class="glyphicon glyphicon-menu-down" ></span>&nbsp&nbsp</a>
+                </li>
+                <li class="filter" id="filter"><a href="#">筛选
+                    <span class="glyphicon glyphicon-menu-down"></span>&nbsp&nbsp </a>
+                </li>
+                <li class="filter" id="order"><a href="#">排序
+                    <span class="glyphicon glyphicon-menu-down" aria-hidden="true"></span>&nbsp</a>
+                </li>
+            </ol>
+        </div>
+
+        <div class="bs-example" data-example-id="simple-thumbnails">
+            <div class="row" >
+                <div class="col-xs-2 col-md-1"><a class="thumbnail"> <!-- 缩略图 -->
+                    <img class="ChoosePic"  alt="门店图">
+                </a></div>
+                <div class="col-xs-10 col-md-5">
+                    <table class="table"  rules="none"  frame="void">
+
+                        <tr>
+                            <td>门店名称：三里屯</td>
+                            <td>状态：营业中</td>
+                        </tr>
+                        <tr>
+                            <td>合伙人：张三</td>
+                            <td>签约人：王二</td>
+                        </tr>
+                        <tr>
+                            <td>帐号情况：审核中</td>
+                            <td>X月订货量：100箱/10000元|5月</td>
+                        </tr>
+
+
+                    </table>
+
+                </div>
+            </div>
+
+            <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">新签影院</a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -2,6 +2,12 @@
  * Created by chris on 2016/7/27.
  */
 
+
+#main{
+    height: 100%;
+
+    margin-bottom: 1%;
+}
 .page_title{
     font-size: 20px;
     font-weight:bolder;
@@ -23,7 +29,6 @@
 }
 .no{
     font-size: 40px;
-
 }
 
 #table1 {
@@ -46,8 +51,25 @@
 
 }
 
-.btn-group{
-    margin-top: 0.1%;
+
+.help-block{
+    font-size: 16px;
 }
+
+.nav-pills{
+    width:100%;
+}
+
+#output,#cinema,#newsigh,#myinfo,#table_bottom{
+    width:100%;
+    background:transparent;
+    border:none;
+}
+
+
+#table_bottom{
+    bottom: 1%;
+}
+
 
 

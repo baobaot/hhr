@@ -10,9 +10,9 @@
     <link  href="{$module_path}/resource/myinfo.css" rel="stylesheet" type="text/css"/>
     <meta name="viewport"
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <script type="text/javascript"  src="{$module_path}/resource/jquery-3.0.0.min.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
-    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/myinfo.js"></script>
 
 
 </head>
@@ -21,7 +21,9 @@
 <div style="text-align:center">
 
     <div class="page_title">
-        <span id="glyphicon" class="glyphicon glyphicon-chevron-left" ></span>
+        <button id="glyphicon">
+        <span class="glyphicon glyphicon-chevron-left" ></span>
+        </button>
         <span class="ur_outstanding" >我的信息</span>
         <HR  width="100%" color=#000000 SIZE=2>
     </div>
@@ -31,32 +33,36 @@
     <div id="position">
         <a>职位：</a><a>影视专员</a>
     </div>
-
+    <ol class="rules">
     <div class="center-block"  >
         <table>
             <tr>
                 <td width="25%">姓名</td>
+                <td width="25%"></td>
                 <td width="25%">{$user_info.realname}</td>
             </tr>
             <tr>
                 <td width="25%">电话</td>
+                <td width="25%"></td>
                 <td width="25%">{$user_info.mobile}</td>
             </tr>
             <tr>
-                <td width="25%">客服电话</td>
+                <td width="25%">客服电话
+                <td width="25%"></td>
                 <td width="25%">400-9999-9999</td>
             </tr>
             <tr>
                 <td width="25%">我的影院</td>
-                <td width="25%">
-                    <span class="glyphicon glyphicon-hand-right" aria-hidden="true"></span>
+                <td width="25%"></td>
+                <td width="25%"><span class="glyphicon glyphicon-expand" ></span>
                 </td>
             </tr>
             <tr>
                 <td width="25%">设置</td>
                 <td width="25%"></td>
+                <td width="25%"><span class="glyphicon glyphicon-expand"></span>
             </tr>
-
+    </ol>
         </table>
 
     </div>

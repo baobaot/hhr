@@ -1,0 +1,51 @@
+.bs-example .row{
+    font-size:0.5px;
+    cellspacing:0;
+    cellpadding:0;
+}
+
+
+.hallList{
+    text-align:center;
+    margin-top: 10%;
+}
+
+
+.bs-example td{
+    text-align:left;
+}
+.glyphicon,.glyphicon-chevron-left{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-top: 3%;
+    margin-left: 5%;
+}
+
+
+
+div{
+    display:inline;
+}
+.page_title{
+    font-size: 20px;
+    font-weight:bolder;
+    margin-top: 2%;
+    text-align:center;
+}
+
+.ChoosePic {
+    background: lightpink;
+    height: 100%;
+    width: 100%;
+}
+
+.center-block{
+    height:10%;
+}
+
+
+.table{
+    font-size: 1px;
+}

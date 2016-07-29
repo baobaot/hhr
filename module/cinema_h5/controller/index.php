@@ -6,6 +6,8 @@
 class Action
 {
 
+    private $per_page = 50;
+
     public function index() {
 
         $module_path = '/module/cinema_h5';
@@ -15,6 +17,11 @@ class Action
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
 
+            if (isset($_SESSION['day_pick'])){
+                $day_pick = $_SESSION['day_pick'];
+            }else{
+                $day_pick = date("Y-m-d",strtotime("-1 day"));
+            }
 
             //临时写成sign_user_id 以后再改
             $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
@@ -23,7 +30,7 @@ class Action
             //当日
             $filter_day = array(
                 'sign_user_id' => $_SESSION['user_id'],
-                'sign_time'         => date("Y-m-d",strtotime("-1 day"))
+                'sign_time'         => date("Y-m-d",strtotime("last month"))
             );
             $add_day = _model('store')->getTotal($filter_day);
 
@@ -38,16 +45,18 @@ class Action
             //当年
             $filter_season = array(
                 'sign_user_id' => $_SESSION['user_id'],
-                '`sign_time`>'         => date("Y-m-d",strtotime("last year"))
+                '`sign_time`'         => date("Y-m-d",strtotime("last year"))
             );
             $add_season = _model('store')->getTotal($filter_season);
 
             //var_dump($filter_season);
 
-            //当日
+
+
+            //当日订单数量和总金额 要与day接口的同步
             $filter_day = array(
                 'agency_id'      => $_SESSION['user_id'],
-                // 'sign_time'      => date("Y-m-d",strtotime("-1 day"))
+                'add_time <'      =>$day_pick
             );
             $output['amount'] = _model('order')->getTotal($filter_day);
             if ( !$output['amount']) {
@@ -118,10 +127,10 @@ class Action
 
         $date = Request::getParam('date','');
 
+        $_SESSION['day_pick'] = $date;  //设置选择日期的session，为了返回用
 
         $module_path = '/module/cinema_h5';
-        $success = 0;
-        $message = '查询失败, 请稍后重试';
+
 
         Response::assign('module_path', $module_path);
         Response::assign('success', 0);
@@ -150,8 +159,55 @@ class Action
         }
 
         echo json_encode($output);
-       // Response::display('result.html');
+
     }
+
+
+    public function myinfo() {
+
+        $module_path = '/module/cinema_h5';
+
+      //  $_SESSION['user_id'] = '45204';  //临时写死的
+
+        Response::assign('module_path', $module_path);
+        if (isset($_SESSION['user_id'])) {
+
+            //临时写成sign_user_id 以后再改
+            $user_info = _model('user')->getList(array('id' => $_SESSION['user_id']));
+            if (empty($user_info)) {
+                    return '查无此人！';
+            }
+            $user_info=$user_info[0];
+            Response::assign('user_info',$user_info);
+            Response::display('myinfo.html');
+        } else {
+            Response::display('login.html');
+        }
+    }
+
+
+
+    public function lists(){
+
+        $module_path = '/module/cinema_h5';
+        Response::assign('module_path', $module_path);
+        if (isset($_SESSION['user_id'])) {
+
+            $info = _model('store')->getList(array('sign_user_id' => $_SESSION['user_id']));
+            if (empty($user_info)) {
+                return '无门店！';
+            }
+            $info=$info[0];
+
+
+            Response::assign('info',$info);
+            Response::display('lists.html');
+        } else {
+            Response::display('login.html');
+        }
+    }
+
+
 
 }
 

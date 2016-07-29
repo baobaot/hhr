@@ -46,12 +46,68 @@
                 $('#output_money').html(output.money);
                 $('#output_amount').html(output.amount);
             }
-
         })
-
 
     });
 
+
+
+    $('#day').click(function(){
+
+        if($('#datePicker').val() !== '0') {
+            var date = $(this).val();
+        }
+
+        $('#date').html("");
+
+        $('#table1').html("");
+
+        //发送ajax
+        $.ajax({
+            url : 'day?date='+date,
+            type : 'get',
+            dataType : 'json',
+            async : false,
+            success : function(res){
+                var output = res;
+                $('#output_money').html(output.money);
+                $('#output_amount').html(output.amount);
+            }
+        })
+
+    });
+
+
+    $('#month').click(function(){
+
+      $('#date').html("");
+
+      $('#table1').html("");
+
+    });
+
+
+    $('#season').click(function(){
+
+        $('#date').html("");
+
+        $('#table1').html("");
+
+    });
+
+
+    $('#myinfo').click(function(){
+
+        window.location.href="cinema_h5/myinfo";
+
+    });
+
+
+    $('#cinema').click(function(){
+
+        window.location.href="cinema_h5/lists";
+
+    });
 
 
 })(jQuery);
