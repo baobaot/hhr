@@ -1610,6 +1610,10 @@ class Action
         $is_user_money = an_request('is_user_money', 0);
         $bbcoin = an_request('bbcoin', '0.0');
 
+        // shinate 2016-07-27 抱抱币兑换
+        $bbcoin_price = an_request('bbcoin_price', '0');
+        $order_bbcoin_exchange_list = an_request('order_bbcoin_exchange_list', '', 'request', 0);
+
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {
@@ -1632,6 +1636,8 @@ class Action
             'is_user_money' => $is_user_money,
             'user_money' => $user_money,
             'bbcoin' => $bbcoin,
+            'bbcoin_price' => $bbcoin_price,
+            'order_bbcoin_exchange_list' => $order_bbcoin_exchange_list,
         );
 
         // 验证密钥
@@ -1674,7 +1680,7 @@ class Action
         }
 
         // TODO bbcoin 抱抱币校验, 暂时没有开关
-        if (0) {
+        if (!empty($order_bbcoin_exchange_list)) {
             $bbcoin = floatval($bbcoin);
             if ($bbcoin !== floatval($user_info['bbcoin'])) {
                 api_helper::return_data(1, '您的抱抱币发生了变化，请重新下单', array(
@@ -1683,6 +1689,11 @@ class Action
                 ));
             }
         }
+
+        var_dump($bbcoin_price);
+        print_r($order_bbcoin_exchange_list);
+
+        api_helper::return_data(1, '调试呢, 别急');
 
         // 获取总店信息
         // $user_store_info = _uri('user_store', array('user_id' => $store_info['owner_id']));
