@@ -267,7 +267,7 @@ function number_price($price, $float = 0) {
  * @return [type]      [description]
  */
 function num_keep_two_round($num) {
-    return sprintf("%.1f", $num);
+    return sprintf("%.2f", $num);
 }
 
 /**

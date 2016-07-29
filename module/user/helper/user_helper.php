@@ -1751,10 +1751,10 @@ END;
             return 0;
         }
 
-        $encrypt_passwd = md5(md5($password) . $user_info['hash']);
+        $encrypt_passwd = self::md5_password($password, $user_info['hash']); //md5(md5($password) . $user_info['hash']);
 
         // 新系统的密码，md5
-        if (strlen($user_info['password']) == 32 && $encrypt_passwd == $user_info['password']) {
+        if (strlen($user_info['password']) == 32 && $encrypt_passwd === $user_info['password']) {
             return $user_info['id'];
         }
 

@@ -20,15 +20,18 @@ class Action
      * 显示订单列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::getParam('status', 1);
-        $progress = Request::getParam('progress', '-1');
-        $task_user_id = Request::getParam('task_user_id', '-1');
-        $type = Request::getParam('type', 1);
-        $search_filter = Request::getParam('search_filter', array());
-        $is_excel = Request::getParam('is_excel', 0);
-        $status = Request::getParam('status', 1);
-        $test = Request::getParam('test', 0);
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => 1,
+            'progress' => '-1',
+            'task_user_id' => '-1',
+            'type' => 1,
+            'search_filter' => array(),
+            'is_excel' => 0,
+            'status' => 1,
+        )));
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -66,15 +69,15 @@ class Action
                 $filter['agency_id'] = 0;
             }
         }
-//        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-//            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
-//            if ($province_ids && is_array($province_ids)) {
-//                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
-//                $filter['store_id'] = $stores;
-//            } else {
-//                $filter['store_id'] = '-1';
-//            }
-//        }
+        //        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
+        //            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
+        //            if ($province_ids && is_array($province_ids)) {
+        //                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
+        //                $filter['store_id'] = $stores;
+        //            } else {
+        //                $filter['store_id'] = '-1';
+        //            }
+        //        }
 
         if ($status != -1) {
             $filter['status'] = $status;
@@ -87,10 +90,6 @@ class Action
             $filter['progress'] = 15;
         } else {
             $filter['progress <'] = 15;
-        }
-
-        if ($test != 1) {
-            $filter['is_enable'] = 1;
         }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
@@ -136,7 +135,7 @@ class Action
 
         $order_list = array();
         if (!$is_empty) {
-            $order_count = _model('order')->getTotal($filter);
+            $order_count = _model('order')->getTotal(enable_filter($filter));
             if ($order_count) {
                 $pager = new Pager($this->per_page);
                 if ($pager->generate($order_count)) {
@@ -144,9 +143,9 @@ class Action
                 }
                 $order_by = ' ORDER BY `id` DESC ';
                 if (!$is_excel) {
-                    $order_by .= $pager->getLimit($page);
+                    $order_by .= $pager->getLimit($page_no);
                 }
-                $order_list = _model('order')->getList($filter, $order_by);
+                $order_list = _model('order')->getList(enable_filter($filter), $order_by);
                 foreach ($order_list as $k => $v) {
                     // 获取订单分支表信息
                     $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
@@ -195,7 +194,6 @@ class Action
         Response::assign('role_id', $role_id);
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
-        Response::assign('status', $status);
         Response::assign('status', $status);
         Response::assign('progress', $progress);
         Response::assign('task_user_id', $task_user_id);
@@ -1096,20 +1094,55 @@ class Action
             case 1:
             case '1':
             case 'accept':
+                // 白条支付
                 if ($order_detail['is_ious'] === '1') {
-                    if (($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1') ||
-                        $order_delivery_note['status'] === '2'
-                    ) {
-                        // 置 => 送货单状态为已回款
-                        $set_delivery['status'] = '4';
-                        // 下发抱抱币
 
-                        if ($order_delivery_note['is_return'] != 1) {
+                    // 已上传, 未回款, 返还余额
+                    if ($order_delivery_note['status'] === '1') {
+
+                        // 置 => 送货单状态为已审核
+                        $set_delivery['status'] = '2';
+
+                        // 下发余额
+                        if ($order_delivery_note['is_return_cash'] != 1) {
+                            $return_cash = $order_delivery_note['return_cash'];
+                            $extra = '白条支付自动返还，金额 ' . $return_cash . ';';
+
+                            // user_id: 合伙人
+                            $res = user_money_helper::change_user_money(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'user_money' => $return_cash,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => 10, // TODO 线上可能不是10
+                                'role_id' => user_helper::get_admin_role_id(),
+                                'admin_id' => user_helper::get_admin_id(),
+                                'extra' => $extra,
+                            ));
+
+                            if (!$res) {
+                                api_helper::return_data(1, '余额下发失败，请稍后重试');
+                            }
+
+                            $set_delivery['return_cash_time'] = datetime(); // 下发余额时间
+                            $set_delivery['is_return_cash'] = 1; // 标识已下发余额
+                        }
+                    }
+
+                    // 已上传, 已回(影院)/付(普通门店)款, 已审过(影院), 返还抱抱币
+                    if ($order_delivery_note['status'] === '2' ||
+                        ($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1')
+                    ) {
+                        // 置 => 送货单状态为完成
+                        $set_delivery['status'] = '4';
+
+                        // 下发抱抱币
+                        if ($order_delivery_note['is_return_bbcoin'] != 1) {
                             $return_bbcoin = $order_delivery_note['return_bbcoin'];
                             $extra = '白条支付自动返还，数量 ' . $return_bbcoin . ';';
 
                             if (is_numeric($P['changed_bbcoin'])) {
-                                if (empty($P['changed_reason'])) {
+                                if (trim($P['changed_reason']) == '') {
                                     api_helper::return_data(1, '抱抱币更改理由不能为空');
                                 }
                                 $return_bbcoin = $P['changed_bbcoin'];
@@ -1127,17 +1160,21 @@ class Action
                                 'admin_id' => user_helper::get_admin_id(),
                                 'extra' => $extra,
                             ));
+
                             if (!$res) {
                                 api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
                             }
                             $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
                             $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
-                            $set_delivery['is_return'] = 1; // 标识已下发抱抱币
+                            $set_delivery['is_return_bbcoin'] = 1; // 标识已下发抱抱币
                         }
 
-                    } elseif ($order_delivery_note['status'] === '1') {
+                    }
+
+                    if ($order_delivery_note['status'] === '1') {
                         // 置 => 送货单状态为已审核
-                        $set_delivery['status'] = '2';
+                        // $set_delivery['status'] = '2';
+                        // 审核时间
                         $set_delivery['verify_time'] = datetime();
                     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  index.php
  * ============================================================================
@@ -15,18 +16,31 @@ class Action
 {
     private $per_page = 30;
 
-    public function __call($action = '', $params = array())
-    {
-        $order         = ' ORDER BY `id` DESC ';
-        $page          = Request::get('page_no', 1);
-        $type          = Request::get('type', 1);
-        $search_filter = Request::get('search_filter', array());
-        $filter        = array();
-        $list          = array();
+    public function __call($action = '', $params = array()) {
+        $order = $page_no = $type = $res_name = $search_filter = null;
+
+        $EX = array(
+            'page_no' => 1,
+            'type' => 0,
+            'res_name' => '',
+            'search_filter' => array(),
+        );
+
+        extract(URLTracker::init($EX));
+
+        $page = $page_no;
+
+
+        $filter = array('1' => '1');
+        $list = array();
 
         // 客户端类型
-        $filter['type'] = $type;
-
+        if ($type != 0) {
+            $filter['type'] = $type;
+        }
+        if ($res_name != '') {
+            $filter['res_name'] = $res_name;
+        }
 
         // 主键ID
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -40,11 +54,11 @@ class Action
 
         // 操作时间
         if (isset($search_filter['start_time']) && $search_filter['start_time']) {
-            $filter['update_time >='] = $search_filter['start_time'].' 00:00:00';
+            $filter['update_time >='] = $search_filter['start_time'] . ' 00:00:00';
         }
 
         if (isset($search_filter['end_time']) && $search_filter['end_time']) {
-            $filter['update_time <='] = $search_filter['end_time'].' 23:59:59';
+            $filter['update_time <='] = $search_filter['end_time'] . ' 23:59:59';
         }
 
         $total = _model('version')->getTotal($filter);
@@ -52,10 +66,11 @@ class Action
         // 分页
         if ($total) {
             $pager = new Pager($this->per_page);
-            $list  = _model('version')->getList($filter, $order . $pager->getLimit($page));
+            $order = 'ORDER BY `id` DESC ';
+            $list = _model('version')->getList($filter, $order . $pager->getLimit($page));
 
             foreach ($list as $k => $v) {
-                $list[$k]['txt_desc'] = str_replace("\r\n", '<br />', $v['txt_desc']);
+                $list[$k]['txt_desc'] = nl2br($v['txt_desc']);
             }
 
             if ($pager->generate($total, $page)) {
@@ -63,28 +78,24 @@ class Action
             }
         }
 
-
         Response::assign('search_filter', $search_filter);
         Response::assign('list', $list);
         Response::assign('total', $total);
         Response::assign('type', $type);
-        Response::assign('search_filter', $search_filter);
+        Response::assign('res_name', $res_name);
         Response::display('admin/index.html');
     }
 
     // 添加版本号
-    public function add()
-    {
+    public function add() {
         Response::assign('app_res_list', version_config::$app_res_list);
-        Response::assign('app_type_list',version_config::$app_type_list);
+        Response::assign('app_type_list', version_config::$app_type_list);
 
         Response::display('admin/edit.html');
     }
 
     // 编辑版本号
-    public function edit()
-    {
-
+    public function edit() {
 
         $id = Request::get('id', 0);
 
@@ -96,17 +107,15 @@ class Action
 
         Response::assign('info', $info);
         Response::assign('app_res_list', version_config::$app_res_list);
-        Response::assign('app_type_list',version_config::$app_type_list);
+        Response::assign('app_type_list', version_config::$app_type_list);
 
         Response::display('admin/edit.html');
     }
 
     // 保存版本号
-    public function save()
-    {
-        $id     = Request::post('id', 0);
-        $type   = Request::post('type', 1);
-        $info   = Request::post('info', array());
+    public function save() {
+        $id = Request::post('id', 0);
+        $info = Request::post('info', array());
 
         if (!$info) {
             return '信息填写有误!';
@@ -117,12 +126,17 @@ class Action
         }
 
         if ($id) {
-           _model('version')->update($id,$info);
+            _model('version')->update($id, $info);
         } else {
             _model('version')->create($info);
         }
 
-        return array('操作成功','success',AnUrl('version/admin', '&type='.$type.'&src=1'));
+        return array(
+            '操作成功',
+            'success',
+            AnUrl('version/admin', '?type=' . $info['type'] . '&res_name=' . $info['res_name'])
+        );
     }
 }
+
 ?>
