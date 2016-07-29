@@ -3,9 +3,10 @@
   <div class="page-header border-bottom clearfix">
     <h2 class="left">任务管理<span>任务列表</span></h2>
   </div>
-<label>时间</label>
-<input type="text" style="height:20px" name="export_date" placeholder="" id="export_date" >
-<button type="submit" class="btn btn-success btn-xs js_searchBtn" id="export">导出</button>
+
+<a style="margin-top:5px; display:block; float:right;"  href="fengshen/admin/export"
+   class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
+
 
 
 <div class="search-form js_advancedForm">
@@ -242,43 +243,23 @@
 
       });
 
+
+
+
+        //导出
       $('#export').click(function(){
-        //获取值
-        if($('#export_date').val() !== '0'){
 
-
-
-        }else{
-          return false;
-        }
-
-
+        var export_date =  $('#export_date').val();
         //发送ajax
         $.ajax({
-          url : 'area/admin/ajax_get_citys?province_code='+province,
-          success : function(city_list){
-            for (var i in city_list) {
-              var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
-              $('.js_cityList').append(opt);
-            }
-
-            {if $area.city_info}
-            $('.js_cityList').val("{$area.city_info.area_code}");
-            {/if}
+          url : 'fengshen/admin/export?export_date='+ export_date,
+          success : function(){
           },
           type : 'get',
           dataType : 'json',
           async : false,
         });
-
-
       });
-
-
-
-
-
-
     });
 
   $(function(){

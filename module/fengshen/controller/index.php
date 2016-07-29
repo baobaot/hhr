@@ -131,6 +131,7 @@ class Action
                     'parent_id' => $parent_id,
                     'store_id' => $store_id,
                     'src' => $file_path,
+                    'status' => 0,
                     'upload_time' => datetime()   //后加的，新上传的时间也要变
                 );
 

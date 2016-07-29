@@ -35,12 +35,12 @@ class Action
                 return '未查到用户ID';
             }
             $userinfo = $userinfo[0];
-            $filter['parent_id'] =  $userinfo['id'];
+            $filter['parent_id'] = $userinfo['id'];
         }
 
         //店铺名称
         $list = array();
-        $storefilter= array();
+        $storefilter = array();
         if (isset($search_filter['title']) && $search_filter['title']) {
             $storefilter['title'] = $search_filter['title'];
         }
@@ -51,35 +51,31 @@ class Action
             $storefilter['district_id'] = $search_filter['district_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
             Response::assign('area', $area);
-        }
-        elseif(isset($search_filter['city_id']) && $search_filter['city_id']) {
+        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
 
             $storefilter['city_id'] = $search_filter['city_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
             Response::assign('area', $area);
-        }
-        elseif(isset($search_filter['province_id']) && $search_filter['province_id']) {
+        } elseif (isset($search_filter['province_id']) && $search_filter['province_id']) {
 
             $storefilter['province_id'] = $search_filter['province_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
             Response::assign('area', $area);
-        }
-        else{
+        } else {
 
         }
 
 
-        if($storefilter){
+        if ($storefilter) {
             $storeinfo = _model('store')->getList($storefilter);
 
             if (!empty($storeinfo)) {
 
                 foreach ($storeinfo as $k => $v) {
-                    array_push($list,$v['id']);
+                    array_push($list, $v['id']);
                 }
                 $filter['`store_id`'] = $list;
-            }
-            else{
+            } else {
                 $filter['`store_id`'] = '-1';//所输条件没有查到店铺
             }
         }
@@ -94,13 +90,13 @@ class Action
 
         if ($photo_list) {
             foreach ($photo_list as $k => $v) {
-//                $device_list[$k]['device_no'] = $v[$res_name . '_no'];
-//                if ($v['status'] == 2) {
-//                    $relation = array(
-//                        'res_id' => $v['id'],
-//                        'res_name' => $res_name,
-//                    );
-//                    $relation_info = _uri('store_device_relation', $relation);
+                //                $device_list[$k]['device_no'] = $v[$res_name . '_no'];
+                //                if ($v['status'] == 2) {
+                //                    $relation = array(
+                //                        'res_id' => $v['id'],
+                //                        'res_name' => $res_name,
+                //                    );
+                //                    $relation_info = _uri('store_device_relation', $relation);
                 $store_info = store_helper::get_store($v['store_id']);
                 if ($store_info) {
                     $province_info = area_helper::get_area_info(@$store_info['province_id']);
@@ -117,7 +113,7 @@ class Action
                 $photo_list[$k]['store_info'] = $store_info;
 
                 $dealer_info = user_helper::get_user_info($v['parent_id']);
-                if($dealer_info){
+                if ($dealer_info) {
                     $photo_list[$k]['dealer_info'] = $dealer_info;
                 }
             }
@@ -142,10 +138,10 @@ class Action
             return '请选择要更改的内容';
         }
 
-//        $info = _uri('topic_fengshen', $id);
-//        if ($status == $info['status']) {
-//            return '已经执行过此操作，不用重复提交';
-//        }
+        //        $info = _uri('topic_fengshen', $id);
+        //        if ($status == $info['status']) {
+        //            return '已经执行过此操作，不用重复提交';
+        //        }
 
         _model('topic_fengshen')->update($id, array('status' => $status));
 
@@ -153,21 +149,68 @@ class Action
         return 'ok';
     }
 
-    /**
-     * 导出
-     */
+
+    public function export_csv($filename, $data) {
+        $file_hwnd = fopen('' . $filename, "w");
+        header("Content-type:text/csv");
+        header("Content-Disposition:attachment;filename=" . $filename);
+        header('Cache-Control:must-revalidate,post-check=0,pre-check=0');
+        header('Expires:0');
+        header('Pragma:public');
+        fwrite($file_hwnd, $data);
+        fclose($file_hwnd);
+    }
+
     public function export() {
-        $date = Request::getParam('date', 0);
 
-        _model('topic_fengshen')->update($id, array('status' => $status));
+        $export_date = Request::getParam('export_date', 0);
 
+        $filter = array(
+            '`upload_time`>' => 0
+        );
 
-        $data = 0;
+        $photo_list = get_data_list('topic_fengshen', $filter, 'ORDER BY upload_time DESC', '');
+        if (count($photo_list) > 20000) {
+            $this->error('导出数据过多会导致内存溢出！请分别查询导出！');
+        }
+        //$head[] = iconv('utf-8','gb2312',",序号,上传时间,合伙人,商铺ID,商铺名称,状态\r\n");
 
-        
+        echo iconv('utf-8', 'gb2312//IGNORE', "序号,合伙人,商铺ID,商铺名称,上传时间,状态\n");
+        $row = array();
+        if ($photo_list) {
+            set_time_limit(0);
+            foreach ($photo_list as $k => $v) {
+                $store_info = store_helper::get_store($v['store_id']);
 
+                $photo_list[$k]['store_info'] = $store_info['title'] . $store_info['title_branch'];
 
+                $dealer_info = user_helper::get_user_info($v['parent_id']);
+                if (empty($dealer_info)) {
+                    $dealer_info['realname'] = "无名氏";
+                }
 
-        return 'ok';
+                //  $content[] = iconv('utf-8','gb2312',$v['id']).",".
+                //               iconv('utf-8','gb2312',$v['upload_time']).",".
+                //               iconv('utf-8','gb2312',$dealer_info['realname']).",".
+                //               iconv('utf-8','gb2312',$v['store_id']).",".
+                //               iconv('utf-8','gb2312',$photo_list[$k]['store_info']).",".
+                //               iconv('utf-8','gb2312',$v['status']).","."\r\n";
+
+                $row[] = join(',', array(
+                    $v['id'],
+                    $dealer_info['realname'],
+                    $v['store_id'],
+                    $photo_list[$k]['store_info'],
+                    $v['upload_time'],
+                    $v['status'],
+                ));
+            }
+        }
+        echo iconv('UTF-8', 'GBK//IGNORE', join("\n", $row));
+        //$str = implode(',',array_merge($head, $content));
+        $this->export_csv(time() . '.csv', 0);
+        //$this->success('导出完成',U('Beacon/download', array('backup'=>'runtime', 'file'=>"$csvname")));
     }
+
+
 }
