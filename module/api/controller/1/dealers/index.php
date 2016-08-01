@@ -2141,6 +2141,8 @@ class Action
         );
 
         $iRet = _model('order_delivery_note')->update(array('order_id' => $order_id), $insert_arr_deli);
+        // 更新order中的状态
+        _model('order')->update(array('id' => $order_id), array('delivery_note_status' => 1));
         if (!$iRet) {
             api_helper::return_data(1, '修改送货单表状态为已上传出错了');
         }

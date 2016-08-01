@@ -127,7 +127,6 @@ class Action
     public function index() {
         $page = Request::Get('page_no', 1);
         $status = Request::Get('status', 1);
-        $is_advenced = Request::Get('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
 
         //过滤条件
@@ -138,6 +137,7 @@ class Action
             $ids = user_helper::get_user_ids_by_name($search_filter['user_name']);
             $filter['user_id'] = $ids;
         }
+        
         // 操作人的过滤
         if (isset($search_filter['admin_name']) && $search_filter['admin_name']) {
             $ids = user_helper::get_user_ids_by_name($search_filter['admin_name']);
@@ -177,8 +177,6 @@ class Action
 
         Response::assign('bbcoin_list', $bbcoin_list);
         Response::assign('status', $status);
-
-        Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/bbcoin_record_list.html');

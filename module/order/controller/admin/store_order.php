@@ -35,17 +35,6 @@ class Action
             'delivery_note_status' => -1
         )));
 
-        //        $page = Request::Get('page_no', 1);
-        //        $status = Request::getParam('status', 1);
-        //        $progress = Request::getParam('progress', '-1');
-        //        $task_user_id = Request::getParam('task_user_id', '-1');
-        //        $type = Request::getParam('type', 5);
-        //        $search_filter = Request::getParam('search_filter', array());
-        //        $is_excel = Request::getParam('is_excel', 0);
-        //        $store_type = Request::getParam('store_type', -1);
-        //        // 送货单状态
-        //        $delivery_note_status = Request::getParam('delivery_note_status', -1);
-
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
