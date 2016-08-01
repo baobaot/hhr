@@ -98,7 +98,6 @@ class Action
     public function index() {
         $page = Request::Get('page_no', 1);
         $status = Request::Get('status', 1);
-        $is_advenced = Request::Get('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
 
         //过滤条件
@@ -148,8 +147,6 @@ class Action
 
         Response::assign('user_money_list', $user_money_list);
         Response::assign('status', $status);
-
-        Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/user_money_record_list.html');

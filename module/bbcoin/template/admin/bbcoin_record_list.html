@@ -4,18 +4,8 @@
     <h2 class="left">抱抱币记录管理<span>在这里对抱抱币进行管理</span></h2>
   	<a href="{AnUrl('user/admin/index')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
   </div>
-  <div class="search-level1 clearfix">
-    <form action="bbcoin/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0" {if $is_advenced == 1}style="display:none;"{/if}>
-      <input type="hidden" name="status" value="{$status}" {if $is_advenced == 1}style="display:none;"{/if}>
-      <input type="text" class="left" name="search_filter[user_name]" value="{$search_filter.user_name}" placeholder="输入用户名" {if $is_advenced == 1}style="display:none;"{/if}>
-      <button type="submit" class="btn btn-success btn-sm left" {if $is_advenced == 1}style="display:none;"{/if}>搜索</button>
-      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
-    </form>
-  </div>
-  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
-    <form action="bbcoin/admin" method="get" class="js_focusSearchForm">
-      <input type="hidden" name="is_advenced" value="1">
+  <div class="search-form js_advancedForm">
+    <form action="{AnUrl('bbcoin/admin/index')}" method="get" class="js_focusSearchForm">
       <input type="hidden" name="status" value="{$status}">
       <p>
         <label for="" class="search-f-label">用户名：</label>
