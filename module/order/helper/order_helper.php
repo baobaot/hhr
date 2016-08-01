@@ -1257,6 +1257,30 @@ class order_helper
 
         return $order_balance;
     }
+
+    /**
+     * 取消订单, 退回余额和抱抱币
+     *
+     * @param $order_id
+     */
+    public static function cancel_order_send_back($order_id = null, $reason = '') {
+        if (empty($order_id)) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if ($order_info['pay_user_money'] > 0) {
+            user_money_helper::change_user_money(array(
+                'user_id' => $order_info['user_id'],
+                'res_id' => 11, // 取消订单
+                'user_money' => 1 * $order_info['pay_user_money'],
+                'extra' => $reason,
+            ));
+        }
+
+        return true;
+    }
 }
 
 ?>

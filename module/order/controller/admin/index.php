@@ -424,11 +424,14 @@ class Action
             'cancel_order_time' => date('Y-m-d H:i:s'),
             'cancel_order_user_id' => user_helper::get_admin_id()
         );
-
         // 记录流水
         order_helper::save_order_status_log($id, 'cancel', array('desc' => $reason));
 
         _model('order')->update($id, $info);
+
+        // TODO pay 退回已付款项
+        order_helper::cancel_order_send_back($id, $reason);
+
         return 'ok';
     }
 
