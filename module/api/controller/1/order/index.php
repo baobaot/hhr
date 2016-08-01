@@ -740,11 +740,8 @@ class Action
                 foreach ($order_exchange_data as $item) {
                     $item['order_id'] = $order_id;
                     // $item['add_time'] = datetime();
-                    //_model('order_exchange_relation')->create($item);
+                    _model('order_exchange_relation')->create($item);
                 }
-                api_helper::write_log($order_exchange_data);
-
-                api_helper::return_data(1, '调试呢,别急', $order_exchange_data);
             }
 
             // 增加到订单的分支表中

@@ -55,25 +55,31 @@
     <div class="list-table-filters">
         <p>
             <span class="label label-info">按状态</span>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("progress", "-1")}")}' {if $progress == -1 && $status == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("progress", "-1")}")}' {if URLTracker::val("progress") == -1 && URLTracker::val("status") == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
             {foreach order_config::$store_progress as $k => $v}
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("progress", $k)}")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("progress", $k)}")}' {if URLTracker::val("progress") == $k && URLTracker::val("status") == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
             {/foreach}
         </p>
         <p>
             <span class="label label-info">按类型</span>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("store_type", "-1")}")}' {if $store_type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("store_type", "-1")}")}' {if URLTracker::val("store_type") == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
             {foreach store_config::$type_arr as $k => $v}
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("store_type", $k)}")}' {if $store_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("store_type", $k)}")}' {if URLTracker::val("store_type") == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
             {/foreach}
         </p>
         <p>
             <span class="label label-info">送货单</span>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -1)}")}' {if $delivery_note_status === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -2)}")}' {if $delivery_note_status === -2} class="label label-primary" {else} class="label label-default" {/if}>含送货单</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -1)}")}' {if URLTracker::val("delivery_note_status") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", -2)}")}' {if URLTracker::val("delivery_note_status") === -2} class="label label-primary" {else} class="label label-default" {/if}>含送货单</a>
             {foreach order_config::$delivery_status as $k => $v}
-            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", $k)}")}' {if $delivery_note_status === $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("delivery_note_status", $k)}")}' {if URLTracker::val("delivery_note_status") === $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
             {/foreach}
+        </p>
+        <p>
+          <span class="label label-info">按兑换</span>
+          <a href='{AnUrl("order/admin/store_order?{URLTracker::set("exchange_type", "")}")}' {if URLTracker::val('exchange_type') == ''} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+          <a href='{AnUrl("order/admin/store_order?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
+          <a href='{AnUrl("order/admin/store_order?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
         </p>
         <!-- <a href='{AnUrl("order/admin/store_order?status=0&task_user_id=$task_user_id")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a> -->
     </div>
@@ -83,6 +89,7 @@
     <thead>
       <tr>
         <th style="min-width:100px;">订单编号</th>
+        <th style="width:1em">&nbsp;</th>
         <th style="min-width:200px;">商品</th>
         <th style="width:30px;">单价(元)</th>
         <th style="width:30px;">数量</th>
@@ -95,126 +102,155 @@
     </thead>
     <tbody>
       {foreach $order_list as $k=>$v}
-        {$order_count = count($v.order_relation)}
-        {foreach $v.order_relation as $key=>$order_relation_info}
-          <tr data-id="{$v.id}" id="dataList{$v.id}">
-            {if $key == 0}
-              <td rowspan="{$order_count}">
-                订单号：<br />
-                {order_helper::order_id_encode($v.id)}<br />
-                下单时间：<br />{$v.add_time}<br />
-                {if $v.task_user_id}代理下单：{user_helper::display_name($v.task_user_id)}<br />{/if}
-                {if $v.task_desc}代理备注：{$v.task_desc}<br />{/if}
-                {if $v.transaction_id}
-                交易号:<br />{$v.transaction_id}
-                {/if}
-              </td>
-            {/if}
-            {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
-            <td>分类：{_uri('category', $goods_info['category_id'], 'title')}
-            <br/>商品名称：{$goods_info['title']}&nbsp;&nbsp;
-            <br/>商品简介：{$goods_info['intro']}</td>
-            <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)}</span></td>
-            <td>{$order_relation_info.goods_num}</td>
-            <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)}</span></td>
-            {if $key == 0}
-              <td rowspan="{$order_count}">{$v.goods_num}</td>
-              <td rowspan="{$order_count}" style="text-align:right;">
-                  <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
-                  {if $v.pay_user_money > 0}
-                  <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+        <tr><td colspan="11" class="hr">&nbsp;</td></tr>
+        {if $v.order_relation_count}
+          {foreach $v.order_relation as $key=>$order_relation_info}
+            <tr data-id="{$v.id}" id="dataList{$v.id}">
+              {if $key == 0}
+                <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+                  订单号：<br />
+                  {order_helper::order_id_encode($v.id)}<br />
+                  下单时间：<br />{$v.add_time}<br />
+                  {if $v.task_user_id}代理下单：{user_helper::display_name($v.task_user_id)}<br />{/if}
+                  {if $v.task_desc}代理备注：{$v.task_desc}<br />{/if}
+                  {if $v.transaction_id}
+                  交易号:<br />{$v.transaction_id}
                   {/if}
-                  <hr/>
-                  <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                </td>
+              {/if}
+              {if $key == 0}
+                <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
+              {/if}
+              {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+              <td>
+                  <span class="label label-default">{$goods_info['title']}</span><br/>
+                  分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+                  商品简介：<br/><p class="">{$goods_info['intro']}</p>
               </td>
-              <td rowspan="{$order_count}">
-                {if $v.pay_time != '0000-00-00 00:00:00'}
-                <p>支付时间：{$v.pay_time}</p>
-                <p>　</p>
-                {/if}
-                {$user_info = user_helper::get_user_info($v.user_id)}
-                {$dealer_info = user_helper::get_user_info($v.agency_id)}
-                {if $dealer_info}
-                <p>合伙人：{$dealer_info.realname}</p>
-                <p>合伙人电话：{$dealer_info.mobile}</p>
-                {/if}
-                {$user_role_id = user_helper::get_user_role_id($v.user_id)}
-                  {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
-                  <br>
-                  <p>掌柜名：{$user_info.realname}</p>
-                  {$store_info = store_helper::get_store($v.store_id)}
-                  <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
-                  <p>掌柜电话：{$user_info.mobile}</p>
-                  <p>店铺地址：
-                  <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
-                  <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
-                  <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
-                  <br/>详细地址：{$store_info.address}</p>
-                  <br/>
+              <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)}</span></td>
+              <td>{$order_relation_info.goods_num}</td>
+              <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)}</span></td>
+              {if $key == 0}
+                <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">{$v.goods_num}</td>
+                <td rowspan="{$v.order_relation_count}" style="text-align:right;">
+                    <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                    {if $v.pay_user_money > 0}
+                    <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+                    {/if}
+                    <hr/>
+                    <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                </td>
+                <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+                  {if $v.pay_time != '0000-00-00 00:00:00'}
+                  <p>支付时间：{$v.pay_time}</p>
+                  <p>　</p>
                   {/if}
-                <p>收货人：{$user_info.realname}</p>
-                <p>收货人电话：{$user_info.mobile}</p>
-                {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
-                {if $v.invoice_title}
-                <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
-                {/if}
-                {$express_title = _uri('express',$v.express_id,'title')}
-                <p>物流公司：{$express_title}</p>
-                {if $v.express_no}
-                <p>物流单号：{$v.express_no}</p>
-                {/if}
-                {if $v.deliver_type}
-                <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
-                {/if}*}
-              </td>
-              {$order_progress_list = order_config::$store_progress}
-              <td rowspan="{$order_count}">
-                {if $v.progress == 1}
-                  <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 10}
-                  <span class="label label-success">{$order_progress_list[$v.progress]}</span>
-                {elseif $v.progress == 15}
-                  <span class="label label-default">{$order_progress_list[$v.progress]}</span>
-                {else}
-                  <span class="label label-info">{$order_progress_list[$v.progress]}</span>
-                {/if}
-                <!-- 送货单状态 -->
-                {$delivery_status = $v.order_delivery_note.status}
-                {if isset($delivery_status)}
-                <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
-                <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
-                <span{if $delivery_status != 2} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
-                <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
-                <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
-                {/if}
-                <!-- /送货单状态 -->
-                  <hr/>
-                {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
-                  {if $status}
-                    <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
+                  {$user_info = user_helper::get_user_info($v.user_id)}
+                  {$dealer_info = user_helper::get_user_info($v.agency_id)}
+                  {if $dealer_info}
+                  <p>合伙人：{$dealer_info.realname}</p>
+                  <p>合伙人电话：{$dealer_info.mobile}</p>
+                  {/if}
+                  {$user_role_id = user_helper::get_user_role_id($v.user_id)}
+                    {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
+                    <br>
+                    <p>掌柜名：{$user_info.realname}</p>
+                    {$store_info = store_helper::get_store($v.store_id)}
+                    <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
+                    <p>掌柜电话：{$user_info.mobile}</p>
+                    <p>店铺地址：
+                    <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
+                    <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
+                    <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
+                    <br/>详细地址：{$store_info.address}</p>
+                    <br/>
+                    {/if}
+                  <p>收货人：{$user_info.realname}</p>
+                  <p>收货人电话：{$user_info.mobile}</p>
+                  {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
+                  {if $v.invoice_title}
+                  <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
+                  {/if}
+                  {$express_title = _uri('express',$v.express_id,'title')}
+                  <p>物流公司：{$express_title}</p>
+                  {if $v.express_no}
+                  <p>物流单号：{$v.express_no}</p>
+                  {/if}
+                  {if $v.deliver_type}
+                  <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
+                  {/if}*}
+                </td>
+                {$order_progress_list = order_config::$store_progress}
+                <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+                  {if $v.progress == 1}
+                    <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
+                  {elseif $v.progress == 10}
+                    <span class="label label-success">{$order_progress_list[$v.progress]}</span>
+                  {elseif $v.progress == 15}
+                    <span class="label label-default">{$order_progress_list[$v.progress]}</span>
                   {else}
-                    <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
+                    <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                   {/if}
-                {/if}
-                {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
-                  {if $v.progress == 5}
-                    <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>
+                  <!-- 送货单状态 -->
+                  {$delivery_status = $v.order_delivery_note.status}
+                  {if isset($delivery_status)}
+                  <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
+                  <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
+                  <span{if $delivery_status != 2} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
+                  <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
+                  <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
                   {/if}
-                  <!-- 送货单操作 -->
-                  {if $delivery_status == 1}
-                  <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
-                  <a style="display:none" data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
-                  {elseif $delivery_status == 2}
-                  <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
+                  <!-- /送货单状态 -->
+                    <hr/>
+                  {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
+                    {if $status}
+                      <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
+                    {else}
+                      <a href="{AnUrl("order/admin/change_status?id={$v.id}")}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>
+                    {/if}
                   {/if}
-                  <!-- /送货单操作 -->
-                {/if}
-                <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
+                  {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR || $role_id == user_config::ASSISTANT}
+                    {if $v.progress == 5}
+                      <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>
+                    {/if}
+                    <!-- 送货单操作 -->
+                    {if $delivery_status == 1}
+                    <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
+                    <a style="display:none" data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
+                    {elseif $delivery_status == 2}
+                    <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
+                    {/if}
+                    <!-- /送货单操作 -->
+                  {/if}
+                  <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
+                </td>
+              {/if}
+            </tr>
+          {/foreach}
+        {/if}
+      {if $v.order_exchange_relation_count}
+          {foreach $v.order_exchange_relation as $key => $order_exchange_relation_info}
+          {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+          <tr style="background-color:#fffeec">
+              {if $key == 0}
+              <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}"> 兑 换</td>
+              {/if}
+              <td style="overflow:hidden;">
+                  <span class="label label-warning">{$goods_info['title']}</span><br/>
+                  分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+                  商品简介：<br/><p class="">{$goods_info['intro']}</p>
               </td>
-            {/if}
-
+              <td><span class="label label-warning">{intval($order_exchange_relation_info.goods_price)} 币</span></td>
+              <td>{$order_exchange_relation_info.goods_num}</td>
+              <td><span class="label label-warning">{intval($order_exchange_relation_info.real_price)} 币</span></td>
+              {if $key == 0}
+              <td rowspan="{$v.order_exchange_relation_count}" style="text-align:right;">
+                  <span class="label label-warning">抱币总计 {intval($v.pay_bbcoin)}</span>
+              </td>
+              {/if}
           </tr>
-        {/foreach}
+          {/foreach}
+      {/if}
       {foreachelse}
         <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
       {/foreach}

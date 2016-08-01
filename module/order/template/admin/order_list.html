@@ -57,21 +57,21 @@
   <div class="list-table-filters">
     <p>
       <span class="label label-info">按状态</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("progress", "-1")}")}' {if $progress == -1 && $status == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("progress", "-1")}")}' {if URLTracker::val('progress') == -1 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
       {foreach order_config::$progress as $k => $v}
-      <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if URLTracker::val('progress') == $k && URLTracker::val('status') == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
       {/foreach}
     </p>
     <p>
       <span class="label label-info">按类型</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "-1")}")}' {if $task_user_id == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "1")}")}' {if $task_user_id == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "0")}")}' {if $task_user_id == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "-1")}")}' {if URLTracker::val('task_user_id') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "1")}")}' {if URLTracker::val('task_user_id') == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "0")}")}' {if URLTracker::val('task_user_id') == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
     </p>
     <p>
       <span class="label label-info">按兑换</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "")}")}' {if URLTracker::val('exchange_type') == ''} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含有兑换</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "")}")}' {if URLTracker::val('exchange_type') == ''} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
       <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
     </p>
   </div>
@@ -246,7 +246,7 @@
                 {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
                 <tr style="background-color:#fffeec">
                     {if $key == 0}
-                    <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_relation_count}"> 兑 换</td>
+                    <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}"> 兑 换</td>
                     {/if}
                     <td style="overflow:hidden;">
                         <span class="label label-warning">{$goods_info['title']}</span><br/>

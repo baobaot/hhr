@@ -1279,6 +1279,15 @@ class order_helper
             ));
         }
 
+        if ($order_info['pay_bbcoin'] > 0) {
+            bbcoin_helper::change_bbcoin(array(
+                'user_id' => $order_info['user_id'],
+                'res_id' => 11, // 取消订单
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'extra' => $reason,
+            ));
+        }
+
         return true;
     }
 }

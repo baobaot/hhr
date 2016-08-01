@@ -219,8 +219,8 @@ class Action
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
-        Response::assign('progress', $progress);
-        Response::assign('task_user_id', $task_user_id);
+        // Response::assign('progress', $progress);
+        // Response::assign('task_user_id', $task_user_id);
 
         Response::assign('type', $type);
         Response::assign('search_filter', $search_filter);

@@ -32,7 +32,8 @@ class Action
             'search_filter' => array(),
             'is_excel' => '0',
             'store_type' => '-1',
-            'delivery_note_status' => -1
+            'delivery_note_status' => -1,
+            'exchange_type' => '',
         )));
 
         // 拼装搜索条件
@@ -142,6 +143,19 @@ class Action
         if ($progress != '-1' || $status == 0) {
             $filter['status'] = $status;
         }
+
+        if (isset($exchange_type) && $exchange_type != '') {
+            switch ($exchange_type) {
+                case 'bbcoin':
+                    // 抱抱币兑换
+                    $filter['pay_bbcoin >'] = 0;
+                case 'all':
+                    // 包含兑换
+                    $filter['exchange_num >'] = 0;
+                    break;
+            }
+        }
+
         // 加这个有个鸡毛用??????????????????????
         //else {
         // $filter['1'] = 1;
@@ -169,6 +183,13 @@ class Action
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+                    $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+                    $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                        'order_id' => $v['id'],
+                        'status' => 1
+                    ));
+                    $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
                     // 送货单明细
                     $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
                     // 合伙人
@@ -190,12 +211,12 @@ class Action
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
-        Response::assign('progress', $progress);
-        Response::assign('task_user_id', $task_user_id);
-        Response::assign('delivery_note_status', $delivery_note_status);
+        // Response::assign('progress', $progress);
+        // Response::assign('task_user_id', $task_user_id);
+        // Response::assign('delivery_note_status', $delivery_note_status);
 
         Response::assign('type', $type);
-        Response::assign('store_type', $store_type);
+        // Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/store_order_list.html');

@@ -179,6 +179,7 @@ class Action
                 }
 
                 $info['sku_list'] = $sku_format_list;
+
                 // 缺少sku直接表示缺货
                 if (!$sku_format_list) {
                     $info['is_sale'] = 0;

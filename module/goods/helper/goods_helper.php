@@ -1053,7 +1053,6 @@ class goods_helper
         $list = _model('store_goods_sku')->getList($filter);
 
         if (empty($list)) {
-
             // 未改过价格，直接获取经销商拿货默认的价格,经销商订单直接返回false;
             $agency_user_store_info = _uri('user_store', array('user_id' => $store_info['agency_id']));
             if (!$agency_user_store_info) {
@@ -1077,6 +1076,7 @@ class goods_helper
 
             $list[$k]['property'] = self::get_property_value_by_sku_id($v['sku_id']);
         }
+        
         return $list;
     }
 
