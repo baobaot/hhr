@@ -261,19 +261,19 @@ class order_widget
             'progress' => $progress,
             'cancel_order_user_id' => $cur_user_id,
             'cancel_order_time' => date('Y-m-d H:i:s'),
-            'reason' => $reason
+            'reason' => $reason,
         );
 
         $affected = _model('order')->update($order_info['id'], $info);
+        // TODO pay 取消订单, 退回已支付款项
+        order_helper::cancel_order_send_back($order_info['id'], $reason);
         $store_user_info = _uri('user', $store_info['user_id']);
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
         if ($affected) {
             if ($order_info['type'] == 5) {
-
                 $order_info['order_id'] = $order_id;
                 _widget('order')->cancel_order($cur_user_info, $store_info, $order_info);
-
             } elseif ($order_info['type'] == 1) {
                 $order_info['order_id'] = $order_id;
                 _widget('dealers.message')->cancel_order_message($cur_user_info, $order_id);
