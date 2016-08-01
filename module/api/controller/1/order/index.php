@@ -469,6 +469,9 @@ class Action
         // 散装商品数量
         $order_bulk_goods_num = 0;
 
+        // 下单商品列表
+        $order_data = array();
+
         // 计算商品价格
         foreach ($order_goods_list as $k => $v) {
             $goods_info = _uri('goods', $v['goods_id']);
@@ -510,15 +513,14 @@ class Action
             $order_price_sum = $order_price_sum + $tmp_price;
 
             // 先构建order_relation_info数据结构
-            $tmp_str = 'order_relation_info_' . $k;
-            $$tmp_str = array(
+            $order_data[] = array(
                 'user_id' => $store_info['user_id'],
                 'goods_id' => $v['goods_id'],
                 'sku_id' => $v['sku_id'],
                 'goods_num' => $v['goods_num'],
                 'addon_price' => $user_store_info['addon_price'],
                 'goods_price' => $store_goods_sku_info['price'],
-                'real_price' => $tmp_price
+                'real_price' => $tmp_price,
             );
 
             //判断是否有散装商品，计算杯的数量
@@ -649,8 +651,6 @@ class Action
                     api_helper::return_data(1, $cup_list[$key] . '库存不够，无法提交订单');
                 }
             }
-            // var_dump($cup_num_data);
-            // exit;
         }
 
         $info = array(
@@ -728,11 +728,11 @@ class Action
             }
 
             //构架order_relation 关联表
-            foreach ($order_goods_list as $k => $v) {
-                $tmp_str = 'order_relation_info_' . $k;
-                $tmp_param = $$tmp_str;
-                $tmp_param['order_id'] = $order_id;
-                _model('order_relation')->create($tmp_param);
+            if (!empty($order_data)) {
+                foreach ($order_data as $item) {
+                    $item['order_id'] = $order_id;
+                    _model('order_relation')->create($item);
+                }
             }
 
             // 兑换表关联

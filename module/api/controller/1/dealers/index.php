@@ -1708,6 +1708,9 @@ class Action
         $diff_price = 0;
         $diff_sum_price = 0;
 
+        // 下单商品列表
+        $order_data = array();
+
         foreach ($order_goods_list as $k => $v) {
             // $goods_info = _uri('goods', $v['goods_id']);
             $goods_info = goods_helper::get_goods_info($v['goods_id']);
@@ -1740,8 +1743,7 @@ class Action
             // 二级合伙人的价格
             $sku_goods_price = $store_goods_sku_info['price'] + $diff_price;
             // 构建order_relation_info 数据结构
-            $tmp_str = 'order_relation_info_' . $k;
-            $$tmp_str = array(
+            $order_data[] = array(
                 'user_id' => $this->user_id,
                 'goods_id' => $v['goods_id'],
                 'sku_id' => $v['sku_id'],
@@ -1963,12 +1965,12 @@ class Action
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
             }
 
-            // 构架order_relation 关联表
-            foreach ($order_goods_list as $k => $v) {
-                $tmp_str = 'order_relation_info_' . $k;
-                $tmp_param = $$tmp_str;
-                $tmp_param['order_id'] = $order_id;
-                _model('order_relation')->create($tmp_param);
+            //构架order_relation 关联表
+            if (!empty($order_data)) {
+                foreach ($order_data as $item) {
+                    $item['order_id'] = $order_id;
+                    _model('order_relation')->create($item);
+                }
             }
 
             // 兑换表关联
