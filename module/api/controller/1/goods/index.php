@@ -155,7 +155,7 @@ class Action
                 $info['unit'] = $goods_list[$k]['unit'];
 
                 if ($is_show_market_price) {
-                    $info['market_price'] = (string)$goods_list[$k]['market_price'];
+                    $info['market_price'] = $goods_list[$k]['market_price'];
                 }
 
                 $sku_format_list = array();
@@ -166,12 +166,13 @@ class Action
                         $sku_format_list[$key]['sku_id'] = $val['sku_id'];
                         $sku_format_list[$key]['store_id'] = $val['store_id'];
                         $sku_format_list[$key]['goods_id'] = $val['goods_id'];
-                        $sku_format_list[$key]['price'] = (string)$val['price'];
+                        $sku_format_list[$key]['price'] = $val['price'];
+                        $sku_format_list[$key]['bbcoin'] = $val['bbcoin'];
 
                         if ($is_show_market_price) {
-                            $sku_format_list[$key]['market_price'] = (string)$val['market_price'];
-                            if ($val['market_price'] != '0.0') {
-                                $info['market_price'] = (string)$val['market_price'];
+                            $sku_format_list[$key]['market_price'] = $val['market_price'];
+                            if ($val['market_price'] > 0) {
+                                $info['market_price'] = $val['market_price'];
                             }
                         }
                     }

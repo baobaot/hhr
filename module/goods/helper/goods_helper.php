@@ -336,7 +336,7 @@ class goods_helper
     }
 
     /**
-     *通过商品的id  查询商品的抱抱币兑换价
+     * 通过商品的id  查询商品的抱抱币兑换价
      * @param string $type TODO 暂时无用
      * @return string 商品价格区间
      */
@@ -344,7 +344,7 @@ class goods_helper
         if (!$id) {
             return false;
         }
-        
+
         $sku_bbcoin_prices = _uri('sku', array('goods_id' => (int)$id), 'bbcoin');
 
         return $sku_bbcoin_prices ? $sku_bbcoin_prices : 0;
@@ -1046,14 +1046,13 @@ class goods_helper
         // 获取总店店铺信息
         $user_store_info = _uri('user_store', array('user_id' => $store_info['owner_id']));
 
-        $list = array();
         $filter = array('goods_id' => $goods_id);
 
         // 是否有过针对当前店铺改价过
         $filter['store_id'] = $user_store_info['id'];
         $list = _model('store_goods_sku')->getList($filter);
 
-        if (!$list) {
+        if (empty($list)) {
 
             // 未改过价格，直接获取经销商拿货默认的价格,经销商订单直接返回false;
             $agency_user_store_info = _uri('user_store', array('user_id' => $store_info['agency_id']));
@@ -1063,17 +1062,18 @@ class goods_helper
 
             $filter['store_id'] = $agency_user_store_info['id'];
             $list = _model('store_goods_sku')->getList($filter);
-
         }
 
         foreach ($list as $k => $v) {
             // 格式化价钱 保留2位小数
 
             $list[$k]['store_id'] = $store_info['id'];
-            $list[$k]['price'] = (string)num_keep_two_round($v['price'] + $addon_price);
-            // $list[$k]['price']        = num_keep_two_round($v['price']);
+            $list[$k]['price'] = num_keep_two_round($v['price'] + $addon_price);
             $list[$k]['stock'] = $v['stock'];
-            $list[$k]['market_price'] = (string)$v['market_price'];
+            $list[$k]['market_price'] = num_keep_two_round($v['market_price']);
+
+            // 获取官方抱抱币定价 shiante 2016-08-01
+            $list[$k]['bbcoin'] = (string)intval(self::get_bbcoin_by_id($v['goods_id']));
 
             $list[$k]['property'] = self::get_property_value_by_sku_id($v['sku_id']);
         }

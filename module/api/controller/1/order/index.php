@@ -373,6 +373,10 @@ class Action
         $is_user_money = an_request('is_user_money', 0);
         $bbcoin = an_request('bbcoin', '0.0');
 
+        // 抱抱币兑换 shinate 2016-08-01
+        $bbcoin_price = an_request('bbcoin_price', '0');
+        $order_bbcoin_exchange_list = an_request('order_bbcoin_exchange_list', '', 'request', 0);
+
         if ($app_version > 1.6) {
             $note = an_request('note');
         } else {
@@ -396,6 +400,8 @@ class Action
             'is_user_money' => $is_user_money,
             'user_money' => $user_money,
             'note' => $note,
+            'bbcoin_price' => $bbcoin_price,
+            'order_bbcoin_exchange_list' => $order_bbcoin_exchange_list,
         );
 
         //验证密钥
@@ -441,10 +447,9 @@ class Action
             }
         }
 
-        // TODO bbcoin 抱抱币校验, 暂时没有开关
-        if (0) {
-            $bbcoin = floatval($bbcoin);
-            if ($bbcoin !== floatval($user_info['bbcoin'])) {
+        if (!empty($order_bbcoin_exchange_list)) {
+            $bbcoin = intval($bbcoin);
+            if ($bbcoin !== intval($user_info['bbcoin'])) {
                 api_helper::return_data(1, '您的抱抱币发生了变化，请重新下单', array(
                     'user_money' => $user_info['user_money'],
                     'bbcoin' => $user_info['bbcoin']
@@ -555,6 +560,50 @@ class Action
             api_helper::return_data(1, '订单类型无效');
         }
 
+        // 处理兑换 shiante 2016-08-01
+        $order_exchange_data = array();
+        $order_exchange_num = 0;
+        $order_exchange_bbcoin_sum = 0;
+        if (!empty($order_bbcoin_exchange_list)) {
+            $exange_list = json_decode($order_bbcoin_exchange_list, 1);
+
+            foreach ($exange_list as $item) {
+                $goods_info = goods_helper::get_goods_info($item['goods_id']);
+                if (!$goods_info || !$goods_info['status']) {
+                    api_helper::return_data(1, '兑换的商品不存在');
+                }
+                if (!$goods_info['is_sale']) {
+                    api_helper::return_data(1, '兑换的商品中存在还未上架商品');
+                }
+                $sku_info = goods_helper::get_sku_info($item['sku_id'], $item['goods_id']);
+                if ($sku_info) {
+                    if (!$sku_info['status']) {
+                        api_helper::return_data(1, '兑换的商品中包含不存的商品或者商品已经下架');
+                    }
+                    // 算出单件商品的总价抱抱币
+                    $tmp_price = $sku_info['bbcoin'] * $item['goods_num'];
+                } else {
+                    api_helper::return_data(1, '兑换的商品中包含有误的商品信息');
+                }
+
+                // 计算兑换商品总数
+                $order_exchange_num += $item['goods_num'];
+                // 总抱抱币累计
+                $order_exchange_bbcoin_sum += $tmp_price;
+
+                // 构建order_exchange_info 数据结构
+                $order_exchange_data[] = array(
+                    'user_id' => $this->user_id,
+                    'goods_id' => $item['goods_id'],
+                    'sku_id' => $item['sku_id'],
+                    'goods_num' => $item['goods_num'],
+                    'goods_price' => $sku_info['bbcoin'],
+                    'real_price' => $sku_info['bbcoin'] * $item['goods_num'],
+                    'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin'
+                );
+            }
+        }
+
         // 处理散装商品杯型
         if ($order_bulk_goods_num) {
             if (!$cup_list) {
@@ -614,7 +663,9 @@ class Action
             'pay_type' => $pay_type,
             'goods_num' => $order_goods_num,
             'agency_id' => $store_info['agency_id'],
-            'marketing_id' => $store_info['marketing_id']
+            'marketing_id' => $store_info['marketing_id'],
+            'exchange_num' => $order_exchange_num,
+            'pay_bbcoin' => $order_exchange_bbcoin_sum,
         );
 
         if ($note) {
@@ -667,6 +718,15 @@ class Action
                 $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
             }
 
+            // 成功再扣抱抱币
+            if (isset($info['pay_bbcoin'])) {
+                bbcoin_helper::change_bbcoin(array(
+                    'user_id' => $user_info['id'],
+                    'bbcoin' => -1 * $info['pay_bbcoin']
+                ));
+                $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
+            }
+
             //构架order_relation 关联表
             foreach ($order_goods_list as $k => $v) {
                 $tmp_str = 'order_relation_info_' . $k;
@@ -674,6 +734,19 @@ class Action
                 $tmp_param['order_id'] = $order_id;
                 _model('order_relation')->create($tmp_param);
             }
+
+            // 兑换表关联
+            if (!empty($order_exchange_data)) {
+                foreach ($order_exchange_data as $item) {
+                    $item['order_id'] = $order_id;
+                    // $item['add_time'] = datetime();
+                    //_model('order_exchange_relation')->create($item);
+                }
+                api_helper::write_log($order_exchange_data);
+
+                api_helper::return_data(1, '调试呢,别急', $order_exchange_data);
+            }
+
             // 增加到订单的分支表中
             $order_branch_id = order_helper::create_order_branch($order_id, $this->user_info, $store_info);
 

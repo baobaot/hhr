@@ -1679,7 +1679,6 @@ class Action
             }
         }
 
-        // TODO bbcoin 抱抱币校验
         if (!empty($order_bbcoin_exchange_list)) {
             $bbcoin = intval($bbcoin);
             if ($bbcoin !== intval($user_info['bbcoin'])) {
