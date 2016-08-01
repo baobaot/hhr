@@ -85,11 +85,11 @@ class api_helper
         );
         $params = array_merge($params, $check_params);
         ksort($params, SORT_STRING);
-        $params_str = join($params, '');//reversed?
+        $params_str = join('', $params);
         $real_sign = md5($params_str);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
-
+                // do nothing
             } else {
                 api_helper::return_data(1, '接口加密验证失败');
             }
