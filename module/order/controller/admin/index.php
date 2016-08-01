@@ -20,7 +20,7 @@ class Action
      * 显示订单列表
      */
     public function index() {
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = $exchange_type = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
@@ -31,6 +31,7 @@ class Action
             'search_filter' => array(),
             'is_excel' => 0,
             'status' => 1,
+            'exchange_type' => '',
         )));
 
         // 拼装搜索条件
@@ -112,6 +113,18 @@ class Action
         }
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
+        }
+
+        if (isset($exchange_type) && $exchange_type != '') {
+            switch ($exchange_type) {
+                case 'bbcoin':
+                    // 抱抱币兑换
+                    $filter['pay_bbcoin >'] = 0;
+                case 'all':
+                    // 包含兑换
+                    $filter['exchange_num >'] = 0;
+                    break;
+            }
         }
 
         // 代理
