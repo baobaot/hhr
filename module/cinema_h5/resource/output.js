@@ -24,6 +24,7 @@
         });
     });
 
+
     $('#login input').focus(function () {
         $(this).parent('.field').removeClass('error');
     });
@@ -80,25 +81,49 @@
 
     $('#month').click(function(){
 
-      $('#date').html("");
+      //$('#date').hide();
 
-      $('#table1').html("");
+      $('#date').html(" <div><a>本月业绩</a></div>");
+
+        //发送ajax
+        $.ajax({
+            url : 'month?date',
+            type : 'get',
+            dataType : 'json',
+            async : false,
+            success : function(res){
+                var output = res;
+                $('#output_money').html(output.money);
+                $('#output_amount').html(output.amount);
+            }
+        })
 
     });
 
 
     $('#season').click(function(){
 
-        $('#date').html("");
 
-        $('#table1').html("");
+        $('#date').html(" <div><a>本季业绩</a></div>");
 
+        //发送ajax
+        $.ajax({
+            url : 'season?date',
+            type : 'get',
+            dataType : 'json',
+            async : false,
+            success : function(res){
+                var output = res;
+                $('#output_money').html(output.money);
+                $('#output_amount').html(output.amount);
+            }
+        })
     });
 
 
     $('#myinfo').click(function(){
 
-        window.location.href="cinema_h5/myinfo";
+        window.location.href="myinfo";
 
     });
 
@@ -108,6 +133,5 @@
         window.location.href="cinema_h5/lists";
 
     });
-
 
 })(jQuery);

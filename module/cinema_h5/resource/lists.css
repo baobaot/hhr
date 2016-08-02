@@ -1,18 +1,18 @@
-.bs-example .row{
+.lists{
     font-size:0.5px;
     cellspacing:0;
     cellpadding:0;
-}
-
-
-.hallList{
     text-align:center;
-    margin-top: 10%;
+    width:100%;
 }
 
 
-.bs-example td{
+
+
+.lists td{
     text-align:left;
+    font-size: 0.1em;
+    width:35%;
 }
 .glyphicon,.glyphicon-chevron-left{
     position:absolute;
@@ -35,17 +35,12 @@ div{
     text-align:center;
 }
 
-.ChoosePic {
+.image {
     background: lightpink;
-    height: 100%;
-    width: 100%;
+
 }
 
 .center-block{
     height:10%;
 }
 
-
-.table{
-    font-size: 1px;
-}
