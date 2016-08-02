@@ -130,30 +130,26 @@
               <td rowspan="{$order_count}">
                 {if $v.pay_time != '0000-00-00 00:00:00'}
                 <p>支付时间：{$v.pay_time}</p>
-                <p>　</p>
+                <p>&nbsp;</p>
                 {/if}
-                {$user_info = user_helper::get_user_info($v.user_id)}
-                {$dealer_info = user_helper::get_user_info($v.agency_id)}
-                {if $dealer_info}
-                <p>合伙人：{$dealer_info.realname}</p>
-                <p>合伙人电话：{$dealer_info.mobile}</p>
+                {if $v.dealer_info}
+                <p>合伙人：{$v.dealer_info.realname}</p>
+                <p>合伙人电话：{$v.dealer_info.mobile}</p>
                 {/if}
-                {$user_role_id = user_helper::get_user_role_id($v.user_id)}
-                  {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
+                {if $v.store_user_role == user_config::STORE_MANAGER || $v.store_user_role == user_config::STORE_OWNER}
                   <br>
-                  <p>掌柜名：{$user_info.realname}</p>
-                  {$store_info = store_helper::get_store($v.store_id)}
-                  <p>店铺名：{$store_info.title}({$store_info.title_branch})</p>
-                  <p>掌柜电话：{$user_info.mobile}</p>
+                  <p>掌柜名：{$v.store_user_info.realname}</p>
+                  <p>店铺名：{$v.store_info.title}({$v.store_info.title_branch})</p>
+                  <p>掌柜电话：{$v.store_user_info.mobile}</p>
                   <p>店铺地址：
-                  <br/>省：{$province_info = area_helper::get_area_info($store_info.province_id)}{$province_info['area']}
-                  <br/>市：{$city_info = area_helper::get_area_info($store_info.city_id)}{$city_info['area']}
-                  <br/>区：{$county_info = area_helper::get_area_info($store_info.district_id)}{$county_info['area']}
-                  <br/>详细地址：{$store_info.address}</p>
+                  <br/>省：{$province_info = area_helper::get_area_info($v.store_info.province_id)}{$province_info['area']}
+                  <br/>市：{$city_info = area_helper::get_area_info($v.store_info.city_id)}{$city_info['area']}
+                  <br/>区：{$county_info = area_helper::get_area_info($v.store_info.district_id)}{$county_info['area']}
+                  <br/>详细地址：{$v.store_info.address}</p>
                   <br/>
-                  {/if}
-                <p>收货人：{$user_info.realname}</p>
-                <p>收货人电话：{$user_info.mobile}</p>
+                {/if}
+                <p>收货人：{$v.store_user_info.realname}</p>
+                <p>收货人电话：{$v.store_user_info.mobile}</p>
                 {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
                 {if $v.invoice_title}
                 <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
@@ -183,9 +179,10 @@
                 {if isset($delivery_status)}
                 <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
                 <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
-                <span{if $delivery_status != 2} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
+                <span{if $delivery_status != 2} style="display:none"{/if} class="label label-info js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
                 <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
                 <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
+                <span{if $delivery_status != 5} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-5">{order_config::$delivery_status[5]}</span>
                 {/if}
                 <!-- /送货单状态 -->
                   <hr/>
@@ -203,12 +200,9 @@
                 {/if}
                 {if in_array($role_id, array(user_config::ADMIN, user_config::MULTIPLE_DIVISION, user_config::FINANCIAL_MANAGEMENT))}
                   <!-- 送货单操作 -->
-                  {if $delivery_status == 1}
-                  <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
-                  <a style="display:none" data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
-                  {elseif $delivery_status == 2}
-                  <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
-                  {/if}
+                  <a{if $delivery_status != 1} style="display:none"{/if} data-id="{$v.id}" data-status="1" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-preview-btn"><i class="icon-trash icon-white"></i>送货单预审</a>
+                  <a{if $delivery_status != 5} style="display:none"{/if} data-id="{$v.id}" data-status="5" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>送货单审核</a>
+                  <a{if $delivery_status != 2} style="display:none"{/if} data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-btn js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
                   <!-- /送货单操作 -->
                 {/if}
                 <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
