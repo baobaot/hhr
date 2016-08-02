@@ -200,6 +200,8 @@
                   {if $v.progress == 5}
                     <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>
                   {/if}
+                {/if}
+                {if in_array($role_id, array(user_config::ADMIN, user_config::MULTIPLE_DIVISION, user_config::FINANCIAL_MANAGEMENT))}
                   <!-- 送货单操作 -->
                   {if $delivery_status == 1}
                   <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
