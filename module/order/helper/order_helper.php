@@ -1197,6 +1197,8 @@ class order_helper
         $list = _model('order_delivery_note')->getList(array('order_id' => $order_id));
         if (!empty($list) && isset($list[0])) {
             $list[0]['path'] = _image($list[0]['path']);
+            // 抱抱币取整
+            $list[0]['return_bbcoin'] = sprintf("%d", $list[0]['return_bbcoin']);
             return $list[0];
         }
         return array();
