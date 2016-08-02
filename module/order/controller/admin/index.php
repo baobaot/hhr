@@ -1118,14 +1118,25 @@ class Action
         $set_order = array();
 
         switch ($P['action']) {
-            case 1:
-            case '1':
+            case 'preview':
+                // 预审
+                if ($order_delivery_note['status'] === '1') {
+                    $set_delivery['status'] = 5;
+                    _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if ($ret) {
+                        api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                    }
+                }
+                break;
             case 'accept':
+                // 审核
+
                 // 白条支付
                 if ($order_detail['is_ious'] === '1') {
 
-                    // 已上传, 未回款, 返还余额
-                    if ($order_delivery_note['status'] === '1') {
+                    // 已上传, 未回款, 已预审, 返还余额
+                    if ($order_delivery_note['status'] === '5') {
 
                         // 置 => 送货单状态为已审核
                         $set_delivery['status'] = '2';
@@ -1158,7 +1169,7 @@ class Action
 
                     // 已上传, 已回(影院)/付(普通门店)款, 已审过(影院), 返还抱抱币
                     if ($order_delivery_note['status'] === '2' ||
-                        ($order_delivery_note['status'] === '1' && $order_detail['is_pay'] === '1')
+                        ($order_delivery_note['status'] === '5' && $order_detail['is_pay'] === '1')
                     ) {
                         // 置 => 送货单状态为完成
                         $set_delivery['status'] = '4';
@@ -1198,7 +1209,7 @@ class Action
 
                     }
 
-                    if ($order_delivery_note['status'] === '1') {
+                    if ($order_delivery_note['status'] === '5') {
                         // 置 => 送货单状态为已审核
                         // $set_delivery['status'] = '2';
                         // 审核时间
@@ -1231,8 +1242,6 @@ class Action
 
                 break;
 
-            case 0:
-            case '0':
             case 'reject':
                 $P['reject_reason'] = trim($P['reject_reason']);
                 if (!$P['reject_reason']) {

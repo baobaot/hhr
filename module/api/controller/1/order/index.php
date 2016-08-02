@@ -280,6 +280,10 @@ class Action
         //xdq add 2016-07-13
         $delivery_status = order_helper::get_order_delivery_note_status_by_order_id($order_id);
         if (isset($delivery_status)) {
+            // 如果是预审核显示为待审
+            if ($delivery_status == '5') {
+                $delivery_status = '1';
+            }
             $order_info['delivery_note_status'] = $delivery_status;
         } else {
             $order_info['delivery_note_status'] = null;

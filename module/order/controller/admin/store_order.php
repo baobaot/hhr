@@ -194,6 +194,12 @@ class Action
                     $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
                     // 合伙人
                     $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+                    // 掌柜门店
+                    $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
+                    // 掌柜明细
+                    $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
+                    // 掌柜所属群组
+                    $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
                 }
 
                 if ($is_excel) {

@@ -231,8 +231,6 @@ class Action
         //设置当前的sheet索引，用于后续的内容操纵
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
-        //获取影院渠道商品
-
 
         // 哪几列
         $col_arr = array();
@@ -317,7 +315,7 @@ class Action
             //设置单位格内容A1,B1,C1,D1
             $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
-            //            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+//            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
@@ -336,39 +334,48 @@ class Action
             foreach ($col_arr as $k2 => $v2) {
                 $place = $v2 . $key;
                 $col_content = $col_content_arr[$k2];
+                $value = '0';
 
-                $value = '';
                 if ($col_content == 'order_id') {
                     $value = order_helper::order_id_encode($v['id']);
-                } elseif ($col_content == 'price') {
+                }
+                if ($col_content == 'price') {
                     $value = $v['price'];
-                } elseif ($col_content == 'pay_type') {
+                }
+                if ($col_content == 'pay_type') {
                     $value = $pay_type_list[$v['pay_type']];
-                } elseif ($col_content == 'sum') {
+                }
+                if ($col_content == 'sum') {
                     //订单总商品数
                     $value = $v['goods_num'];
-                } elseif ($col_content == 'store_info') {
+                }
+                if ($col_content == 'store_info') {
                     // 商家信息
                     $user_info = user_helper::get_user_info($v['user_id']);
                     $value = "收货人：" . $user_info['realname'] . "\r手机号码：" . $user_info['mobile'];
-                } elseif ($col_content == 'cup_info') {
+                }
+                if ($col_content == 'cup_info') {
                     // 杯型信息
                     $cup_list_info = cup_helper::get_order_cup_data($v['id']);
                     if (!$cup_list_info) {
-                        $value = '没有散装商品';
+                        $value = '0';
                     } else {
                         $value = '';
                         foreach ($cup_list_info as $cup_k => $cup_v) {
                             $value .= $cup_name_list[$cup_v['cup_type']] . '：' . $cup_v['true_cup_num'] . "\r";
                         }
                     }
-                } elseif ($col_content == 'order_type') {
+                }
+                if ($col_content == 'order_type') {
                     $value = $order_type_list[$v['type']];
-                } elseif ($col_content == 'progress') {
+                }
+                if ($col_content == 'progress') {
                     $value = $order_progress[$v['progress']];
-                } elseif ($col_content == 'number') {
+                }
+                if ($col_content == 'number') {
                     $value = $k + 1;
-                } elseif ($col_content == 'cinema_name') {
+                }
+                if ($col_content == 'cinema_name') {
                     $user_role_id = user_helper::get_user_role_id($v['user_id']);
                     if ($user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER) {
                         $store_info = store_helper::get_store($v['store_id']);
@@ -379,27 +386,48 @@ class Action
                             $value = $store_info['title'];
                         }
                     }
-                } elseif ($col_content == 'agency') {
+                }
+                if ($col_content == 'agency') {
                     $user_info = user_helper::get_user_info($v['agency_id']);
                     $value = $user_info['realname'];
-                } elseif ($col_content == 'agency_mobile') {
+                }
+                if ($col_content == 'agency_mobile') {
                     $user_info = user_helper::get_user_info($v['agency_id']);
                     $value = $user_info['mobile'];
-                } elseif ($col_content == 'cinema_id') {
+                }
+                if ($col_content == 'cinema_id') {
                     $value = $v['store_id'];
-                } elseif ($col_content == 'province') {
+                }
+                if ($col_content == 'province') {
                     $province_info = area_helper::get_area_info($store_info['province_id']);
-                    $value = $province_info['area'];
-                } elseif ($col_content == 'city') {
+                    if($province_info){
+                        $value = $province_info['area'];
+                    }else {
+                        $value = "";
+                    }
+                }
+                if ($col_content == 'city') {
                     $city_info = area_helper::get_area_info($store_info['city_id']);
-                    $value = $city_info['area'];
-                } elseif ($col_content == 'country') {
+                    if($city_info){
+                        $value = $city_info['area'];
+                    }else{
+                        $value = "";
+                    }
+                }
+                if ($col_content == 'country') {
                     $county_info = area_helper::get_area_info($store_info['district_id']);
-                    $value = $county_info['area'];
+                    if($county_info){
+                        $value = $county_info['area'];
+                    } else {
+                        $value = "";
+                    }
                 }
 
                 $objActSheet->setCellValue($place, $value);
+                usleep(100);
             }
+
+
             foreach ($v['order_relation'] as $r_k => $order_relation_info) {
 
                 $one_goods_id = $order_relation_info['goods_id'];
@@ -408,15 +436,22 @@ class Action
                     $order_relation_info['real_price'],
                     $order_relation_info['goods_num']
                 );
-                foreach ($attach_row as $k1 => $v1) {
-                    $objActSheet->setCellValue($goods_detail[$one_goods_id][$k1][0] . $key, $one_goods_price[$k1]);
+                foreach ($attach_row as $kt => $vt) {
+
+                    if(is_array($goods_detail[$one_goods_id][$kt])){
+                        $row_id = $goods_detail[$one_goods_id][$kt][0];
+                    }else {
+                        $row_id = $goods_detail[$one_goods_id][$kt];
+                    }
+
+                    $objActSheet->setCellValue($row_id.$key, $one_goods_price[$kt]);
                 }
             }
 
 
             $key++;
 
-            usleep(1000);
+            usleep(100);
         }
 
         //设置页面类型
@@ -427,7 +462,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d') . "影院订单信息.xls";
+        $title = date('Y-m-d') . "影院订单明细.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);

@@ -10,17 +10,20 @@
     var pic;
     var dealer_name;
     var dealer_id;
+    var store_name;
+    var store_type = '';
     var verified_data = {};
     var is_pay = false; // 是否付款
     var is_ious = false; // 是否使用赊账
     var is_verify = false; // 是否审核
     var is_return_bbcoin = false; // 是否已发抱抱币
     var is_return_cash = false; // 是否已下发余额
+    var is_pv = false;
 
     /**
      * 审核送货单
      */
-    $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn').click(function (e) {
+    $('.js-delivery-note-verify-btn,.js-delivery-note-payback-btn,.js-delivery-note-preview-btn').click(function (e) {
         reset();
         e.preventDefault();
         var btn = $(this);
@@ -36,9 +39,12 @@
         pic = detail.order_delivery_note.path;
         dealer_name = detail.dealer_info.realname;
         dealer_id = detail.dealer_info.id;
+        store_name = detail.store_info.title + (detail.store_info.title_branch ? ' - ' + detail.store_info.title_branch : '');
+        store_type = detail.store_info.type == '100' ? '影院' : '门店';
         is_pay = detail.is_pay == '1' ? true : false; // 已付款
         is_ious = detail.is_ious == '1' ? true : false; // 使用赊账
         is_verify = detail.order_delivery_note.status == '2' ? true : false; // 已审核
+        is_pv = detail.order_delivery_note.status == '5' || is_verify ? true : false; // 已预审核
         is_return_bbcoin = detail.order_delivery_note.is_return_bbcoin == '1' ? true : false; // 是否已下发抱抱币
         is_return_cash = detail.order_delivery_note.is_return_cash == '1' ? true : false; // 是否已下发余额
 
@@ -103,6 +109,9 @@
             verified_data.reject_reason = data.reject_reason;
             verified_data.order_id = detail.id;
             verified_data.delivery_status = detail.order_delivery_note.status;
+        } else if (verified_data.action == 'preview') {
+            verified_data.order_id = detail.id;
+            verified_data.delivery_status = detail.order_delivery_note.status;
         } else {
             verified_data = {};
         }
@@ -124,13 +133,12 @@
 
     // 成功后的后续操作
     function changePageStatus(status) {
-        $('.js-delivery-note-verify-btn[data-id="' + verified_data.order_id + '"]').hide();
-        if (status == 2) {
+        $('.js-delivery-note-btn').hide();
+        if (status == 5) {
+            $('.js-delivery-note-verify-btn[data-id="' + verified_data.order_id + '"]').show();
+        } else if (status == 2) {
             $('.js-delivery-note-payback-btn[data-id="' + verified_data.order_id + '"]').show();
-        } else if (status == 4) {
-            $('.js-delivery-note-payback-btn[data-id="' + verified_data.order_id + '"]').hide();
         }
-
         var wrapper = $('tr[data-id="' + verified_data.order_id + '"]');
         wrapper.find('.js-delivery-status').hide();
         wrapper.find('.js-delivery-status-' + status).show();
@@ -150,6 +158,19 @@
         reset();
         return false;
     });
+
+    function showDealerStore() {
+        var tmp = '<p>' +
+            '合伙人：' +
+            '<span>' + dealer_name + '</span>' +
+            '</p>' +
+            '<p>' +
+            store_type + '：' +
+            '<span>' + store_name + '</span>' +
+            '</p>';
+        ;
+        Layer.find('.js-return-form').append(tmp);
+    }
 
     function returnDealer() {
         var tmp = '<p>' +
@@ -195,30 +216,36 @@
         displayEl.empty();
 
         if (is_ious) { // 使用赊账
-            returnDealer();
             if (is_verify) { // 已验证过
+                returnDealer();
                 Layer.find('h2').text('确认收款并下发抱抱币');
                 Layer.find('.js-step-1.float-confirm-btns').html(
                     '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">确认回款并下发</a>' +
-                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃</a>'
+                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
                 returnBbcoin();
             } else {
-                Layer.find('h2').text('审核送货单');
+                if (is_pv) {
+                    Layer.find('h2').text('送货单二次审核');
+                    returnDealer();
+                    returnCash();
+                    if (is_pay) {
+                        returnBbcoin();
+                    } else {
+                        infoBbcoin();
+                    }
+                } else {
+                    showDealerStore();
+                    Layer.find('h2').text('送货单预审');
+                }
                 Layer.find('.js-step-1.float-confirm-btns').html(
                     '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">审核通过</a>' +
                     '<a class="btn btn-danger btn-sm js-reject-btn" href="javascript:void(0);">审核驳回</a>' +
-                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃审核</a>'
+                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
                 picEl.css({'background-image': 'url(' + pic + ')'});
                 picEl.find('a').attr('href', pic);
                 picEl.show();
-                returnCash();
-                if (is_pay) {
-                    returnBbcoin();
-                } else {
-                    infoBbcoin();
-                }
             }
         } else { // 与经销商直接结账的
             // 什么也不做, 但就是要验证一下, 如果不过, 又能怎么样呢?
@@ -226,9 +253,9 @@
             Layer.find('h2').text('审核送货单');
             Layer.find('.js-step-1.float-confirm-btns').html(
                 '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">确认</a>' +
-                '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃</a>'
+                '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
             );
-            Layer.find('.js-return-form').append('<p>伦家已经活经销桑结过账了~ 看看送货单就好啦, 别(biè)驳回了, 驳回也没用</p>');
+            Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核</p>');
             picEl.css({'background-image': 'url(' + pic + ')'});
             picEl.find('a').attr('href', pic);
             picEl.show();
@@ -302,7 +329,11 @@
                 tmp += '<p>抱抱币<span class="js-display-bbcoin">' + (is_return_bbcoin ? 0 : data.original_bbcoin) + '</span></td></p>';
             }
         }
-        verified_data.action = 'accept';
+        if (is_pv) {
+            verified_data.action = 'accept';
+        } else {
+            verified_data.action = 'preview';
+        }
         verifiy_form.html(tmp);
         verifiy_form.show();
     }

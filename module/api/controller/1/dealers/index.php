@@ -1327,6 +1327,10 @@ class Action
                 //是否已上传送货单
                 $delivery_info = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
                 if (isset($delivery_info['status'])) {
+                    // 如果是预审核显示为待审
+                    if ($delivery_info['status'] == '5') {
+                        $delivery_info['status'] = '1';
+                    }
                     $order_tmp_info['delivery_note_status'] = $delivery_info['status'];
                     $order_tmp_info['delivery_info'] = $delivery_info;
                 } else {
