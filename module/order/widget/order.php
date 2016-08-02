@@ -652,11 +652,7 @@ class order_widget
                 $goods_info['cover'] = _image($cover_path, 'list');
             }
             $order_exchange_list[$key]['goods_info'] = $goods_info;
-            if ($order_info['type'] == 5) {
-                $order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::get_old_store_sku_list($store_id, $goods_info['id'], $order_info['id']);
-            } else {
-                $order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::discard_get_old_store_sku_list_user_order_detail($store_id, $goods_info['id'], $order_info['id']);
-            }
+            $order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::get_store_sku_list($store_id, $goods_info['id']);
         }
         $order_info['order_exchange_list'] = $order_exchange_list;
 
