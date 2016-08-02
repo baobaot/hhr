@@ -140,7 +140,16 @@ class Action
                 } else {
                     $user_money_list[$k]['res_name'] = '其他途径';
                 }
-                $user_money_list[$k]['user_name'] = user_helper::display_name($v['user_id']);
+                $user_info = _uri('user', $v['user_id']);
+                $user_money_list[$k]['user_name'] = $user_info['user_name'];
+                $user_money_list[$k]['realname'] = $user_info['realname'];
+
+                if ($v['admin_id']) {
+                    $admin_name = _uri('user', $v['admin_id'], 'realname');
+                    $user_money_list[$k]['admin_name'] = $admin_name;
+                } else {
+                    $user_money_list[$k]['admin_name'] = '系统';
+                }
             }
         }
 

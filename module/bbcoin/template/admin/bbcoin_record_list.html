@@ -31,10 +31,11 @@
       {if $status == 1}
       <th style="width:20px;"><input type="checkbox" style="padding:6px;border:1px solid #999;background-color:white;border-radius:2px;" class="selectAll"></th>
       {/if}
-      <th style="min-width:60px;">用户名</th>
+      <th style="min-width:100px;" colspan="2">变更</th>
       <th style="min-width:120px;">抱抱币</th>
       <th style="min-width:120px;">来源</th>
-      <th style="min-width:120px;">添加时间</th>
+      <th>操作人</th>
+      <th style="min-width:120px;">记录时间</th>
       <th style="min-width:300px;">备注</th>
     </tr></thead>
     <tbody>
@@ -44,8 +45,10 @@
             <td><input type="checkbox" style="padding:6px;border:1px solid #999;background-color:white;border-radius:2px;" class="js_listSelect" /></td>
           {/if}
           <td>{$v.user_name}</td>
+          <td>{$v.realname}</td>
           <td>{$v.bbcoin}</td>
           <td>{$v.res_name}</td>
+          <td>{$v.admin_name}</td>
           <td>{$v.add_time}</td>
           <td>{$v.extra}</td>
           <!-- <td>

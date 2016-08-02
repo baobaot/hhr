@@ -137,7 +137,7 @@ class Action
             $ids = user_helper::get_user_ids_by_name($search_filter['user_name']);
             $filter['user_id'] = $ids;
         }
-        
+
         // 操作人的过滤
         if (isset($search_filter['admin_name']) && $search_filter['admin_name']) {
             $ids = user_helper::get_user_ids_by_name($search_filter['admin_name']);
@@ -171,6 +171,17 @@ class Action
                     $bbcoin_list[$k]['res_name'] = '其他途径';
                 }
                 $bbcoin_list[$k]['user_name'] = user_helper::display_name($v['user_id']);
+
+                $user_info = _uri('user', $v['user_id']);
+                $bbcoin_list[$k]['user_name'] = $user_info['user_name'];
+                $bbcoin_list[$k]['realname'] = $user_info['realname'];
+
+                if ($v['admin_id']) {
+                    $admin_name = _uri('user', $v['admin_id'], 'realname');
+                    $bbcoin_list[$k]['admin_name'] = $admin_name;
+                } else {
+                    $bbcoin_list[$k]['admin_name'] = '系统';
+                }
             }
         }
 
