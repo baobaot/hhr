@@ -268,7 +268,7 @@ class Action
         //         //对订单ID进行编码
         //         $order_info['id'] = order_helper::order_id_encode($order_info['id']);
 
-        // TODO 计算实际支付金额
+        // TODO pay 计算实际支付金额
         $order_info['actual_payment'] = array(
             array('type' => 'bbcoin', 'value' => $order_info['pay_bbcoin'], 'name' => '抱抱币'),
             array('type' => 'balance', 'value' => $order_info['pay_user_money'], 'name' => '余额'),
