@@ -200,7 +200,7 @@
                 Layer.find('h2').text('确认收款并下发抱抱币');
                 Layer.find('.js-step-1.float-confirm-btns').html(
                     '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">确认回款并下发</a>' +
-                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃</a>'
+                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
                 returnBbcoin();
             } else {
@@ -208,7 +208,7 @@
                 Layer.find('.js-step-1.float-confirm-btns').html(
                     '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">审核通过</a>' +
                     '<a class="btn btn-danger btn-sm js-reject-btn" href="javascript:void(0);">审核驳回</a>' +
-                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃审核</a>'
+                    '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
                 picEl.css({'background-image': 'url(' + pic + ')'});
                 picEl.find('a').attr('href', pic);
@@ -226,9 +226,9 @@
             Layer.find('h2').text('审核送货单');
             Layer.find('.js-step-1.float-confirm-btns').html(
                 '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">确认</a>' +
-                '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">放弃</a>'
+                '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
             );
-            Layer.find('.js-return-form').append('<p>伦家已经活经销桑结过账了~ 看看送货单就好啦, 别(biè)驳回了, 驳回也没用</p>');
+            Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核</p>');
             picEl.css({'background-image': 'url(' + pic + ')'});
             picEl.find('a').attr('href', pic);
             picEl.show();
