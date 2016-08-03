@@ -2,10 +2,10 @@
 {include_core file="admin/lib/header.html" user_name="抱抱币记录列表"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">抱抱币记录管理<span>在这里对抱抱币进行管理</span></h2>
-  	<a href="{AnUrl('user/admin/index')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
+  	<a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
   </div>
   <div class="search-form js_advancedForm">
-    <form action="{AnUrl('bbcoin/admin/index')}" method="get" class="js_focusSearchForm">
+    <form action="{AnUrl('bbcoin/admin')}" method="get" class="js_focusSearchForm">
       <input type="hidden" name="status" value="{$status}">
       <p>
         <label for="" class="search-f-label">用户名：</label>
@@ -21,10 +21,22 @@
         <span class="search-f-line"></span>
         <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
       </p>
-      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+      <p>
+        <label for="" class="search-f-label"></label>
+        <button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button>
+        <a href="{AnUrl("bbcoin/admin")}" class="btn btn-default btn-xs">重置</a>
+      </p>
     </form>
   </div>
-  
+  <div class="list-table-filters">
+    <p>
+      <span class="label label-info">按来源</span>
+      <a href='{AnUrl("bbcoin/admin?{URLTracker::set("res_id", "0")}")}' {if URLTracker::val("res_id") == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+      {foreach $bbcoin_type as $k => $v}
+      <a href='{AnUrl("bbcoin/admin?{URLTracker::set("res_id", $v["id"])}")}' {if URLTracker::val("res_id") == $v["id"]} class="label label-primary" {else} class="label label-default" {/if}>{$v.res_name}</a>
+      {/foreach}
+    </p>
+  </div>
   <!--start:列表-->
   <table class="list-table">
     <thead><tr>
@@ -51,15 +63,6 @@
           <td>{$v.admin_name}</td>
           <td>{$v.add_time}</td>
           <td>{$v.extra}</td>
-          <!-- <td>
-             <a href="{AnUrl("bbcoin/admin/edit?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
-            {if $v.status == 1}
-              <a href="{AnUrl("bbcoin/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
-            {elseif $v.status == 0}
-              <a href="{AnUrl("bbcoin/admin/change_status?id={$v.id}")}" class="btn btn-success btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>恢复</a>
-              <a href="{AnUrl("bbcoin/admin/delete_record?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOneMessage"><i class="icon-trash icon-white"></i>销毁</a>
-            {/if} 
-          </td>  -->
         </tr>
       {foreachelse}
           <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
