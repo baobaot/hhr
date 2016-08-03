@@ -158,6 +158,24 @@ class Action
         }
     }
 
+    public function import() {
+        $file = fopen("/data/import/zzb.csv","r") or exit("Unable to open file!");
+        /*
+         * 店铺id, 专资办id, 影院助理id, 是否赊账
+         * 2692,32027411,71644,1
+         */
+        $row = 1;
+        while (($data = fgetcsv($file, 1000, ",")) !== FALSE) {
+            //写入数据库
+            $zzb = _model('store')->update($data[0], array('zzb_id' => $data[1], 'cinema_assistant_id' => $data[2], 'is_allow_credit' => $data[3]));
+            if($zzb){
+                echo "<p>$row:success</p>\n";
+            }else{
+                echo "<p>$row:fail</p>\n";
+            }
+            $row++;
+        }
+        fclose($file);
+    }
 }
-
 ?>
