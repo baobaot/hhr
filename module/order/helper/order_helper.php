@@ -1283,6 +1283,31 @@ class order_helper
 
         return true;
     }
+
+    /**
+     * 订单为商家进货时, 若使用余额则增加给经销商
+     *
+     * @param null $order_id
+     * @param string $reason
+     * @return bool
+     */
+    public static function confirm_order_send_to_dealer($order_id = null, $reason = '') {
+        if (empty($order_id)) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if ($order_info['type'] == 5 && $order_info['pay_user_money'] > 0) {
+            user_money_helper::change_user_money(array(
+                'user_id' => $order_info['agency_id'],
+                'res_id' => 12, // 终端进货支付至经销商
+                'user_money' => 1 * $order_info['pay_user_money'],
+                'extra' => $reason,
+            ));
+        }
+        return true;
+    }
 }
 
 ?>
