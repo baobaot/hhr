@@ -133,7 +133,7 @@
 
     // 成功后的后续操作
     function changePageStatus(status) {
-        $('.js-delivery-note-btn').hide();
+        $('.js-delivery-note-btn[data-id="' + verified_data.order_id + '"]').hide();
         if (status == 5) {
             $('.js-delivery-note-verify-btn[data-id="' + verified_data.order_id + '"]').show();
         } else if (status == 2) {
@@ -226,7 +226,7 @@
                 returnBbcoin();
             } else {
                 if (is_pv) {
-                    Layer.find('h2').text('送货单二次审核');
+                    Layer.find('h2').text('送货单审核');
                     returnDealer();
                     returnCash();
                     if (is_pay) {
@@ -250,12 +250,12 @@
         } else { // 与经销商直接结账的
             // 什么也不做, 但就是要验证一下, 如果不过, 又能怎么样呢?
             // 只是想看看送货单
-            Layer.find('h2').text('审核送货单');
+            Layer.find('h2').text('送货单确认');
             Layer.find('.js-step-1.float-confirm-btns').html(
                 '<a class="btn btn-success btn-sm js-allow-btn" href="javascript:void(0);">确认</a>' +
                 '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
             );
-            Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核</p>');
+            Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核，请直接"确认&gt;确认"</p>');
             picEl.css({'background-image': 'url(' + pic + ')'});
             picEl.find('a').attr('href', pic);
             picEl.show();
