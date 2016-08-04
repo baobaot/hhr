@@ -226,7 +226,7 @@ class Action
         Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
-        Response::display('admin/cinema_list.html');
+        Response::display('admin/cinema_list_new.html');
     }
 
     /**
