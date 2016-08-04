@@ -62,6 +62,43 @@ class device_helper
     }
 
     /**
+     * 根据设备id和资源名获取设备编号
+     *
+     * @param $id
+     * @param $res_name
+     * @return bool
+     */
+    public static function get_code_by_res_id($id, $res_name) {
+        $res_index = device_config::res_index();
+        $type = $res_index[$res_name]['prefix'];
+        return self::get_code_by_type_id($id, $type);
+    }
+
+    /**
+     * 根据设备id和设备类型获取设备编号
+     *
+     * @param $id
+     * @param $type
+     * @return bool
+     */
+    public static function get_code_by_type_id($id, $type) {
+        // 设备前缀不符
+        if (!array_key_exists($type, device_config::$TYPES)) {
+            return false;
+        }
+
+        // TODO device 以后统一到 device 表
+        $table = device_config::$TYPES[$type]['table'];
+        $field = $table === 'device' ? 'code' : $table . '_no';
+        $device_info = _uri($table, $id);
+        if ($device_info) {
+            return $device_info[$field];
+        } else {
+            return false;
+        }
+    }
+
+    /**
      * 设备绑定
      *
      * @param $store_id
@@ -89,7 +126,7 @@ class device_helper
         $device_id = self::get_device_id_by_code($device_no);
 
         // 老设备
-        if (!$device_id || $type === 'ZX') {
+        if (!$device_id) {
             if ($type === 'ZX') {
                 $device_id = _model($table)->create(array("$field" => $device_no, 'status' => $status));
             }
@@ -125,7 +162,7 @@ class device_helper
             );
             $RET = _model('store_device_relation')->create($data);
         }
-        
+
         if (1 == $status) { // 停用,解除绑定
             self::save_user_device_record($store_id, $res_name, $device_id, $status, $unbind_reason, $extra);
         } else { // 绑定
@@ -268,6 +305,48 @@ class device_helper
     }
 
     /**
+     * 获取门店所有类型的设备绑定的列表
+     */
+    public static function get_store_all_device_list_by_store_id($store_id) {
+        if (!$store_id) {
+            return array();
+        }
+
+        $filter = array();
+        $filter['store_id'] = $store_id;
+        $filter['status'] = 2;
+        $device_relation_list = _model('store_device_relation')->getList($filter);
+        if (!$device_relation_list) {
+            return array();
+        }
+
+        $res_index = device_config::res_index();
+
+        $all_device_list = array();
+        foreach ($res_index as $key => $item) {
+            $all_device_list[$key] = array();
+        }
+
+        foreach ($device_relation_list as $item) {
+            $all_device_list[$item['res_name']][] = array(
+                'id' => $item['res_id'],
+                'device_no' => self::get_code_by_res_id($item['res_id'], $item['res_name']),
+                'res_name' => $item['res_name'],
+                'res_name_str' => $res_index[$item['res_name']]['name'],
+            );
+        }
+
+        $device_list = array();
+        foreach ($all_device_list as $item) {
+            if (!empty($item)) {
+                array_push($device_list, $item);
+            }
+        }
+
+        return $device_list;
+    }
+
+    /**
      * 获取门店某一分类的设备
      *
      * @param $store_id
@@ -291,6 +370,7 @@ class device_helper
         $table = device_config::$TYPES[$type]['table'];
         $field = $table === 'device' ? 'code' : $table . '_no';
 
+        $filter = array();
         $filter['res_name'] = $res_name;
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
