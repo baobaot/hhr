@@ -71,7 +71,7 @@
                 {if $v.is_ious}<span class="label label-success">白</span>{/if}
                 {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
                 {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
-                <br />
+                {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0}<br />{/if}
                 订单号：<br />
                 {order_helper::order_id_encode($v.id)}<br />
                 下单时间：<br />{$v.add_time}<br />
