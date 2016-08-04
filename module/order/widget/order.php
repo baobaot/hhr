@@ -156,6 +156,10 @@ class order_widget
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
         if ($affected) {
+
+            // TODO pay 合伙人能反复变更订单状态
+            // order_helper::confirm_order_send_to_dealer($order_info['id']);
+
             // 更新分支表
             $order_branch_info = array(
                 'receiver_type' => $receiver_type,
@@ -265,12 +269,14 @@ class order_widget
         );
 
         $affected = _model('order')->update($order_info['id'], $info);
-        // TODO pay 取消订单, 退回已支付款项
-        order_helper::cancel_order_send_back($order_info['id'], $reason);
         $store_user_info = _uri('user', $store_info['user_id']);
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
         if ($affected) {
+
+            // TODO pay 取消订单, 退回已支付款项
+            order_helper::cancel_order_send_back($order_info['id'], $reason);
+
             if ($order_info['type'] == 5) {
                 $order_info['order_id'] = $order_id;
                 _widget('order')->cancel_order($cur_user_info, $store_info, $order_info);

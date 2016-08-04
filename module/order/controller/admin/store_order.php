@@ -49,11 +49,6 @@ class Action
             $filter['id'] = $order_branch_ids;
         }
 
-        // 已经有单独的参数判断了
-        //        if (isset($search_filter['progress']) && $search_filter['progress'] && $search_filter['progress'] != '-1') {
-        //            $filter['progress'] = $search_filter['progress'];
-        //        }
-
         if (isset($search_filter['order_code']) && $search_filter['order_code']) {
             $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
             if (is_numeric($decoded_id)) {
@@ -83,32 +78,6 @@ class Action
                 $filter['agency_id'] = $dealer_ids;
             }
         }
-
-        /**
-         * 过滤所有涉及到测试经销商账号的订单去掉,但是如果登陆的是测试账号的助理,则可以看到
-         */
-        //         $filter_agency_ids = array();
-        //         $filter_user_ids   = array();
-        //         $assistant_user_ids = array();
-        //         $filter_user_list = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-        //         if ($filter_user_list) {
-        //             foreach ($filter_user_list as $k => $v) {
-        //                 array_push($filter_agency_ids, $v['id']);
-        //                 array_push($filter_user_ids, $v['id']);
-        //                 if ($v['assistant_user_id']) {
-        //                     array_push($assistant_user_ids, $v['assistant_user_id']);
-        //                 }
-        //             }
-        //             $cur_admin_id = user_helper::get_admin_id();
-        //             if (!in_array($cur_admin_id, $assistant_user_ids) && $role_id != user_config::ASSISTANT) {
-        //                 if ($filter_user_ids) {
-        //                     $filter['`user_id` NOT ']   = $filter_user_ids;
-        //                 }
-        //                 if ($filter_agency_ids) {
-        //                     $filter['`agency_id` NOT '] = $filter_agency_ids;
-        //                 }
-        //             }
-        //         }
 
         $filter['is_enable'] = 1;
 
@@ -144,6 +113,7 @@ class Action
             $filter['status'] = $status;
         }
 
+        // 兑换
         if (isset($exchange_type) && $exchange_type != '') {
             switch ($exchange_type) {
                 case 'bbcoin':
@@ -156,13 +126,13 @@ class Action
             }
         }
 
-        // 加这个有个鸡毛用??????????????????????
-        //else {
-        // $filter['1'] = 1;
-        //}
         // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
         if (isset($type) && $type) {
             $filter['type'] = $type;
+        }
+
+        if (empty($filter)) {
+            $filter['1'] = 1;
         }
 
         $order_list = array();
@@ -178,29 +148,8 @@ class Action
                     $order_by .= $pager->getLimit($page_no);
                 }
                 $order_list = _model('order')->getList(enable_filter($filter), $order_by);
-                foreach ($order_list as $k => $v) {
-                    $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
-                        'order_id' => $v['id'],
-                        'status' => 1
-                    ));
-                    $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
 
-                    $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
-                        'order_id' => $v['id'],
-                        'status' => 1
-                    ));
-                    $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
-                    // 送货单明细
-                    $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
-                    // 合伙人
-                    $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
-                    // 掌柜门店
-                    $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
-                    // 掌柜明细
-                    $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
-                    // 掌柜所属群组
-                    $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
-                }
+                $order_list = order_helper::decorator_order_model($order_list);
 
                 if ($is_excel) {
                     $this->export_excel($order_list);
@@ -226,6 +175,349 @@ class Action
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/store_order_list.html');
+    }
+
+    public function delivery_preview() {
+
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => '1',
+            'status' => '1',
+            'progress' => '-1',
+            'task_user_id' => '-1',
+            'type' => '5',
+            'search_filter' => array(),
+            'is_excel' => '0',
+            'store_type' => '-1',
+            'delivery_note_status' => -1,
+        )));
+
+        $filter = array();
+        $filter['is_enable'] = 1;
+
+        if ($store_type != -1) {
+            $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type' => $store_type));
+            $filter['id'] = $order_branch_ids;
+        }
+
+        if (isset($search_filter['order_code']) && $search_filter['order_code']) {
+            $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
+            if (is_numeric($decoded_id)) {
+                $filter['id'] = $decoded_id;
+            }
+        }
+
+        if (isset($delivery_note_status)) {
+            switch ($delivery_note_status) {
+                case -1:
+                    $filter['delivery_note_status <'] = 2;
+                    break;
+                default:
+                    $filter['delivery_note_status'] = $delivery_note_status;
+                    break;
+            }
+        }
+
+        // 获取当前登录人的角色
+        $role_id = user_helper::get_admin_role_id();
+        if (user_config::ASSISTANT == $role_id) {
+            // 获取此助理的所有经销商的订单
+            $dealer_ids = user_helper::get_assistant_dealer_ids();
+            if ($dealer_ids && is_array($dealer_ids)) {
+                $filter['agency_id'] = $dealer_ids;
+            }
+        }
+
+        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+            $filter['user_id'] = $user_ids;
+        }
+
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+        }
+        if (isset($progress) && $progress != '-1') {
+            $filter['progress'] = intval($progress);
+        }
+
+        if ($status != -1) {
+            $filter['status'] = $status;
+        }
+
+        if (isset($type) && $type) {
+            $filter['type'] = $type;
+        }
+
+        if (empty($filter)) {
+            $filter['1'] = 1;
+        }
+
+        $order_list = array();
+        $order_count = _model('order')->getTotal(enable_filter($filter));
+        if ($order_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($order_count)) {
+                Response::assign('pager', $pager);
+            }
+            $order_by = ' ORDER BY `id` DESC ';
+            if (!$is_excel) {
+                $order_by .= $pager->getLimit($page_no);
+            }
+            $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
+            $order_list = order_helper::decorator_order_model($order_list);
+
+            if ($is_excel) {
+                $this->export_excel($order_list);
+            }
+            Response::assign('count', $order_count);
+        }
+
+        $express_list = array();
+
+        Response::assign('role_id', $role_id);
+        Response::assign('express_list', $express_list);
+        Response::assign('order_list', $order_list);
+        Response::assign('status', $status);
+        Response::assign('progress', $progress);
+        Response::assign('task_user_id', $task_user_id);
+        Response::assign('delivery_note_status', $delivery_note_status);
+
+        Response::assign('type', $type);
+        Response::assign('store_type', $store_type);
+        Response::assign('search_filter', $search_filter);
+        Response::assign('page_title', '送货单预审');
+        Response::assign('page_url', 'order/admin/store_order/delivery_preview');
+
+        Response::display('admin/delivery_note.html');
+    }
+
+    public function delivery_verify() {
+
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => '1',
+            'status' => '1',
+            'progress' => '-1',
+            'task_user_id' => '-1',
+            'type' => '5',
+            'search_filter' => array(),
+            'is_excel' => '0',
+            'store_type' => '-1',
+            'delivery_note_status' => 5,
+        )));
+
+        $filter = array();
+        $filter['is_enable'] = 1;
+
+        if ($store_type != -1) {
+            $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type' => $store_type));
+            $filter['id'] = $order_branch_ids;
+        }
+
+        if (isset($search_filter['order_code']) && $search_filter['order_code']) {
+            $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
+            if (is_numeric($decoded_id)) {
+                $filter['id'] = $decoded_id;
+            }
+        }
+
+        if (isset($delivery_note_status)) {
+            $filter['delivery_note_status'] = $delivery_note_status;
+        }
+
+        // 获取当前登录人的角色
+        $role_id = user_helper::get_admin_role_id();
+        if (user_config::ASSISTANT == $role_id) {
+            // 获取此助理的所有经销商的订单
+            $dealer_ids = user_helper::get_assistant_dealer_ids();
+            if ($dealer_ids && is_array($dealer_ids)) {
+                $filter['agency_id'] = $dealer_ids;
+            }
+        }
+
+        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+            $filter['user_id'] = $user_ids;
+        }
+
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+        }
+        if (isset($progress) && $progress != '-1') {
+            $filter['progress'] = intval($progress);
+        }
+
+        if ($status != -1) {
+            $filter['status'] = $status;
+        }
+
+        if (isset($type) && $type) {
+            $filter['type'] = $type;
+        }
+
+        if (empty($filter)) {
+            $filter['1'] = 1;
+        }
+
+        $order_list = array();
+        $order_count = _model('order')->getTotal(enable_filter($filter));
+        if ($order_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($order_count)) {
+                Response::assign('pager', $pager);
+            }
+            $order_by = ' ORDER BY `id` DESC ';
+            if (!$is_excel) {
+                $order_by .= $pager->getLimit($page_no);
+            }
+            $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
+            $order_list = order_helper::decorator_order_model($order_list);
+
+            if ($is_excel) {
+                $this->export_excel($order_list);
+            }
+            Response::assign('count', $order_count);
+        }
+
+        $express_list = array();
+
+        Response::assign('role_id', $role_id);
+        Response::assign('express_list', $express_list);
+        Response::assign('order_list', $order_list);
+        Response::assign('status', $status);
+        Response::assign('progress', $progress);
+        Response::assign('task_user_id', $task_user_id);
+        Response::assign('delivery_note_status', $delivery_note_status);
+
+        Response::assign('type', $type);
+        Response::assign('store_type', $store_type);
+        Response::assign('search_filter', $search_filter);
+        Response::assign('page_title', '送货单审核(余额下发)');
+        Response::assign('page_url', 'order/admin/store_order/delivery_verify');
+
+        Response::display('admin/delivery_note.html');
+    }
+
+    public function delivery_payback() {
+
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => '1',
+            'status' => '1',
+            'progress' => '-1',
+            'task_user_id' => '-1',
+            'type' => '5',
+            'search_filter' => array(),
+            'is_excel' => '0',
+            'store_type' => '-1',
+            'delivery_note_status' => 2,
+        )));
+
+        $filter = array();
+        $filter['is_enable'] = 1;
+
+        if ($store_type != -1) {
+            $order_branch_ids = _model('order_branch')->getFields('order_id', array('store_type' => $store_type));
+            $filter['id'] = $order_branch_ids;
+        }
+
+        if (isset($search_filter['order_code']) && $search_filter['order_code']) {
+            $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
+            if (is_numeric($decoded_id)) {
+                $filter['id'] = $decoded_id;
+            }
+        }
+
+        if (isset($delivery_note_status)) {
+            $filter['delivery_note_status'] = $delivery_note_status;
+        }
+
+        // 获取当前登录人的角色
+        $role_id = user_helper::get_admin_role_id();
+        if (user_config::ASSISTANT == $role_id) {
+            // 获取此助理的所有经销商的订单
+            $dealer_ids = user_helper::get_assistant_dealer_ids();
+            if ($dealer_ids && is_array($dealer_ids)) {
+                $filter['agency_id'] = $dealer_ids;
+            }
+        }
+
+        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+            $filter['user_id'] = $user_ids;
+        }
+
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+        }
+        if (isset($progress) && $progress != '-1') {
+            $filter['progress'] = intval($progress);
+        }
+
+        if ($status != -1) {
+            $filter['status'] = $status;
+        }
+
+        if (isset($type) && $type) {
+            $filter['type'] = $type;
+        }
+
+        if (empty($filter)) {
+            $filter['1'] = 1;
+        }
+
+        $order_list = array();
+        $order_count = _model('order')->getTotal(enable_filter($filter));
+        if ($order_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($order_count)) {
+                Response::assign('pager', $pager);
+            }
+            $order_by = ' ORDER BY `id` DESC ';
+            if (!$is_excel) {
+                $order_by .= $pager->getLimit($page_no);
+            }
+            $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
+            $order_list = order_helper::decorator_order_model($order_list);
+
+            if ($is_excel) {
+                $this->export_excel($order_list);
+            }
+            Response::assign('count', $order_count);
+        }
+
+        $express_list = array();
+
+        Response::assign('role_id', $role_id);
+        Response::assign('express_list', $express_list);
+        Response::assign('order_list', $order_list);
+        Response::assign('status', $status);
+        Response::assign('progress', $progress);
+        Response::assign('task_user_id', $task_user_id);
+        Response::assign('delivery_note_status', $delivery_note_status);
+
+        Response::assign('type', $type);
+        Response::assign('store_type', $store_type);
+        Response::assign('search_filter', $search_filter);
+        Response::assign('page_title', '回款确认(抱抱币下发)');
+        Response::assign('page_url', 'order/admin/store_order/delivery_payback');
+
+        Response::display('admin/delivery_note.html');
     }
 
     /**

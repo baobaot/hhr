@@ -305,7 +305,7 @@ class Action
 
 
         //        获取合伙人列表
-        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY);
+        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
         $agency_info = array();
         if ($agency_list) {
             $agency_info = _model('user')->getList(array('id' => $agency_list));
@@ -313,14 +313,14 @@ class Action
 
 
         //        获取影院专员列表
-        $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT);
+        $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT, 'ORDER BY `id` DESC');
         $cinema_assistant_info = array();
         if ($cinema_assistant_list) {
             $cinema_assistant_info = _model('user')->getList(array('id' => $cinema_assistant_list));
         }
 
         // 获取影院管理员列表
-        $cinema_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_MANAGER);
+        $cinema_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_MANAGER, 'ORDER BY `id` DESC');
         $cinema_manager_info = array();
         if ($cinema_manager_list) {
             $cinema_manager_info = _model('user')->getList(array('id' => $cinema_manager_list));
@@ -328,7 +328,7 @@ class Action
 
         //获取影投账号列表
         $cinema_investment_manager_info = array();
-        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER);
+        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER, 'ORDER BY `id` DESC');
         if ($cinema_investment_manager_list) {
             $cinema_investment_manager_info = _model('user')->getList(array('id' => $cinema_investment_manager_list));
         }
@@ -405,10 +405,10 @@ class Action
             $info['owner_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
             $info['mobile'] = $user_info['mobile'];
 
-            $info['agency_info'] = user_helper::get_user_info($info['agency_id']);
-            $info['cinema_assistant_info'] = user_helper::get_user_info($info['cinema_assistant_id']);
-            $info['cinema_manager_info'] = user_helper::get_user_info($info['cinema_manager_id']);
-            $info['cinema_investment_manager_info'] = user_helper::get_user_info($info['cinema_investment_manager_id']);
+            $info['agency_info'] = _uri('user', $info['agency_id']);
+            $info['cinema_assistant_info'] = _uri('user', $info['cinema_assistant_id']);
+            $info['cinema_manager_info'] = _uri('user', $info['cinema_manager_id']);
+            $info['cinema_investment_manager_info'] = _uri('user', $info['cinema_investment_manager_id']);
 
             $info['level'] = score_record_helper::get_user_score_level($info['score']) . '级';
 

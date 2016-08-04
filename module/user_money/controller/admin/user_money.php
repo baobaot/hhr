@@ -96,9 +96,14 @@ class Action
      * 余额记录列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::Get('status', 1);
-        $search_filter = Request::getParam('search_filter', array());
+        $page_no = $status = $search_filter = $res_id = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => 1,
+            'search_filter' => array(),
+            'res_id' => '0',
+        )));
 
         //过滤条件
         $filter = array();
@@ -122,12 +127,16 @@ class Action
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
+        if ($res_id != '0') {
+            $filter['res_id'] = $res_id;
+        }
+
         if (!$filter) {
             $filter['user_id >'] = 0;
         }
 
         $table_name = 'user_money_record';
-        $user_money_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page, $this->per_page);
+        $user_money_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page_no, $this->per_page);
         if ($user_money_list) {
 
             // $user_money_list = user_money_helper::user_money_record_format($user_money_list);
@@ -140,12 +149,23 @@ class Action
                 } else {
                     $user_money_list[$k]['res_name'] = '其他途径';
                 }
-                $user_money_list[$k]['user_name'] = user_helper::display_name($v['user_id']);
+                $user_info = _uri('user', $v['user_id']);
+                $user_money_list[$k]['user_name'] = $user_info['user_name'];
+                $user_money_list[$k]['realname'] = $user_info['realname'];
+
+                if ($v['admin_id']) {
+                    $admin_name = _uri('user', $v['admin_id'], 'realname');
+                    $user_money_list[$k]['admin_name'] = $admin_name;
+                } else {
+                    $user_money_list[$k]['admin_name'] = '系统';
+                }
             }
         }
 
+        $user_money_type = _model('user_money_type')->getList(array(1 => 1));
 
         Response::assign('user_money_list', $user_money_list);
+        Response::assign('user_money_type', $user_money_type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 

@@ -1209,7 +1209,7 @@ class Action
         );
 
         // 获取设备列表详情
-        $ret['device_list'] = _widget('machine')->get_store_all_device_list($store_id);
+        $ret['device_list'] = device_helper::get_store_all_device_list_by_store_id($store_id);
 
         api_helper::return_data(0, 'success', $ret);
     }

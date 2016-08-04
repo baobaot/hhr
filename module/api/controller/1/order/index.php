@@ -442,7 +442,6 @@ class Action
         // 余额校验
         if ($is_user_money == 1) {
             $user_money = floatval($user_money);
-
             if ($user_money !== floatval($user_info['user_money'])) {
                 api_helper::return_data(1, '您的余额发生了变化，请重新下单', array(
                     'user_money' => $user_info['user_money'],
@@ -687,16 +686,6 @@ class Action
             $info['is_enable'] = 0;
         }
 
-        // 如果是赊账
-        if ($is_ious == 1) {
-            if ($store_info['is_allow_credit'] == 1) {
-                $info['is_pay'] = 0;
-                $info['is_ious'] = 1;
-            } else {
-                api_helper::return_data(1, '无法使用白条支付, 请及时确认');  //xdq tmp
-            }
-        }
-
         // 使用余额支付
         if ($is_user_money == 1) {
             $real_user_money = floatval($user_info['user_money']);
@@ -704,6 +693,20 @@ class Action
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
             // $pay_cash = $order_price_sum - $pay_user_money;
             $info['pay_user_money'] = $pay_user_money;
+
+            // 只要和公司结款就要开启白条, 白了多少, 财务来审核
+            $info['is_pay'] = 0;
+            $info['is_ious'] = 1;
+        }
+
+        // 如果是白条支付
+        if ($is_ious == 1) {
+            if ($store_info['is_allow_credit'] == 1) {
+                $info['is_pay'] = 0;
+                $info['is_ious'] = 1;
+            } else {
+                api_helper::return_data(1, '无法使用白条支付, 请及时确认');  //xdq tmp
+            }
         }
 
         $order_id = _model('order')->create($info);
@@ -717,7 +720,7 @@ class Action
             if (isset($info['pay_user_money'])) {
                 user_money_helper::change_user_money(array(
                     'user_id' => $user_info['id'],
-                    'user_money' => -1 * $pay_user_money
+                    'user_money' => -1 * $info['pay_user_money']
                 ));
                 $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
             }
@@ -761,7 +764,8 @@ class Action
 
             // 如果是赊账，或者影院，需要插入送货单表
             // 2016-07-15 蒙确认 私人影吧 105 不强制上传
-            if ($is_ious == 1 || $store_info['type'] == 100) {
+            // 2016-08-04 田鹏确认 只要和公司有金钱关系的, ious从此, 代表"和公司结账"
+            if ($info['is_ious'] == 1) {
                 //默认'status' => 0
                 order_helper::create_order_delivery_note_by_order_id($order_id);
             }

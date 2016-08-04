@@ -6,9 +6,16 @@
     <li class="js_topMenu"><a href="javascript:void(0);">{*<i class="n-icon {$admin_menu.$k}"></i>*}{$v.title}<em></em></a>
       <ul class="sidenav2" style="display:none;">
       {if $v.children}
-      {foreach $v.children as $key=>$value}
-        <li {if $module == $value.module}{if $controller == $value.controller}class="curr"{/if}{/if}>
-          <a href="{AnUrl("{$value.module}{if $value.module}/{/if}admin{if $value.action}/{/if}{$value.action}")}">{$value.title}</a>
+      {foreach $v.children as $key => $value}
+        {if $controller == 'index'}
+          {$_action = $action}
+        {elseif $action == 'index'}
+          {$_action = $controller}
+        {else}
+          {$_action = sprintf("%s/%s", $controller, $action)}
+        {/if}
+        <li data="{$action}|{$_action}|{$value.action}"{if $module == $value.module && $_action == $value.action} class="curr"{/if}>
+          <a href="{AnUrl("{if $value.module}{$value.module}/{/if}admin{if $value.action}/{$value.action}{/if}")}">{$value.title}</a>
         </li>
       {/foreach}
       {/if}
@@ -35,7 +42,7 @@ $(function(){
       $(this).removeClass('curr');
     }
   });
-  
+
   $(".sidenav2 li").each(function(i, n){
     if ($(this).hasClass('curr')) {
       $(this).closest('ul').show();

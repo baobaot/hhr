@@ -125,9 +125,14 @@ class Action
      * 抱抱币记录列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::Get('status', 1);
-        $search_filter = Request::getParam('search_filter', array());
+        $page_no = $status = $search_filter = $res_id = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => 1,
+            'search_filter' => array(),
+            'res_id' => '0',
+        )));
 
         //过滤条件
         $filter = array();
@@ -137,7 +142,7 @@ class Action
             $ids = user_helper::get_user_ids_by_name($search_filter['user_name']);
             $filter['user_id'] = $ids;
         }
-        
+
         // 操作人的过滤
         if (isset($search_filter['admin_name']) && $search_filter['admin_name']) {
             $ids = user_helper::get_user_ids_by_name($search_filter['admin_name']);
@@ -152,12 +157,16 @@ class Action
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
+        if ($res_id != '0') {
+            $filter['res_id'] = $res_id;
+        }
+
         if (!$filter) {
             $filter['user_id >'] = 0;
         }
 
         $table_name = 'bbcoin_record';
-        $bbcoin_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page, $this->per_page);
+        $bbcoin_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page_no, $this->per_page);
         if ($bbcoin_list) {
 
             // $bbcoin_list = bbcoin_helper::bbcoin_record_format($bbcoin_list);
@@ -171,11 +180,24 @@ class Action
                     $bbcoin_list[$k]['res_name'] = '其他途径';
                 }
                 $bbcoin_list[$k]['user_name'] = user_helper::display_name($v['user_id']);
+
+                $user_info = _uri('user', $v['user_id']);
+                $bbcoin_list[$k]['user_name'] = $user_info['user_name'];
+                $bbcoin_list[$k]['realname'] = $user_info['realname'];
+
+                if ($v['admin_id']) {
+                    $admin_name = _uri('user', $v['admin_id'], 'realname');
+                    $bbcoin_list[$k]['admin_name'] = $admin_name;
+                } else {
+                    $bbcoin_list[$k]['admin_name'] = '系统';
+                }
             }
         }
 
+        $bbcoin_type = _model('bbcoin_type')->getList(array(1 => 1));
 
         Response::assign('bbcoin_list', $bbcoin_list);
+        Response::assign('bbcoin_type', $bbcoin_type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
