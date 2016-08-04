@@ -71,7 +71,7 @@
                 {if $v.is_ious}<span class="label label-success">白</span>{/if}
                 {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
                 {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
-                <br />
+                {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0}<br />{/if}
                 订单号：<br />
                 {order_helper::order_id_encode($v.id)}<br />
                 下单时间：<br />{$v.add_time}<br />
@@ -100,7 +100,7 @@
                       <span class="hr"></span>
                       <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
                   </p>
-                  {if $v.is_ious && $deliver_note_status > 1}
+                  {if $v.is_ious && $v.delivery_note_status > 1}
                   <p>&nbsp;</p>
                   <p>合伙人 {$v.dealer_info.realname}</p>
                   <p>
