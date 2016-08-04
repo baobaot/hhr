@@ -6,23 +6,18 @@
     width:100%;
 }
 
+.single{
+    width:100%;
 
+}
 
 
 .lists td{
     text-align:left;
-    font-size: 0.1em;
+    font-size: 10px;
     width:35%;
+    height:5%;
 }
-.glyphicon,.glyphicon-chevron-left{
-    position:absolute;
-    left:5%;
-    font-size: 14px;
-    font-weight:lighter;
-    margin-top: 3%;
-    margin-left: 5%;
-}
-
 
 
 div{
@@ -44,3 +39,14 @@ div{
     height:10%;
 }
 
+
+#glyphicon{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-top: 3%;
+    margin-left: 5%;
+    background:transparent;
+    border:none;
+}

@@ -2,26 +2,11 @@
  * Created by chris on 2016/7/27.
  */
 (function ($) {
-    $('#today').click(function (e) {
+    $('#today').click(function () {
 
-        e.preventDefault();
+        window.location.reload();
+       // window.location.href="/cinema_h5/index";
 
-        var form = $(this).closest('form');
-        var data = {};
-        form.serializeArray().forEach(function (item) {
-            data[item['name']] = item['value'];
-        });
-
-        $.post(Day_url, data, function (ret) {
-            if (ret) {
-                if (ret.flag === 0) {
-                    window.location.reload();
-                    return false;
-                }
-            }
-            alert('查询失败');
-            form.find('.js-username input,.js-password input').val('');
-        });
     });
 
 
@@ -38,7 +23,7 @@
 
         //发送ajax
         $.ajax({
-            url : 'cinema_h5/day?date='+date,
+            url : '/cinema_h5/day?date='+date,
             type : 'get',
             dataType : 'json',
             async : false,
@@ -87,7 +72,7 @@
 
         //发送ajax
         $.ajax({
-            url : 'month?date',
+            url : '/cinema_h5/month?date',
             type : 'get',
             dataType : 'json',
             async : false,
@@ -103,19 +88,19 @@
 
     $('#season').click(function(){
 
-
-        $('#date').html(" <div><a>本季业绩</a></div>");
-
         //发送ajax
         $.ajax({
-            url : 'season?date',
+            url : '/cinema_h5/season?date',
             type : 'get',
             dataType : 'json',
             async : false,
             success : function(res){
                 var output = res;
+                $('#date').html(" <div><a>第"+output.season+"季度业绩</a></div>");
                 $('#output_money').html(output.money);
                 $('#output_amount').html(output.amount);
+
+
             }
         })
     });
@@ -123,14 +108,20 @@
 
     $('#myinfo').click(function(){
 
-        window.location.href="myinfo";
+        window.location.href="/cinema_h5/myinfo.html";
 
     });
 
 
     $('#cinema').click(function(){
 
-        window.location.href="cinema_h5/lists";
+        window.location.href="/cinema_h5/lists.html";
+
+    });
+
+    $('#newsigh').click(function(){
+
+        window.location.href="/cinema_h5/sign.html";
 
     });
 

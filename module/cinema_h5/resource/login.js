@@ -14,10 +14,12 @@
             return false;
         }
 
+
         if (!data.password) {
             form.find('.js-password').addClass('error');
             return false;
         }
+
 
         $.post(Login_url, data, function (ret) {
             if (ret) {
@@ -26,7 +28,7 @@
                     return false;
                 }
             }
-            alert('登录失败');
+            alert('登录失败了，咋整的');
             form.find('.js-username input,.js-password input').val('');
         });
     });
