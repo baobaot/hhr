@@ -1581,7 +1581,7 @@ fieldset[disabled] .btn-link:focus {
     font-size: 12px;
     white-space: nowrap;
     font-weight: bold;
-    padding: 10px 15px;
+    padding: 8px;
 }
 
 .list-table input {
@@ -1596,7 +1596,7 @@ fieldset[disabled] .btn-link:focus {
 .list-table tbody tr td {
     height: auto;
     color: #434343;
-    padding: 13px 15px;
+    padding: 8px;
 }
 
 .list-table tbody tr td .btn {

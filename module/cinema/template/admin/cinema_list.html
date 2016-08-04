@@ -113,7 +113,6 @@
     </tr></thead>
     <tbody>
       {foreach $store_list as $k=>$v}
-        {if $v.agency_id != 0}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
@@ -157,7 +156,6 @@
            {/if}
           </td>
         </tr>
-        {/if}
       {foreachelse}
           <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
       {/foreach}

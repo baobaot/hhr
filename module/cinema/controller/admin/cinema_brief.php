@@ -14,7 +14,7 @@ class Action
     /**
      * 显示列表
      */
-    public function index() {
+    public function brief() {
         $page = Request::getParam('page_no', 1);
         $status = Request::getParam('status', -1);
         $progress = Request::getParam('progress', '-1');
@@ -100,29 +100,6 @@ class Action
             Response::assign('area', $area);
         }
 
-        // 查看综合事业部旗下的门店
-        if ($is_multiple) {
-            $multiple_user_info = user_helper::get_user_info($multiple_id);
-
-            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array(
-                'user_id' => $multiple_id,
-                'status' => 1
-            ));
-            if (!isset($filter['province_id'])) {
-                if ($multiple_province_codes) {
-                    $filter['province_id'] = $multiple_province_codes;
-                } else {
-                    $filter['province_id'] = 0;
-                }
-            } else {
-                if (!in_array($filter['province_id'], $multiple_province_codes)) {
-                    $filter['province_id'] = 0;
-                }
-            }
-            Response::assign('is_multiple', $is_multiple);
-            Response::assign('multiple_user_info', $multiple_user_info);
-        }
-
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
@@ -160,20 +137,59 @@ class Action
         //             $filter['`agency_id` NOT '] = $agency_id_filter;
         //         }
         // 传-1的时候查看所有的信息
-        if ($is_delete != -1) {
-            $filter['is_delete'] = $is_delete;
-        }
-
         $filter['is_enable'] = 1;
 
         $filter['`agency_id` !='] = 0;
 
         $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page, $this->per_page);
+
+        //上个月票房
+        $last_month = array(
+            'box_office_month >=' => $this->getLastMonth()[0],
+            'box_office_month <=' => $this->getLastMonth()[1],
+            'is_enable' => 1);
+        $box_office = _model('cinema_box_office') -> getList($last_month);
+        $box_office_list = array();
+        foreach ($box_office as $k=>$v){
+            $box_office_list[$v['zzb_code']] = $v['box_office'];
+        }
+
         if ($store_list) {
             $type_arr = store_config::$type_arr;
+            //上个月影院进货
+            $last_month = array(
+                'confirm_payoff_time >=' => $this->getLastMonth()[0],
+                'confirm_payoff_time <=' => $this->getLastMonth()[1],
+                'status' => 1,
+                'is_payoff' => 1);
+
+            //本月进货
+            $new_month = array(
+                'confirm_payoff_time >=' => $this->getTheMonth(time()),
+                'status' => 1,
+                'is_payoff' => 1);
 
             foreach ($store_list as $k => $v) {
                 $user_info = _uri('user', @$v['owner_id']);
+
+                //上个月进货统计
+                $last_month['store_id'] = $v['id'];
+                $last_month_cinema_order = _model('order')->getList($last_month);
+                $last_month_cinema_order_money = 0;
+                foreach($last_month_cinema_order as $kl=>$vl){
+                    $last_month_cinema_order_money = $last_month_cinema_order_money + $vl['payoff_money'];
+                }
+                //本月进货
+                $new_month['store_id'] = $v['id'];
+                $new_month_cinema_order = _model('order')->getList($new_month);
+                $new_month_cinema_order_money = 0;
+                foreach ($new_month_cinema_order as $kn=>$vn){
+                    $new_month_cinema_order_money = $new_month_cinema_order_money + $vn['payoff_money'];
+                }
+
+                $store_list[$k]['payoff_money'] = $last_month_cinema_order_money;
+                $store_list[$k]['payoff_money_new'] = $new_month_cinema_order_money;
+
                 if ($user_info) {
                     $store_list[$k]['user_name'] = $user_info['user_name'];
                     $store_list[$k]['mobile'] = $user_info['mobile'];
@@ -181,38 +197,34 @@ class Action
                 if (isset($type_arr[$v['type']])) {
                     $store_list[$k]['type_name'] = $type_arr[$v['type']];
                 }
-                if ($v['agency_id']) {
-                    $dealer_info = _uri('user', $v['agency_id']);
-                    if ($dealer_info) {
-                        $store_list[$k]['dealer_name'] = $dealer_info['realname'];
-                        $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
-                    }
-                }
-                if ($v['cinema_assistant_id']) {
-                    $dealer_info = _uri('user', $v['cinema_assistant_id']);
-                    if ($dealer_info) {
-                        $store_list[$k]['cinema_assistant_name'] = $dealer_info['realname'];
-                        $store_list[$k]['cinema_assistant_mobile'] = $dealer_info['mobile'];
-                    }
-                }
-                if ($v['cinema_manager_id']) {
-                    $dealer_info = _uri('user', $v['cinema_manager_id']);
-                    if ($dealer_info) {
-                        $store_list[$k]['cinema_manager_name'] = $dealer_info['realname'];
-                        $store_list[$k]['cinema_manager_mobile'] = $dealer_info['mobile'];
-                    }
-                }
-                if ($v['cinema_investment_manager_id']) {
-                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
-                    if ($dealer_info) {
-                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
-                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
-                    }
-                }
                 $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
                 if ($cinema_info) {
                     $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
                         : $v['title'];
+                    $store_list[$k]['circuit'] = $cinema_info['circuit'];
+                    $store_list[$k]['investment_company'] = $cinema_info['investment_company'];
+                    if($cinema_info['province']){
+                        $store_list[$k]['province'] = $cinema_info['province'];
+                    }
+                    if($cinema_info['city']){
+                        $store_list[$k]['city'] = $cinema_info['city'];
+                    }
+                    if($cinema_info['county']){
+                        $store_list[$k]['county'] = $cinema_info['county'];
+                    }
+                }
+
+                if($v['zzb_id']){
+                    if(isset($box_office_list[$v['zzb_id']])){
+                        $store_list[$k]['box_office'] = $box_office_list[$v['zzb_id']];
+                    }
+                }
+
+                //获取最后进货时间
+                $last_order_time = _model('order')->read(array('store_id' => $v['id']), ' order BY `confirm_payoff_time` DESC ');
+
+                if($last_order_time){
+                    $store_list[$k]['last_order_time'] = $last_order_time['confirm_payoff_time'];
                 }
             }
         }
@@ -226,7 +238,21 @@ class Action
         Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
-        Response::display('admin/cinema_list_new.html');
+        Response::display('admin/cinema_brief.html');
+    }
+
+    //返回上个月时间段
+    private function getLastMonth(){
+        $time = time();
+        $firstday=date('Y-m-01',strtotime(date('Y',$time).'-'.(date('m',$time)-1).'-01'));
+        $lastday=date('Y-m-d',strtotime("$firstday +1 month -1 day"));
+        return array($firstday, $lastday);
+    }
+
+    function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
+        $firstday = date("Y-m-01",strtotime($date));
+        $lastday = date("Y-m-d",strtotime("$firstday +1 month -1 day"));
+        return array($firstday,$lastday);
     }
 
     /**
