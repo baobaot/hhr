@@ -157,8 +157,8 @@ class order_widget
 
         if ($affected) {
 
-            // TODO pay 合伙人能反复变更订单状态
-            // order_helper::confirm_order_send_to_dealer($order_info['id']);
+            // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
+            order_helper::confirm_order_send_to_dealer($order_info['id']);
 
             // 更新分支表
             $order_branch_info = array(

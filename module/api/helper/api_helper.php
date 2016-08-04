@@ -125,7 +125,7 @@ class api_helper
      * @return $string
      */
     public static function return_data($flag, $message, $info = array(), $api_stat_id = 0, $do_des = 1) {
-        header('Content-type: application/json');
+        header('Content-type: application/json; charset=utf-8');
 
         $return_data = array(
             'flag' => $flag,

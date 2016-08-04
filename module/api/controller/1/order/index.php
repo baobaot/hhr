@@ -586,7 +586,7 @@ class Action
                         api_helper::return_data(1, '兑换的商品中包含不存的商品或者商品已经下架');
                     }
                     // 算出单件商品的总价抱抱币
-                    $tmp_price = $sku_info['bbcoin'] * $item['goods_num'];
+                    $tmp_price = intval($sku_info['bbcoin']) * $item['goods_num'];
                 } else {
                     api_helper::return_data(1, '兑换的商品中包含有误的商品信息');
                 }
@@ -607,6 +607,11 @@ class Action
                     'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin'
                 );
             }
+        }
+
+        if (intval($order_exchange_bbcoin_sum) != intval($bbcoin_price)) {
+            api_helper::write_log(array($bbcoin_price, $order_exchange_bbcoin_sum));
+            api_helper::return_data(1, '兑换总价格不正确');
         }
 
         // 处理散装商品杯型
@@ -729,6 +734,7 @@ class Action
             if (isset($info['pay_bbcoin'])) {
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
+                    'res_id' => 12,
                     'bbcoin' => -1 * $info['pay_bbcoin']
                 ));
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
@@ -765,7 +771,7 @@ class Action
             // 如果是赊账，或者影院，需要插入送货单表
             // 2016-07-15 蒙确认 私人影吧 105 不强制上传
             // 2016-08-04 田鹏确认 只要和公司有金钱关系的, ious从此, 代表"和公司结账"
-            if ($info['is_ious'] == 1) {
+            if ($is_ious == 1) {
                 //默认'status' => 0
                 order_helper::create_order_delivery_note_by_order_id($order_id);
             }

@@ -100,7 +100,7 @@
                       <span class="hr"></span>
                       <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
                   </p>
-                  {if $v.is_ious && $deliver_note_status > 1}
+                  {if $v.is_ious && $v.delivery_note_status > 1}
                   <p>&nbsp;</p>
                   <p>合伙人 {$v.dealer_info.realname}</p>
                   <p>
