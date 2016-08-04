@@ -435,7 +435,7 @@ class Action
 
         // 余额校验
         if ($is_user_money == 1) {
-            api_helper::return_data(1, '暂时不支持余额支付，请重新下单');
+//            api_helper::return_data(1, '暂时不支持余额支付，请重新下单');
             $user_money = floatval($user_money);
             if ($user_money !== floatval($user_info['user_money'])) {
                 api_helper::return_data(1, '您的余额发生了变化，请重新下单', array(
