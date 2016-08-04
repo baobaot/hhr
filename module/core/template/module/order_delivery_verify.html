@@ -42,17 +42,45 @@
     }
 
     .js-delivery-note-verify .js-delivery-note-pic {
-        height: 300px;
-        background-repeat: no-repeat;
-        background-position: 50% 50%;
-        background-size: contain;
-        margin-bottom: 20px;
+        height: 410px;
+        width: 410px;
+        position: relative;
     }
 
     .js-delivery-note-verify .js-delivery-note-pic a {
         height: 100%;
         width: 100%;
         display: block;
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+        background-size: contain;
+        margin-bottom: 20px;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate {
+        display: none;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate > div {
+        height: 32px;
+        width: 32px;
+        padding: 0;
+        position: absolute;
+        top: 5px;
+        -webkit-background-size: 28px;
+        background-size: 28px;
+        background-position: 50% 3px;
+        background-repeat: no-repeat;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate .js-delivery-note-rotate-left {
+        background-image: url("/images/admin/btn-rotate-left.png");
+        right: 5px;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate .js-delivery-note-rotate-right {
+        background-image: url("/images/admin/btn-rotate-right.png");
+        right: 42px;
     }
 
     .js-delivery-note-verify .float-confirm-con p {
@@ -112,6 +140,10 @@
         <div class="hr"></div>
         <div class="js-delivery-note-pic">
             <a target="_blank"></a>
+            <div class="js-delivery-note-rotate">
+                <div data-deg="-90" class="btn btn-default js-delivery-note-rotate-left"></div>
+                <div data-deg="90" class="btn btn-default js-delivery-note-rotate-right"></div>
+            </div>
             <div class="hr"></div>
         </div>
         <form id="step-1">

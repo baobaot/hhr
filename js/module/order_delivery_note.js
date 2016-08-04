@@ -1,6 +1,7 @@
 (function ($) {
 
     var Layer = $('.js-delivery-note-verify');
+    var picEl = Layer.find('.js-delivery-note-pic');
 
     var detail = null;
     var URL;
@@ -19,6 +20,8 @@
     var is_return_bbcoin = false; // 是否已发抱抱币
     var is_return_cash = false; // 是否已下发余额
     var is_pv = false;
+
+    var picRotate = 0;
 
     /**
      * 审核送货单
@@ -47,6 +50,8 @@
         is_pv = detail.order_delivery_note.status == '5' || is_verify ? true : false; // 已预审核
         is_return_bbcoin = detail.order_delivery_note.is_return_bbcoin == '1' ? true : false; // 是否已下发抱抱币
         is_return_cash = detail.order_delivery_note.is_return_cash == '1' ? true : false; // 是否已下发余额
+
+        picRotate = 0;
 
         step_1();
         showConfirmLayer();
@@ -131,6 +136,22 @@
         return false;
     });
 
+    picEl.on('mouseenter', function () {
+        picEl.find('.js-delivery-note-rotate').show();
+        return false;
+    }).on('mouseleave', function () {
+        picEl.find('.js-delivery-note-rotate').hide();
+        return false;
+    });
+
+    picEl.find('.js-delivery-note-rotate > div').on('click', function (e) {
+        e.preventDefault();
+        var deg = 1 * $(this).data('deg');
+        var a = picEl.find('a');
+        picEl.find('a').css('transform', 'rotateZ(' + (picRotate += deg) + 'deg)');
+        return false;
+    });
+
     // 成功后的后续操作
     function changePageStatus(status) {
         $('.js-delivery-note-btn[data-id="' + verified_data.order_id + '"]').hide();
@@ -212,7 +233,6 @@
         Layer.find('.js-step-1.float-confirm-btns').show();
 
         var displayEl = Layer.find('.js-return-form');
-        var picEl = Layer.find('.js-delivery-note-pic');
         displayEl.empty();
 
         if (is_ious) { // 使用赊账
@@ -243,7 +263,7 @@
                     '<a class="btn btn-danger btn-sm js-reject-btn" href="javascript:void(0);">审核驳回</a>' +
                     '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
-                picEl.css({'background-image': 'url(' + pic + ')'});
+                picEl.find('a').css({'background-image': 'url(' + pic + ')'});
                 picEl.find('a').attr('href', pic);
                 picEl.show();
             }
@@ -256,7 +276,7 @@
                 '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
             );
             Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核，请直接"确认&gt;确认"</p>');
-            picEl.css({'background-image': 'url(' + pic + ')'});
+            picEl.find('a').css({'background-image': 'url(' + pic + ')'});
             picEl.find('a').attr('href', pic);
             picEl.show();
         }
