@@ -14,7 +14,7 @@
     <h2 class="left">{$page_title}</h2>
   </div>
   <div class="search-form js_advancedForm">
-    <form action="{$page_url}" method="get" class="js_orderSearchForm">
+    <form action="{AnUrl("$page_url")}" method="get" class="js_orderSearchForm">
       <input type="hidden" name="status" value="{$status}">
       <input type="hidden" name="type" value="{$type}">
       <p>
@@ -35,6 +35,16 @@
     </form>
   </div>
   <!--start:列表-->
+{if $delivery_note_status < 2}
+<div class="list-table-filters">
+  <p>
+    <span class="label label-info">送货单</span>
+    <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", -1)}")}' {if URLTracker::val("delivery_note_status") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+    <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", 0)}")}' {if URLTracker::val("delivery_note_status") === 0} class="label label-primary" {else} class="label label-default" {/if}>未上传</a>
+    <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", 1)}")}' {if URLTracker::val("delivery_note_status") === 1} class="label label-primary" {else} class="label label-default" {/if}>待审核</a>
+  </p>
+</div>
+{/if}
 {include_core file="admin/lib/pager.html"}
   <table class="list-table goods-table">
     {$order_type_list = order_config::$order_type}
