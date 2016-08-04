@@ -1281,6 +1281,15 @@ class order_helper
             ));
         }
 
+        if ($order_info['pay_bbcoin'] > 0) {
+            bbcoin_helper::change_bbcoin(array(
+                'user_id' => $order_info['user_id'],
+                'res_id' => 11, // 取消订单
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'extra' => $reason,
+            ));
+        }
+
         return true;
     }
 
@@ -1298,11 +1307,21 @@ class order_helper
 
         $order_info = _uri('order', $order_id);
 
-        if ($order_info['type'] == 5 && $order_info['pay_user_money'] > 0) {
-            user_money_helper::change_user_money(array(
+        //        if ($order_info['type'] == 5 && $order_info['pay_user_money'] > 0) {
+        //            user_money_helper::change_user_money(array(
+        //                'user_id' => $order_info['agency_id'],
+        //                'res_id' => 12, // 终端进货支付至经销商
+        //                'user_money' => 1 * $order_info['pay_user_money'],
+        //                'extra' => $reason,
+        //            ));
+        //        }
+
+        // 返给合伙人抱抱币
+        if ($order_info['type'] == 5 && $order_info['pay_bbcoin'] > 0) {
+            bbcoin_helper::change_bbcoin(array(
                 'user_id' => $order_info['agency_id'],
-                'res_id' => 12, // 终端进货支付至经销商
-                'user_money' => 1 * $order_info['pay_user_money'],
+                'res_id' => 13, // 终端进货支付至经销商
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
             ));
         }
@@ -1311,21 +1330,36 @@ class order_helper
 
     public static function decorator_order_model($order_list = array()) {
         foreach ($order_list as $k => $v) {
+            // 货品明细
             $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
                 'order_id' => $v['id'],
                 'status' => 1
             ));
+            $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+            // 兑换明细
+            $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                'order_id' => $v['id'],
+                'status' => 1
+            ));
+            $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+
             // 送货单明细
             $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+
             // 合伙人
             $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+
             // 掌柜门店
             $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
+
             // 掌柜明细
             $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
+
             // 掌柜所属群组
             $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
         }
+
         return $order_list;
     }
 }

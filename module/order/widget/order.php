@@ -157,8 +157,8 @@ class order_widget
 
         if ($affected) {
 
-            // TODO pay 合伙人能反复变更订单状态
-            // order_helper::confirm_order_send_to_dealer($order_info['id']);
+            // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
+            order_helper::confirm_order_send_to_dealer($order_info['id']);
 
             // 更新分支表
             $order_branch_info = array(
@@ -637,7 +637,6 @@ class order_widget
                 } else {
                     $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::discard_get_old_store_sku_list_user_order_detail($store_id, $goods_info['id'], $order_info['id']);
                 }
-
             }
         }
 
@@ -649,6 +648,19 @@ class order_widget
         //添加杯型数据
         $order_cup_list = _model('order_cup')->getList(array('order_id' => $order_info['id']));
         $order_info['order_cup_list'] = $order_cup_list;
+
+        // 兑换数据 shinate 2016-08-02
+        $order_exchange_list = _model('order_exchange_relation')->getList(array('order_id' => $order_info['id']));
+        foreach ($order_exchange_list as $key => $value) {
+            $goods_info = _uri('goods', $value['goods_id']);
+            if ($goods_info['cover']) {
+                $cover_path = _uri('attachment', $goods_info['cover'], 'path');
+                $goods_info['cover'] = _image($cover_path, 'list');
+            }
+            $order_exchange_list[$key]['goods_info'] = $goods_info;
+            $order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::get_store_sku_list($store_id, $goods_info['id']);
+        }
+        $order_info['order_exchange_list'] = $order_exchange_list;
 
         //订单的积分
         // $order_info['score'] = score_record_helper::get_order_score($store_info['user_id'], $order_info['id']);

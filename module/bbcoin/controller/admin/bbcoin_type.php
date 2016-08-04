@@ -134,7 +134,7 @@ class Action
             _model('bbcoin_type')->update($id, array('res_name' => $bbcoin_type['res_name']));
         }
         Response::assign('status', 1);
-        Response::redirect('bbcoin/admin/bbcoin_type_list.html');
+        Response::redirect('bbcoin/admin/bbcoin_type.html');
     }
 
     /**

@@ -32,7 +32,8 @@ class Action
             'search_filter' => array(),
             'is_excel' => '0',
             'store_type' => '-1',
-            'delivery_note_status' => -1
+            'delivery_note_status' => -1,
+            'exchange_type' => '',
         )));
 
         // 拼装搜索条件
@@ -78,32 +79,6 @@ class Action
             }
         }
 
-        /**
-         * 过滤所有涉及到测试经销商账号的订单去掉,但是如果登陆的是测试账号的助理,则可以看到
-         */
-        //         $filter_agency_ids = array();
-        //         $filter_user_ids   = array();
-        //         $assistant_user_ids = array();
-        //         $filter_user_list = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-        //         if ($filter_user_list) {
-        //             foreach ($filter_user_list as $k => $v) {
-        //                 array_push($filter_agency_ids, $v['id']);
-        //                 array_push($filter_user_ids, $v['id']);
-        //                 if ($v['assistant_user_id']) {
-        //                     array_push($assistant_user_ids, $v['assistant_user_id']);
-        //                 }
-        //             }
-        //             $cur_admin_id = user_helper::get_admin_id();
-        //             if (!in_array($cur_admin_id, $assistant_user_ids) && $role_id != user_config::ASSISTANT) {
-        //                 if ($filter_user_ids) {
-        //                     $filter['`user_id` NOT ']   = $filter_user_ids;
-        //                 }
-        //                 if ($filter_agency_ids) {
-        //                     $filter['`agency_id` NOT '] = $filter_agency_ids;
-        //                 }
-        //             }
-        //         }
-
         $filter['is_enable'] = 1;
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
@@ -136,6 +111,19 @@ class Action
 
         if ($progress != '-1' || $status == 0) {
             $filter['status'] = $status;
+        }
+
+        // 兑换
+        if (isset($exchange_type) && $exchange_type != '') {
+            switch ($exchange_type) {
+                case 'bbcoin':
+                    // 抱抱币兑换
+                    $filter['pay_bbcoin >'] = 0;
+                case 'all':
+                    // 包含兑换
+                    $filter['exchange_num >'] = 0;
+                    break;
+            }
         }
 
         // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
@@ -178,12 +166,12 @@ class Action
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
-        Response::assign('progress', $progress);
-        Response::assign('task_user_id', $task_user_id);
-        Response::assign('delivery_note_status', $delivery_note_status);
+        // Response::assign('progress', $progress);
+        // Response::assign('task_user_id', $task_user_id);
+        // Response::assign('delivery_note_status', $delivery_note_status);
 
         Response::assign('type', $type);
-        Response::assign('store_type', $store_type);
+        // Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/store_order_list.html');

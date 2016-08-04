@@ -20,7 +20,7 @@ class Action
      * 显示订单列表
      */
     public function index() {
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = $exchange_type = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
@@ -31,6 +31,7 @@ class Action
             'search_filter' => array(),
             'is_excel' => 0,
             'status' => 1,
+            'exchange_type' => '',
         )));
 
         // 拼装搜索条件
@@ -114,6 +115,18 @@ class Action
             $filter['progress'] = intval($progress);
         }
 
+        if (isset($exchange_type) && $exchange_type != '') {
+            switch ($exchange_type) {
+                case 'bbcoin':
+                    // 抱抱币兑换
+                    $filter['pay_bbcoin >'] = 0;
+                case 'all':
+                    // 包含兑换
+                    $filter['exchange_num >'] = 0;
+                    break;
+            }
+        }
+
         // 代理
         if ($task_user_id == 1) {
             $filter['task_user_id > '] = 0;
@@ -164,6 +177,17 @@ class Action
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+                    $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+                    $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                        'order_id' => $v['id'],
+                        'status' => 1
+                    ));
+                    $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+
+                    $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
+                                                   $order_list[$k]['order_exchange_relation_count'];
+
                     $order_list[$k]['pay_time_long'] = '';
                     $order_list[$k]['deliver_time_long'] = '';
                     if ($v['pay_time'] != '0000-00-00 00:00:00') {
@@ -195,8 +219,8 @@ class Action
         Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
-        Response::assign('progress', $progress);
-        Response::assign('task_user_id', $task_user_id);
+        // Response::assign('progress', $progress);
+        // Response::assign('task_user_id', $task_user_id);
 
         Response::assign('type', $type);
         Response::assign('search_filter', $search_filter);

@@ -68,6 +68,7 @@
     </form>
   </div>
   <!--start:列表-->
+{include_core file="admin/lib/pager.html"}
   <table class="list-table">
     <caption>按状态：
       <a href='{AnUrl("goods/admin?status=1&is_sale=1&stock=1")}' {if $status == 1 && $is_sale == 1 && $stock == 1} class="label label-primary" {else} class="label label-default" {/if}>在售商品</a>
@@ -109,9 +110,14 @@
             商品标题：{$v.title}<br />
             商品简介：{$v.intro}
           </td>
-          <td>
-          出厂价格:{$v.price}<br />
-          终端供货价格:{$v.market_price}
+          <td style="text-align: right">
+              <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
+              <span class="label label-default">终端供货 {num_keep_two_round($v.market_price)}</span><br/>
+              {if $v.bbcoin == 0}
+              <span class="label label-warning">抱币不可兑</span>
+              {else}
+              <span class="label label-info">抱币兑 {intval($v.bbcoin)}</span>
+              {/if}
           </td>
           <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
           <td>{$v.sale_count}</td>
@@ -150,7 +156,7 @@
             {elseif $status == 0}
               <a href="{AnUrl("goods/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复商品</a>
             {/if}
-            
+
             {if $v.is_init}
                 <!--  <a href='{AnUrl("goods/admin/change_init?id={$v.id}&is_init=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">允许盘点</a>  -->
             {else}
@@ -274,7 +280,7 @@ $(function(){
       }
     });
   })
-  
+
   $('.js_giftAdd').live('click', function(){
     var thisBtn = $(this);
     var goodsId = thisBtn.closest('table').data('id');
@@ -298,13 +304,13 @@ $(function(){
       }
     })
   })
-  
+
   $('.js_giftSave').live('click', function(){
     var thisBtn = $(this);
     var goodsId = thisBtn.closest('table').data('id');
     var skuId   = thisBtn.closest('tr').find('.js_addGift option:selected').val();
     var num     = thisBtn.closest('td').prev().find('input').val();
-    
+
     if (!goodsId) {
       showMsg('请选择要添加赠品的商品');
       return false;
@@ -336,17 +342,17 @@ $(function(){
       }
     })
   })
-  
+
   $('.js_giftEdit').live('click', function(){
     var val = $(this).closest('td').prev().find('.js_giftNum').html();
     $(this).closest('td').html('<a href="javascript:void(0)" class="btn btn-success btn-xs js_giftRight" style="margin-right:5px;"><i class="icon-trash icon-white"></i>确认</a><a href="javascript:void(0)" class="btn btn-danger btn-xs js_giftCancel"><i class="icon-trash icon-white"></i>取消</a>').prev().html('赠送数量:<input style="width:20px;" value="'+val+'">');
   })
-  
+
   $('.js_giftCancel').live('click', function(){
     var val = $(this).closest('td').prev().find('input').val();
     $(this).closest('td').html('<a href="javascript:void(0)" class="btn btn-success btn-xs js_giftEdit"><i class="icon-trash icon-white"></i>编辑</a> <a href="javascript:void(0)" class="btn btn-danger btn-xs js_giftDel">删除</a>').prev().html('赠送数量：<em class="js_giftNum">'+ val +'</em>');
   })
-  
+
   $('.js_giftDel').live('click', function(){
     var thisBtn = $(this);
     var giftId = thisBtn.closest('tr').data('id');
@@ -366,17 +372,17 @@ $(function(){
       })
     })
   })
-  
+
   $('.js_giftRight').live('click', function(){
     var thisBtn = $(this);
     var val = $(this).closest('td').prev().find('input').val();
     var giftId = thisBtn.closest('tr').data('id');
-    
+
     if (!val) {
       showMsg('请填写要赠送的数量');
       return false;
     }
-    
+
     $.ajax({
       type: "POST",
       url: siteUrl+"/goods/admin/gift_edit",
@@ -391,9 +397,9 @@ $(function(){
       }
     })
   })
-  
-  
-  
+
+
+
   // 高级搜索
   $('.js_advanced').click(function(e){
     e.preventDefault();
@@ -411,7 +417,7 @@ $(function(){
       $('.js_advancedForm').show();
     }
   });
-  
+
   // 高级搜索时间验证
   $('.js_searchBtn').click(function(e){
     e.preventDefault();
@@ -432,7 +438,7 @@ $(function(){
   clip.on( 'complete', function(client, args) {
     showMsg("复制成功，复制内容为："+ args.text, 1);
   });
-  
+
   // 图片上传
   $('.js_previewBtn').each(function(i){
     $(this).click(function(e){
@@ -440,7 +446,7 @@ $(function(){
       var thisObj = $(this);
       var resName = 'goods';
       var resId = thisObj.closest('tr').attr('data-id');
-      
+
       showPreviewDialog(resName, resId);
     });
   });
