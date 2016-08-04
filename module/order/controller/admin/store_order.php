@@ -202,7 +202,7 @@ class Action
             'search_filter' => array(),
             'is_excel' => '0',
             'store_type' => '-1',
-            'delivery_note_status' => 1,
+            'delivery_note_status' => -1,
         )));
 
         $filter = array();
@@ -221,7 +221,14 @@ class Action
         }
 
         if (isset($delivery_note_status)) {
-            $filter['delivery_note_status <'] = 1;
+            switch ($delivery_note_status) {
+                case -1:
+                    $filter['delivery_note_status <'] = 2;
+                    break;
+                default:
+                    $filter['delivery_note_status'] = $delivery_note_status;
+                    break;
+            }
         }
 
         // 获取当前登录人的角色
@@ -296,7 +303,7 @@ class Action
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
         Response::assign('page_title', '送货单预审');
-        Response::assign('page_url', AnUrl('order/admin/store_order/delivery_preview'));
+        Response::assign('page_url', 'order/admin/store_order/delivery_preview');
 
         Response::display('admin/delivery_note.html');
     }
@@ -408,7 +415,7 @@ class Action
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
         Response::assign('page_title', '送货单审核(余额下发)');
-        Response::assign('page_url', AnUrl('order/admin/store_order/delivery_verify'));
+        Response::assign('page_url', 'order/admin/store_order/delivery_verify');
 
         Response::display('admin/delivery_note.html');
     }
@@ -520,7 +527,7 @@ class Action
         Response::assign('store_type', $store_type);
         Response::assign('search_filter', $search_filter);
         Response::assign('page_title', '回款确认(抱抱币下发)');
-        Response::assign('page_url', AnUrl('order/admin/store_order/delivery_payback'));
+        Response::assign('page_url', 'order/admin/store_order/delivery_payback');
 
         Response::display('admin/delivery_note.html');
     }
