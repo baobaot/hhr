@@ -16,17 +16,17 @@ class Action
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
 
-            if (isset($_SESSION['day_pick']) && $_SESSION['day_pick']) {
-                $day_pick = $_SESSION['day_pick'];
-                Response::assign('day_pick', $day_pick);
+       //     if (isset($_SESSION['day_pick']) && $_SESSION['day_pick']) {
+       //         $day_pick = $_SESSION['day_pick'];
+      //          Response::assign('day_pick', $day_pick);
 
-            } else {
+      //      } else {
                 $day_pick = date("Y-m-d");//当天日期
                 Response::assign('day_pick', $day_pick);
-            }
+       //     }
 
 
-            //临时写成sign_user_id 以后再改
+            //sign_user_id
             $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
 
             // 拼装搜索条件
@@ -151,9 +151,9 @@ class Action
         }
 
 
-
-        $_SESSION['user_id'] = $userinfo['id'];
-        $_SESSION['user_name'] = $userinfo['realname'];
+        //没有用_url缓存的，_model现查的
+        $_SESSION['user_id'] = $user_info1['id'];
+        $_SESSION['user_name'] = $user_info1['realname'];
         api_helper::return_data(0, 'success');
 
     }
@@ -162,6 +162,21 @@ class Action
     public function day() {
 
         $date = Request::getParam('date', '');
+
+
+        //日期格式转化  2016-8-1 ->  2016-08-01
+        $var=explode("-",$date);
+
+        if(strlen($var[1]) == 1){
+            $var[1] = '0'.$var[1];
+        }
+        if(strlen($var[2]) == 1){
+            $var[2] = '0'.$var[2];
+        }
+
+        $date = implode("-",$var);
+
+        //var_dump($date);exit;
 
         $_SESSION['day_pick'] = $date;  //设置选择日期的session，为了返回用
 
@@ -179,12 +194,12 @@ class Action
 
         //当日
         $filter_day = array(
-            'agency_id' => $_SESSION['user_id'],
+            'marketing_id' => $_SESSION['user_id'],
             '`payoff_time` LIKE' => $date.'%' ,
             'status' => 1
         );
 
-        var_dump($filter_day); exit;
+        //var_dump($filter_day); exit;
         $output['amount'] = _model('order')->getTotal($filter_day);
         if (!$output['amount']) {
             $output['amount'] = 0;
@@ -224,7 +239,7 @@ class Action
 
         //当月
         $filter_day = array(
-            'agency_id' => $_SESSION['user_id'],
+            'marketing_id' => $_SESSION['user_id'],
             '`payoff_time` >=' => $date,
             'status' => 1
         );
@@ -264,7 +279,7 @@ class Action
 
         //本季
         $filter_day = array(
-            'agency_id' => $_SESSION['user_id'],
+            'marketing_id' => $_SESSION['user_id'],
             '`payoff_time` >' => $date,
             'status' => 1
         );
@@ -316,21 +331,21 @@ class Action
 
         Response::assign('module_path', $module_path);
 
-        $_SESSION['user_id'] = '45123';
-
         //$id = Request::Get('id', 1);
 
         if (isset($_SESSION['user_id'])) {
 
             $filter = array();
             // $filter['agency_id']= '45102';
-            $filter['id'] = '27';
+            $filter['id'] =  $_SESSION['user_id'];
 
             $info = _model('store')->getList($filter);
             if ($info) {
 
                 $info = $info[0];
 
+            }else{
+                return "联系我，查无此店！？";
             }
 
             if ($info['movie_type'] == '1') {
@@ -425,7 +440,7 @@ class Action
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
 
-        Response::assign('sign_user', "王二小");
+        Response::assign('sign_user', $_SESSION['user_name'] );
         Response::display('sign.html');
 
 

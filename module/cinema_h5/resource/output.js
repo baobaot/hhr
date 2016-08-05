@@ -5,7 +5,7 @@
     $('#today').click(function () {
 
         window.location.reload();
-       // window.location.href="/cinema_h5/index";
+       //window.location.href="/cinema_h5/index";
 
     });
 
@@ -16,11 +16,13 @@
 
 
     $('#datePicker').change(function(){
+
+
         //获取值
         if($(this).val() !== '0') {
             var date = $(this).val();
         }
-
+        //alert(date);
         //发送ajax
         $.ajax({
             url : '/cinema_h5/day?date='+date,
@@ -40,7 +42,8 @@
 
     $('#day').click(function(){
 
-        if($('#datePicker').val() !== '0') {
+
+   /*     if($('#datePicker').val() !== '0') {
             var date = $(this).val();
         }
 
@@ -60,7 +63,7 @@
                 $('#output_amount').html(output.amount);
             }
         })
-
+*/
     });
 
 

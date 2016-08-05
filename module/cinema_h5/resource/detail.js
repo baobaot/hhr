@@ -33,7 +33,7 @@
 
     $('#cinema').click(function(){
 
-        window.location.href="cinema_h5/lists";
+        window.location.href="/cinema_h5/lists";
 
     });
 

@@ -5,7 +5,7 @@
 
 (function ($) {
 
-    $("#file0").change(function(){
+  /*  $("#file0").change(function(){
         var objUrl = getObjectURL(this.files[0]) ;
         console.log("objUrl = "+objUrl) ;
         if (objUrl) {
@@ -23,6 +23,6 @@
             url = window.webkitURL.createObjectURL(file) ;
         }
         return url ;
-    }
+    }*/
 
 })(jQuery);
