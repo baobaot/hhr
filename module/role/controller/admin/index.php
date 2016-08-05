@@ -265,9 +265,11 @@ class Action
 
         $role_user_info = _uri('role_user', $info);
         if (!empty($role_user_info['id'])) {
-            return '改用户已经拥有此角色，不要重复添加';
+            _model('role_user')->update(array('user_id' => $info['user_id']) ,array('role_id' => $info['role_id']));
+            return '用户角色调整成功';
+        } else {
+            _model('role_user')->create($info);
         }
-        _model('role_user')->create($info);
 
         Response::redirect(AnUrl('role/admin/user_manage?id='.$info['role_id']));
     }
