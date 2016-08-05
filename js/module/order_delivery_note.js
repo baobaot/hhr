@@ -103,7 +103,7 @@
             verified_data.delivery_status = detail.order_delivery_note.status;
         } else if (verified_data.action == 'reject') {
             var data = {};
-            Layer.find('.js-delivery-reject form').serializeArray().forEach(function (item) {
+            $.each(Layer.find('.js-delivery-reject form').serializeArray(), function (_, item) {
                 data[item.name] = item.value;
             });
             data.reject_reason = $.trim(data.reject_reason);
@@ -294,12 +294,10 @@
 
     function step_2() {
         var verifiy_form = Layer.find('.js-verify-form');
-        var _d = Layer.find('#step-1').serializeArray();
         var data = {};
-        _d.forEach(function (item) {
+        $.each(Layer.find('#step-1').serializeArray(), function (_, item) {
             data[item.name] = item.value;
         });
-
         // 修改过
         if (data.changed_bbcoin) {
             if (data.original_bbcoin !== data.changed_bbcoin) {

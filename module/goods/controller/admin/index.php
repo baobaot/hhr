@@ -416,9 +416,9 @@ class Action
         $tmp_sku['price'] = $info['price'];
         $tmp_sku['stock'] = $info['stock'];
 
-        // 如果未设置抱抱币, 则设置为同出厂价
+        // 如果未设置抱抱币, 则设置为同出厂价, 取整!! 忽略小数位
         if (trim($info['bbcoin']) == '') {
-            $info['bbcoin'] = $info['price'];
+            $info['bbcoin'] = intval($info['price']);
         }
         $tmp_sku['bbcoin'] = $info['bbcoin'];
 
