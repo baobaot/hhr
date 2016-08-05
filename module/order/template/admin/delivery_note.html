@@ -93,19 +93,19 @@
               <td rowspan="{$order_count}">{$v.goods_num}</td>
               <td rowspan="{$order_count}" style="text-align:right;">
                   <p>
-                      <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                      <span class="label label-default">总价 {num_keep_two_round($v.price)}</span><br />
                       {if $v.pay_user_money > 0}
-                      <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+                      <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span><br />
                       {/if}
                       <span class="hr"></span>
-                      <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                      <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span><br />
                   </p>
                   {if $v.is_ious && $v.delivery_note_status > 1}
                   <p>&nbsp;</p>
                   <p>合伙人 {$v.dealer_info.realname}</p>
                   <p>
-                      <span class="label label-{if $v.order_delivery_note.is_return_cash}success">已{else}default">将{/if}返本金 {num_keep_two_round($v.order_delivery_note.return_cash)}</span>
-                      <span class="label label-{if $v.order_delivery_note.is_return_bbcoin}success">已{else}default">将{/if}返抱币 {intval($v.order_delivery_note.return_bbcoin)}</span>
+                      <span class="label label-{if $v.order_delivery_note.is_return_cash}success">已{else}default">将{/if}返本金 {num_keep_two_round($v.order_delivery_note.return_cash)}</span><br />
+                      <span class="label label-{if $v.order_delivery_note.is_return_bbcoin}success">已{else}default">将{/if}返抱币 {intval($v.order_delivery_note.return_bbcoin)}</span><br />
                   </p>
                   {/if}
               </td>

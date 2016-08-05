@@ -5,6 +5,12 @@
         z-index: 20000;
     }
 
+    .js-delivery-note-verify .line {
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #e6e6e6;
+    }
+
     .js-delivery-note-verify table {
         width: 100%;
     }
@@ -136,19 +142,17 @@
 </style>
 <div class="float-confirm js-delivery-note-verify" style="display:none">
     <div class="float-confirm-con">
-        <h2 class="fs22 blue2"></h2>
-        <div class="hr"></div>
-        <div class="js-delivery-note-pic">
+        <h2 class="fs22 blue2 line"></h2>
+        <div class="js-delivery-note-pic line">
             <a target="_blank"></a>
             <div class="js-delivery-note-rotate">
                 <div data-deg="-90" class="btn btn-default js-delivery-note-rotate-left"></div>
                 <div data-deg="90" class="btn btn-default js-delivery-note-rotate-right"></div>
             </div>
-            <div class="hr"></div>
         </div>
         <form id="step-1">
-            <div class="js-step-1 js-return-form" style="display: none"></div>
-            <div class="js-step-1 js-change-bbcoin" style="display: none">
+            <div class="js-step-1 js-return-form line" style="display: none"></div>
+            <div class="js-step-1 js-change-bbcoin line" style="display: none">
                 <table>
                     <tr>
                         <td>变更抱抱币：</td>
@@ -166,8 +170,8 @@
                 </table>
             </div>
         </form>
-        <div class="js-step-2 js-verify-form" style="display: none"></div>
-        <div class="js-step-2 js-delivery-reject" style="display: none">
+        <div class="js-step-2 js-verify-form line" style="display: none"></div>
+        <div class="js-step-2 js-delivery-reject line" style="display: none">
             <table>
                 <form>
                     <tr>
@@ -179,7 +183,6 @@
                 </form>
             </table>
         </div>
-        <div class="hr"></div>
         <div class="js-step-1 float-confirm-btns"></div>
         <div class="js-step-2 float-confirm-btns" style="display: none">
             <a class="btn btn-success btn-sm js-entry-btn" href="javascript:void(0);">确认</a>
