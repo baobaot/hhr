@@ -1275,7 +1275,7 @@ class order_helper
         if ($order_info['pay_user_money'] > 0) {
             user_money_helper::change_user_money(array(
                 'user_id' => $order_info['user_id'],
-                'res_id' => 11, // 取消订单
+                'res_id' => user_money_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
                 'user_money' => 1 * $order_info['pay_user_money'],
                 'extra' => $reason,
             ));
@@ -1284,7 +1284,7 @@ class order_helper
         if ($order_info['pay_bbcoin'] > 0) {
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $order_info['user_id'],
-                'res_id' => 11, // 取消订单
+                'res_id' => bbcoin_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
             ));
@@ -1320,7 +1320,7 @@ class order_helper
         if ($order_info['type'] == 5 && $order_info['pay_bbcoin'] > 0) {
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $order_info['agency_id'],
-                'res_id' => 13, // 终端进货支付至经销商
+                'res_id' => bbcoin_config::RES_TYPE_CONFIRM_ORDER_SEND_DEALER, // 终端进货支付至经销商
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
             ));

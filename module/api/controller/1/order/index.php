@@ -734,7 +734,7 @@ class Action
             if (isset($info['pay_bbcoin'])) {
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
-                    'res_id' => 12,
+                    'res_id' => bbcoin_config::RES_TYPE_EXCHANGE,
                     'bbcoin' => -1 * $info['pay_bbcoin']
                 ));
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');

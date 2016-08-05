@@ -1144,7 +1144,7 @@ class Action
                         // 下发余额
                         if ($order_delivery_note['is_return_cash'] != 1) {
                             $return_cash = $order_delivery_note['return_cash'];
-                            $extra = '白条支付自动返还，金额 ' . $return_cash . ';';
+                            $extra = '白条支付返还，金额 ' . $return_cash . ';';
 
                             // user_id: 合伙人
                             $res = user_money_helper::change_user_money(array(
@@ -1152,9 +1152,8 @@ class Action
                                 'user_money' => $return_cash,
                                 'order_id' => $order_detail['id'],
                                 'store_id' => $order_detail['store_id'],
-                                'res_id' => 10, // TODO 线上可能不是10
-                                'role_id' => user_helper::get_admin_role_id(),
-                                'admin_id' => user_helper::get_admin_id(),
+                                'res_id' => user_money_config::RES_TYPE_IOUS_RETURN,
+                                'admin_id' => user_helper::get_user_id(),
                                 'extra' => $extra,
                             ));
 
@@ -1177,7 +1176,7 @@ class Action
                         // 下发抱抱币
                         if ($order_delivery_note['is_return_bbcoin'] != 1) {
                             $return_bbcoin = $order_delivery_note['return_bbcoin'];
-                            $extra = '白条支付自动返还，数量 ' . $return_bbcoin . ';';
+                            $extra = '白条自动返还，数量 ' . $return_bbcoin . ';';
 
                             if (is_numeric($P['changed_bbcoin'])) {
                                 if (trim($P['changed_reason']) == '') {
@@ -1193,9 +1192,8 @@ class Action
                                 'bbcoin' => $return_bbcoin,
                                 'order_id' => $order_detail['id'],
                                 'store_id' => $order_detail['store_id'],
-                                'res_id' => 10, // TODO 线上可能不是10
-                                'role_id' => user_helper::get_admin_role_id(),
-                                'admin_id' => user_helper::get_admin_id(),
+                                'res_id' => bbcoin_config::RES_TYPE_IOUS_RETURN,
+                                'admin_id' => user_helper::get_user_id(),
                                 'extra' => $extra,
                             ));
 

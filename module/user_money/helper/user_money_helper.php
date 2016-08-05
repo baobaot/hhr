@@ -279,6 +279,10 @@ class user_money_helper
             return false;
         }
 
+        if ($record['admin_id'] > 0) {
+            $record['role_id'] = user_helper::get_user_role_id($record['admin_id']);
+        }
+
         $res = _model('user_money_record')->create($record);
 
         return $res ? true : false;
@@ -303,10 +307,9 @@ class user_money_helper
 
         $rule = array(
             'user_id' => null,
-            'role_id' => 0,
             'admin_id' => 0,
             'user_money' => 0,
-            'res_id' => 2,
+            'res_id' => user_money_config::RES_TYPE_PURCHASE, // 默认为进货
             'order_id' => 0,
             'extra' => '',
         );
