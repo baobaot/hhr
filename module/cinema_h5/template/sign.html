@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+  <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+ <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/sign.css" rel="stylesheet" type="text/css"/>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/sign.js?v1.0"></script>
+
+</head>
+<body>
+
+
+<div style="text-align:center">
+
+    <div class="center-block">
+
+        <div class="page_title ">
+            <button id="glyphicon">
+                <span class="glyphicon glyphicon-chevron-left" ></span>
+            </button>
+            <span class="hallList" >新签影院</span>
+            <HR  width="100%" color=#000000 SIZE=2>
+        </div>
+
+        <input name="bm" type="radio" value="1" checked="checked" />影院签约
+        <input name="bm" type="radio" value="2"/>私人影吧签约
+        <HR  width="100%" color=#000000 SIZE=2>
+        <img id="cover" width="80%" height="40%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
+        <HR  width="100%" color=#000000 SIZE=2>
+
+        <form name="form0" id="form0" >
+            <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
+        </form>
+
+        <table border  rules="row" class="lists" id="{$info.id}">
+            <tr><td >专资编码：</td><td ><input id="zzb_code"  style="width: 70%" type="text" placeholder="请输入专资编码"> <button id="search" type="submit" >搜索</button></td></tr >
+            <tr><td id="cpmpany" colspan="2" >公司名称：</td></tr >
+            <tr><td id="credit_code" colspan="2" >统一社会信用代码：</td></tr >
+            <tr><td id="cinema" colspan="2" >影院：</td></tr >
+            <tr><td id="province">省份：</td><td id="city">城市：</tr >
+            <tr><td id="district">区县：</td><td id="circuit">院线：</td></tr >
+            <tr><td id="address" colspan="2" >地址：<input style="width: 82%" type="text" placeholder="请输入地址"></td></tr >
+            <tr><td id="charger">负责人：</td> <td id="charger_mobile">电话：</td></tr>
+            <tr><td id="mate" colspan="2">指定合伙人：</td></tr>
+            <tr><td id="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
+
+        </table>
+        <br>   <br>
+        <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">确认创建</a>
+        <br>
+
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>
+
+<script>
+    $("#file0").change(function(){
+        var objUrl = getObjectURL(this.files[0]) ;
+        console.log("objUrl = "+objUrl) ;
+        if (objUrl) {
+            $("#cover").attr("src", objUrl) ;
+            $("#cover").attr("width", "300") ;
+            $("#cover").attr("height", "250") ;
+        }
+    }) ;
+    //建立一個可存取到該file的url
+    function getObjectURL(file) {
+        var url = null ;
+        if (window.createObjectURL!=undefined) { // basic
+            url = window.createObjectURL(file) ;
+        } else if (window.URL!=undefined) { // mozilla(firefox)
+            url = window.URL.createObjectURL(file) ;
+        } else if (window.webkitURL!=undefined) { // webkit or chrome
+            url = window.webkitURL.createObjectURL(file) ;
+        }
+        return url ;
+    }
+    $("#search").click(function(){
+
+        var zzb_code = $('#zzb_code').val();
+
+        //发送ajax
+        $.ajax({
+            url : '/cinema_h5/zzb_info?zzb_code='+zzb_code,
+            type : 'get',
+            dataType : 'json',
+            success : function(zzb_info){
+
+                alert( zzb_info);
+                $('#cinema').html("影院："+zzb_info.cinema_name);
+                $('#province').html("省份："+zzb_info.province);
+                $('#city').html("城市："+zzb_info.city);
+                $('#district').html("区县："+zzb_info.county);
+                $('#circuit').html("院线："+zzb_info.circuit);
+                $('#charger').html("负责人："+zzb_info.charger);
+                $('#charger_mobile').html("电话："+zzb_info.charger_mobile);
+                $('#mate').html("指定合伙人："+zzb_info.mate);
+
+            }
+        });
+
+
+    }) ;
+
+
+</script>
