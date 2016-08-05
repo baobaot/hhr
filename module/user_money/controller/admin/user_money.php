@@ -56,12 +56,10 @@ class Action
     }
 
     /**
-     * 添加
+     * 后台人工修改余额
      */
     public function change() {
         $user_money_info = Request::getParam('user_money', array());
-
-        $user_id = $user_money_info['user_id'];
 
         if (isset($user_money_info['user_money'])) {
             if (!is_numeric($user_money_info['user_money'])) {
@@ -72,16 +70,20 @@ class Action
         }
 
         $data = array();
-        $data['user_id'] = $user_id;
+        $data['user_id'] = $user_money_info['user_id'];
         $data['admin_id'] = user_helper::get_user_id();
         $data['user_money'] = $user_money_info['user_money'];
         $data['res_id'] = $user_money_info['res_id'];
         $data['extra'] = $user_money_info['extra'];
 
-        $ret = user_money_helper::change_user_money($data);
-
-        if (!$ret) {
-            return '添加失败!';
+        $user_info = _uri('user', $data['user_id']);
+        if ($user_info) {
+            $ret = user_money_helper::change_user_money($data);
+            if (!$ret) {
+                return '添加失败!';
+            }
+        } else {
+            return '未找到此用户信息!';
         }
 
         Response::assign('status', 1);
