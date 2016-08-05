@@ -9,7 +9,6 @@
     $('.single').click(function(){
 
 
-        alert("dadadadada");
 
         window.location.href="/cinema_h5/store_detail.html";
 

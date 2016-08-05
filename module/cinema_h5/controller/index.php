@@ -336,7 +336,6 @@ class Action
         if (isset($_SESSION['user_id'])) {
 
             $filter = array();
-            // $filter['agency_id']= '45102';
             $filter['id'] =  $_SESSION['user_id'];
 
             $info = _model('store')->getList($filter);
@@ -345,7 +344,7 @@ class Action
                 $info = $info[0];
 
             }else{
-                return "联系我，查无此店！？";
+                return "查无此店！？";
             }
 
             if ($info['movie_type'] == '1') {
@@ -418,11 +417,19 @@ class Action
                 $money = _model('order')->getFields('price', $filter);
                 $info[$k]['money'] = array_sum($money);
 
+
+                if ($v['status'] == '0') {
+                    $v['status'] = '删除';
+                } elseif ($v['status'] == '1') {
+                    $v['status'] = '试营业';
+                } elseif ($v['status'] == '2') {
+                    $v['status'] = '正常';
+                } else {
+                    $v['status'] = '暂停';
+                }
             }
 
             $month = date('m'); //得到10
-
-
 
             Response::assign('month',$month);
             Response::assign('search',$search);
@@ -468,8 +475,6 @@ class Action
         }
 
     }
-
-
 
 
 }
