@@ -31,7 +31,6 @@ class Action
             return '此用户不存在!';
         }
 
-        $filter = array();
         $parent_type_list = _model('bbcoin_type')->getList(array('parent_id' => 0, 'status' => 1));
 
         $parent_ids = array();
@@ -56,68 +55,31 @@ class Action
         Response::display('admin/add_bbcoin.html');
     }
 
-
     /**
-     * 为用户添加抱抱币
-     */
-    public function add() {
-        $filter = array();
-        $parent_type_list = _model('bbcoin_type')->getList(array('parent_id' => 0, 'status' => 1));
-
-        $parent_ids = array();
-        $bbcoin_type_list = array();
-        if ($parent_type_list) {
-            foreach ($parent_type_list as $key => $value) {
-
-                array_push($parent_ids, $value['id']);
-                $bbcoin_type_list[$key]['id'] = $value['id'];
-
-                $bbcoin_type_list[$key]['res_name'] = $value['res_name'];
-                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array(
-                    'parent_id' => $value['id'],
-                    'status' => 1
-                ));
-
-            }
-        }
-
-
-        Response::assign('bbcoin_type_list', $bbcoin_type_list);
-        Response::display('admin/add_bbcoin.html');
-    }
-
-    /**
-     * 添加
+     * 后台人工修改抱抱币
      */
     public function create() {
-        $bbcoin_info = Request::getParam('bbcoin', array());
+        $param = Request::getParam('bbcoin', array());
 
-        $user_id = $bbcoin_info['user_id'];
-        //获取当前登陆的用户ID
-        $admin_id = user_helper::get_user_id();
+        $data = array();
+        $data['user_id'] = $param['user_id'];
+        $data['admin_id'] = user_helper::get_user_id();
+        $data['bbcoin'] = intval($param['bbcoin']); // TODO bbcoin 取整
+        $data['res_id'] = $param['res_id'];
+        $data['extra'] = $param['extra'];
 
-        $bbcoin = array();
-        $bbcoin['user_id'] = $user_id;
-        $bbcoin['admin_id'] = $admin_id;
-        $bbcoin['bbcoin'] = $bbcoin_info['bbcoin'];
-        $bbcoin['add_time'] = date('Y-m-d H:i:s', time());
-        $bbcoin['res_id'] = $bbcoin_info['res_id'];
-        $bbcoin['extra'] = $bbcoin_info['extra'];
-
-        $id = _model('bbcoin_record')->create($bbcoin);
-        //增加用户的总抱抱币
-        $user_info = _uri('user', $user_id);
-
+        $user_info = _uri('user', $data['user_id']);
         if ($user_info) {
-            $new_bbcoin = $bbcoin['bbcoin'] + $user_info['bbcoin'];
-            _model('user')->update($user_id, array('bbcoin' => $new_bbcoin));
+            $ret = bbcoin_helper::change_bbcoin($data);
+            if (!$ret) {
+                return '添加失败!';
+            }
         } else {
             return '未找到此用户信息!';
         }
 
         Response::assign('status', 1);
-        Response::redirect('bbcoin/admin');
-
+        Response::redirect('bbcoin/admin.html');
     }
 
 
@@ -203,23 +165,6 @@ class Action
 
         Response::display('admin/bbcoin_record_list.html');
     }
-
-    /**
-     * 添加数据不用
-     */
-    /*public function add_record()
-    {
-        for ($i=0; $i < 100; $i++) {
-            //创建数据
-            $record = array();
-            $record['user_id']  = mt_rand(1, 100);
-            $record['bbcoin']    = mt_rand(10, 1000);
-            $record['add_time'] = date('Y-m-d H:i:s', time());
-            $record['status']   = 1;
-            _model('bbcoin_record')->create($record);
-        }
-
-    }*/
 
     /**
      * 伪删除
