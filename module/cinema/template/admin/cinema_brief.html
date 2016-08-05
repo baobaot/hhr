@@ -7,10 +7,6 @@
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
         <p>
-            <label for="" class="search-f-label">合伙人姓名：</label>
-            <input type="text" class="search-f-ipt1" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}">
-        </p>
-        <p>
             <label for="" class="search-f-label">影院名称：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
         </p>
@@ -33,23 +29,14 @@
   <!--start:列表-->
   <table class="list-table">
     <caption style="height:auto;line-height:auto;">
-        <p>按状态：
-              <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("cinema/admin/cinema_brief/brief?status=-1")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-              <a href='{AnUrl("cinema/admin/cinema_brief/brief?status=1")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
-              <a href='{AnUrl("cinema/admin/cinema_brief/brief?status=2")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
-              <a href='{AnUrl("cinema/admin/cinema_brief/brief?status=3")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>撤店</a>
-        </p>
         <p>
-            按类型：
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            {foreach store_config::$type_arr as $k=>$v}
-            {if in_array($k, $type_list)}
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief?status=$status&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-            {/if}
+            月份：
+            {foreach $monthList as $k=>$v}
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief?date={$v}")}' {if $v == $search_filter.date} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
             {/foreach}
         </p>
         <p>
-            按排序：
+            排序：
             <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
             <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
             <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>

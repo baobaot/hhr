@@ -33,7 +33,7 @@
   }
 </style>
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">成员管理<span>添加或变更已存在成员角色</span></h2>
+  <h2 class="left">成员管理<span style="color: #f00;">注意: 不论是APP用户还是后台用户, 每个用户只能有一个角色</span></h2>
   <a href="{AnUrl("role/admin/user_manage?id={$id}")}" class="btn btn-default btn-sm right">&lt;&nbsp;返回成员列表</a>
 </div>
 <!--start:添加成员新增-->
@@ -62,7 +62,7 @@
             <ul class="slt-search js_sltUser" style="display:none;">
             </ul>
           </div>
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*请输入手机号或用户名添加成员,用户一定是已存在的用户</span></div>
+          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*请输入手机号或用户名添加成员, 用户必须已存在</span></div>
         </td>
       </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>

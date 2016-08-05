@@ -37,7 +37,6 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-
         $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
 
         if ($type != -1) {
@@ -238,7 +237,31 @@ class Action
         Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
+        Response::assign('monthList', $this->getMonthList());
         Response::display('admin/cinema_brief.html');
+    }
+
+    //返回从今年1月到目前的月份
+    private function getMonthList(){
+        $nowMonth = (int)date('m');
+        $nowYear = (int)date('Y');
+
+        $month_array = array();
+        for($i=2016; $i <= $nowYear; $i++){
+            for($j=1; $j <= 12; $j++){
+                if($nowYear == $i){
+                    if($j > $nowMonth){
+                        break;
+                    }
+                }
+                if($j < 10){
+                    $month_array[] = $i.'-0'.$j;
+                } else {
+                    $month_array[] = $i.'-'.$j;
+                }
+            }
+        }
+        return $month_array;
     }
 
     //返回上个月时间段
