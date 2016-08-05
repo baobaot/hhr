@@ -14,14 +14,16 @@ tr{
     text-align:left;
     font-size: 16px;
     width:95%;
-    height:8%;
+    height:6%;
 }
 
+#credit_code{
+    width: 100%;
+}
 
 #search{
     display: inline;
 }
-
 
 #glyphicon{
     position:absolute;
@@ -33,3 +35,5 @@ tr{
     background:transparent;
     border:none;
 }
+
+
