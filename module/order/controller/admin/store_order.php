@@ -163,16 +163,16 @@ class Action
         $express_list = array();
 
         Response::assign('role_id', $role_id);
-        Response::assign('express_list', $express_list);
+        // Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
         // Response::assign('progress', $progress);
         // Response::assign('task_user_id', $task_user_id);
         // Response::assign('delivery_note_status', $delivery_note_status);
 
-        Response::assign('type', $type);
+        // Response::assign('type', $type);
         // Response::assign('store_type', $store_type);
-        Response::assign('search_filter', $search_filter);
+        // Response::assign('search_filter', $search_filter);
 
         Response::display('admin/store_order_list.html');
     }

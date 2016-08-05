@@ -58,7 +58,7 @@ class Action
     /**
      * 后台人工修改抱抱币
      */
-    public function create() {
+    public function change() {
         $param = Request::getParam('bbcoin', array());
 
         $data = array();

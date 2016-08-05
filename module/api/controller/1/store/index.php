@@ -1508,12 +1508,11 @@ class Action
             $page_size = 1000;
         }
 
-        $api_stat_id = api_helper::check_sign($check_params, 1);
+        api_helper::check_sign($check_params, 1);
         api_helper::get_user_info();
 
         if ($this->user_info['role_type'] == user_config::AGENCY) {
             // 如果是合伙人
-            $uid = $this->user_id;
             $filter['agency_id'] = $this->user_id;
 
             if ($marketing_id && $marketing_id != $dealer_id) {
@@ -1522,7 +1521,6 @@ class Action
 
         } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
             // 如果是市场人员
-            $uid = $this->user_id;
             $filter['marketing_id'] = $this->user_id;
             $filter['sign_user_id'] = $this->user_id;
 
