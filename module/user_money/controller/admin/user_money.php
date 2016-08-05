@@ -74,7 +74,7 @@ class Action
         $data = array();
         $data['user_id'] = $user_id;
         $data['role_id'] = user_helper::get_admin_role_id();
-        $data['admin_id'] = user_helper::get_admin_id();
+        $data['admin_id'] = user_helper::get_user_id();
         $data['user_money'] = $user_money_info['user_money'];
         // $user_money['add_time'] = date('Y-m-d H:i:s', time()); // 取默认当前时间
         $data['res_id'] = $user_money_info['res_id'];
