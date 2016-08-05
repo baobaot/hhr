@@ -29,12 +29,13 @@
         var Season_url = '{AnUrl("cinema_h5/season")}';
         var Myinfo_url = '{AnUrl("cinema_h5/myinfo")}';
     </script>
+
 </head>
 <body>
 
 <div  class = "text-center">
     <div class="page_title" style="text-align:center">
-        <span class="user_name"  name="user_name">影院专员：{$search_filter['user_name']}</span>
+        <span class="user_name"  name="user_name">影院专员：{$user_name}</span>
         <span class="ur_outstanding">您的业绩</span>
         <HR  width="100%" color=#000000 SIZE=2>
     </div>
@@ -53,7 +54,7 @@
 
         <form action="cinema_h5" method="get" class="js_focusSearchForm">
         <div id="date" text-align="center">
-            <input type="text" id="datePicker" class="date_picker" placeholder={date('Y-m-d')}>
+            <input type="text" id="datePicker" class="date_picker" placeholder={$day_pick}>
         </div>
         </form>
 
@@ -68,59 +69,62 @@
             </tr>
         </table>
 
-    </div>
 
 
+        <div class="center-block"   id="table2">
+                <table >
 
-    <table id="table2" >
-
-        <div class="center-block">
-
-            <div class="btn-group" role="group" aria-label="..." text-align="center">
-                <ul class="nav nav-pills ">
-                    <li role="presentation"><a>门店情况</a></li>
-                </ul>
-            </div>
-
-            <p></p>
-            <div class="btn-group" role="group" aria-label="..." text-align="center">
-                <ul class="nav nav-pills ">
-                    <li ><a class="no">{$total}</a><p class="help-block"><small>签约门店总数</small></p></li>
-                </ul>
-            </div>
-            <p></p>
-            <div class="btn-group" role="group" aria-label="..." text-align="center">
-                <ul class="nav nav-pills ">
-                    <li ><a class="no" >{$add_day}</a><p class="help-block"><small>今日新增门店数</small></p></li>
-                    <li ><a class="no">{$add_month}</a><p class="help-block"><small>本月新增门店数</small></p></li>
-                    <li ><a class="no">{$add_season}</a><p class="help-block"><small>本季新增门店数</small></p></li>
-                </ul>
-            </div>
-
-            <HR  width="100%" color=#000000 SIZE=2>
+                <div class="btn-group" role="group" aria-label="..." text-align="center">
+                    <ul class="nav nav-pills ">
+                        <li role="presentation"><a>门店情况</a></li>
+                    </ul>
+                </div>
 
 
-                <table id="table_bottom">
-                <tr>
-                    <td><button id="output"  type="button"><span class="glyphicon glyphicon-yen" aria-hidden="true"></span></button></td>
-                    <td><button id="cinema"  type="button"><span class="glyphicon glyphicon-blackboard" aria-hidden="true"></span></button></td>
-                    <td><button id="newsigh" type="button"><span class="glyphicon glyphicon-floppy-saved" aria-hidden="true"></span></button></td>
-                    <td><button id="myinfo"  type="button"><span class="glyphicon glyphicon-apple" aria-hidden="true"></span></button></td>
-                </tr>
+                <p></p>
+                <div class="btn-group" role="group" aria-label="..." text-align="center">
+                    <ul class="nav nav-pills ">
+                        <li ><a class="no">{$total}</a><p class="help-block"><small>签约门店总数</small></p></li>
+                    </ul>
+                </div>
+                <p></p>
+                <div class="btn-group" role="group" aria-label="..." text-align="center">
+                    <ul class="nav nav-pills ">
+                        <li ><a class="no" >{$add_day}</a><p class="help-block"><small>今日新增门店数</small></p></li>
+                        <li ><a class="no">{$add_month}</a><p class="help-block"><small>本月新增门店数</small></p></li>
+                        <li ><a class="no">{$add_season}</a><p class="help-block"><small>本季新增门店数</small></p></li>
+                    </ul>
+                </div>
 
-                <tr>
-                    <td><p class="help-d">业绩</p></td>
-                    <td><p class="help-d">影院</p></td>
-                    <td><p class="help-d">新签</p></td>
-                    <td><p class="help-d">我的</p></td>
-                </tr>
                 </table>
-            </div>
-    </table>
 
+                <HR  width="100%" color=#000000 SIZE=2>
+
+
+         </div>
+
+
+    <table id="table_bottom">
+        <tr>
+            <td><button id="output"  type="button"><span class="glyphicon glyphicon-yen" aria-hidden="true"></span></button></td>
+            <td><button id="cinema"  type="button"><span class="glyphicon glyphicon-blackboard" aria-hidden="true"></span></button></td>
+            <td><button id="newsigh" type="button"><span class="glyphicon glyphicon-floppy-saved" aria-hidden="true"></span></button></td>
+            <td><button id="myinfo"  type="button"><span class="glyphicon glyphicon-apple" aria-hidden="true"></span></button></td>
+        </tr>
+
+        <tr>
+            <td><p class="help-d">业绩</p></td>
+            <td><p class="help-d">影院</p></td>
+            <td><p class="help-d">新签</p></td>
+            <td><p class="help-d">我的</p></td>
+        </tr>
+    </table>
 
 </div>
 
+
+</div>
+<!-- 为什么放到前面head里不好用？？？ -->
 <script type="text/javascript" src="{$module_path}/resource/output.js"></script>
 
 </body>

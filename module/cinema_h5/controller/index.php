@@ -90,7 +90,7 @@ class Action
             }
 
             Response::assign('output', $output);
-
+            Response::assign('user_name',  $_SESSION['user_name'] );
 
             Response::assign('total', $total);
             Response::assign('add_day', $add_day);
@@ -149,6 +149,8 @@ class Action
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
             api_helper::return_data(3, 'failed');
         }
+
+
 
         $_SESSION['user_id'] = $userinfo['id'];
         $_SESSION['user_name'] = $userinfo['realname'];
@@ -364,79 +366,59 @@ class Action
      */
     public function lists() {
         $page = Request::Get('page_no', 1);
-        $status = Request::getParam('status', -1);
-        $search_filter = Request::getParam('search_filter', array());
-        $res_name = Request::getParam('res_name', 'machine');
 
-        // 拼装搜索条件
-        $is_empty = 0;
-        $filter = array();
+        $search = Request::Get('search', '');
+        $info = null;
 
-        if (isset($search_filter['id']) && $search_filter['id']) {
-            $filter['id'] = $search_filter['id'];
-        }
+        $module_path = '/module/cinema_h5';
+        Response::assign('module_path', $module_path);
+        if (isset($_SESSION['user_id'])) {
 
-        if (isset($search_filter['device_no']) && $search_filter['device_no']) {
-            $res_name = machine_helper::get_device_type($search_filter['device_no']);
-            $filter[$res_name . '_no'] = $search_filter['device_no'];
-        }
-
-        if (-1 != $status) {
-            $filter['status'] = $status;
-        } else {
-            $filter['status'] = '>= 0';
-        }
-
-        if (!$res_name) {
-            return '请选择设备类型';
-        } else {
-            if (!in_array($res_name, machine_config::$type_list)) {
-                return '设备类型不存在';
+            $filter = array();
+            $filter['sign_user_id']= $_SESSION['user_id'];
+            if(empty($search)!=1){
+                $filter['title LIKE']= '%'.$search.'%';
+                $filter['OR title LIKE']= '%'.$search.'%';
             }
-        }
 
-        $device_list = array();
-        $device_list = get_data_list($res_name, $filter, 'ORDER BY id DESC', $page ,$per_page );
-        if ($device_list) {
-            foreach ($device_list as $k => $v) {
-                $device_list[$k]['device_no'] = $v[$res_name . '_no'];
-                if ($v['status'] == 2) {
-                    $relation = array(
-                        'res_id' => $v['id'],
-                        'res_name' => $res_name,
-                    );
-                    $relation_info = _uri('store_device_relation', $relation);
-                    if ($relation_info) {
-                        $store_info = store_helper::get_store($relation_info['store_id']);
-                        if ($store_info) {
-                            $province_info = area_helper::get_area_info(@$store_info['province_id']);
-                            $city_info = area_helper::get_area_info(@$store_info['city_id']);
-                            $county_info = area_helper::get_area_info(@$store_info['district_id']);
-                            $store_info['province'] = @$province_info['area'];
-                            $store_info['city'] = @$city_info['area'];
-                            $store_info['county'] = @$county_info['area'];
-                        } else {
-                            $store_info['province'] = '';
-                            $store_info['city'] = '';
-                            $store_info['county'] = '';
-                        }
-                    } else {
-                        $store_info = array();
-                    }
-                    $device_list[$k]['store_info'] = $store_info;
-                }
+        //    var_dump("adadada".$filter['sign_user_id']);exit;
+
+            $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, $this->per_page);
+            // $store_count = _model('store')->getTotal(enable_filter($filter));
+
+          //  var_dump($info); exit;
+
+            foreach ($info as $k => $v) {
+                //当月
+                $filter = array(
+
+                    '`store_id`'   => $v['id'],
+                  //  '`add_time` >'         => date("Y-m-01", strtotime(date("Y-m-d")))
+                );
+                $amount= _model('order')->getFields('goods_num',$filter);
+                $info[$k]['amount'] = array_sum($amount);
+
+
+
+                $money = _model('order')->getFields('price', $filter);
+                $info[$k]['money'] = array_sum($money);
+
             }
+
+            $month = date('m'); //得到10
+
+
+
+            Response::assign('month',$month);
+            Response::assign('search',$search);
+            Response::assign('info',$info);
+            Response::display('lists.html');
+
+
+        } else {
+            Response::display('login.html');
         }
-
-        Response::assign('device_list', $device_list);
-        Response::assign('res_name', $res_name);
-        Response::assign('status', $status);
-        Response::assign('search_filter', $search_filter);
-
-        Response::display('lists.html');
     }
-
-
 
     public function sign() {
 
@@ -476,7 +458,6 @@ class Action
 
 
 }
-
 
 
 ?>

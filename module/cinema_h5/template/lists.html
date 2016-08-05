@@ -13,57 +13,58 @@
     <script src="{$module_path}/resource/jquery-3.0.0.min.js"></script>
     <script src="{$module_path}/resource/bootstrap.min.js"></script>
     <script src="{$module_path}/resource/jquery.min.js"></script>
-    <script src="{$module_path}/resource/lists.js"></script>
 
 
+    <script src="{$module_path}/resource/lists.js?v=1.0"></script>
+
+
+    <base href="http://dev.app.baobaot.com/">
 </head>
 <body>
 
 
-<div style="text-align:center">
+   <div style="text-align:center">
 
-    <div class="center-block">
-        <div class="page_title ">
-            <span class="glyphicon glyphicon-chevron-left" ></span>
-            <span class="hallList" >影院列表</span>
-            <span class="glyphicon glyphicon-plus-sign" ></span>
-            <HR  width="100%" color=#000000 SIZE=2>
-        </div>
-        <form action="" method="get" class="js_focusSearchForm">
-        <div class="input-group"  type="submit"  style="margin-top:-4%">
-                        <span class="input-group-btn">
-                         <button type="submit" class="btn btn-default" >搜索</button>
-                        </span>
+       <div class="center-block">
+           <div class="page_title ">
+               <button id="glyphicon">
+                   <span class="glyphicon glyphicon-chevron-left" ></span>
+               </button>
+               <span class="hallList" >影院列表</span>
 
-            <input type="text" id="search" name="search" value="{$search}" class="form-control" placeholder="门店名称/签约人">
+               <HR  width="100%" color=#000000 SIZE=2>
+           </div>
+           <form action="" method="get" class="js_focusSearchForm">
+           <div class="input-group"  type="submit"  style="margin-top:-4%">
+                           <span class="input-group-btn">
+                            <button type="submit" class="btn btn-default" >搜索</button>
+                           </span>
 
-        </div>
-        </form>
+               <input type="text" id="search" name="search" value="{$search}" class="form-control" placeholder="门店名称/签约人">
 
+           </div>
+           </form>
 
+   <!-- onclick="$('.lists').hide();" -->
         {foreach $info as $k=>$v}
-
-        <table border  rules="none" class="lists" id="lists{$v.id}">
+<div class = "single">
+    <table border  rules="none" class="lists" id="lists{$v.id}">
             <tr><th class="image" rowspan="3" colspan="3">
-
-               <a href="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" target="_blank">
-               <img width="100%" height="80"  alt="门店图" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" />
-               </a>
-
+                <img width="100%" height="80" alt="门店图" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" />
             </th><!--rowspan=3，跨三行表元-->
 
-                <td>门店名称：{$v['title']}</td> <td >状态：{$v['is_delete']}</td></tr>
-
-
+            <td>门店名称：{$v['title']}</td> <td >状态：{$v['is_delete']}</td></tr>
             <tr ><td >合伙人：{$v['title']}</td> <td >签约人：{$v['sign_user_id']}</td></tr>
             <tr ><td>帐号情况：{$v['is_enable']}</td> <td >{$month}月订货量：{$v['amount']}箱/{$v['money']}元</td></tr>
 
         </table>
-
+</div>
         {/foreach}
+
+
        {include_core file="admin/lib/pager.html"}
         <br>   <br>
-         <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">新签影院</a>
+         <a  class="btn btn-primary btn-large" id="newsign" style="font-size: 1.25em;width:30% ">新签影院</a>
         <br>
 
         </div>
@@ -75,3 +76,15 @@
 </body>
 </html>
 
+
+<script>
+    $(".single").click(function(){
+
+        window.location.href="/cinema_h5/store_detail.html";
+    }) ;
+    $("#newsign").click(function(){
+
+        window.location.href="/cinema_h5/sign.html";
+    }) ;
+
+</script>
