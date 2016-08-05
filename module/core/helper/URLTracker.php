@@ -75,8 +75,13 @@ class URLTracker extends Request
      * @param $key
      * @return mixed
      */
-    public static function val($key) {
-        return self::$CURRENT[$key];
+    public static function val($key, $member = null) {
+        if (is_array(self::$CURRENT[$key]) && $member !== null) {
+            return self::$CURRENT[$key][$member];
+        } else {
+            return self::$CURRENT[$key];
+        }
+        return null;
     }
 
     /**

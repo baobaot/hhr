@@ -23,32 +23,26 @@
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('order/admin/store_order')}" method="get" class="js_orderSearchForm">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="hidden" name="type" value="{$type}">
+      <input type="hidden" name="status" value="{URLTracker::val('status')}">
+      <input type="hidden" name="type" value="{URLTracker::val('type')}">
       <p>
         <label for="" class="search-f-label">订单编号：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{$search_filter.order_code}">
+        <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{URLTracker::val('search_filter', 'order_code')}">
       </p>
       <p>
         <label for="" class="search-f-label">掌柜手机：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{URLTracker::val('search_filter', 'user_name')}">
       </p>
-      {*<p>
-        <label for="" class="search-f-label">订单状态：</label>
-        <select class="search-f-slt1" name="search_filter[progress]">
-          <option value="-1" {if $search_filter.progress == '-1'}selected{/if}>全部</option>
-          {foreach order_config::$store_progress as $k=>$v}
-            <option value="{$k}" {if $search_filter.progress && $search_filter.progress == $k}selected{/if}>{$v}</option>
-          {/foreach}
-        </select>
-      </p>*}
       <p>
       <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{URLTracker::val('search_filter', 'start_date')}" id="startDate">
         <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{URLTracker::val('search_filter', 'end_date')}" id="stopDate">
       </p>
-      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+      <p>
+        <label for="" class="search-f-label"></label>
+        <button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button>
+      </p>
     </form>
   </div>
   <!--start:列表-->
