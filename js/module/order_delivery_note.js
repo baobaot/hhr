@@ -103,9 +103,10 @@
             verified_data.delivery_status = detail.order_delivery_note.status;
         } else if (verified_data.action == 'reject') {
             var data = {};
-            Layer.find('.js-delivery-reject form').serializeArray().forEach(function (item) {
-                data[item.name] = item.value;
-            });
+            var values = Layer.find('.js-delivery-reject form').serializeArray();
+            for (var i = 0; i < values.length; i++) {
+                data[values[i].name] = values[i].value;
+            }
             data.reject_reason = $.trim(data.reject_reason);
             if (data.reject_reason == '') {
                 Layer.find('.js-delivery-reject textarea').effect('highlight');
@@ -296,10 +297,9 @@
         var verifiy_form = Layer.find('.js-verify-form');
         var _d = Layer.find('#step-1').serializeArray();
         var data = {};
-        _d.forEach(function (item) {
-            data[item.name] = item.value;
-        });
-
+        for (var i = 0; i < _d.length; i++) {
+            data[_d[i].name] = _d[i].value;
+        }
         // 修改过
         if (data.changed_bbcoin) {
             if (data.original_bbcoin !== data.changed_bbcoin) {
