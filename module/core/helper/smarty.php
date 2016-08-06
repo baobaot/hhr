@@ -11,7 +11,7 @@
  * $Author: 高竞竞 (gaojj@alltosun.com) $
  * $Date: 2010-12-28 下午08:05:48 $
  * $Id: smarty.php 24297 2013-04-18 08:56:58Z weisd $
-*/
+ */
 
 /**
  * widget标签处理函数
@@ -19,13 +19,12 @@
  * @param object $smarty
  * @return string | null
  */
-function smarty_function_widget($params, &$smarty)
-{
+function smarty_function_widget($params, &$smarty) {
     global $mc_wr;
 
     // 当类名与表名同时，缓存自动生效。否则不生效
     $model = $params['model'];
-    $func  = $params['func'];
+    $func = $params['func'];
     isset($params['file']) && $file = $params['file'];
     isset($params['assign']) && $assign = $params['assign'];
     isset($params['cache']) && $cache = $params['cache'];
@@ -33,9 +32,11 @@ function smarty_function_widget($params, &$smarty)
     if (defined('CACHE') && CACHE && isset($cache) && !empty($cache) && is_object($mc_wr)) {
         // 缓存的命名空间，从在resource表中取表名，不存在，取类名
         $table = get_resource($model, 'table');
-        if (empty($table)) $table = $model;
+        if (empty($table)) {
+            $table = $model;
+        }
 
-        $key = __FUNCTION__.serialize($params);
+        $key = __FUNCTION__ . serialize($params);
         $args = func_get_args();
         if (empty($args)) {
             $args = array();
@@ -75,10 +76,10 @@ function smarty_function_widget($params, &$smarty)
 
     if (isset($file)) {
         // 优先www
-        $tpl = Config::get('template_dir')."/widget/{$module_name}/{$file}";
+        $tpl = Config::get('template_dir') . "/widget/{$module_name}/{$file}";
         if (!file_exists($tpl)) {
             // 其次module
-            $tpl = MODULE_PATH."/{$module_name}/template/widget/{$file}";
+            $tpl = MODULE_PATH . "/{$module_name}/template/widget/{$file}";
         }
         return $smarty->fetch($tpl);
     }
@@ -93,8 +94,7 @@ function smarty_function_widget($params, &$smarty)
  * @param object $smarty
  * @return string
  */
-function smarty_function_widget_group($params, &$smarty)
-{
+function smarty_function_widget_group($params, &$smarty) {
     $content = '';
     foreach ($params['widget'] as $v) {
         $content .= smarty_function_widget($v, $smarty);
@@ -107,8 +107,7 @@ function smarty_function_widget_group($params, &$smarty)
  * @param array $params
  * @param obj $smarty
  */
-function smarty_function_include_core($params, &$smarty)
-{
+function smarty_function_include_core($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入包含的模板地址');
         return false;
@@ -116,7 +115,7 @@ function smarty_function_include_core($params, &$smarty)
 
     $smarty->assign($params);
 
-    return $smarty->fetch(MODULE_CORE."/template/{$params['file']}");
+    return $smarty->fetch(MODULE_CORE . "/template/{$params['file']}");
 }
 
 /**
@@ -124,8 +123,7 @@ function smarty_function_include_core($params, &$smarty)
  * @param array $params
  * @param obj $smarty
  */
-function smarty_function_include_www($params, &$smarty)
-{
+function smarty_function_include_www($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入包含的模板地址');
         return false;
@@ -133,7 +131,7 @@ function smarty_function_include_www($params, &$smarty)
 
     $smarty->assign($params);
 
-    return $smarty->fetch(ROOT_PATH."/template/default/{$params['file']}");
+    return $smarty->fetch(ROOT_PATH . "/template/default/{$params['file']}");
 }
 
 /**
@@ -141,8 +139,7 @@ function smarty_function_include_www($params, &$smarty)
  * @param array $params
  * @param obj $smarty
  */
-function smarty_function_include_home($params, &$smarty)
-{
+function smarty_function_include_home($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入包含的模板地址');
         return false;
@@ -150,7 +147,7 @@ function smarty_function_include_home($params, &$smarty)
 
     $smarty->assign($params);
 
-    return $smarty->fetch(MODULE_PATH."/home/template/lib/{$params['file']}");
+    return $smarty->fetch(MODULE_PATH . "/home/template/lib/{$params['file']}");
 }
 
 /**
@@ -158,8 +155,7 @@ function smarty_function_include_home($params, &$smarty)
  * @param array $params
  * @param obj $smarty
  */
-function smarty_function_include_mobile($params, &$smarty)
-{
+function smarty_function_include_mobile($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入包含的模板地址');
         return false;
@@ -167,7 +163,7 @@ function smarty_function_include_mobile($params, &$smarty)
 
     $smarty->assign($params);
 
-    return $smarty->fetch(MODULE_PATH."/mobile/template/{$params['file']}");
+    return $smarty->fetch(MODULE_PATH . "/mobile/template/{$params['file']}");
 }
 
 /**
@@ -175,8 +171,7 @@ function smarty_function_include_mobile($params, &$smarty)
  * @param array $params
  * @param obj $smarty
  */
-function smarty_function_include_memorial($params, &$smarty)
-{
+function smarty_function_include_memorial($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入包含的模板地址');
         return false;
@@ -184,7 +179,7 @@ function smarty_function_include_memorial($params, &$smarty)
 
     $smarty->assign($params);
 
-    return $smarty->fetch(MODULE_PATH."/memorial/template/lib/{$params['file']}");
+    return $smarty->fetch(MODULE_PATH . "/memorial/template/lib/{$params['file']}");
 }
 
 /**
@@ -194,8 +189,7 @@ function smarty_function_include_memorial($params, &$smarty)
  * @param obj $smarty
  * @return string
  */
-function smarty_function_load_js($params, &$smarty)
-{
+function smarty_function_load_js($params, &$smarty) {
     if (empty($params['file']) && empty($params['lib'])) {
         throw new SmartyException('请输入要加载的js文件');
         return false;
@@ -210,41 +204,67 @@ function smarty_function_load_js($params, &$smarty)
         switch ($params['lib']) {
             case 'jquery':
                 if (JQUERY_GOOGLE_CDN) {
-                    $params['file'] = 'http://ajax.googleapis.com/ajax/libs/jquery/'.JQUERY_VER.'/jquery.min.js';
+                    $params['file'] = 'http://ajax.googleapis.com/ajax/libs/jquery/' . JQUERY_VER . '/jquery.min.js';
                     $script_ext = '<script type="text/javascript">
-                    if (typeof jQuery == "undefined") document.write(\'<script type="text/javascript" src="'.$static_url.'/js/jquery-'.JQUERY_VER.'.js"><\'+"/script>");
+                    if (typeof jQuery == "undefined") document.write(\'<script type="text/javascript" src="' .
+                                  $static_url .
+                                  '/js/jquery-' .
+                                  JQUERY_VER .
+                                  '.js"><\'+"/script>");
                     </script>';
                 } else {
-                    $params['file'] = 'jquery-'.JQUERY_VER.'.js';
+                    $params['file'] = 'jquery-' . JQUERY_VER . '.js';
                 }
                 break;
             case 'jquery-ui':
-                if (empty($params['theme'])) $params['theme'] = 'base';
+                if (empty($params['theme'])) {
+                    $params['theme'] = 'base';
+                }
 
                 if (JQUERY_GOOGLE_CDN) {
                     $params['file'] = array(
-                        'http://ajax.googleapis.com/ajax/libs/jqueryui/'.JQUERY_UI_VER.'/jquery-ui.min.js',
-                        'http://ajax.googleapis.com/ajax/libs/jqueryui/'.JQUERY_UI_VER.'/i18n/jquery.ui.datepicker-zh-CN.js'
+                        'http://ajax.googleapis.com/ajax/libs/jqueryui/' . JQUERY_UI_VER . '/jquery-ui.min.js',
+                        'http://ajax.googleapis.com/ajax/libs/jqueryui/' .
+                        JQUERY_UI_VER .
+                        '/i18n/jquery.ui.datepicker-zh-CN.js'
                     );
 
-                    $ui_css['file'] = 'http://ajax.googleapis.com/ajax/libs/jqueryui/'.JQUERY_UI_VER.'/themes/'.$params['theme'].'/jquery-ui.css';
+                    $ui_css['file'] = 'http://ajax.googleapis.com/ajax/libs/jqueryui/' .
+                                      JQUERY_UI_VER .
+                                      '/themes/' .
+                                      $params['theme'] .
+                                      '/jquery-ui.css';
 
                     $script_ext = '<script type="text/javascript">
                     if (typeof jQuery.ui == "undefined") {
-                      document.write(\'<script type="text/javascript" src="'.$static_url.'/js/jqueryui/'.JQUERY_UI_VER.'/jquery-ui.js"><\'+"/script>");
-                      document.write(\'<script type="text/javascript" src="'.$static_url.'/js/jqueryui/'.JQUERY_UI_VER.'/i18n/jquery.ui.datepicker-zh-CN.js"><\'+"/script>");
-                      document.write(\'<link rel="stylesheet" href="'.$static_url.'/js/jqueryui/'.JQUERY_UI_VER.'/themes/'.$params['theme'].'/jquery-ui.css" type="text/css" />\');
+                      document.write(\'<script type="text/javascript" src="' .
+                                  $static_url .
+                                  '/js/jqueryui/' .
+                                  JQUERY_UI_VER .
+                                  '/jquery-ui.js"><\'+"/script>");
+                      document.write(\'<script type="text/javascript" src="' .
+                                  $static_url .
+                                  '/js/jqueryui/' .
+                                  JQUERY_UI_VER .
+                                  '/i18n/jquery.ui.datepicker-zh-CN.js"><\'+"/script>");
+                      document.write(\'<link rel="stylesheet" href="' .
+                                  $static_url .
+                                  '/js/jqueryui/' .
+                                  JQUERY_UI_VER .
+                                  '/themes/' .
+                                  $params['theme'] .
+                                  '/jquery-ui.css" type="text/css" />\');
                     }
                     </script>';
                 } else {
                     $params['file'] = array(
-                        'jqueryui/'.JQUERY_UI_VER.'/jquery-ui.js',
-                        'jqueryui/'.JQUERY_UI_VER.'/i18n/jquery.ui.datepicker-zh-CN.js'
+                        'jqueryui/' . JQUERY_UI_VER . '/jquery-ui.js',
+                        'jqueryui/' . JQUERY_UI_VER . '/i18n/jquery.ui.datepicker-zh-CN.js'
                     );
-                    $ui_css['file'] = 'js/jqueryui/'.JQUERY_UI_VER.'/themes/'.$params['theme'].'/jquery-ui.css';
+                    $ui_css['file'] = 'js/jqueryui/' . JQUERY_UI_VER . '/themes/' . $params['theme'] . '/jquery-ui.css';
                 }
                 $ui_css_script = smarty_function_load_css($ui_css, $smarty);
-                $script_ext = $ui_css_script.$script_ext;
+                $script_ext = $ui_css_script . $script_ext;
                 break;
             default:
                 throw new SmartyException('对不起，暂不支持该js类库');
@@ -257,12 +277,14 @@ function smarty_function_load_js($params, &$smarty)
     foreach ($params['file'] as $v) {
         // 加载本地js文件
         if (strncasecmp($v, 'http://', 7) != 0) {
-            $v = $static_url.'/js/'.$v;
+            $v = $static_url . '/js/' . $v;
         }
 
-        $script .= '<script type="text/javascript" src="'.$v.'"></script>';
+        $v .= '?v=' . app_version();
+
+        $script .= '<script type="text/javascript" src="' . $v . '"></script>';
     }
-    $script = $script.$script_ext;
+    $script = $script . $script_ext;
 
     // 如果赋值smarty变量load_js_nostatic=1的话，则重复加载（AnForm中设置load_js_nostatic=1）
     if (!empty($smarty->getVariable('load_js_nostatic')->value)) {
@@ -290,8 +312,7 @@ function smarty_function_load_js($params, &$smarty)
  * @param obj $smarty
  * @return string
  */
-function smarty_function_load_css($params, &$smarty)
-{
+function smarty_function_load_css($params, &$smarty) {
     if (empty($params['file'])) {
         throw new SmartyException('请输入要加载的css文件');
         return false;
@@ -299,10 +320,12 @@ function smarty_function_load_css($params, &$smarty)
 
     // 加载本地css
     if (strncasecmp($params['file'], 'http://', 7) != 0) {
-        $params['file'] = '/'.$params['file'];
+        $params['file'] = '/' . $params['file'];
     }
 
-    $script = '<link rel="stylesheet" href="'.$params['file'].'" type="text/css" />';
+    $params['file'] .= '?v=' . app_version();
+
+    $script = '<link rel="stylesheet" href="' . $params['file'] . '" type="text/css" />';
 
     if (!empty($smarty->getVariable('load_css_nostatic')->value)) {
         return $script;
@@ -327,12 +350,11 @@ function smarty_function_load_css($params, &$smarty)
  * @param obj $smarty
  * @return string
  */
-function smarty_prefilter($out_put, &$smarty)
-{
+function smarty_prefilter($out_put, &$smarty) {
     // 去除注释
     $out_put = preg_replace('/<!--[^>|\n]*?({.+?})[^<|{|\n]*?-->/', '\1', $out_put);
     $out_put = preg_replace('/<!--.*?-->/', '', $out_put);
-    $out_put = preg_replace("/\s*[\n\r]+\s*/", '',$out_put);
+    $out_put = preg_replace("/\s*[\n\r]+\s*/", '', $out_put);
     return $out_put;
 }
 
@@ -342,8 +364,15 @@ function smarty_prefilter($out_put, &$smarty)
  * @param obj $smarty
  * @return string
  */
-function smarty_function_AnForm($params, &$smarty)
-{
+function smarty_function_AnForm($params, &$smarty) {
     return AnForm::generateHtml($params);
 }
+
+/**
+ * @return int
+ */
+function app_version() {
+    return defined('APP_VERSION') ? APP_VERSION : time();
+}
+
 ?>

@@ -51,6 +51,11 @@ if (ONDEV) {
     define('STATIC_URL', 'http://static.baobaot.com');
 }
 
+if (is_readable(ROOT_PATH . '/.version')) {
+    define('APP_VERSION', md5(file_get_contents(ROOT_PATH . '/.version')));
+} else {
+    define('APP_VERSION', md5(time()));
+}
 
 /**
  * 静态文件目录
