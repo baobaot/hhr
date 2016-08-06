@@ -20,8 +20,6 @@
 
 <div style="text-align:center">
 
-    <div class="center-block">
-
         <div class="page_title ">
             <button id="glyphicon">
                 <span class="glyphicon glyphicon-chevron-left" ></span>
@@ -30,26 +28,39 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-        <input name="bm" type="radio" value="1" checked="checked" />影院签约
-        <input name="bm" type="radio" value="2"/>私人影吧签约
+        <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
+        <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
-        <img id="cover" width="80%" height="40%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
-        <HR  width="100%" color=#000000 SIZE=2>
+        <a href="#" class="thumbnail">
+            <img id="cover" width="80%" height="40%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
+        </a>
+       <HR  width="100%" color=#000000 SIZE=2>
 
         <form name="form0" id="form0" >
             <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
         </form>
+        <div class="panel-body">
+        <table class="table" id="{$info.id}">
+            <tr id="zzbRow"><td >专资编码：</td>
+            <td >
 
-        <table border  rules="row" class="lists" id="{$info.id}">
-            <tr><td >专资编码：</td><td ><input id="zzb_code"  style="width: 70%" type="text" placeholder="请输入专资编码"> <button id="search" type="submit" >搜索</button></td></tr >
-            <tr><td id="cpmpany" colspan="2" >公司名称：</td></tr >
-            <tr><td id="credit_code" colspan="2" >统一社会信用代码：</td></tr >
+                <input id="zzb_code" type="text" placeholder="请输入专资编码">
+
+                <button id="search" type="submit"  >搜索</button>
+
+            </td></tr >
+
+
+
+            <tr><td >公司名称：</td><td ><input id="cpmpany"  style="width: 70%" type="text" placeholder="请输入公司名称">
+            <tr><td >统一社会信用代码：</td><td ><input id="credit_code"  style="width: 70%" type="text" placeholder="请输入统一社会信用代码">
             <tr><td id="cinema" colspan="2" >影院：</td></tr >
             <tr><td id="province">省份：</td><td id="city">城市：</tr >
             <tr><td id="district">区县：</td><td id="circuit">院线：</td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%" type="text" placeholder="请输入地址"></td></tr >
             <tr><td id="charger">负责人：</td> <td id="charger_mobile">电话：</td></tr>
-            <tr><td id="mate" colspan="2">指定合伙人：</td></tr>
+            <tr><td >合伙人手机号：</td><td ><input id="mate"  style="width: 70%" type="text" placeholder="请输入合伙人手机号"></td></tr >
+
             <tr><td id="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
 
         </table>
@@ -75,7 +86,7 @@
             $("#cover").attr("width", "300") ;
             $("#cover").attr("height", "250") ;
         }
-    }) ;
+    });
     //建立一個可存取到該file的url
     function getObjectURL(file) {
         var url = null ;
@@ -99,7 +110,7 @@
             dataType : 'json',
             success : function(zzb_info){
 
-                alert( zzb_info);
+                //alert( zzb_info);
                 $('#cinema').html("影院："+zzb_info.cinema_name);
                 $('#province').html("省份："+zzb_info.province);
                 $('#city').html("城市："+zzb_info.city);
@@ -107,13 +118,157 @@
                 $('#circuit').html("院线："+zzb_info.circuit);
                 $('#charger').html("负责人："+zzb_info.charger);
                 $('#charger_mobile').html("电话："+zzb_info.charger_mobile);
-                $('#mate').html("指定合伙人："+zzb_info.mate);
 
             }
         });
 
 
-    }) ;
+    });
+
+
+    $("#glyphicon").click(function(){
+
+        history.go(-1);
+    })
+
+    $(".bm").click(function(){
+
+        var value = $(this).attr("value");
+
+        if(value == '1'){
+            $("#zzbRow").show();
+            $('#province').html("省份：");
+            $('#city').html("城市：");
+            $('#district').html("区县：");
+
+
+        }else{
+            $("#zzbRow").hide();
+
+            $('#province').html(" 省份：<select  class='js_provinceList'><option value='0' selected='selected'>请选择省份</option></select>");
+
+
+            //初始化省份列表
+            $.ajax({
+                url : '/cinema_h5/ajax_get_provinces',
+                type : 'get',
+                dataType : 'json',
+                success : function(province_list){
+                    for (var i in province_list) {
+                        var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
+                        $('.js_provinceList').append(opt);
+                    }
+
+                    {if $area['province_info']}
+                    $('.js_provinceList').val("{$area['province_info']['area_code']}");
+                    //触发请求
+                    $('.js_provinceList').change();
+                    {/if}
+
+                    {if $area['city_info']}
+                    $('.js_provinceList').val("{$area.province_info.area_code}");
+                    $('.js_cityList').val("{$area.city_info.area_code}");
+                    $('.js_cityList').change();
+                    $('.js_countyList').val("{$area['county_info']['area_code']}");
+                    {/if}
+                }
+            });
+
+            //省份选择后
+            $('.js_provinceList').change(function(){
+
+                $('#city').html(" 城市：<select  class='js_cityList'><option value='0' selected='selected'>请选择城市</option></select>");
+
+                //获取值
+                if($(this).val() !== '0'){
+                    var province = $(this).val();
+                    $('.js_cityList').slideDown();
+                    $('.js_cityList').val('0');
+                    $('.js_countyList').slideUp();
+                    $('.js_countyList').val('0');
+                }else{
+                    $('.js_cityList').slideUp();
+                    $('.js_countyList').slideUp();
+                    $('.js_countyList').val('0');
+                    $('.js_cityList').val('0');
+                    return false;
+                }
+                $('.js_cityList').empty();
+                $('.js_cityList').append('<option value="0">请选择城市</option>');
+                $('.js_countyList').empty();
+                $('.js_countyList').append('<option value="0">请选择区(县)</option>');
+
+                //发送ajax
+                $.ajax({
+                    url : '/cinema_h5/ajax_get_citys?province_code='+province,
+                    success : function(city_list){
+                        for (var i in city_list) {
+                            var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
+                            $('.js_cityList').append(opt);
+                        }
+
+                        {if $area.city_info}
+                        $('.js_cityList').val("{$area.city_info.area_code}");
+                        {/if}
+                    },
+                    type : 'get',
+                    dataType : 'json',
+                    async : false,
+                });
+
+
+                //选择城市后
+                $('.js_cityList').change(function(){
+
+                    $('#district').html(" 省份：<select  class='js_countyList'><option value='0' selected='selected'>请选择区县</option></select>");
+
+                    if ( $('.js_provinceList').val() === '0' || $('.js_cityList').val() === '0') {
+                        $('.js_countyList').slideUp();
+                        $('.js_countyList').val('0');
+                        return false;
+                    } else {
+                        $('.js_countyList').slideDown();
+                        $('.js_countyList').val('0');
+                    }
+
+                    $('.js_countyList').empty();
+                    $('.js_countyList').append('<option value="0">请选择区(县)</option>');
+
+                    //获取省份的key和值
+                    var province_code = $('.js_provinceList').val();
+                    var pro_text = $('.js_provinceList').text();
+
+                    //获取城市的值
+                    var city_code = $(this).val();
+
+                    //发送ajax
+                    $.ajax({
+                        url : '/cinema_h5/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
+                        type : 'get',
+                        dataType : 'json',
+                        success : function(county_list){
+                            for (var i in county_list) {
+                                var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
+                                $('.js_countyList').append(opt);
+                            }
+
+                            {if $area['county_info']}
+                            $('.js_countyList').slideDown();
+                            $('.js_countyList').val("{$area['county_info']['area_code']}");
+                            {/if}
+                        }
+                    });
+
+                });
+
+            });
+
+        }
+
+    });
+
+
+
 
 
 </script>
