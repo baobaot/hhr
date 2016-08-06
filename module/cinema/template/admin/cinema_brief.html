@@ -29,21 +29,21 @@
   <!--start:列表-->
   <table class="list-table">
     <caption style="height:auto;line-height:auto;">
-        <p>
-            月份：
-            {foreach $monthList as $k=>$v}
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief?date={$v}")}' {if $v == $search_filter.date} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-            {/foreach}
-        </p>
-        <p>
-            排序：
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
-            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>最后进货时间</a>
-        </p>
+        <!--<p>-->
+            <!--月份：-->
+            <!--{foreach $monthList as $k=>$v}-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief?date={$v}")}' {if $v == $search_filter.date} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>-->
+            <!--{/foreach}-->
+        <!--</p>-->
+        <!--<p>-->
+            <!--排序：-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>票房</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>最后进货时间</a>-->
+        <!--</p>-->
 
     </caption>
     <thead><tr>

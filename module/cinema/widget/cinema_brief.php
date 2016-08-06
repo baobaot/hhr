@@ -7,10 +7,11 @@ class cinema_brief_widget{
 
 //    生成每个月报表数据
     public function cinema_month_order($give_time){
-        //上个月影院进货
+        //指定月影院进货
+        $give_month = $this->getTheMonth($give_time);
         $month = array(
-            'confirm_payoff_time >=' => $this->getTheMonth($give_time)[0],
-            'confirm_payoff_time <=' => $this->getTheMonth($give_time)[1],
+            'confirm_payoff_time >=' => $give_month[0],
+            'confirm_payoff_time <=' => $give_month[1],
             'status' => 1,
             'is_payoff' => 1);
 
@@ -20,7 +21,26 @@ class cinema_brief_widget{
             $month['store_id'] = $v['id'];
             $month_cinema_order = _model('order')->getList($month);
 
-            
+            //指定月份进货金额
+            $month_cinema_order_money_count = 0;
+            foreach($month_cinema_order as $mk => $mv){
+                $month_cinema_order_money_count += (int)$mv['payoff_money'];
+            }
+
+            //指定月份票房
+            if($v['zzb_id']){
+                $box_office_month = array(
+                    'zzb_code' => $v['zzb_id'],
+                    'box_office_month >=' => $give_month[0],
+                    'box_office_month <=' => $give_month[1],
+                    'is_enable' => 1);
+                $box_office = _model('cinema_box_office') -> getList($box_office_month);
+                $month_cinema_box_office_count = $box_office['box_office'];
+            } else {
+                $month_cinema_box_office_count = -1;
+            }
+
+
         }
     }
 
