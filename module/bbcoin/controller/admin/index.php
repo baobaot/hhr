@@ -94,7 +94,7 @@ class Action
 
         $user_id = $bbcoin_info['user_id'];
         //获取当前登陆的用户ID
-        $admin_id = user_helper::get_admin_id();
+        $admin_id = user_helper::get_user_id();
 
         $bbcoin = array();
         $bbcoin['user_id'] = $user_id;

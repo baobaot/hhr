@@ -94,12 +94,16 @@
       </tr>
     </thead>
     <tbody>
-      {foreach $order_list as $k=>$v}
+      {foreach $order_list as $k => $v}
         {$order_count = count($v.order_relation)}
-        {foreach $v.order_relation as $key=>$order_relation_info}
+        {foreach $v.order_relation as $key => $order_relation_info}
           <tr data-id="{$v.id}" id="dataList{$v.id}">
             {if $key == 0}
               <td rowspan="{$order_count}">
+                {if $v.is_ious}<span class="label label-success">白</span>{/if}
+                {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
+                {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
+                {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0}<br />{/if}
                 订单号：<br />
                 {order_helper::order_id_encode($v.id)}<br />
                 下单时间：<br />{$v.add_time}<br />
@@ -120,12 +124,22 @@
             {if $key == 0}
               <td rowspan="{$order_count}">{$v.goods_num}</td>
               <td rowspan="{$order_count}" style="text-align:right;">
-                  <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                <p>
+                  <span class="label label-default">总价 {num_keep_two_round($v.price)}</span><br />
                   {if $v.pay_user_money > 0}
-                  <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+                    <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span><br />
                   {/if}
-                  <hr/>
-                  <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                  <span class="hr"></span>
+                  <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span><br />
+                </p>
+                {if $v.is_ious}
+                  <p>&nbsp;</p>
+                  <p>合伙人 {$v.dealer_info.realname}</p>
+                  <p>
+                    <span class="label label-{if $v.order_delivery_note.is_return_cash}success">已{else}default">将{/if}返本金 {num_keep_two_round($v.order_delivery_note.return_cash)}</span><br />
+                    <span class="label label-{if $v.order_delivery_note.is_return_bbcoin}success">已{else}default">将{/if}返抱币 {intval($v.order_delivery_note.return_bbcoin)}</span><br />
+                  </p>
+                {/if}
               </td>
               <td rowspan="{$order_count}">
                 {if $v.pay_time != '0000-00-00 00:00:00'}
@@ -150,18 +164,6 @@
                 {/if}
                 <p>收货人：{$v.store_user_info.realname}</p>
                 <p>收货人电话：{$v.store_user_info.mobile}</p>
-                {*<p>收货地址：<span>{$v.province} {$v.city} {$v.district} {$v.address}</span></p>
-                {if $v.invoice_title}
-                <p>发票：<span>{$v.invoice_title}({order_config::$invoice_type[$v.invoice_type]})</span></p>
-                {/if}
-                {$express_title = _uri('express',$v.express_id,'title')}
-                <p>物流公司：{$express_title}</p>
-                {if $v.express_no}
-                <p>物流单号：{$v.express_no}</p>
-                {/if}
-                {if $v.deliver_type}
-                <p>配送时间：{order_config::$deliver_type[$v.deliver_type]}</p>
-                {/if}*}
               </td>
               {$order_progress_list = order_config::$store_progress}
               <td rowspan="{$order_count}">
@@ -185,7 +187,7 @@
                   <span{if $delivery_status != 5} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-5">{order_config::$delivery_status[5]}</span>
                 {/if}
                 <!-- /送货单状态 -->
-                  <hr/>
+                <span class="hr"></span>
                 {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
                   {if $status}
                     <a href="{AnUrl("order/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>

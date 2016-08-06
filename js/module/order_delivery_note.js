@@ -1,6 +1,7 @@
 (function ($) {
 
     var Layer = $('.js-delivery-note-verify');
+    var picEl = Layer.find('.js-delivery-note-pic');
 
     var detail = null;
     var URL;
@@ -19,6 +20,8 @@
     var is_return_bbcoin = false; // 是否已发抱抱币
     var is_return_cash = false; // 是否已下发余额
     var is_pv = false;
+
+    var picRotate = 0;
 
     /**
      * 审核送货单
@@ -47,6 +50,8 @@
         is_pv = detail.order_delivery_note.status == '5' || is_verify ? true : false; // 已预审核
         is_return_bbcoin = detail.order_delivery_note.is_return_bbcoin == '1' ? true : false; // 是否已下发抱抱币
         is_return_cash = detail.order_delivery_note.is_return_cash == '1' ? true : false; // 是否已下发余额
+
+        picRotate = 0;
 
         step_1();
         showConfirmLayer();
@@ -98,9 +103,10 @@
             verified_data.delivery_status = detail.order_delivery_note.status;
         } else if (verified_data.action == 'reject') {
             var data = {};
-            Layer.find('.js-delivery-reject form').serializeArray().forEach(function (item) {
-                data[item.name] = item.value;
-            });
+            var values = Layer.find('.js-delivery-reject form').serializeArray();
+            for (var i = 0; i < values.length; i++) {
+                data[values[i].name] = values[i].value;
+            }
             data.reject_reason = $.trim(data.reject_reason);
             if (data.reject_reason == '') {
                 Layer.find('.js-delivery-reject textarea').effect('highlight');
@@ -128,6 +134,22 @@
                 }
             });
         }
+        return false;
+    });
+
+    picEl.on('mouseenter', function () {
+        picEl.find('.js-delivery-note-rotate').show();
+        return false;
+    }).on('mouseleave', function () {
+        picEl.find('.js-delivery-note-rotate').hide();
+        return false;
+    });
+
+    picEl.find('.js-delivery-note-rotate > div').on('click', function (e) {
+        e.preventDefault();
+        var deg = 1 * $(this).data('deg');
+        var a = picEl.find('a');
+        picEl.find('a').css('transform', 'rotateZ(' + (picRotate += deg) + 'deg)');
         return false;
     });
 
@@ -212,7 +234,6 @@
         Layer.find('.js-step-1.float-confirm-btns').show();
 
         var displayEl = Layer.find('.js-return-form');
-        var picEl = Layer.find('.js-delivery-note-pic');
         displayEl.empty();
 
         if (is_ious) { // 使用赊账
@@ -243,7 +264,7 @@
                     '<a class="btn btn-danger btn-sm js-reject-btn" href="javascript:void(0);">审核驳回</a>' +
                     '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
                 );
-                picEl.css({'background-image': 'url(' + pic + ')'});
+                picEl.find('a').css({'background-image': 'url(' + pic + ')'});
                 picEl.find('a').attr('href', pic);
                 picEl.show();
             }
@@ -256,7 +277,7 @@
                 '<a class="btn btn-default btn-sm js-close-btn" href="javascript:void(0);">关闭</a>'
             );
             Layer.find('.js-return-form').append('<p>合伙人直接现金结款，无需审核，请直接"确认&gt;确认"</p>');
-            picEl.css({'background-image': 'url(' + pic + ')'});
+            picEl.find('a').css({'background-image': 'url(' + pic + ')'});
             picEl.find('a').attr('href', pic);
             picEl.show();
         }
@@ -276,10 +297,9 @@
         var verifiy_form = Layer.find('.js-verify-form');
         var _d = Layer.find('#step-1').serializeArray();
         var data = {};
-        _d.forEach(function (item) {
-            data[item.name] = item.value;
-        });
-
+        for (var i = 0; i < _d.length; i++) {
+            data[_d[i].name] = _d[i].value;
+        }
         // 修改过
         if (data.changed_bbcoin) {
             if (data.original_bbcoin !== data.changed_bbcoin) {
