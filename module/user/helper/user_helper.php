@@ -950,6 +950,14 @@ END;
     }
 
     /**
+     * 根据ID获取用户名
+     */
+    public static function get_realname_by_id($user_id) {
+        $username = _uri('user', $user_id, 'realname');
+        return $username;
+    }
+
+    /**
      * 根据ID获取是否完善资料
      */
     public static function is_perfect_by_id($user_id) {

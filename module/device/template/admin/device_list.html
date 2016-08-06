@@ -3,23 +3,23 @@
   <div class="page-header border-bottom clearfix">
     <h2 class="left">终端管理<span>在这里对终端设备进行管理</span></h2>
     <a href="{AnUrl('device/admin/create')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>批量创建</a>
+      <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
   </div>
 
-  <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
-    <form action="device/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="text" class="left" name="search_filter[device_no]" value="{$search_filter.device_no}" placeholder="序列号">
-      <button type="submit" class="btn btn-success btn-sm left">搜索</button>
-    </form>
-  </div>
-
-  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
-    <form action="device/admin" method="get" class="js_focusSearchForm">
+  <div class="search-form js_advancedForm">
+    <form action="{get_url()}" method="get" class="js_focusSearchForm">
       <input type="hidden" name="is_advenced" value="1">
       <input type="hidden" name="status" value="{$status}">
       <p>
-      <label for="" class="search-f-label">添加时间：</label>
+        <label for="" class="search-f-label">序列号：</label>
+        <input type="text" class="search-f-ipt1"  name="search_filter[device_no]" value="{$search_filter.device_no}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">合伙人姓名：</label>
+        <input type="text" class="search-f-ipt1"  name="search_filter[realname]" value="{$search_filter.realname}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">添加时间：</label>
         <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
         <span class="search-f-line"></span>
         <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
@@ -51,6 +51,7 @@
         <th style="min-width:60px;">序列号</th>
         <th style="min-width:60px;">状态</th>
         <th style="min-width:60px;">最新绑定信息</th>
+        <th style="min-width:60px;">合伙人姓名</th>
         <th style="min-width:60px;">操作</th>
       </tr>
     </thead>
@@ -71,6 +72,7 @@
           <br/>&nbsp;&nbsp;详细地址：{$v.store_info.address}
           {/if}
           </td>
+          <td>{$v.realname} </td>
           <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}&res_name={$res_name}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
 
         </tr>

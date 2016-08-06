@@ -111,6 +111,16 @@ function get_data_list($table_name, $filter = array(1 => 1), $order = ' ORDER BY
     return array();
 }
 
+function get_data_list_all($table_name, $filter = array(1 => 1), $order = ' ORDER BY `id` DESC ') {
+    $count = _model($table_name)->getTotal($filter, $order);
+
+    if ($count) {
+        $list = _model($table_name)->getList($filter);
+        return $list;
+    }
+
+    return array();
+}
 /**
  * 检查二进制文件是否符合大小
  * @param unknown_type $image_name
