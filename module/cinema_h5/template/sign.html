@@ -8,11 +8,13 @@
  <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/sign.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
     <meta name="viewport"
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/sign.js?v1.0"></script>
+
 
 </head>
 <body>
@@ -24,10 +26,11 @@
             <button id="glyphicon">
                 <span class="glyphicon glyphicon-chevron-left" ></span>
             </button>
-            <span class="hallList" >新签影院</span>
+            <span class="hallList"  >新签影院</span>
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
+    <form name="form0" id="form0" >
         <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
         <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
@@ -36,9 +39,8 @@
         </a>
        <HR  width="100%" color=#000000 SIZE=2>
 
-        <form name="form0" id="form0" >
             <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
-        </form>
+
         <div class="panel-body">
         <table class="table" id="{$info.id}">
             <tr id="zzbRow"><td >专资编码：</td>
@@ -46,7 +48,7 @@
 
                 <input id="zzb_code" type="text" placeholder="请输入专资编码">
 
-                <button id="search" type="submit"  >搜索</button>
+                <button id="search" type="button"  >搜索</button>
 
             </td></tr >
 
@@ -65,14 +67,15 @@
 
         </table>
         <br>   <br>
-        <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">确认创建</a>
+        <a   class="ui primary button"  id="commit"  type="submit">确认创建</a>
         <br>
 
     </div>
 
+    </form>
 </div>
 
-</div>
+
 
 </body>
 </html>
@@ -133,20 +136,22 @@
 
     $(".bm").click(function(){
 
+        alert("dddddddddddddddddddddddd");
         var value = $(this).attr("value");
 
-        if(value == '1'){
+        if(value == '1'){   //点击影院
             $("#zzbRow").show();
             $('#province').html("省份：");
             $('#city').html("城市：");
             $('#district').html("区县：");
 
 
-        }else{
+        }else{           //点击私人影吧
             $("#zzbRow").hide();
-
             $('#province').html(" 省份：<select  class='js_provinceList'><option value='0' selected='selected'>请选择省份</option></select>");
-
+            $('#city').html("城市：");
+            $('#district').html("区县：");
+            $('#circuit').html("院线：<input style='width: 70%' type='text' placeholder='请输入院线'>");
 
             //初始化省份列表
             $.ajax({

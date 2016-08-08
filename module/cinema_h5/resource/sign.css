@@ -37,3 +37,10 @@ tr{
 }
 
 
+#commit {
+    width: 60%;
+    margin-bottom: 13px;
+    font-size: 16px;
+    text-align: center;
+    background-color: #7a29a3;
+}
