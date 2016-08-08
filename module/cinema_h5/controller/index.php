@@ -8,6 +8,9 @@ class Action
 
     private $per_page = 10;
 
+
+    private $user_info = array();
+
     public function index() {
 
         $module_path = '/module/cinema_h5';
@@ -450,6 +453,7 @@ class Action
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
 
+        Response::assign('user_id', $_SESSION['user_id'] );
         Response::assign('sign_user', $_SESSION['user_name'] );
         Response::display('sign.html');
 
@@ -606,12 +610,79 @@ class Action
      */
     public function create_user_store() {
 
+        $success = 0;
+
+        $type        = Request::getParam('bm', 0);                      //门店类型
+        $company     = Request::getParam('company', 0);                //公司名称
+        $credit_code = Request::getParam('credit_code', 0);           //统一社会信用代码
+        $cinema = Request::getParam('cinema', 0);                      //影院
+        $circuit = Request::getParam('circuit', 0);                     //院线
+
+        $province = Request::getParam('province', 0);                     //省份
+        $city = Request::getParam('city', 0);                             //城市
+        $district = Request::getParam('district', 0);                     //区县
+        $address = Request::getParam('address', 0);                     //地址
+
+        $user_id = Request::getParam('user_id', 0);                     //签约人
+
+        $charger = Request::getParam('charger', 0);                     //负责人
+        $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
+
+        if (!$charger_mobile) {
+            $message ='负责人手机号不能为空';
+        }
+
+        //判断 手机号是否存在
+        if (!user_helper::is_username_unique($charger_mobile)) {
+            $message ='负责人手机号已存在';
+        }
+
+        if (!$charger) {
+            $message ='负责人姓名不能为空';
+        }
+
+
+        if (!$circuit) {
+            $message = '院线名称不能为空';
+        }
+
+        if (!$address) {
+            $message = '门店地址不能为空';
+        }
+
+        if (!$district) {
+            $message = '省市区不能为空';
+        }
+
+        if (in_array($type, store_config::$type_arr)) {
+            $message = '门店类型不对';
+        }
+
+        if (!$cinema) {
+            $message =  '门店名称不能为空';
+        }
+
+        if (!mate_mobile) {
+            $message = '合伙人手机号不能为空';
+        }
+
+        //判断合伙人手机号是否存在
+        if (user_helper::is_username_unique(mate_mobile)) {
+            $message = '此手机号没查到合伙人信息';
+        }
 
         //判断影院市场专员
-        if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            api_helper::return_data(3, 'failed');
+        $user_info1 = _model('user')->getList(array('id' => $_SESSION['user_id']));
+        if (empty($user_info1)) {
+            return 0;
+        }
+        else{
+            $user_info1 = $user_info1[0];
+        }
+        if (!(user_config::CINEMA_ASSISTANT == $user_info1['role_type'])) {
+            $message =  '此用户查询用户表失败';
         } else {
-            api_helper::return_data(1, '身份不对');
+            $message = '身份不对';
         }
 
         //第一步：先上传图片
@@ -620,7 +691,6 @@ class Action
             return false;
         }
 
-        $store_id = Request::Post('store_id', 0);    //门店
         $image = Request::Post('image', '');    //门店对应的图片
         $image_data = Request::Post('image_data', '');
 
@@ -630,10 +700,10 @@ class Action
         }
 
 
-        if (!$image || !$image_data || !$store_id) {
-            $message = '上传失败, 请确认门店与图片';
+        if (!$image || !$image_data ) {
+            $message = '上传门店图失败, 请先上传图片';
         } else {
-            $table_name = 'store';
+
             $file_name = md5($image . datetime()) . '.' . $extname;
 
             // 图片上传
@@ -646,107 +716,31 @@ class Action
             }
 
             if (!$file_path) {
-
+                $message = '门头图上传失败, 请稍后重试';
             }
         }
 
 
         //第二步：签约门店
-        {
-            // 总店信息
-            $name              = an_request('name', '', 'post');
-            $mobile            = trim(an_request('mobile', '', 'post'));
-            $title             = an_request('title', '', 'post');
-            $type              = an_request('type', 0, 'post');
-            $cert_type         = an_request('cert_type', 0, 'post');
-            $cert_idcard_front = an_request('cert_idcard_front', '', 'post');
-            $cert_idcard_back  = an_request('cert_idcard_back', '', 'post');
-            $cert_company      = an_request('cert_company', '', 'post');
 
-            // 分店信息
-            $title_branch      = an_request('title_branch', '', 'post');
-            $address_code      = an_request('address_code', -1, 'post');
-            $address           = an_request('address', '', 'post');
-            $longitude         = an_request('longitude', '', 'post');
-            $latitude          = an_request('latitude', '', 'post');
-            $cover             = an_request('cover', '', 'post');
-
-            $check_params = array(
-                // 总店店主名
-                'name'              => $name,
-                // 总店手机号
-                'mobile'            => $mobile,
-                // 门店名
-                'title'             => $title,
-                // 认证类型认证类型 0营业执照+身份证 1身份证
-                'cert_type'         => $cert_type,
-                // 身份证正面照
-                'cert_idcard_front' => $cert_idcard_front,
-                // 身份证背面照
-                'cert_idcard_back'  => $cert_idcard_back,
-                // 营业执照
-                'cert_company'      => $cert_company,
-                'title_branch'      => $title_branch,
-                'type'              => $type,
-                'address_code'      => $address_code,
-                'address'           => $address,
-                'longitude'         => $longitude,
-                'latitude'          => $latitude,
-                'cover'             => $cover
-            );
-
-            // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
-            if ($address_code == -1) {
-                unset($check_params['address_code']);
+        // 创建总店
+        $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, 0, 0, 0, 0);
+        if (!$user_store_data[0]) {
+            api_helper::return_data(1, $user_store_data[1]);
+        } else {
+            // 创建分店
+            $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
+            if (!$store_data[0]) {
+                api_helper::return_data(1, $store_data[1]);
             }
 
-            $api_stat_id = api_helper::check_sign($check_params, 1);
-
-            if (!$mobile) {
-                api_helper::return_data(1, '手机号不能为空');
-            }
-
-            if (!$name) {
-                api_helper::return_data(1, '姓名不能为空');
-            }
-
-            if (!$title) {
-                api_helper::return_data(1, '门店名称不能为空');
-            }
-
-            if (!$address) {
-                api_helper::return_data(1, '门店地址不能为空');
-            }
-
-            if (in_array($type, store_config::$type_arr)) {
-                api_helper::return_data(1, '门店类型不对');
-            }
-
-            if (!$this->user_id) {
-                api_helper::return_data(1, '请登录后操作!');
-            }
-
-            //判断 手机号是否存在
-            if (!user_helper::is_username_unique($mobile)) {
-                api_helper::return_data(1, '手机号已存在');
-            }
-
-            // 创建总店
-            $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company);
-            if (!$user_store_data[0]) {
-                api_helper::return_data(1, $user_store_data[1]);
-            } else {
-                // 创建分店
-                $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
-                if (!$store_data[0]) {
-                    api_helper::return_data(1, $store_data[1]);
-                } else {
-                    api_helper::return_data(0, 'success', $store_data[1]);
-                }
-            }
-
-
+            $success = 1;
         }
+
+
+        Response::assign('success', $success);
+        Response::assign('message', $message);
+        Response::display('result.html');
 
     }
 

@@ -41,7 +41,7 @@
             <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
 
         <div class="panel-body">
-        <table class="table" id="{$info.id}">
+        <table class="table" >
             <tr id="zzbRow" name="zzbRow" ><td >专资编码：</td>
             <td >
 
@@ -53,20 +53,28 @@
 
 
 
-            <tr><td >公司名称：</td><td ><input id="company"   name="company" style="width: 70%" type="text" placeholder="请输入公司名称">
-            <tr><td >统一社会信用代码：</td><td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码">
+            <tr><td >公司名称：</td><td >
+                <input id="company"   name="company"  type="text" placeholder="请输入公司名称"></td></tr >
+            <tr><td >统一社会信用代码：</td>
+                <td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码"></td></tr >
             <tr><td id="cinema" colspan="2" >影院：</td></tr >
             <tr><td id="province">省份：</td><td id="city">城市：</tr >
             <tr><td id="district">区县：</td><td id="circuit">院线：</td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
-            <tr><td id="charger">负责人：</td> <td id="charger_mobile"  name="charger_mobile" >电话：</td></tr>
-            <tr><td >合伙人手机号：</td><td ><input id="mate"  name="mate" style="width: 70%" type="text" placeholder="请输入合伙人手机号"></td></tr >
+            <tr><td id="charger">负责人：<input  name="charger"  type="text" placeholder="请输入负责人名称"></td></tr>
 
-            <tr><td id="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
+            <tr><td id="charger_mobile" >手机号：<input  name="charger_mobile"  type="text" placeholder="请输入负责人手机"></td></tr>
+
+            <tr><td >合伙人手机号：</td><td ><input id="mate_mobile"  name="mate_mobile" type="text" placeholder="请输入合伙人手机号"></td></tr >
+
+            <tr><td id="sign_user" name="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
+
+            <input type="hidden" name="image_data">
+            <input type="hidden" name="user_id"  value="{$user_id}" >
 
         </table>
         <br>   <br>
-        <a   class="ui primary button"  id="commit"  type="submit">确认创建</a>
+        <a   class="ui primary button"  id="commit"  type="button">确认创建</a>
         <br>
 
     </div>
@@ -112,14 +120,12 @@
             dataType : 'json',
             success : function(zzb_info){
 
-                //alert( zzb_info);
-                $('#cinema').html("影院："+zzb_info.cinema_name);
-                $('#province').html("省份："+zzb_info.province);
-                $('#city').html("城市："+zzb_info.city);
-                $('#district').html("区县："+zzb_info.county);
-                $('#circuit').html("院线："+zzb_info.circuit);
-                $('#charger').html("负责人："+zzb_info.charger);
-                $('#charger_mobile').html("电话："+zzb_info.charger_mobile);
+
+                $('#cinema').html("影院：<a name='cinema'>"+zzb_info.cinema_name+"</a>");
+                $('#province').html("省份：<a name='province'>"+zzb_info.province+"</a>");
+                $('#city').html("城市：<a name='city'>"+zzb_info.city+"</a>");
+                $('#district').html("区县：<a name='district'>"+zzb_info.county+"</a>");
+                $('#circuit').html("院线：<a name='circuit'>"+zzb_info.circuit+"</a>");
 
             }
         });
@@ -135,7 +141,6 @@
 
     $(".bm").click(function(){
 
-       // alert("dddddddddddddddddddddddd");
         var value = $(this).attr("value");
 
         if(value == '1'){   //点击影院
@@ -143,6 +148,8 @@
             $('#province').html("省份：");
             $('#city').html("城市：");
             $('#district').html("区县：");
+            $('#circuit').html("院线：");
+            $('#cinema').html("影院：");
 
 
         }else{           //点击私人影吧
@@ -272,8 +279,44 @@
 
     });
 
+    (function ($) {
+
+        var form = $('#form0');
+
+        $('#commit').on('click', function (e) {
+            e.preventDefault();
+
+            var data = {}
+            form.serializeArray().forEach(function (item) {
+                data[item['name']] = item['value'];
+            });
+
+            data.image = form.find('[name="image"]').val();
 
 
+            if (!data.image) {
+                form.find('.js-image').addClass('error');
+                return false;
+            }
+
+            form.submit();
+        });
+
+
+
+        form.find('[name="image"]').on('change', function () {
+            var image = $(this).get(0).files[0];
+            var reader = new FileReader();
+            reader.onloadend = function () {
+                form.find('[name="image_data"]').val(reader.result.split(',')[1]);
+            }
+            if (image) {
+                reader.readAsDataURL(image);
+            } else {
+                form.find('[name="image_data"]').val('');
+            }
+        });
+    })(jQuery);
 
 
 </script>
