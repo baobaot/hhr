@@ -118,6 +118,9 @@ class Action
                     if (isset($search_filter['end_date']) && $search_filter['end_date']) {
                         $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
                     }
+                    if($relation['res_name'] == "old_machine"){
+                        $relation['res_name'] = array("old_machine", 'machine');
+                    }
                     $relation_info = _uri('store_device_relation', $relation);
 
                     if ($relation_info) {
@@ -190,7 +193,7 @@ class Action
 
 
     /**
-     * 获取设备好记录列表
+     * 获取设备号记录列表
      */
     public function get_device_no_record() {
         $id = Request::getParam('id', 0);
@@ -331,5 +334,9 @@ class Action
         header("Pragma: public");
         $objWriter->save('php://output');
         exit;
+    }
+
+    public function save_dealer_store_data(){
+        _widget('admin_data.data')->save_dealer_store_data();
     }
 }
