@@ -90,7 +90,7 @@ class Action
             $filter['status >='] = '0';
         }
 
-        $photo_list = get_data_list('topic_fengshen', $filter, 'ORDER BY upload_time DESC', $page, $this->per_page);
+        $photo_list = get_data_list('topic_weicheng', $filter, 'ORDER BY upload_time DESC', $page, $this->per_page);
 
         if ($photo_list) {
             foreach ($photo_list as $k => $v) {
@@ -142,12 +142,12 @@ class Action
             return '请选择要更改的内容';
         }
 
-//        $info = _uri('topic_fengshen', $id);
+//        $info = _uri('topic_weicheng', $id);
 //        if ($status == $info['status']) {
 //            return '已经执行过此操作，不用重复提交';
 //        }
 
-        _model('topic_fengshen')->update($id, array('status' => $status));
+        _model('topic_weicheng')->update($id, array('status' => $status));
 
 
         return 'ok';
