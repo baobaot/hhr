@@ -30,7 +30,7 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-    <form name="form0" id="form0" >
+    <form name="form0" id="form0"  action="/cinema/create_user_store" method="get" >
         <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
         <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
@@ -38,12 +38,11 @@
             <img id="cover" width="80%" height="40%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
         </a>
        <HR  width="100%" color=#000000 SIZE=2>
-
             <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
 
         <div class="panel-body">
         <table class="table" id="{$info.id}">
-            <tr id="zzbRow"><td >专资编码：</td>
+            <tr id="zzbRow" name="zzbRow" ><td >专资编码：</td>
             <td >
 
                 <input id="zzb_code" type="text" placeholder="请输入专资编码">
@@ -54,14 +53,14 @@
 
 
 
-            <tr><td >公司名称：</td><td ><input id="cpmpany"  style="width: 70%" type="text" placeholder="请输入公司名称">
-            <tr><td >统一社会信用代码：</td><td ><input id="credit_code"  style="width: 70%" type="text" placeholder="请输入统一社会信用代码">
+            <tr><td >公司名称：</td><td ><input id="company"   name="company" style="width: 70%" type="text" placeholder="请输入公司名称">
+            <tr><td >统一社会信用代码：</td><td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码">
             <tr><td id="cinema" colspan="2" >影院：</td></tr >
             <tr><td id="province">省份：</td><td id="city">城市：</tr >
             <tr><td id="district">区县：</td><td id="circuit">院线：</td></tr >
-            <tr><td id="address" colspan="2" >地址：<input style="width: 82%" type="text" placeholder="请输入地址"></td></tr >
-            <tr><td id="charger">负责人：</td> <td id="charger_mobile">电话：</td></tr>
-            <tr><td >合伙人手机号：</td><td ><input id="mate"  style="width: 70%" type="text" placeholder="请输入合伙人手机号"></td></tr >
+            <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
+            <tr><td id="charger">负责人：</td> <td id="charger_mobile"  name="charger_mobile" >电话：</td></tr>
+            <tr><td >合伙人手机号：</td><td ><input id="mate"  name="mate" style="width: 70%" type="text" placeholder="请输入合伙人手机号"></td></tr >
 
             <tr><td id="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
 
@@ -136,7 +135,7 @@
 
     $(".bm").click(function(){
 
-        alert("dddddddddddddddddddddddd");
+       // alert("dddddddddddddddddddddddd");
         var value = $(this).attr("value");
 
         if(value == '1'){   //点击影院
@@ -148,10 +147,11 @@
 
         }else{           //点击私人影吧
             $("#zzbRow").hide();
-            $('#province').html(" 省份：<select  class='js_provinceList'><option value='0' selected='selected'>请选择省份</option></select>");
+            $('#province').html(" 省份：<select  class='js_provinceList'><option name='province' value='0' selected='selected'>请选择省份</option></select>");
             $('#city').html("城市：");
             $('#district').html("区县：");
-            $('#circuit').html("院线：<input style='width: 70%' type='text' placeholder='请输入院线'>");
+            $('#circuit').html("院线：<input  name='circuit' type='text' placeholder='请输入院线'>");
+            $('#cinema').html("影院：<input name='cinema' type='text' placeholder='请输入影院'>");
 
             //初始化省份列表
             $.ajax({
@@ -182,7 +182,7 @@
             //省份选择后
             $('.js_provinceList').change(function(){
 
-                $('#city').html(" 城市：<select  class='js_cityList'><option value='0' selected='selected'>请选择城市</option></select>");
+                $('#city').html(" 城市：<select  class='js_cityList'><option value='0' selected='selected' >请选择城市</option></select>");
 
                 //获取值
                 if($(this).val() !== '0'){
