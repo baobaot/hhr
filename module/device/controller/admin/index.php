@@ -143,17 +143,17 @@ class Action
                     }
                     $device_list[$k]['store_info'] = $store_info;
                 }
-                if(empty($device_list[$k]['store_info']) && $device_list[$k]['status'] == 2){
+                /*if(empty($device_list[$k]['store_info']) && $device_list[$k]['status'] == 2){
                     unset($device_list[$k]);
-                }
+                }*/
             }
-            foreach($device_list as $k => $v){
+            /*foreach($device_list as $k => $v){
                 if (isset($search_filter['realname']) && $search_filter['realname']) {
                     if(empty($device_list[$k]['realname'])){
                         unset($device_list[$k]);
                     }
                 }
-            }
+            }*/
             $device_count = count($device_list);
             if ($is_excel == 1) {
                 $this->export_excel($device_list);
