@@ -604,10 +604,18 @@ class Action
     /**
      * 签约门店
      */
-    public function create_user_store()
-    {
-        //先上传图片
-        if (!isset($_SESSION['user_id']) ) {
+    public function create_user_store() {
+
+
+        //判断影院市场专员
+        if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
+            api_helper::return_data(3, 'failed');
+        } else {
+            api_helper::return_data(1, '身份不对');
+        }
+
+        //第一步：先上传图片
+        if (!isset($_SESSION['user_id'])) {
             Response::redirect('cinema_h5');
             return false;
         }
@@ -622,145 +630,122 @@ class Action
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        // 验证接口
-        //$store_id = Request::Get('store_id', 0);
-        $name              = Request::Post('name', '');
-        $mobile            = trim(Request::Post('mobile', ''));
-
-        //$cover = Request::Post('cover', '');
-        $title             = Request::Post('title', '');
-        $type              = Request::Post('type', 0);
-
-        $cert_type         = Request::Post('cert_type', 0);
-        $cert_idcard_front = Request::Post('cert_idcard_front', '');
-        $cert_idcard_back  = Request::Post('cert_idcard_back', '');
-        $cert_company      = Request::Post('cert_company', '');
-
-        $check_params = array(
-            // 店主名
-            'name'              => $name,
-            // 手机号
-            'mobile'            => $mobile,
-            // 门店名
-            'title'             => $title,
-            //                 'type'              => $type,
-            // 认证类型认证类型 0营业执照+身份证 1身份证
-            'cert_type'         => $cert_type,
-            // 身份证正面照
-            'cert_idcard_front' => $cert_idcard_front,
-            // 身份证背面照
-            'cert_idcard_back'  => $cert_idcard_back,
-            // 营业执照
-            'cert_company'      => $cert_company
-        );
-        $api_stat_id = api_helper::check_sign($check_params, 1);
-
-        api_helper::get_user_info();
-
-        if ($this->user_info['role_type'] == user_config::AGENCY) {
-            // 如果是 合伙人 身份
-            $agency_id    = $this->user_id;
-            $marketing_id = $this->user_id;
-        } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
-            // 如果是 市场人员 身份
-            $arr = _model('user_marketing')->read(array(
-                'marketing_id' => $this->user_id
-            ));
-            $agency_id = $arr['agency_id'];
-            $marketing_id = $this->user_id;
+        if (!$image || !$image_data || !$store_id) {
+            $message = '上传失败, 请确认门店与图片';
         } else {
-            api_helper::return_data(1, '身份不对');
+            $table_name = 'store';
+            $file_name = md5($image . datetime()) . '.' . $extname;
+
+            // 图片上传
+            file_put_contents('/tmp/' . $file_name, base64_decode($image_data));
+
+            if (!ONDEV) {
+                $file_path = aliysso_helper::sso_upload_file($file_name, '/tmp/' . $file_name);
+            } else {
+                $file_path = move_image($file_name);
+            }
+
+            if (!$file_path) {
+
+            }
         }
 
-        $agency_user = user_helper::get_user_info($agency_id);
 
-        if (!$mobile || !$name) {
-            api_helper::return_data(1, '参数不能为空');
-        }
+        //第二步：签约门店
+        {
+            // 总店信息
+            $name              = an_request('name', '', 'post');
+            $mobile            = trim(an_request('mobile', '', 'post'));
+            $title             = an_request('title', '', 'post');
+            $type              = an_request('type', 0, 'post');
+            $cert_type         = an_request('cert_type', 0, 'post');
+            $cert_idcard_front = an_request('cert_idcard_front', '', 'post');
+            $cert_idcard_back  = an_request('cert_idcard_back', '', 'post');
+            $cert_company      = an_request('cert_company', '', 'post');
 
-        //判断 手机号是否存在
-        if (!user_helper::is_username_unique($mobile)) {
-            api_helper::return_data(1, '手机号已存在');
-        }
+            // 分店信息
+            $title_branch      = an_request('title_branch', '', 'post');
+            $address_code      = an_request('address_code', -1, 'post');
+            $address           = an_request('address', '', 'post');
+            $longitude         = an_request('longitude', '', 'post');
+            $latitude          = an_request('latitude', '', 'post');
+            $cover             = an_request('cover', '', 'post');
 
-        //先创建 用户信息
-        //$user_id = user_helper::create_user();
-        $user_info = array(
-            'user_name' => $mobile,
-            'realname'  => $name,
-            'mobile'    => $mobile,
-        );
+            $check_params = array(
+                // 总店店主名
+                'name'              => $name,
+                // 总店手机号
+                'mobile'            => $mobile,
+                // 门店名
+                'title'             => $title,
+                // 认证类型认证类型 0营业执照+身份证 1身份证
+                'cert_type'         => $cert_type,
+                // 身份证正面照
+                'cert_idcard_front' => $cert_idcard_front,
+                // 身份证背面照
+                'cert_idcard_back'  => $cert_idcard_back,
+                // 营业执照
+                'cert_company'      => $cert_company,
+                'title_branch'      => $title_branch,
+                'type'              => $type,
+                'address_code'      => $address_code,
+                'address'           => $address,
+                'longitude'         => $longitude,
+                'latitude'          => $latitude,
+                'cover'             => $cover
+            );
 
-        // 测试账号标记
-        if (user_helper::is_test_dealers_user($agency_id)) {
-            $user_info['is_enable']  = 0;
-        }
+            // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
+            if ($address_code == -1) {
+                unset($check_params['address_code']);
+            }
 
-        $role_type = user_config::STORE_OWNER;
-        $ret_user = user_helper::create_user($user_info, $role_type);
-        if (empty($ret_user)) {
-            api_helper::return_data(1, '用户创建失败');
-        }
+            $api_stat_id = api_helper::check_sign($check_params, 1);
 
-        $user_id = $ret_user['user_id'];
-        $password = $ret_user['password'];
+            if (!$mobile) {
+                api_helper::return_data(1, '手机号不能为空');
+            }
 
-        //添加总店信息
-        $insert_arr = array(
-            'user_id'           => $user_id,
-            'agency_id'         => $agency_id,
-            'marketing_id'      => $marketing_id,
+            if (!$name) {
+                api_helper::return_data(1, '姓名不能为空');
+            }
 
-            'cert_type'         => $cert_type,
-            'cert_idcard_front' => $cert_idcard_front,
-            'cert_idcard_back'  => $cert_idcard_back,
-            'cert_company'      => $cert_company,
+            if (!$title) {
+                api_helper::return_data(1, '门店名称不能为空');
+            }
 
-            'sign_user_id'      => $this->user_id,
-            'sign_time'         => datetime(),
-            'add_time'          => datetime(),
-        );
-        if (isset(store_config::$type_arr[$type])) {
-            $insert_arr['type'] = $type;
-        }
-        if ($title) {
-            $insert_arr['title'] = $title;
-        }
+            if (!$address) {
+                api_helper::return_data(1, '门店地址不能为空');
+            }
 
-        $id = _model('user_store')->create($insert_arr);
+            if (in_array($type, store_config::$type_arr)) {
+                api_helper::return_data(1, '门店类型不对');
+            }
 
-        $ret = array(
-            'user_id'  => $user_id,
-            'owner_id' => $user_id,
-            // 'password' => $password,
-        );
+            if (!$this->user_id) {
+                api_helper::return_data(1, '请登录后操作!');
+            }
+
+            //判断 手机号是否存在
+            if (!user_helper::is_username_unique($mobile)) {
+                api_helper::return_data(1, '手机号已存在');
+            }
+
+            // 创建总店
+            $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company);
+            if (!$user_store_data[0]) {
+                api_helper::return_data(1, $user_store_data[1]);
+            } else {
+                // 创建分店
+                $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
+                if (!$store_data[0]) {
+                    api_helper::return_data(1, $store_data[1]);
+                } else {
+                    api_helper::return_data(0, 'success', $store_data[1]);
+                }
+            }
 
 
-        global  $mc_wr;
-        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
-
-        if ($id) {
-            api_helper::return_data(0, 'success', $ret);
-        } else {
-            api_helper::return_data(1, '创建出错了');
         }
 
     }
