@@ -982,5 +982,83 @@ EOT;
         return $record_list;
 
     }
+
+
+
+
+    /**
+     *  h5创建总店
+     * @param unknown $cur_user_info 登录用户信息 $this->user_info
+     * @param unknown $name 商户名
+     * @param unknown $mobile 手机号
+     * @param unknown $title 店铺名
+     * @param unknown $type 店铺类型
+     * @param unknown $cert_type 认证类型
+     * @param unknown $cert_idcard_front 身份证正面照
+     * @param unknown $cert_idcard_back 身份证背面照
+     * @param unknown $cert_company 营业执照
+     * @return multitype:boolean string |multitype:boolean multitype:unknown Ambigous <string, intval>
+     */
+    public function cinema_h5_create_new_user_store($cur_user_info, $name, $mobile, $title, $type, $cert_company)
+    {
+        $reg = '/^1[3|4|5|7|8]\d{9}$/';
+        if (!preg_match($reg, $mobile)) {
+            return array(false, '手机号格式错误');
+        }
+
+        if ($cur_user_info['role_type'] == user_config::CINEMA_ASSISTANT) {
+
+        } else {
+            return array(false, '身份不对');
+        }
+
+        //先创建 用户信息
+        $user_info = array(
+            'user_name' => $mobile,
+            'realname'  => $name,
+            'nickname'  => $name,
+            'mobile'    => $mobile,
+        );
+
+
+        $role_type = user_config::STORE_OWNER;
+        $ret_user = user_helper::create_user($user_info, $role_type);
+        if (empty($ret_user)) {
+            return array(false, '用户创建失败');
+        }
+
+        $user_id  = $ret_user['user_id'];
+        $password = $ret_user['password'];
+
+        //添加总店信息
+        $insert_arr = array(
+            'user_id'           => $user_id,
+            'agency_id'         => '',
+            'marketing_id'      => '',
+
+            'cert_type'         => '',
+            'cert_idcard_front' => '',
+            'cert_idcard_back'  => '',
+            'cert_company'      => $cert_company,
+
+            'sign_user_id'      => $cur_user_info['id'],
+            'sign_time'         => datetime(),
+            'add_time'          => datetime(),
+        );
+        $insert_arr['type'] = $type;
+        $insert_arr['title'] = $title;
+
+        $user_store_id = _model('user_store')->create($insert_arr);
+
+        global  $mc_wr;
+        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
+
+        if (!$user_store_id) {
+            return array(false, '创建总店出错了');
+        } else {
+            return array(true, $user_id);
+        }
+    }
+
 }
 ?>
