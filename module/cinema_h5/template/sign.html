@@ -29,7 +29,7 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-    <form name="form0" id="form0"  action="/cinema_h5/create_user_store" method="get" >
+    <form name="form0" id="form0"  action="/cinema_h5/create_user_store" method="post" >
         <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
         <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
@@ -56,11 +56,11 @@
                 <input id="company"   name="company"  type="text" placeholder="请输入公司名称"></td></tr >
             <tr><td >统一社会信用代码：</td>
                 <td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码"></td></tr >
-            <tr><td colspan="2" >影院：<input disabled="disabled" type="text"  id="cinema" ></td></tr >
-            <tr><td>省份：<input disabled="disabled" type="text"  name="province" id="province" > </td>
-                <td >城市：<input disabled="disabled" name="city" type="text"  id="city" ></tr >
-            <tr><td>区县：<input disabled="disabled" type="text"  name="district" id="district" ></td>
-                <td >院线：<input disabled="disabled" name="circuit" type="text"  id="circuit" ></td></tr >
+            <tr><td colspan="2" >影院：<input readonly="readonly" type="text" name="cinema" id="cinema" ></td></tr >
+            <tr><td id="td_province">省份：<input readonly="readonly" type="text"  name="province" id="province" > </td>
+                <td id="td_city">城市：<input readonly="readonly" name="city" type="text"  id="city" ></tr >
+            <tr><td id="td_district">区县：<input readonly="readonly" type="text"  name="district" id="district" ></td>
+                <td >院线：<input readonly="readonly" name="circuit" type="text"  id="circuit" ></td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
             <tr><td id="charger">负责人：<input  name="charger"  type="text" placeholder="请输入负责人名称"></td></tr>
 
@@ -72,6 +72,9 @@
 
             <input type="hidden" name="image_data">
             <input type="hidden" name="user_id"  value="{$user_id}" >
+       <!--     <input type="hidden" name="hide_province">
+            <input type="hidden" name="hide_city">
+            <input type="hidden" name="hide_district">    -->
 
         </table>
         <br><br>
@@ -166,11 +169,17 @@
 
         if(value == '1'){   //点击影院
             $("#zzbRow").show();
-            $('#province').attr("disabled","disabled" );
-            $('#city').attr("disabled","disabled" );
-            $('#district').attr("disabled","disabled" );
-            $('#circuit').attr("disabled","disabled" );
-            $('#cinema').attr("disabled","disabled" );
+
+            $('#td_province').html(" 省份：<input  type='text'  name='province' id='province' >");
+            $('#td_city').html("城市：<input  type='text'  name='city' id='city' >");
+            $('#td_district').html("区县：<input  type='text'  name='district' id='district' >");
+
+
+            $('#province').attr("readonly","readonly" );
+            $('#city').attr("readonly","readonly" );
+            $('#district').attr("readonly","readonly" );
+            $('#circuit').attr("readonly","readonly" );
+            $('#cinema').attr("readonly","readonly" );
 
 
         }else{           //点击私人影吧
@@ -180,17 +189,19 @@
             $('#province').attr("value",'');
             $('#city').attr("value",'');
             $('#district').attr("value",'');
-            //添加下拉框<input disabled="disabled" type="text"  name="province" id="province" >
-            $('#province').html(" <select name='province' id='province'  class='js_provinceList'><option name='province' value='0' selected='selected'>请选择省份</option></select>");
-            $('#city').html("");
-            $('#district').html("");
-            $('#province').removeAttr("disabled");
-            $('#city').removeAttr("disabled");
-            $('#district').removeAttr("disabled");
-            $('#circuit').removeAttr("disabled" );
-            $('#cinema').removeAttr("disabled");
+
+            $('#province').removeAttr("readonly");
+            $('#city').removeAttr("readonly");
+            $('#district').removeAttr("readonly");
+            $('#circuit').removeAttr("readonly" );
+            $('#cinema').removeAttr("readonly");
          //   $('#circuit').html("院线：<input  name='circuit' type='text' placeholder='请输入院线'>");
           //  $('#cinema').html("影院：<input name='cinema' type='text' placeholder='请输入影院'>");
+
+            //添加下拉框
+            $('#td_province').html(" 省份：<select id='province' name='province' class='js_provinceList'><option  value='0' selected='selected'>请选择省份</option></select>");
+            $('#td_city').html("城市：");
+            $('#td_district').html("区县：");
 
             //初始化省份列表
             $.ajax({
@@ -221,7 +232,7 @@
             //省份选择后
             $('.js_provinceList').change(function(){
 
-                $('#city').html(" <name='city' id='city' select  class='js_cityList'><option value='0' selected='selected' >请选择城市</option></select>");
+                $('#td_city').html(" 城市：<select name='city' class='js_cityList'><option  value='0' selected='selected' >请选择城市</option></select>");
 
                 //获取值
                 if($(this).val() !== '0'){
@@ -264,7 +275,7 @@
                 //选择城市后
                 $('.js_cityList').change(function(){
 
-                    $('#district').html(" 省份：<select  class='js_countyList'><option value='0' selected='selected'>请选择区县</option></select>");
+                    $('#td_district').html(" 区县：<select name='district' class='js_countyList'><option  value='0' selected='selected'>请选择区县</option></select>");
 
                     if ( $('.js_provinceList').val() === '0' || $('.js_cityList').val() === '0') {
                         $('.js_countyList').slideUp();

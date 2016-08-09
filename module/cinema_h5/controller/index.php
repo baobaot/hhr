@@ -632,14 +632,23 @@ class Action
         $credit_code = Request::getParam('credit_code', 0);           //统一社会信用代码
         $cinema = Request::getParam('cinema', 0);                      //影院
         $circuit = Request::getParam('circuit', 0);                     //院线
-        $province = Request::getParam('province', 0);                     //省份
-        $city = Request::getParam('city', 0);                             //城市
-        $district = Request::getParam('district', 0);                     //区县
+        $province = Request::getParam('province', '');                     //省份
+        $city = Request::getParam('city', '');                             //城市
+        $district = Request::getParam('district', '');                     //区县
         $address = Request::getParam('address', 0);                     //地址
         $user_id = Request::getParam('user_id', 0);                     //签约人，就是登录用户
         $charger = Request::getParam('charger', 0);                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
+
+        if($type == 1){
+            $type = 100;//影院
+        }else{
+            $type = 105;//私人影吧
+        }
+
+
+      //  var_dump($province); exit;
 
         if (!$charger_mobile) {
             $message ='负责人手机号不能为空';
@@ -698,7 +707,7 @@ class Action
         //第一步：先上传图片
 
 
-        $image = Request::Post('image', '');    //门店对应的图片
+        $image = Request::Post('file0', '');    //门店对应的图片
         $image_data = Request::Post('image_data', '');
 
         $extname = pathinfo($image, PATHINFO_EXTENSION);
@@ -728,16 +737,15 @@ class Action
         }
 
 
-        var_dump($district); exit;
         //第二步：签约门店
 
         // 创建总店
-        $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, 0, 0, 0, 0);
+        $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0);
         if (!$user_store_data[0]) {
             api_helper::return_data(1, $user_store_data[1]);
         } else {
             // 创建分店
-            $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
+            $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $charger_mobile, $charger, $cinema, '', $type, $address_code, $address, '', '', $cover, $this->user_info);
             if (!$store_data[0]) {
                 api_helper::return_data(1, $store_data[1]);
             }
