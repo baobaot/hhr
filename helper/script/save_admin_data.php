@@ -129,18 +129,17 @@ $start_time = date('Y-m-d H:i:s');
 $logs = array();
 $exception = false;
 
-//try {
+try {
     // 加载所有模块
     AnModule::loadAll();
 
     _widget('admin_data.data')->save_dealer_store_data($date_to_run);
     //_widget('admin_data.data')->export_list(0); 
-exit();
-//} catch (Exception $e) {
-//    $logs[] = $e;
-//    $exception = true;
-//    print_r($logs);
-//}
+} catch (Exception $e) {
+    $logs[] = $e;
+    $exception = true;
+    print_r($logs);
+}
 
 $end_time = date('Y-m-d H:i:s');
 
