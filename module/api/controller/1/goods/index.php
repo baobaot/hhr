@@ -167,7 +167,9 @@ class Action
                         $sku_format_list[$key]['store_id'] = $val['store_id'];
                         $sku_format_list[$key]['goods_id'] = $val['goods_id'];
                         $sku_format_list[$key]['price'] = $val['price'];
-                        $sku_format_list[$key]['bbcoin'] = $val['bbcoin'];
+                        // TODO bbcoin 终端暂不支持兑换 规则待商议
+                        // 2016-08-09 @蒙
+                        $sku_format_list[$key]['bbcoin'] = 0;
 
                         if ($is_show_market_price) {
                             $sku_format_list[$key]['market_price'] = $val['market_price'];
