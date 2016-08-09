@@ -43,6 +43,7 @@ class admin_data_helper
             $short_type = 'machine';
         }
         $device_list = array();
+
         if ($long_list) {
             foreach ($long_list as $k => $v) {
                 $long_store_device_relation = machine_helper::get_store_device_relation($v['id'], $long_type);
@@ -51,11 +52,12 @@ class admin_data_helper
                     unset($long_list[$k]);
                     continue;
                 }
-    
-                if ($long_store_device_relation['add_time'] > date('Y-m-d').' 00:00:00') {
+
+                if ($long_store_device_relation['add_time'] < "2016-07-25 00:00:00"/*date('Y-m-d').' 00:00:00'*/) {
+                    unset($long_list[$k]);
                     continue;
                 }
-    
+
                 $long_store_info = store_helper::get_store($long_store_device_relation['store_id']);
                 if (!$long_store_info) {
                     // 如果找不到门店信息
@@ -63,18 +65,19 @@ class admin_data_helper
                     continue;
                 }
                 $long_dealer_info = user_helper::get_user_info($long_store_info['agency_id']);
-    
+
                 if (1 == $long_store_info['is_enable'] && 1 == $long_store_info['is_delete'] && 1 == $long_dealer_info['is_enable'] && 1 == $long_dealer_info['status']) {
                     if (!$long_store_device_relation || !$long_store_info || !$long_dealer_info) {
                         // 如果找不到商店信息可能是商店被删除了
                         unset($long_list[$k]);
                         continue;
                     }
-    
+
                     $device_list[$k][$long_type.'_add_time']   = substr($long_store_device_relation['add_time'], 0, 10);
                     $device_list[$k][$long_type.'_device_no']  = $v[$long_type.'_no'];
                     $device_list[$k][$long_type.'_status']     = '已绑定';
                     $device_list[$k][$long_type.'_store_name'] = $long_store_info['title'].$long_store_info['title_branch'];
+                    $device_list[$k][$long_type.'_dealer_id'] = $long_dealer_info['id'];
                     $device_list[$k][$long_type.'_dealer_name'] = $long_dealer_info['realname'];
                     $device_list[$k][$long_type.'_bind_time']  = $long_store_device_relation['add_time'];
                     $device_list[$k][$short_type.'_add_time']    = '';
@@ -112,7 +115,7 @@ class admin_data_helper
                 }
             }
         }
-    
+
         return $device_list;
     
     }
@@ -128,9 +131,11 @@ class admin_data_helper
         $filter['is_enable'] = 1;
         $filter['is_delete'] = 1;
         $filter['`agency_id` != '] = 0;
-        $filter['`add_time` < '] = date('Y-m-d').' 00:00:00';
-    
+        $filter['`add_time` >= '] = "2016-7-25 00:00:00";//date('Y-m-d').' 00:00:00';
+        $filter['`add_time` <= '] = date('Y-m-d').' 23:59:59';
+
         $store_list = _model('store')->getList($filter, ' ORDER BY `id` DESC');
+
         if ($store_list) {
             $type_arr = store_config::$type_arr;
             foreach ($store_list as $k => $v) {
@@ -207,7 +212,7 @@ class admin_data_helper
     
             }
         }
-    
+
         return $store_list;
     }
     
@@ -217,18 +222,18 @@ class admin_data_helper
      */
     public static function get_dealer_info_list()
     {
-        $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
+        //每天新增的合伙人的ID
+        $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1,'`add_time` >= '=> '2016-7-25 00:00:00'/*date('Y-m-d').' 00:00:00'*/,  '`add_time` <= '=>date('Y-m-d').' 23:59:59'));
 //         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
-        
-        
+
         // 获取所有有效的经销商
-        $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
+        /*$dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
         if (!$dealer_ids) {
             return array();
-        }
-    
+        }*/
+
         $dealer_list = array();
-        foreach ($dealer_ids as $k => $v) {
+        foreach ($enable_user_ids as $k => $v) {
             $cur_dealer_info = user_helper::get_user_info($v);
             //             if (!$cur_dealer_info) {
             //                 // unset($dealer_ids[$k]);
@@ -313,7 +318,7 @@ class admin_data_helper
             // 撤销订单
             $dealer_list[$k]['dealer_cancel_order_num']    = order_helper::get_order_num_by_progress(15 , 1, array('user_id' => $cur_dealer_info['id'], 'is_enable' => 1, 'status' => 1));;
         }
-    
+
         return $dealer_list;
     }
     

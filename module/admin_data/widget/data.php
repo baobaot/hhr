@@ -24,7 +24,7 @@ class data_widget
     public function __construct()
     {
         if (ONDEV) {
-            $this->dir = '/data/svn_data/outsourcing2014/web/baobaotang/web/excel/';
+            $this->dir = '/data/wwwroot/dev.app.baobaot.com/images/data/';
         } else {
             $this->dir = '/data/www/baobaotang_link/images/data/';
         }
@@ -191,15 +191,19 @@ class data_widget
         // 数据列表
         $data_list = array(
             array(
+                //获取经销商订单信息
                 'data' => $this->get_dealer_store_list(),
             ),
             array(
+                //获取合伙人明细
                 'data' => $this->get_dealer_info_list(),
             ),
             array(
+                //获取商家明细
                 'data' => $this->get_store_data_list(),
             ),
             array(
+                //获取设备绑定信息
                 'data' => $this->get_device_record_list(),
             ),
         );
@@ -521,6 +525,7 @@ class data_widget
         $objPHPExcel->setActiveSheetIndex(0);
     
         $title = trim($file_name).date('YmdHis').".xls";
+
         if ($is_export) {
             //设置页面类型
             header("Content-Type: application/vnd.ms-excel");
@@ -551,8 +556,8 @@ class data_widget
         }
 //         $objWriter->save('/data/svn_data/outsourcing2014/web/baobaotang/web/excel/'.$title);
     }
-    
-    
+
+
     /**
      * 
      * 存入数据表
@@ -594,19 +599,20 @@ class data_widget
         $data['device_data'] = json_encode($device_data_list);
         $data['date'] = $this->get_date('day', $time);
         $data['add_time'] = date('Y-m-d H:i:s');
-        
-        $info = _uri('admin_dealer_store_device_data_day', array('date'=>$data['date']));
-        if ($info) {
+
+        //改造
+        //$info = _uri('admin_dealer_store_device_data_day', array('date'=>$data['date']));
+        //if ($info) {
             // 更新
-            _model('admin_dealer_store_device_data_day')->update($info['id'], $data);
-        } else {
+        //    _model('admin_dealer_store_device_data_day')->update($info['id'], $data);
+        //} else {
             // 添加
-            _model('admin_dealer_store_device_data_day')->create($data);
-        }
-        
+        _model('admin_dealer_store_device_data_day')->create($data);
+        //}
+        //_widget('admin_data.data')->export_list_email();
         // 给自己发一封邮件
-        _widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '昨天数据已保存!', '');
-        
+        //_widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '昨天数据已保存!', '');
+
 	/*
         _widget('admin_data.data')->export_list(0);
 	//var_dump('export');
