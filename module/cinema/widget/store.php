@@ -984,8 +984,6 @@ EOT;
     }
 
 
-
-
     /**
      *  h5创建总店
      * @param unknown $cur_user_info 登录用户信息 $this->user_info
@@ -1059,6 +1057,8 @@ EOT;
             return array(true, $user_id);
         }
     }
+
+
 
     /**
      * h5创建分店
@@ -1141,9 +1141,9 @@ EOT;
         );
 
         // 测试账号标记
-      //  if (user_helper::is_test_dealers_user($agency_id)) {
-      //      $user_info['is_enable']  = 1;
-      //  }
+        //  if (user_helper::is_test_dealers_user($agency_id)) {
+        //      $user_info['is_enable']  = 1;
+        //  }
 
         $role_type = user_config::STORE_MANAGER;
         $ret_user = user_helper::create_user($user_info, $role_type);
@@ -1154,8 +1154,8 @@ EOT;
         $update_arr = array(
             'user_id'      => $ret_user['user_id'],
             'owner_id'     => $owner_id,
-          //  'agency_id'    => $agency_id,
-          //  'marketing_id' => $marketing_id,
+            //  'agency_id'    => $agency_id,
+            //  'marketing_id' => $marketing_id,
             'store_order'  => $store_cnt + 1,
             'is_chain'     => $store_cnt >= 1 ? 1 : 0,
             'sign_user_id' => $user_id,
@@ -1191,9 +1191,9 @@ EOT;
         }
 
         // 测试账号标记
-     //   if (user_helper::is_test_dealers_user($agency_id)) {
-     //       $update_arr['is_enable']  = 0;
-     //   }
+        //   if (user_helper::is_test_dealers_user($agency_id)) {
+        //       $update_arr['is_enable']  = 0;
+        //   }
 
         //修改分店信息
         $sotre_id = _model('store')->create($update_arr);
@@ -1247,8 +1247,8 @@ EOT;
             }
 
             // $mobile = $user_owner['mobile'];
-       //     $marketing_user_info = user_helper::get_user_info($marketing_id);
-       //     $agency_user_info    = user_helper::get_user_info($agency_id);
+            //     $marketing_user_info = user_helper::get_user_info($marketing_id);
+            //     $agency_user_info    = user_helper::get_user_info($agency_id);
 
             // 下发短信需要的店铺信息
 
@@ -1262,35 +1262,26 @@ EOT;
             $sms_store_info['mobile']      = $mobile;
 
             // 下发短信，市场人员信息
-     //       $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
-    //        $sms_market_info['market_user_id']   = $marketing_id;
-     //       $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
+            //       $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
+            //        $sms_market_info['market_user_id']   = $marketing_id;
+            //       $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
 
             // 下发短信，经销商信息
-     //       $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
-     //       $sms_agency_info['agency_id']     = $agency_id;
-    //        $sms_agency_info['user_name']     = $agency_user_info['realname'];
+            //       $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
+            //       $sms_agency_info['agency_id']     = $agency_id;
+            //        $sms_agency_info['user_name']     = $agency_user_info['realname'];
 
-     //       _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
+            //       _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
 
-    //        if (isset($ret['password'])) {
-     //           unset($ret['password']);
-    //        }
+            //        if (isset($ret['password'])) {
+            //           unset($ret['password']);
+            //        }
 
             return array(true, $ret);
         }
 
         return array(false, '创建店铺失败');
     }
-
-
-
-
-
-
-
-
-
 
 
 
