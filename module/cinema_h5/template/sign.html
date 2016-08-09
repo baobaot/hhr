@@ -56,9 +56,11 @@
                 <input id="company"   name="company"  type="text" placeholder="请输入公司名称"></td></tr >
             <tr><td >统一社会信用代码：</td>
                 <td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码"></td></tr >
-            <tr><td id="cinema" colspan="2" >影院：</td></tr >
-            <tr><td id="province">省份：</td><td id="city">城市：</tr >
-            <tr><td id="district">区县：</td><td id="circuit">院线：</td></tr >
+            <tr><td colspan="2" >影院：<input disabled="disabled" type="text"  id="cinema" ></td></tr >
+            <tr><td>省份：<input disabled="disabled" type="text"  name="province" id="province" > </td>
+                <td >城市：<input disabled="disabled" name="city" type="text"  id="city" ></tr >
+            <tr><td>区县：<input disabled="disabled" type="text"  name="district" id="district" ></td>
+                <td >院线：<input disabled="disabled" name="circuit" type="text"  id="circuit" ></td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
             <tr><td id="charger">负责人：<input  name="charger"  type="text" placeholder="请输入负责人名称"></td></tr>
 
@@ -73,7 +75,7 @@
 
         </table>
         <br><br>
-        <a   class="ui primary button"  id="commit"  type="submit">确认创建</a>
+        <a   class="ui primary button"  id="commit"  type="button">确认创建</a>
         <br>
 
     </div>
@@ -90,22 +92,23 @@
 
     $('#commit').click(function (e) {
         e.preventDefault();
-        /*      var data = {}
+              var data = {}
         form.serializeArray().forEach(function (item) {
             data[item['name']] = item['value'];
         });
 
-        data.image = form.find('[name="image"]').val();
+        data.image = form.find('[name="file0"]').val();
 
-       alert( data.image);
+     //  alert( data.image);
         if (!data.image) {
             form.find('.js-image').addClass('error');
             return false;
-        }*/
+        }
 
         form.submit();
     });
 
+    /*图片预览*/
     $("#file0").change(function(){
         var objUrl = getObjectURL(this.files[0]) ;
         console.log("objUrl = "+objUrl) ;
@@ -139,11 +142,11 @@
             success : function(zzb_info){
 
 
-                $('#cinema').html("影院：<a name='cinema'>"+zzb_info.cinema_name+"</a>");
-                $('#province').html("省份：<a name='province'>"+zzb_info.province+"</a>");
-                $('#city').html("城市：<a name='city'>"+zzb_info.city+"</a>");
-                $('#district').html("区县：<a name='district'>"+zzb_info.county+"</a>");
-                $('#circuit').html("院线：<a name='circuit'>"+zzb_info.circuit+"</a>");
+                $('#cinema').attr("value", zzb_info.cinema_name);
+                $('#province').attr("value", zzb_info.province);
+                $('#city').attr("value", zzb_info.city);
+                $('#district').attr("value", zzb_info.county);
+                $('#circuit').attr("value", zzb_info.circuit);
 
             }
         });
@@ -163,20 +166,31 @@
 
         if(value == '1'){   //点击影院
             $("#zzbRow").show();
-            $('#province').html("省份：");
-            $('#city').html("城市：");
-            $('#district').html("区县：");
-            $('#circuit').html("院线：");
-            $('#cinema').html("影院：");
+            $('#province').attr("disabled","disabled" );
+            $('#city').attr("disabled","disabled" );
+            $('#district').attr("disabled","disabled" );
+            $('#circuit').attr("disabled","disabled" );
+            $('#cinema').attr("disabled","disabled" );
 
 
         }else{           //点击私人影吧
+            //隐藏专资编码
             $("#zzbRow").hide();
-            $('#province').html(" 省份：<select  class='js_provinceList'><option name='province' value='0' selected='selected'>请选择省份</option></select>");
-            $('#city').html("城市：");
-            $('#district').html("区县：");
-            $('#circuit').html("院线：<input  name='circuit' type='text' placeholder='请输入院线'>");
-            $('#cinema').html("影院：<input name='cinema' type='text' placeholder='请输入影院'>");
+            //清空省市区内容
+            $('#province').attr("value",'');
+            $('#city').attr("value",'');
+            $('#district').attr("value",'');
+            //添加下拉框<input disabled="disabled" type="text"  name="province" id="province" >
+            $('#province').html(" <select name='province' id='province'  class='js_provinceList'><option name='province' value='0' selected='selected'>请选择省份</option></select>");
+            $('#city').html("");
+            $('#district').html("");
+            $('#province').removeAttr("disabled");
+            $('#city').removeAttr("disabled");
+            $('#district').removeAttr("disabled");
+            $('#circuit').removeAttr("disabled" );
+            $('#cinema').removeAttr("disabled");
+         //   $('#circuit').html("院线：<input  name='circuit' type='text' placeholder='请输入院线'>");
+          //  $('#cinema').html("影院：<input name='cinema' type='text' placeholder='请输入影院'>");
 
             //初始化省份列表
             $.ajax({
@@ -207,7 +221,7 @@
             //省份选择后
             $('.js_provinceList').change(function(){
 
-                $('#city').html(" 城市：<select  class='js_cityList'><option value='0' selected='selected' >请选择城市</option></select>");
+                $('#city').html(" <name='city' id='city' select  class='js_cityList'><option value='0' selected='selected' >请选择城市</option></select>");
 
                 //获取值
                 if($(this).val() !== '0'){
@@ -301,7 +315,7 @@
 
     var form = $('#form0');
 
-    form.find('[name="image"]').on('change', function () {
+    form.find('[name="file0"]').on('change', function () {
             var image = $(this).get(0).files[0];
             var reader = new FileReader();
             reader.onloadend = function () {
