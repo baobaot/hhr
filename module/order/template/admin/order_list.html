@@ -205,24 +205,24 @@
                       <a class="btn btn-xs btn-success" href="{AnUrl("order/admin/order_detail?id={$v.id}&status=$status")}">订单详情</a>
                         {if $v.status != 0}
                           {if $v.progress == 1}
-                            {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if $v.is_payoff}
                                   <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
                                 {/if}
                             {/if}
                             {*<a class="btn btn-xs btn-primary js_addGoods">添加商品</a>*}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if !$v.is_payoff}
                                   <a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认凭证</a>
                                 {/if}
                               <a class="btn btn-xs btn-primary js_cancelOrderBtn">取消订单</a>
                             {/if}
                           {elseif $v.progress == 3}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                               <a class="btn btn-xs btn-primary js_deliveryBtn" data-express_id="{$v.id}">订单发货</a>
                             {/if}
                           {elseif $v.progress == 5}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                               <a class="btn btn-xs btn-warning js_finishDealerOrder" data-express_id="{$v.id}">确认到货</a>
                             {/if}
                           {/if}
