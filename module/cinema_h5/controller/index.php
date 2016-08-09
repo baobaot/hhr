@@ -9,7 +9,7 @@ class Action
     private $per_page = 10;
 
 
-    private $user_info = array();
+    private $userinfo = array();
 
     public function index() {
 
@@ -17,7 +17,7 @@ class Action
 
 
         Response::assign('module_path', $module_path);
-        if (isset($_SESSION['user_id'])) {
+        if (isset($_SESSION['user_id']) && isset($_SESSION['user_name']) ) {
 
        //     if (isset($_SESSION['day_pick']) && $_SESSION['day_pick']) {
        //         $day_pick = $_SESSION['day_pick'];
@@ -624,20 +624,20 @@ class Action
             Response::redirect('/cinema_h5/login');
             return false;
         }
-
+        $message = '成功';
         $success = 0;
 
         $type        = Request::getParam('bm', 0);                      //门店类型
         $company     = Request::getParam('company', 0);                //公司名称
         $credit_code = Request::getParam('credit_code', 0);           //统一社会信用代码
-        $cinema = Request::getParam('cinema', 0);                      //影院
-        $circuit = Request::getParam('circuit', 0);                     //院线
+        $cinema = Request::getParam('cinema', '');                      //影院
+        $circuit = Request::getParam('circuit', '');                     //院线
         $province = Request::getParam('province', '');                     //省份
         $city = Request::getParam('city', '');                             //城市
         $district = Request::getParam('district', '');                     //区县
-        $address = Request::getParam('address', 0);                     //地址
+        $address = Request::getParam('address', '');                     //地址
         $user_id = Request::getParam('user_id', 0);                     //签约人，就是登录用户
-        $charger = Request::getParam('charger', 0);                     //负责人
+        $charger = Request::getParam('charger', '');                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
 
@@ -696,12 +696,8 @@ class Action
 
         //判断影院市场专员
         $userinfo = user_helper::get_user_info(  $_SESSION['user_id']);
-
-
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            $message =  '此用户查询用户表失败';
-        } else {
-            $message = '身份不对';
+            $message = '您的身份不是影管专员';
         }
 
         //第一步：先上传图片
@@ -736,18 +732,19 @@ class Action
             }
         }
 
-
         //第二步：签约门店
-
         // 创建总店
-        $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0);
+        $userinfo['role_type'] = 5;
+        $user_store_data  = _widget('store')->create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0);
         if (!$user_store_data[0]) {
-            api_helper::return_data(1, $user_store_data[1]);
+            $message = '创建总店失败,'.$user_store_data[1];
         } else {
             // 创建分店
-            $store_data = _widget('store')->create_store($this->user_id, $user_store_data[1], $charger_mobile, $charger, $cinema, '', $type, $address_code, $address, '', '', $cover, $this->user_info);
+            $address_code = $province.$city.$district;
+
+            $store_data = _widget('store')->create_store($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, '', $type, $address_code, $address, '', '', $file_path, $userinfo);
             if (!$store_data[0]) {
-                api_helper::return_data(1, $store_data[1]);
+                $message = '创建分店失败,'.$store_data[1];
             }
 
             $success = 1;
@@ -759,8 +756,6 @@ class Action
         Response::display('result.html');
 
     }
-
-
 
 
 
