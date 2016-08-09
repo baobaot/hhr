@@ -583,7 +583,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                    //  '`add_time` >'         => date("Y-m-01", strtotime(date("Y-m-d")))
+                     '`sign_time` >'         => date("Y-m-01", strtotime(date("Y-m-d")))
                 );
                 $amount= _model('order')->getTotal($filter);
                 if (!$amount) {
@@ -641,14 +641,8 @@ class Action
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
 
-        if($type == 1){
-            $type = 100;//影院
-        }else{
-            $type = 105;//私人影吧
-        }
 
-
-      //  var_dump($province); exit;
+        //var_dump($cinema,$circuit); exit;
 
         if (!$charger_mobile) {
             $message ='负责人手机号不能为空';
@@ -675,6 +669,28 @@ class Action
         if (!$district) {
             $message = '省市区不能为空';
         }
+
+
+        if($type == 1){
+            $type = 100;//影院
+            if($district){
+                $area_code = area_helper::get_area_code_by_area($district, 3);
+                if(!$area_code){
+                    $area_code = area_helper::get_area_code_by_area($city, 2);
+                    if (!$area_code) {
+                        $area_code = area_helper::get_area_code_by_area($province, 1);
+                        if (!$area_code) {
+                            $message = '未找到此省份对应的地区编码';
+                        }
+                    }
+                }
+
+            }
+        }else{
+            $type = 105;//私人影吧
+            $area_code = $district;
+        }
+
 
         if (in_array($type, store_config::$type_arr)) {
             $message = '门店类型不对';
@@ -732,6 +748,8 @@ class Action
             }
         }
 
+
+
         //第二步：签约门店
         // 创建总店
         $userinfo['role_type'] = 5;
@@ -740,9 +758,11 @@ class Action
             $message = '创建总店失败,'.$user_store_data[1];
         } else {
             // 创建分店
-            $address_code = $province.$city.$district;
+            //($user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $user_info)
 
-            $store_data = _widget('store')->create_store($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, '', $type, $address_code, $address, '', '', $file_path, $userinfo);
+            //var_dump($cinema,$circuit,$file_path); exit;
+
+            $store_data = _widget('store')->create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo);
             if (!$store_data[0]) {
                 $message = '创建分店失败,'.$store_data[1];
             }
