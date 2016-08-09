@@ -2,15 +2,12 @@
 {include_core file="admin/lib/header.html" title="任务管理"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">任务管理<span>任务列表</span></h2>
+    <a href="{AnUrl("fengshen/admin/export")}" class="btn btn-success btn-sm right">导出EXCEL</a>
+    <a href="{AnUrl("fengshen/admin/download")}" class="btn btn-success btn-sm right">图片打包下载</a>
   </div>
 
-<a style="margin-top:5px; display:block; float:right;"  href="fengshen/admin/export"
-   class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
-
-
-
 <div class="search-form js_advancedForm">
-  <form action="fengshen/admin" method="get" class="js_focusSearchForm">
+  <form action="{AnUrl("fengshen/admin")}" method="get" class="js_focusSearchForm">
     <input type="hidden" name="image" value="1">
     <p>
     <label for="" class="search-f-label" >合伙人名称：</label>

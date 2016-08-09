@@ -47,8 +47,10 @@ define('UPLOAD_PATH', ROOT_PATH . '/' . UPLOAD_FOLDER);
  */
 if (ONDEV) {
     define('STATIC_URL', SITE_URL);
+    define('EXPORT_PATH', '/data/wwwroot/dev.app.baobaot.com/images/data/');
 } else {
     define('STATIC_URL', 'http://static.baobaot.com');
+    define('EXPORT_PATH', '/data/www/baobaotang_link/images/data/');
 }
 
 if (is_readable(ROOT_PATH . '/_version')) {
