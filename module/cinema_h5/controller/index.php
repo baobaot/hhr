@@ -410,7 +410,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                  //  '`add_time` >'         => date("Y-m-01", strtotime(date("Y-m-d")))
+                    '`payoff_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
                 );
                 $amount= _model('order')->getFields('goods_num',$filter);
                 $info[$k]['amount'] = array_sum($amount);
@@ -583,7 +583,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                     '`sign_time` >'         => date("Y-m-01", strtotime(date("Y-m-d")))
+                     '`payoff_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
                 );
                 $amount= _model('order')->getTotal($filter);
                 if (!$amount) {
@@ -758,8 +758,6 @@ class Action
             $message = '创建总店失败,'.$user_store_data[1];
         } else {
             // 创建分店
-            //($user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $user_info)
-
             //var_dump($cinema,$circuit,$file_path); exit;
 
             $store_data = _widget('store')->create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo);

@@ -1,0 +1,49 @@
+.lists{
+    font-size:10px;
+    cellspacing:0;
+    cellpadding:0;
+    text-align:center;
+    width:98%;
+    height:10%;
+}
+
+
+.lists td{
+    text-align:left;
+    font-size: 14px;
+
+}
+
+
+div{
+    display:inline;
+}
+
+
+
+.center-block{
+    height:10%;
+}
+
+.page_title{
+    font-size: 20px;
+    font-weight:bolder;
+    margin-top: 2%;
+}
+
+
+#glyphicon{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-top: 3%;
+    margin-left: 5%;
+    background:transparent;
+    border:none;
+}
+
+.hallList{
+    text-align:center;
+    margin-top: 10%;
+}
