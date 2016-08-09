@@ -149,6 +149,8 @@ class Action
         }
 
         //判断影院市场专员
+        $userinfo = user_helper::get_user_info( $user_info1['id']);
+
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
             api_helper::return_data(3, 'failed');
         }
@@ -453,9 +455,17 @@ class Action
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
 
-        Response::assign('user_id', $_SESSION['user_id'] );
-        Response::assign('sign_user', $_SESSION['user_name'] );
-        Response::display('sign.html');
+        if (isset($_SESSION['user_id']) && isset($_SESSION['user_name']) ) {
+
+            Response::assign('user_id', $_SESSION['user_id'] );
+            Response::assign('sign_user', $_SESSION['user_name'] );
+            Response::display('sign.html');
+
+
+
+        } else {
+            Response::display('login.html');
+        }
 
 
     }
@@ -610,6 +620,11 @@ class Action
      */
     public function create_user_store() {
 
+        if (!isset($_SESSION['user_id'])) {
+            Response::redirect('/cinema_h5/login');
+            return false;
+        }
+
         $success = 0;
 
         $type        = Request::getParam('bm', 0);                      //门店类型
@@ -617,16 +632,14 @@ class Action
         $credit_code = Request::getParam('credit_code', 0);           //统一社会信用代码
         $cinema = Request::getParam('cinema', 0);                      //影院
         $circuit = Request::getParam('circuit', 0);                     //院线
-
         $province = Request::getParam('province', 0);                     //省份
         $city = Request::getParam('city', 0);                             //城市
         $district = Request::getParam('district', 0);                     //区县
         $address = Request::getParam('address', 0);                     //地址
-
-        $user_id = Request::getParam('user_id', 0);                     //签约人
-
+        $user_id = Request::getParam('user_id', 0);                     //签约人，就是登录用户
         $charger = Request::getParam('charger', 0);                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
+        $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
 
         if (!$charger_mobile) {
             $message ='负责人手机号不能为空';
@@ -662,34 +675,28 @@ class Action
             $message =  '门店名称不能为空';
         }
 
-        if (!mate_mobile) {
+        if (!$mate_mobile) {
             $message = '合伙人手机号不能为空';
         }
 
         //判断合伙人手机号是否存在
-        if (user_helper::is_username_unique(mate_mobile)) {
+        if (user_helper::is_username_unique($mate_mobile)) {
             $message = '此手机号没查到合伙人信息';
         }
 
+
         //判断影院市场专员
-        $user_info1 = _model('user')->getList(array('id' => $_SESSION['user_id']));
-        if (empty($user_info1)) {
-            return 0;
-        }
-        else{
-            $user_info1 = $user_info1[0];
-        }
-        if (!(user_config::CINEMA_ASSISTANT == $user_info1['role_type'])) {
+        $userinfo = user_helper::get_user_info(  $_SESSION['user_id']);
+
+
+        if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
             $message =  '此用户查询用户表失败';
         } else {
             $message = '身份不对';
         }
 
         //第一步：先上传图片
-        if (!isset($_SESSION['user_id'])) {
-            Response::redirect('cinema_h5');
-            return false;
-        }
+
 
         $image = Request::Post('image', '');    //门店对应的图片
         $image_data = Request::Post('image_data', '');
@@ -721,6 +728,7 @@ class Action
         }
 
 
+        var_dump($district); exit;
         //第二步：签约门店
 
         // 创建总店

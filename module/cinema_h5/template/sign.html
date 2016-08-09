@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title></title>
-  <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
- <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/sign.css" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
@@ -13,7 +13,6 @@
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
-    <script type="text/javascript"  src="{$module_path}/resource/sign.js?v1.0"></script>
 
 
 </head>
@@ -30,12 +29,12 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-    <form name="form0" id="form0"  action="/cinema/create_user_store" method="get" >
+    <form name="form0" id="form0"  action="/cinema_h5/create_user_store" method="get" >
         <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
         <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
         <a href="#" class="thumbnail">
-            <img id="cover" width="80%" height="40%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
+            <img id="cover" width="80%" height="40%" alt="门店图" src="" />
         </a>
        <HR  width="100%" color=#000000 SIZE=2>
             <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
@@ -73,8 +72,8 @@
             <input type="hidden" name="user_id"  value="{$user_id}" >
 
         </table>
-        <br>   <br>
-        <a   class="ui primary button"  id="commit"  type="button">确认创建</a>
+        <br><br>
+        <a   class="ui primary button"  id="commit"  type="submit">确认创建</a>
         <br>
 
     </div>
@@ -88,6 +87,25 @@
 </html>
 
 <script>
+
+    $('#commit').click(function (e) {
+        e.preventDefault();
+        /*      var data = {}
+        form.serializeArray().forEach(function (item) {
+            data[item['name']] = item['value'];
+        });
+
+        data.image = form.find('[name="image"]').val();
+
+       alert( data.image);
+        if (!data.image) {
+            form.find('.js-image').addClass('error');
+            return false;
+        }*/
+
+        form.submit();
+    });
+
     $("#file0").change(function(){
         var objUrl = getObjectURL(this.files[0]) ;
         console.log("objUrl = "+objUrl) ;
@@ -279,32 +297,11 @@
 
     });
 
-    (function ($) {
-
-        var form = $('#form0');
-
-        $('#commit').on('click', function (e) {
-            e.preventDefault();
-
-            var data = {}
-            form.serializeArray().forEach(function (item) {
-                data[item['name']] = item['value'];
-            });
-
-            data.image = form.find('[name="image"]').val();
 
 
-            if (!data.image) {
-                form.find('.js-image').addClass('error');
-                return false;
-            }
+    var form = $('#form0');
 
-            form.submit();
-        });
-
-
-
-        form.find('[name="image"]').on('change', function () {
+    form.find('[name="image"]').on('change', function () {
             var image = $(this).get(0).files[0];
             var reader = new FileReader();
             reader.onloadend = function () {
@@ -316,7 +313,5 @@
                 form.find('[name="image_data"]').val('');
             }
         });
-    })(jQuery);
-
 
 </script>
