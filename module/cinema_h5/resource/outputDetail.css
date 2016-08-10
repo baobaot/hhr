@@ -3,8 +3,9 @@
     cellspacing:0;
     cellpadding:0;
     text-align:center;
-    width:98%;
+    width:90%;
     height:10%;
+    margin-left: 5%;
 }
 
 
@@ -47,3 +48,12 @@ div{
     text-align:center;
     margin-top: 10%;
 }
+
+#lists_title{
+   font-weight:bold;
+}
+
+.store_name{
+    font-weight:bold;
+}
+

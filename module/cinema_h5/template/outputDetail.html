@@ -32,7 +32,7 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-        <table border  rules="none" class="lists">
+        <table border  rules="row" class="lists">
             <tr   id="lists_title">
                 <td >门店名称：</td>
                 <td >本月订单：</td>
@@ -42,8 +42,8 @@
             </tr>
                {foreach $info as $k=>$v}
         <div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
-                <tr   id="lists{$v.id}">
-                    <td >{$v['title']}</td>
+                <tr id="lists{$v.id}">
+                    <td   class="store_name" >{$v['title']}</td>
                     <td >{$v['amount']}笔</td>
                     <td >{$v['money']}元</td>
                     <td >{$v['amount_season']}笔</td>
@@ -54,7 +54,7 @@
         {/foreach}
 
         </table>
-        <br><br><br><br>
+        <br>
         {include_core file="admin/lib/pager.html"}
 
     </div>

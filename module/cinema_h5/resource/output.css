@@ -80,8 +80,8 @@
 
 
 #table_bottom{
-
- position:absolute; bottom:10px;
+    margin-top: 5%;
+ /* position:absolute; bottom:10px;  */
 
 }
 

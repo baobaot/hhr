@@ -41,35 +41,32 @@
 
 
         <table class="table" >
-            <tr id="zzbRow" name="zzbRow" ><td  cosspan="1" >专资编码：</td>
-            <td cosspan="1">
-
+            <tr id="zzbRow" name="zzbRow" ><td colspan="2">专资编码：
                 <input id="zzb_code" type="text" placeholder="请输入专资编码">
 
                 <button id="search" type="button"  >搜索</button>
 
-            </td><td cosspan="2"></td></tr >
+            </td></tr >
 
 
 
-            <tr><td >公司名称：</td><td >
+            <tr><td colspan="2">公司名称：
                 <input id="company"   name="company"  type="text" placeholder="请输入公司名称"></td></tr >
-            <tr><td >统一社会信用代码：</td>
-                <td ><input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码"></td>
+            <tr><td colspan="2">统一社会信用代码：<input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="请输入统一社会信用代码"></td>
             </tr >
             <tr><td colspan="2" >影院：<input readonly="readonly" type="text" name="cinema" id="cinema" ></td></tr >
-            <tr><td id="td_province">省份：<input readonly="readonly" type="text"  name="province" id="province" > </td>
-                <td id="td_city">城市：<input readonly="readonly" name="city" type="text"  id="city" ></tr >
-            <tr><td id="td_district">区县：<input readonly="readonly" type="text"  name="district" id="district" ></td>
-                <td >院线：<input readonly="readonly" name="circuit" type="text"  id="circuit" ></td></tr >
+            <tr><td id="td_province" colspan="1">省份：<input readonly="readonly" type="text"  name="province" id="province" > </td></tr >
+            <tr><td id="td_city"  colspan="1">城市：<input readonly="readonly" name="city" type="text"  id="city" ></tr >
+            <tr><td id="td_district">区县：<input readonly="readonly" type="text"  name="district" id="district" ></td><td></td></tr >
+            <tr><td >院线：<input display="inline" readonly="readonly" name="circuit" type="text"  id="circuit" ></td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
-            <tr><td id="charger">负责人：<input  name="charger"  type="text" placeholder="请输入负责人名称"></td></tr>
+            <tr><td id="charger" colspan="2">负责人：<input display="inline" name="charger"  type="text" placeholder="请输入负责人名称"></td></tr>
 
-            <tr><td id="charger_mobile" >手机号：<input  name="charger_mobile"  type="text" placeholder="请输入负责人手机"></td></tr>
+            <tr><td id="charger_mobile"  colspan="2">手机号：<input  name="charger_mobile"  type="text" placeholder="请输入负责人手机"></td></tr>
 
-            <tr><td >合伙人手机号：</td><td ><input id="mate_mobile"  name="mate_mobile" type="text" placeholder="请输入合伙人手机号"></td></tr >
+            <tr><td >合伙人手机号：<input id="mate_mobile"  name="mate_mobile" type="text" placeholder="请输入合伙人手机"></td></tr >
 
-            <tr><td id="sign_user" name="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
+            <tr><td colspan="2" id="sign_user" name="sign_user" colspan="2">签约人：{$sign_user}</td></tr>
 
             <input type="hidden" name="image_data">
             <input type="hidden" name="user_id"  value="{$user_id}" >
@@ -104,7 +101,20 @@
 
      //  alert( data.image);
         if (!data.image) {
-            form.find('.js-image').addClass('error');
+            form.find('#file0').addClass('error');
+            return false;
+        }
+
+        data.mate_mobile = form.find('[name="mate_mobile"]').val();
+        data.charger_mobile = form.find('[name="charger_mobile"]').val();
+
+        if (!data.mate_mobile || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
+            form.find('#mate_mobile').addClass('error');
+            return false;
+        }
+
+        if (!data.charger_mobile || !(/^\d{11}(0\d)?$/.test(data.charger_mobile))) {
+            form.find('#charger_mobile').addClass('error');
             return false;
         }
 

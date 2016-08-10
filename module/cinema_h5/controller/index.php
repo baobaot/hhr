@@ -6,7 +6,7 @@
 class Action
 {
 
-    private $per_page = 10;
+    private $per_page = 7;
 
 
     private $userinfo = array();
@@ -774,7 +774,7 @@ class Action
 
 
         if (!$image || !$image_data ) {
-            $message = '上传门店图失败, 请先上传图片';
+            $message = '请先上传图片';
         } else {
 
             $file_name = md5($image . datetime()) . '.' . $extname;

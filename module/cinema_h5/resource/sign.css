@@ -112,10 +112,8 @@ td{
 
 /*myinfo*/
 
-.input-group{
+input{
     margin-left: 5%;
-    margin-right: 5%;
-    background-color: #987cb9;
 }
 
 table{
@@ -123,6 +121,7 @@ table{
     border:1px;
     align:center;
     cellpadding:10%;
+    margin-top:1%;
 
 }
 
@@ -163,3 +162,6 @@ td{
     text-align:left;
 }
 
+input{
+    huerreson:e ;
+}
