@@ -249,10 +249,10 @@ class admin_data_helper
 //         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
 
         // 获取所有有效的经销商
-        /*$dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
+        $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
         if (!$dealer_ids) {
             return array();
-        }*/
+        }
 
         $dealer_list = array();
         foreach ($enable_user_ids as $k => $v) {
