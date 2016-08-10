@@ -86,7 +86,6 @@ if (array_key_exists('--topic', $args)) {
 // 默认设置
 $log_file = '/data/logs/ark_cron.log';           // 计划任务执行信息记录到的log文件默认地址
 $log_email = 'baobaotang@chamerfood.com';                  // 定义计划任务发生错误时报告错误日志的默认邮箱
-// $_SERVER['HTTP_HOST'] = 'static.baobaot.com';                    // 运行网站使用的域名
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_SERVER['SERVER_SOFTWARE'] = 'PHP CLI';
 $_SERVER['REQUEST_METHOD'] = 'GET';
@@ -106,6 +105,7 @@ if (ONDEV) {
 } else {
     define('ANPHP_PATH', '/data/www/AppcenterFramework/trunk');
 }
+require ANPHP_PATH . '/init.php';
 
 error_reporting(E_ALL);
 
