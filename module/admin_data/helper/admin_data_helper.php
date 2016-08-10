@@ -20,8 +20,13 @@ class admin_data_helper
     /**
      * 获取设备绑定信息
      */
-    public static function get_device_record_list()
+    public static function get_device_record_list($time="")
     {
+        if (!$time)  $time = strtotime('-1 day');
+
+        $start_time = date('Y-m-d', $time).' 00:00:00';
+        $end_time = date('Y-m-d', $time).' 23:59:59';
+
         // 获取所有已经绑定的保温箱码和广告机码
         $machine_no_list = machine_helper::get_device_no_list_by_type('machine');
         $adbox_no_list   = machine_helper::get_device_no_list_by_type('adbox');
@@ -53,11 +58,10 @@ class admin_data_helper
                     continue;
                 }
 
-                if ($long_store_device_relation['add_time'] < "2016-07-25 00:00:00"/*date('Y-m-d').' 00:00:00'*/) {
+                if ($long_store_device_relation['add_time'] >= $end_time || $long_store_device_relation['add_time'] <= $start_time) {
                     unset($long_list[$k]);
                     continue;
                 }
-
                 $long_store_info = store_helper::get_store($long_store_device_relation['store_id']);
                 if (!$long_store_info) {
                     // 如果找不到门店信息
@@ -124,15 +128,18 @@ class admin_data_helper
     /**
      * 获取商家明细
      */
-    public static function get_store_data_list()
+    public static function get_store_data_list($time = "")
     {
+        if (!$time)  $time = strtotime('-1 day');
+        $start_time = date('Y-m-d', $time).' 00:00:00';
+        $end_time = date('Y-m-d', $time).' 23:59:59';
         $store_list = array();
     
         $filter['is_enable'] = 1;
         $filter['is_delete'] = 1;
         $filter['`agency_id` != '] = 0;
-        $filter['`add_time` >= '] = "2016-7-25 00:00:00";//date('Y-m-d').' 00:00:00';
-        $filter['`add_time` <= '] = date('Y-m-d').' 23:59:59';
+        $filter['`add_time` >= '] = $start_time;//date('Y-m-d').' 00:00:00';
+        $filter['`add_time` <= '] = $end_time;
 
         $store_list = _model('store')->getList($filter, ' ORDER BY `id` DESC');
 
@@ -220,10 +227,13 @@ class admin_data_helper
     /**
      * 获取合伙人明细
      */
-    public static function get_dealer_info_list()
+    public static function get_dealer_info_list($time = "")
     {
+        if (!$time)  $time = strtotime('-1 day');
+        $start_time = date('Y-m-d', $time).' 00:00:00';
+        $end_time = date('Y-m-d', $time).' 23:59:59';
         //每天新增的合伙人的ID
-        $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1,'`add_time` >= '=> '2016-7-25 00:00:00'/*date('Y-m-d').' 00:00:00'*/,  '`add_time` <= '=>date('Y-m-d').' 23:59:59'));
+        $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1,'`add_time` >= '=> $start_time/*date('Y-m-d').' 00:00:00'*/,  '`add_time` <= '=> $end_time));
 //         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
 
         // 获取所有有效的经销商
