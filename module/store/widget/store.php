@@ -1032,5 +1032,103 @@ EOT;
         return $record_list;
 
     }
+
+    /*
+     * cinema_h5创建总店
+     * @param unknown $cur_user_info 登录用户信息 $this->user_info
+     * @param unknown $name 商户名
+     * @param unknown $mobile 手机号
+     * @param unknown $title 店铺名
+     * @param unknown $type 店铺类型
+     * @param unknown $agency_id  合伙人id
+     */
+    public function cinema_h5_create_new_user_store($cur_user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company, $agency_id)
+    {
+        $reg = '/^1[3|4|5|7|8]\d{9}$/';
+        if (!preg_match($reg, $mobile)) {
+            return array(false, '手机号格式错误');
+        }
+
+        if ($cur_user_info['role_type'] == user_config::AGENCY) {
+            // 如果是 经销商 身份
+            $agency_id    = $cur_user_info['id'];
+            $marketing_id = $cur_user_info['id'];
+        } elseif ($cur_user_info['role_type'] == user_config::MARKETING) {
+            // 如果是 市场人员 身份
+            $arr = _model('user_marketing')->read(array(
+                'marketing_id' => $cur_user_info['id']
+            ));
+            $agency_id = $arr['agency_id'];
+            $marketing_id = $cur_user_info['id'];
+        } elseif ($cur_user_info['role_type'] == user_config::CINEMA_ASSISTANT) {
+            // 如果是 影管专员 身份
+            $agency_id =  $agency_id;
+            $marketing_id = $cur_user_info['id'];
+        }else {
+            return array(false, '身份不对');
+        }
+
+        $mate_user_info = user_helper::get_user_info_by_mobile($mobile);
+        if (!$mate_user_info) {
+            //如果不存在就创建
+            //先创建 用户信息
+            //$user_id = user_helper::create_user();
+            $user_info = array(
+                'user_name' => $mobile,
+                'realname'  => $name,
+                'nickname'  => $name,
+                'mobile'    => $mobile,
+            );
+
+            // 测试账号标记
+            if (user_helper::is_test_dealers_user($agency_id)) {
+                $user_info['is_enable']  = 0;
+            }
+
+            $role_type = user_config::STORE_OWNER;
+            $ret_user = user_helper::create_user($user_info, $role_type);
+            if (empty($ret_user)) {
+                return array(false, '用户创建失败');
+            }
+
+            $user_id  = $ret_user['user_id'];
+            $password = $ret_user['password'];
+
+        }else{//负责人信息已经存在
+
+
+        }
+
+
+        //添加总店信息
+        $insert_arr = array(
+            'user_id'           => $user_id,
+            'agency_id'         => $agency_id,
+            'marketing_id'      => $marketing_id,
+
+            'cert_type'         => $cert_type,
+            'cert_idcard_front' => $cert_idcard_front,
+            'cert_idcard_back'  => $cert_idcard_back,
+            'cert_company'      => $cert_company,
+
+            'sign_user_id'      => $cur_user_info['id'],
+            'sign_time'         => datetime(),
+            'add_time'          => datetime(),
+        );
+        $insert_arr['type'] = $type;
+        $insert_arr['title'] = $title;
+
+        $user_store_id = _model('user_store')->create($insert_arr);
+
+        global  $mc_wr;
+        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
+
+        if (!$user_store_id) {
+            return array(false, '创建总店出错了');
+        } else {
+            return array(true, $user_id);
+        }
+    }
+
 }
 ?>
