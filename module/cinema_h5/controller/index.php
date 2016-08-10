@@ -822,7 +822,7 @@ class Action
             // 创建分店
             //var_dump($cinema,$circuit,$file_path); exit;
 
-            $store_data = _widget('store')->create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo);
+            $store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
             if (!$store_data[0]) {
                 $message = '创建分店失败,'.$store_data[1];
             }
