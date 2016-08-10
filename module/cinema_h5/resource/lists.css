@@ -24,9 +24,12 @@ div{
 .page_title{
     font-size: 20px;
     font-weight:bolder;
-    margin-top: 2%;
+    margin-top: 5%;
     text-align:center;
 }
+
+
+
 
 .image {
     background: lightgrey;
@@ -70,4 +73,14 @@ HR{
     font-size: 16px;
     text-align: center;
     background-color: #7a29a3;
+}
+
+.js_focusSearchForm{
+    margin-top: 10%;
+}
+
+.hallList{
+    text-align:center;
+
+    margin-top: 10%;
 }

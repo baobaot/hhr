@@ -29,7 +29,7 @@
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
-    <form name="form0" id="form0"  action="/cinema_h5/create_user_store" method="post" >
+    <form name="form0" id="form0"  class="main_form" action="/cinema_h5/create_user_store" method="post" >
         <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
         <input name="bm" class="bm"  type="radio" value="2"/>私人影吧签约
         <HR  width="100%" color=#000000 SIZE=2>
@@ -54,11 +54,11 @@
                 <input id="company"   name="company"  type="text" placeholder="营业执照上公司名称"></td></tr >
             <tr><td colspan="2">统一社会信用代码：<input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="营业执照上统一社会信用代码"></td>
             </tr >
-            <tr><td colspan="2" >影院：<input readonly="readonly" type="text" name="cinema" id="cinema" ></td></tr >
-            <tr><td id="td_province" colspan="1">省份：<input readonly="readonly" type="text"  name="province" id="province" > </td></tr >
-            <tr><td id="td_city"  colspan="1">城市：<input readonly="readonly" name="city" type="text"  id="city" ></tr >
-            <tr><td id="td_district">区县：<input readonly="readonly" type="text"  name="district" id="district" ></td><td></td></tr >
-            <tr><td >院线：<input display="inline" readonly="readonly" name="circuit" type="text"  id="circuit" ></td></tr >
+            <tr><td colspan="2" >影院：<input readonly="readonly" type="text" name="cinema" id="cinema" placeholder=""></td></tr >
+            <tr><td id="td_province" colspan="1">省份：<input readonly="readonly" type="text"  name="province" id="province" placeholder="专资编码搜索"> </td></tr >
+            <tr><td id="td_city"  colspan="1">城市：<input readonly="readonly" name="city" type="text"  id="city" placeholder="专资编码搜索"></tr >
+            <tr><td id="td_district">区县：<input readonly="readonly" type="text"  name="district" id="district"  placeholder="专资编码搜索"></td><td></td></tr >
+            <tr><td >院线：<input display="inline" readonly="readonly" name="circuit" type="text"  id="circuit" placeholder=""></td></tr >
             <tr><td id="address" colspan="2" >地址：<input style="width: 82%"  name="address" type="text" placeholder="请输入地址"></td></tr >
             <tr><td id="charger" colspan="2">负责人：<input display="inline" name="charger"  type="text" placeholder="影院进货负责人姓名"></td></tr>
 
@@ -180,9 +180,9 @@
         if(value == '1'){   //点击影院
             $("#zzbRow").show();
 
-            $('#td_province').html(" 省份：<input  type='text'  name='province' id='province' >");
-            $('#td_city').html("城市：<input  type='text'  name='city' id='city' >");
-            $('#td_district').html("区县：<input  type='text'  name='district' id='district' >");
+            $('#td_province').html(" 省份：<input  type='text'  name='province' id='province' placeholder='专资编码搜索' >");
+            $('#td_city').html("城市：<input  type='text'  name='city' id='city' placeholder='专资编码搜索'>");
+            $('#td_district').html("区县：<input  type='text'  name='district' id='district' placeholder='专资编码搜索'>");
 
 
             $('#province').attr("readonly","readonly" );
