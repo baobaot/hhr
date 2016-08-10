@@ -106,19 +106,22 @@
             return false;
         }
 
- /*     data.mate_mobile = form.find('[name="mate_mobile"]').val();
+        data.mate_mobile = form.find('[name="mate_mobile"]').val();
         data.charger_mobile = form.find('[name="charger_mobile"]').val();
 
-        if (!data.mate_mobile || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
-            form.find('#mate_mobile').addClass('error');
+
+   /*     if (!data.mate_mobile    || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
+            alert("合伙人手机号格式不对");
+           // form.find('#mate_mobile').addClass('error');
             return false;
         }
 
         if (!data.charger_mobile || !(/^\d{11}(0\d)?$/.test(data.charger_mobile))) {
-            form.find('#charger_mobile').addClass('error');
+            alert("负责人手机号格式不对");
+           // form.find('#charger_mobile').addClass('error');
             return false;
-        }*/
-
+        }
+*/
         form.submit();
     });
 
