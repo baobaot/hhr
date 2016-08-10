@@ -99,14 +99,15 @@ class admin_data_helper
                 $short_store_info = store_helper::get_store($short_store_device_relation['store_id']);
                 $short_dealer_info = user_helper::get_user_info($short_store_info['agency_id']);
     
-                if (1 == $long_store_info['is_enable'] && 1 == $long_store_info['is_delete'] && 1 == $long_dealer_info['is_enable'] && 1 == $long_dealer_info['status']) {
+                if (1 == $short_store_info['is_enable'] && 1 == $short_store_info['is_delete'] && 1 == $short_dealer_info['is_enable'] && 1 == $short_dealer_info['status']) {
                     if (!$short_store_device_relation || !$short_store_info || !$short_dealer_info) {
                         // 如果找不到商店信息可能是商店被删除了
                         unset($short_list[$k]);
                         continue;
                     }
-    
-                    if ($short_store_device_relation['add_time'] > date('Y-m-d').' 00:00:00') {
+
+                    if ($short_store_device_relation['add_time'] >= $end_time || $short_store_device_relation['add_time'] <= $start_time) {
+                        unset($short_list[$k]);
                         continue;
                     }
     
