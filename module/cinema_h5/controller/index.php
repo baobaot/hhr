@@ -689,28 +689,31 @@ class Action
 
         if (!$charger_mobile) {
             $message ='负责人手机号不能为空';
+            return false;
         }
 
         //判断 手机号是否存在
-        if (!user_helper::is_username_unique($charger_mobile)) {
-            $message ='负责人手机号已存在';
-        }
+
 
         if (!$charger) {
             $message ='负责人姓名不能为空';
+            return false;
         }
 
 
         if (!$circuit) {
             $message = '院线名称不能为空';
+            return false;
         }
 
         if (!$address) {
             $message = '门店地址不能为空';
+            return false;
         }
 
         if (!$district) {
             $message = '省市区不能为空';
+            return false;
         }
 
 
@@ -741,15 +744,30 @@ class Action
 
         if (!$cinema) {
             $message =  '门店名称不能为空';
+            return false;
         }
 
         if (!$mate_mobile) {
             $message = '合伙人手机号不能为空';
+            return false;
         }
 
         //判断合伙人手机号是否存在
-        if (user_helper::is_username_unique($mate_mobile)) {
+        $mate_user_info = user_helper::get_user_info_by_mobile($mate_mobile);
+        if (!$mate_user_info) {
             $message = '此手机号没查到合伙人信息';
+            return false;
+        }
+
+        $reg = '/^1[3|4|5|7|8]\d{9}$/';
+        if (!preg_match($reg, $mate_mobile)) {
+            $message = '合伙人手机号格式错误';
+            return false;
+        }
+
+        if (!preg_match($reg, $mate_mobile)) {
+            $message = '负责人手机号格式错误';
+            return false;
         }
 
 
@@ -757,11 +775,10 @@ class Action
         $userinfo = user_helper::get_user_info(  $_SESSION['user_id']);
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
             $message = '您的身份不是影管专员';
+            return false;
         }
 
         //第一步：先上传图片
-
-
         $image = Request::Post('file0', '');    //门店对应的图片
         $image_data = Request::Post('image_data', '');
 
@@ -788,6 +805,7 @@ class Action
 
             if (!$file_path) {
                 $message = '门头图上传失败, 请稍后重试';
+                return false;
             }
         }
 
@@ -795,10 +813,11 @@ class Action
 
         //第二步：签约门店
         // 创建总店
-        $userinfo['role_type'] = 5;
-        $user_store_data  = _widget('store')->create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0);
+       // $userinfo['role_type'] = 10;
+        $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
         if (!$user_store_data[0]) {
             $message = '创建总店失败,'.$user_store_data[1];
+
         } else {
             // 创建分店
             //var_dump($cinema,$circuit,$file_path); exit;
