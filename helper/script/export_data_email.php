@@ -37,28 +37,59 @@ Usage: /usr/local/php/bin/php {$script_filename} [options] <HTTP_HOST> <URL>
 Example: /usr/local/php/bin/php {$script_filename} --ondev "cms.alltosun.net" admin/fix_data/staff_friend
 
    --ondev        Execute this script on develop environment, which will use development config.
-   HTTP_HOST      The domain for AnCMS to run with.
-   URL            The url for the script to visit, temporarily only for path1/pathX/controller/action
+   --date:YY-mm-dd        Date to export
+   --host:HTTP_HOST      The domain for AnCMS to run with.
+   --url:URL            The url for the script to visit, temporarily only for path1/pathX/controller/action
 
 EOF;
     exit();
 }
 
-// 命令行参数二，定义运行于开发机，采用Config中开发机的相关定义
-if (in_array('--ondev', $_SERVER['argv'])) {
-    array_shift($_SERVER['argv']);
+
+$args = array();
+foreach ($_SERVER['argv'] as $arg) {
+    if (strpos($arg, '--') === 0) {
+        if (strpos($arg, ':') > -1) {
+            list($k, $v) = explode(':', $arg);
+        } else {
+            $k = $arg;
+            $v = null;
+        }
+        $args[$k] = $v;
+    } else {
+        exit('ERROR Parameter ' . $arg);
+    }
+}
+
+// 定义运行于开发机，采用Config中开发机的相关定义
+if (array_key_exists('--ondev', $args)) {
     define('ONDEV', true);
 } else {
     define('ONDEV', false);
 }
 
-// 命令行参数三，定义运行网站使用的域名
-$http_host = !empty($_SERVER['argv']) ? array_shift($_SERVER['argv']) : '';
+// 定义运行网站使用的域名
+if (array_key_exists('--host', $args)) {
+    $http_host = $args['--host'];
+} else {
+    $http_host = '';
+}
+
+// 定义时间日期
+if (array_key_exists('--date', $args)) {
+    $date_to_run = strtotime($args['--date']);
+} else {
+    $date_to_run = '';
+}
 
 // 默认设置
 $log_file                   = '/data/logs/ark_cron.log';           // 计划任务执行信息记录到的log文件默认地址
 $log_email                  = 'wangdk@alltosun.com';                  // 定义计划任务发生错误时报告错误日志的默认邮箱
-$_SERVER['HTTP_HOST']       = 'ark.alltosun.com';                    // 运行网站使用的域名
+if (array_key_exists('--ondev', $args)) {
+    $_SERVER['HTTP_HOST']       = 'dev.app.baobaot.com';                    // 运行网站使用的域名
+} else {
+    $_SERVER['HTTP_HOST']       = 'ststic.baobaot.com';                    // 运行网站使用的域名
+}
 $_SERVER['REMOTE_ADDR']     = '127.0.0.1';
 $_SERVER['SERVER_SOFTWARE'] = 'PHP CLI';
 $_SERVER['REQUEST_METHOD']  = 'GET';
@@ -101,7 +132,7 @@ try {
     // 加载所有模块
     AnModule::loadAll();
 
-    _widget('admin_data.data')->export_list_email(); 
+    _widget('admin_data.data')->export_list_email($date_to_run);
 
 } catch (Exception $e) {
     $logs[] = $e;
