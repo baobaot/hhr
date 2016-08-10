@@ -558,14 +558,14 @@ class data_widget
      *
      * 存入数据表
      */
-    public function save_dealer_store_data()
+    public function save_dealer_store_data($time)
     {
+        if (!$time)  $time = strtotime('-1 day');
 	//var_dump('save_dealer_store_data');
-        $data_list = admin_data_helper::get_admin_data();
+        $data_list = admin_data_helper::get_admin_data($time);
 
         $date = date('Y-m-d', strtotime($data_list['add_time']));
 
-        $time = strtotime('-1 day');
         $list = array();
         $list['day']   = $data_list;
         $list['week']  = $data_list;
@@ -578,7 +578,7 @@ class data_widget
             $data_info = _uri('admin_dealer_store_data_'.$k, array('date'=>$list[$k]['date']));
             if ($data_info) {
                 // 更新
-                _model('admin_dealer_store_data_'.$k)->update($data_info['id'], $v);
+                //_model('admin_dealer_store_data_'.$k)->update($data_info['id'], $v);
             } else {
                 // 添加
                 _model('admin_dealer_store_data_'.$k)->create($v);
@@ -586,9 +586,9 @@ class data_widget
         }
 
         // 存入合伙人,门店,设备绑定统计信息表
-        $dealer_data_list = admin_data_helper::get_dealer_info_list();
-        $store_data_list  = admin_data_helper::get_store_data_list();
-        $device_data_list = admin_data_helper::get_device_record_list();
+        $dealer_data_list = admin_data_helper::get_dealer_info_list($time);
+        $store_data_list  = admin_data_helper::get_store_data_list($time);
+        $device_data_list = admin_data_helper::get_device_record_list($time);
         $data = array();
         $data['dealer_data'] = json_encode($dealer_data_list);
         $data['store_data']  = json_encode($store_data_list);
@@ -597,14 +597,14 @@ class data_widget
         $data['add_time'] = date('Y-m-d H:i:s');
 
         //改造
-        //$info = _uri('admin_dealer_store_device_data_day', array('date'=>$data['date']));
-        //if ($info) {
+        $info = _uri('admin_dealer_store_device_data_day', array('date'=>$data['date']));
+        if ($info) {
             // 更新
-        //    _model('admin_dealer_store_device_data_day')->update($info['id'], $data);
-        //} else {
+            _model('admin_dealer_store_device_data_day')->update($info['id'], $data);
+        } else {
             // 添加
         _model('admin_dealer_store_device_data_day')->create($data);
-        //}
+        }
         //_widget('admin_data.data')->export_list_email();
         // 给自己发一封邮件
         //_widget('email')->mail(email_config::$coder_email_list, '抱抱堂运营数据', '昨天数据已保存!', '');

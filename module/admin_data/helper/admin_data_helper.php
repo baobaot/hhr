@@ -58,11 +58,10 @@ class admin_data_helper
                     continue;
                 }
 
-                if ($long_store_device_relation['add_time'] >= $start_time && $long_store_device_relation['add_time'] <= $end_time) {
+                if ($long_store_device_relation['add_time'] >= $end_time || $long_store_device_relation['add_time'] <= $start_time) {
                     unset($long_list[$k]);
                     continue;
                 }
-
                 $long_store_info = store_helper::get_store($long_store_device_relation['store_id']);
                 if (!$long_store_info) {
                     // 如果找不到门店信息
