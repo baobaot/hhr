@@ -17,7 +17,8 @@ class data_widget
         $dir = $this->dir . 'topic_' . $topic_name;
 
         $filter = array(
-            '1' => 1
+            '1' => 1,
+            'status' => 1,
         );
 
         $photo_list = _model('topic_' . $topic_name)->getList($filter, 'ORDER BY upload_time DESC');

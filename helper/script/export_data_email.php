@@ -134,9 +134,7 @@ $exception = false;
 try {
     // 加载所有模块
     AnModule::loadAll();
-
     _widget('admin_data.data')->export_list_email($date_to_run);
-
 } catch (Exception $e) {
     $logs[] = $e;
     $exception = true;
