@@ -1123,16 +1123,23 @@ EOT;
         $insert_arr['type'] = $type;
         $insert_arr['title'] = $title;
 
-        $user_store_id = _model('user_store')->create($insert_arr);
+        $user_store_info=_model('user_store')->getTotal(array( 'user_id' => $user_id));
+        if(!$user_store_info)
+        {
+            $user_store_id = _model('user_store')->create($insert_arr);
+            global  $mc_wr;
+            $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
 
-        global  $mc_wr;
-        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
-
-        if (!$user_store_id) {
-            return array(false, '创建总店出错了');
-        } else {
+            if (!$user_store_id) {
+                return array(false, '创建总店出错了');
+            } else {
+                return array(true, $user_id);
+            }
+        }else{
+            //总店已存在
             return array(true, $user_id);
         }
+
     }
 
     public function cinema_h5_create_store_new($user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $user_info, $agency_id)
