@@ -75,6 +75,7 @@ class data_widget
         //var_dump($is_export);
         //var_dump('export_list');
         // set_time_limit(60);
+
         $this->enable_user_ids = _model('user')->getFields('id', array(
             'is_enable' => 1,
             'status' => 1,
@@ -240,15 +241,15 @@ class data_widget
             ),
             array(
                 //获取合伙人明细
-                'data' => $this->get_dealer_info_list(),
+                'data' => $this->get_dealer_info_list($this->time_to_run),
             ),
             array(
                 //获取商家明细
-                'data' => $this->get_store_data_list(),
+                'data' => $this->get_store_data_list($this->time_to_run),
             ),
             array(
                 //获取设备绑定信息
-                'data' => $this->get_device_record_list(),
+                'data' => $this->get_device_record_list($this->time_to_run),
             ),
         );
 
@@ -261,8 +262,9 @@ class data_widget
     /**
      * 获取合伙人明细
      */
-    public function get_dealer_info_list() {
-        $time = strtotime('-1 day');
+    public function get_dealer_info_list($time = '') {
+
+        if (!$time)  $time = strtotime('-1 day');
 
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'dealer_data');
         $dealer_list = json_decode($data_list, true);
@@ -272,8 +274,9 @@ class data_widget
     /**
      * 获取商家明细
      */
-    public function get_store_data_list() {
-        $time = strtotime('-1 day');
+    public function get_store_data_list($time = '') {
+
+        if (!$time)  $time = strtotime('-1 day');
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'store_data');
 
         $store_list = json_decode($data_list, true);
@@ -308,8 +311,9 @@ class data_widget
     /**
      * 获取设备绑定信息
      */
-    public function get_device_record_list() {
-        $time = strtotime('-1 day');
+    public function get_device_record_list($time = '') {
+
+        if (!$time)  $time = strtotime('-1 day');
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'device_data');
         $device_list = json_decode($data_list, true);
 
@@ -678,7 +682,8 @@ class data_widget
      * 导出excel发送邮件
      */
     public function export_list_email($time = '') {
-        if (!$time) {
+        $this->time_to_run = $time;
+        if (!$this->time_to_run) {
             $this->time_to_run = strtotime('-1 day');
         }
         // 导出
