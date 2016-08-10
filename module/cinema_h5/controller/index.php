@@ -459,6 +459,9 @@ class Action
 
                 $info[$k]['agency_name'] = _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
 
+                $info[$k]['agency_name'] = _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
+
+               // $info[$k]['agency_name'] = $agency_info['id'];
             }
 
             $month = date('m'); //得到10
