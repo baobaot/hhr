@@ -311,7 +311,6 @@ class Action
 
         $module_path = '/module/cinema_h5';
 
-        //  $_SESSION['user_id'] = '45204';  //临时写死的
 
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
@@ -330,18 +329,18 @@ class Action
     }
 
 
-    public function store_detail() {
+    public function detail() {
 
         $module_path = '/module/cinema_h5';
 
         Response::assign('module_path', $module_path);
 
-        //$id = Request::Get('id', 1);
+        $id = Request::Get('store_id', 1);
 
         if (isset($_SESSION['user_id'])) {
 
             $filter = array();
-            $filter['id'] =  $_SESSION['user_id'];
+            $filter['id'] =  $id;
 
             $info = _model('store')->getList($filter);
             if ($info) {
@@ -370,6 +369,26 @@ class Action
                 $info['status'] = '暂停';
             }
 
+            //签约人姓名电话
+            $user_info = _model('user')->getList(array('id' => $_SESSION['user_id']));
+            $user_info = $user_info[0];
+
+            $info['sign_user_name']=$user_info['realname'];
+            $info['sign_user_mobile']=$user_info['mobile'];
+
+            //合伙人姓名电话
+            $agency_info = _model('user')->getList(array('id' => $info['agency_id']));
+            $agency_info = $agency_info[0];
+
+            $info['agency_name']=$agency_info['realname'];
+            $info['agency_mobile']=$agency_info['mobile'];
+
+            //店铺负责人姓名电话
+            $owner_info = _model('user')->getList(array('id' => $info['owner_id']));
+            $owner_info = $owner_info[0];
+
+            $info['owner_name']=$owner_info['realname'];
+            $info['owner_mobile']=$owner_info['mobile'];
 
             // var_dump($info);
             Response::assign('info', $info);
@@ -435,6 +454,13 @@ class Action
                 } else {
                     $info[$k]['status'] = '暂停';
                 }
+
+
+
+                $info[$k]['sign_user_name'] = $_SESSION['user_name'];
+
+                $info[$k]['agency_name'] = _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
+
             }
 
             $month = date('m'); //得到10
@@ -566,6 +592,7 @@ class Action
         $search = Request::Get('search', '');
         $info = null;
 
+
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id'])) {
@@ -573,7 +600,7 @@ class Action
             $filter = array();
             $filter['sign_user_id']= $_SESSION['user_id'];
 
-            $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, $this->per_page);
+            $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, 20);
             // $store_count = _model('store')->getTotal(enable_filter($filter));
 
             //  var_dump($info); exit;
@@ -591,15 +618,33 @@ class Action
                 }
                 $info[$k]['amount'] =$amount;      //门店订单笔数
 
-
-
                 $money = _model('order')->getFields('price', $filter);
                 $info[$k]['money'] = array_sum($money);
+
+
+                //当季门店订单笔数
+                $season = ceil((date('n')) / 3);//当月是第几季度
+                $date = date('Y-m-d H:i:s', mktime(0, 0, 0, $season * 3 - 3 + 1, 1, date('Y')));
+                $filter = array(
+
+                    '`store_id`'   => $v['id'],
+                    '`payoff_time` >='         => $date
+                );
+                $amount_season= _model('order')->getTotal($filter);
+                if (!$amount_season) {
+                    $amount_season = 0;
+                }
+                $info[$k]['amount_season'] =$amount_season;
+
+                $money_season = _model('order')->getFields('price', $filter);
+                $info[$k]['money_season'] = array_sum($money_season);
 
 
             }
 
             $month = date('m'); //得到10
+
+
 
             Response::assign('month',$month);
             Response::assign('search',$search);

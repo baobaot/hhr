@@ -7,13 +7,12 @@
     <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
-    <link  href="{$module_path}/resource/lists.css" rel="stylesheet" type="text/css"/>
+
     <link  href="{$module_path}/resource/detail.css" rel="stylesheet" type="text/css"/>
     <meta name="viewport"
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
-    <script type="text/javascript"  src="{$module_path}/resource/lists.js"></script>
 </head>
 <body>
 
@@ -22,30 +21,29 @@
 
     <div class="center-block">
 
-        <div class="page_title ">
-
-            <span class="glyphicon glyphicon-chevron-left" ></span>
-            <span class="hallList" >影院详情</span>
-            <span class="glyphicon glyphicon-plus-sign" ></span>
+        <div class="page_title">
+            <button id="glyphicon">
+                <span class="glyphicon glyphicon-chevron-left" ></span>
+            </button>
+            <span class="ur_outstanding" >影院详情</span>
             <HR  width="100%" color=#000000 SIZE=2>
         </div>
          <img   width="90%" height="50%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
 
         <HR  width="100%" color=#000000 SIZE=2>
-        <table border  rules="row" class="lists" id="{$info.id}">
+        <table border  rules="row" class="lists" id="{$info['id']}">
 
-            <tr><td colspan="2">门店名称：{$info.title}</td></tr >
-            <tr><td colspan="2">月订货量：100箱/10000元|5月</td></tr >
+            <tr><td colspan="2">门店名称：{$info['title']}</td><td></td></tr >
             <tr><td>院线：{$info['movie_type']}</td><td>状态：{$info['status']}</td></tr >
-            <tr><td>联系人：</td> <td>电话：</td></tr>
-            <tr><td colspan="2">地址：{$info['address']}</td></tr >
-            <tr><td >合伙人：{$info['marketing_id']}</td> <td>电话：</td></tr>
-            <tr><td >签约人：{$info['sign_user_id']}</td> <td>电话：</td></tr>
+            <tr><td>负责人：{$info['owner_name']}</td> <td>电话：{$info['owner_mobile']}</td></tr>
+            <tr><td colspan="3">地址：{$info['address']}</td></tr >
+            <tr><td >合伙人：{$info['sign_user_name']}</td> <td>电话：{$info['sign_user_mobile']}</td></tr>
+            <tr><td >签约人：{$info['agency_name']}</td> <td>电话：{$info['agency_mobile']}</td></tr>
 
         </table>
 
         <br>   <br>
-        <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">保存</a>
+    <!--    <a  class="btn btn-primary btn-large" id="" style="font-size: 1.25em;width:30% ">保存</a> -->
         <br>
 
     </div>
@@ -57,3 +55,13 @@
 </body>
 </html>
 
+
+<script>
+
+    $("#glyphicon").click(function(){
+
+        history.go(-1);
+    }) ;
+
+
+</script>

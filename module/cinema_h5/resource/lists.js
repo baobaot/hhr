@@ -5,13 +5,11 @@
 
 (function ($) {
 
-
+/*
     $('.single').click(function(){
 
+        window.location.href="/cinema_h5/detail";
 
-
-        window.location.href="/cinema_h5/store_detail.html";
-
-    });
+    });  */
 
 })(jQuery);

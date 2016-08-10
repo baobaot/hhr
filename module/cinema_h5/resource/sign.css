@@ -10,12 +10,6 @@ table{
 
 }
 
-tr{
-    text-align:left;
-    font-size: 16px;
-    width:95%;
-    height:6%;
-}
 
 #credit_code{
     width: 100%;
@@ -36,6 +30,10 @@ tr{
     border:none;
 }
 
+.hallList{
+    text-align:center;
+    margin-top: 10%;
+}
 
 #commit {
     width: 60%;
@@ -44,3 +42,124 @@ tr{
     text-align: center;
     background-color: #7a29a3;
 }
+
+
+#province{
+    width: 50%;
+}
+#city{
+    width: 50%;
+}
+#district{
+    width: 50%;
+}
+
+input{
+    display: inline;
+}
+
+
+.input-group{
+    margin-left: 5%;
+    margin-right: 5%;
+    background-color: #987cb9;
+}
+
+table{
+    width:100%;
+    border:1px;
+    align:center;
+    cellpadding:10%;
+
+}
+
+.page_title{
+    font-size: 20px;
+    font-weight:bolder;
+    margin-top: 2%;
+}
+
+
+.ur_outstanding{
+    text-align:center;
+    margin-top: 10%;
+}
+
+#glyphicon{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-top: 3%;
+    margin-left: 5%;
+    background:transparent;
+    border:none;
+}
+
+a,td{
+    font-size: 15px;
+
+}
+
+#position,.center-block{
+    margin-top:5%;
+}
+
+td{
+    margin-top:10%;
+    text-align:left;
+}
+
+/*myinfo*/
+
+.input-group{
+    margin-left: 5%;
+    margin-right: 5%;
+    background-color: #987cb9;
+}
+
+table{
+    width:100%;
+    border:1px;
+    align:center;
+    cellpadding:10%;
+
+}
+
+.page_title{
+    font-size: 20px;
+    font-weight:bolder;
+    margin-top: 2%;
+}
+
+
+.ur_outstanding{
+    text-align:center;
+    margin-top: 10%;
+}
+
+#glyphicon{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-top: 3%;
+    margin-left: 5%;
+    background:transparent;
+    border:none;
+}
+
+a,td{
+    font-size: 15px;
+
+}
+
+#position,.center-block{
+    margin-top:5%;
+}
+
+td{
+    margin-top:10%;
+    text-align:left;
+}
+

@@ -47,15 +47,15 @@
 
    <!-- onclick="$('.lists').hide();" -->
         {foreach $info as $k=>$v}
-<div class = "single">
+<div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
     <table border  rules="none" class="lists" id="lists{$v.id}">
             <tr><th class="image" rowspan="3" colspan="3">
                 <img width="100%" height="80" alt="门店图" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" />
             </th><!--rowspan=3，跨三行表元-->
 
-            <td>门店名称：{$v['title']}</td> <td >状态：{$v['is_delete']}</td></tr>
-            <tr ><td >合伙人：{$v['title']}</td> <td >签约人：{$v['sign_user_id']}</td></tr>
-            <tr ><td>帐号情况：{$v['is_enable']}</td> <td >{$month}月订货量：{$v['amount']}箱/{$v['money']}元</td></tr>
+            <td>门店名称：{$v['title']}</td> <td >状态：{$v['status']}</td></tr>
+            <tr ><td >合伙人：{$v['agency_name']}</td> <td >签约人：{$v['sign_user_name']}</td></tr>
+            <tr ><td>帐号情况：{$v['is_delete']}</td> <td >{$month}月订货量：{$v['amount']}箱/{$v['money']}元</td></tr>
 
         </table>
 </div>
@@ -80,9 +80,16 @@
 <script>
     $(".single").click(function(){
 
-        window.location.href="/cinema_h5/store_detail.html";
+
+        var store_id = $(this).attr("id")
+
+
+        window.location.href="/cinema_h5/detail.html?store_id="+store_id;
     }) ;
     $("#newsign").click(function(){
+
+
+
 
         window.location.href="/cinema_h5/sign.html";
     }) ;

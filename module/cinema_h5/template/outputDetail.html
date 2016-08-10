@@ -43,11 +43,11 @@
                {foreach $info as $k=>$v}
         <div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
                 <tr   id="lists{$v.id}">
-                    <td >{$v['title']}(id:{$v.id})</td>
+                    <td >{$v['title']}</td>
                     <td >{$v['amount']}笔</td>
                     <td >{$v['money']}元</td>
-                    <td >{$v['amount']}笔</td>
-                    <td >{$v['money']}元</td>
+                    <td >{$v['amount_season']}笔</td>
+                    <td >{$v['money_season']}元</td>
                 </tr>
         </div>
 
