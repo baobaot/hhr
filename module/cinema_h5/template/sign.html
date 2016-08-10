@@ -102,10 +102,11 @@
      //  alert( data.image);
         if (!data.image) {
             form.find('#file0').addClass('error');
+            alert("没选择图片");
             return false;
         }
 
-        data.mate_mobile = form.find('[name="mate_mobile"]').val();
+ /*     data.mate_mobile = form.find('[name="mate_mobile"]').val();
         data.charger_mobile = form.find('[name="charger_mobile"]').val();
 
         if (!data.mate_mobile || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
@@ -116,7 +117,7 @@
         if (!data.charger_mobile || !(/^\d{11}(0\d)?$/.test(data.charger_mobile))) {
             form.find('#charger_mobile').addClass('error');
             return false;
-        }
+        }*/
 
         form.submit();
     });

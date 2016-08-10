@@ -416,13 +416,11 @@ class Action
             $filter['sign_user_id']= $_SESSION['user_id'];
             if(empty($search)!=1){
                 $filter['title LIKE']= '%'.$search.'%';
-                $filter['OR title LIKE']= '%'.$search.'%';
             }
 
             $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, $this->per_page);
             // $store_count = _model('store')->getTotal(enable_filter($filter));
 
-          //  var_dump($info); exit;
 
             foreach ($info as $k => $v) {
                 //当月
