@@ -3,7 +3,7 @@
 class topic_config
 {
     public static $TOPIC = array(
-        'fengchen',
+        'fengshen',
         'weicheng',
     );
 }

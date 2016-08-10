@@ -10,7 +10,7 @@ class data_widget
 
     public function export_images($topic_name = '') {
 
-        if (!empty($topic_name) && in_array($topic_name, topic_config::$TOPIC)) {
+        if (empty($topic_name) || !in_array($topic_name, topic_config::$TOPIC)) {
             return false;
         }
 
@@ -61,11 +61,9 @@ class data_widget
         return array('code' => $return_code, 'content' => $return_content, 'content_type' => $return_type);
     }
 
-    public function download() {
+    public function download($topic_name = '') {
 
-        $topic_name = Request::Get('topic_name', '');
-
-        if (!empty($topic_name) && in_array($topic_name, topic_config::$TOPIC)) {
+        if (empty($topic_name) || !in_array($topic_name, topic_config::$TOPIC)) {
             return false;
         }
 
@@ -82,7 +80,7 @@ class data_widget
                 while (($filename = readdir($handler)) !== false) {
                     if ($filename != "." && $filename != "..") {//文件夹文件名字为'.'和‘..’，不要对他们进行操作
                         if (file_exists($dir . "/" . $filename)) {
-                            $zip->addFile($dir . "/" . $filename);
+                            $zip->addFile($dir . "/" . $filename, 'topic_' . $topic_name . '/' . $filename);
                         }
                     }
                 }
