@@ -29,6 +29,9 @@ class data_widget
             foreach ($photo_list as $item) {
                 $url = _image($item['src']);
                 $extname = substr($url, strrpos($url, '.'));
+                if ($extname == '.') {
+                    $extname = '.jpg';
+                }
                 $store_info = _uri('store', $item['store_id']);
                 $file_name = $store_info['title'] . '-' . $store_info['title_branch'] . $extname;
 
@@ -71,9 +74,8 @@ class data_widget
 
         $zipFile = $dir . '.zip';
         if (file_exists($zipFile)) {
-            unlink($zipFile);
-        }
-        if (is_dir($dir)) {
+            Response::redirect(STATIC_URL . '/images/data/topic_' . $topic_name . '.zip');
+        } elseif (is_dir($dir)) {
             $zip = new ZipArchive();
             if ($zip->open($zipFile, ZipArchive::CREATE) === TRUE) {
                 $handler = opendir($dir); //打开当前文件夹由$path指定。
@@ -97,6 +99,8 @@ class data_widget
             header('Content-Length: ' . filesize($zipFile)); //告诉浏览器，文件大小
             @readfile($zipFile);
             @unlink($zipFile);
+
+            return '打包完成再次点击下载';
         }
     }
 }
