@@ -687,11 +687,14 @@ class Action
             Response::redirect('/cinema_h5/login');
             return false;
         }
+
+        $module_path = '/module/cinema_h5';
+        Response::assign('module_path', $module_path);
         $message = '成功';
         $success = 0;
 
         $type        = Request::getParam('bm', 0);                      //门店类型
-        $company     = Request::getParam('company', 0);                //公司名称
+        $company     = Request::getParam('company', '');                //公司名称
         $cinema = Request::getParam('cinema', '');                      //影院
         $circuit = Request::getParam('circuit', '');                     //院线
         $province = Request::getParam('province', '');                     //省份
@@ -709,28 +712,52 @@ class Action
         //var_dump($cinema,$circuit); exit;
 
         if (!$charger_mobile) {
-            api_helper::return_data(1, '负责人手机号不能为空');
-            //return false;
+            $message =  '负责人手机号不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
-        //判断 手机号是否存在
-
+        if (!$company) {
+            $message =  '开发票的公司名称不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
+        }
 
         if (!$charger) {
-            api_helper::return_data(1, '负责人姓名不能为空');
+            $message =  '负责人姓名不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
 
         if (!$circuit) {
-            api_helper::return_data(1, '院线名称不能为空');
+            $message =  '院线名称不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         if (!$address) {
-            api_helper::return_data(1, '门店地址不能为空');
+            $message =  '门店地址不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         if (!$district) {
-            api_helper::return_data(1, '省市区不能为空');
+            $message =  '省市区不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
 
@@ -744,7 +771,11 @@ class Action
                     if (!$area_code) {
                         $area_code = area_helper::get_area_code_by_area($province, 1);
                         if (!$area_code) {
-                            $message = '未找到此省份对应的地区编码';
+                            $message =  '未找到此省份对应的地区编码';
+                            Response::assign('success', $success);
+                            Response::assign('message', $message);
+                            Response::display('result.html');
+                            return false;
                         }
                     }
                 }
@@ -754,12 +785,20 @@ class Action
             //验证专资编码
             $zzb_info = _model('cinema_zzb')->getList(array('zzb_code'=> $zzb_code));
             if(empty($zzb_info)){
-                api_helper::return_data(1, '专资编码不对');
+                $message =  '专资编码不对';
+                Response::assign('success', $success);
+                Response::assign('message', $message);
+                Response::display('result.html');
+                return false;
             }
 
             $zzb = _model('store')->getList(array('zzb_id'=> $zzb_code));
             if(!empty($zzb)){
-                api_helper::return_data(1, '专资编码对应门店已经被签了');
+                $message =  '专资编码对应门店已经被签了';
+                Response::assign('success', $success);
+                Response::assign('message', $message);
+                Response::display('result.html');
+                return false;
             }
 
         }else{
@@ -769,38 +808,66 @@ class Action
 
 
         if (in_array($type, store_config::$type_arr)) {
-            api_helper::return_data(1, '门店类型不对');
+            $message =  '门店类型不对';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         if (!$cinema) {
-            api_helper::return_data(1, '门店名称不能为空');
+            $message =  '门店名称不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         if (!$mate_mobile) {
-            api_helper::return_data(1, '合伙人手机号不能为空');
+            $message =  '合伙人手机号不能为空';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         //判断合伙人手机号是否存在
         $mate_user_info = user_helper::get_user_info_by_mobile($mate_mobile);
         if (!$mate_user_info) {
+            $message =  '此手机号没查到合伙人信息';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
 
-            api_helper::return_data(1, '此手机号没查到合伙人信息');
         }
 
         $reg = '/^1[3|4|5|7|8]\d{9}$/';
         if (!preg_match($reg, $mate_mobile)) {
-            api_helper::return_data(1, '合伙人手机号格式错误');
+            $message =  '合伙人手机号格式错误';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         if (!preg_match($reg, $mate_mobile)) {
-            api_helper::return_data(1, '负责人手机号格式错误');
+            $message =  '此手机号没查到合伙人信息';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
 
         //判断影院市场专员
         $userinfo = user_helper::get_user_info(  $_SESSION['user_id']);
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            api_helper::return_data(1, '您的身份不是影管专员');
+            $message =  '您的身份不是影管专员';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         }
 
         //第一步：先上传图片
@@ -814,7 +881,11 @@ class Action
 
 
         if (!$image || !$image_data ) {
-            api_helper::return_data(1, '请先上传图片');
+            $message =  '请先上传图片';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
         } else {
 
             $file_name = md5($image . datetime()) . '.' . $extname;
@@ -829,7 +900,11 @@ class Action
             }
 
             if (!$file_path) {
-                api_helper::return_data(1, '门头图上传失败, 请稍后重试');
+                $message =  '门头图上传失败, 请稍后重试';
+                Response::assign('success', $success);
+                Response::assign('message', $message);
+                Response::display('result.html');
+                return false;
             }
         }
 
@@ -842,7 +917,11 @@ class Action
         $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 
         if (!$user_store_data[0]) {
-            api_helper::return_data(1, '创建总店失败'.$user_store_data[1]);
+            $message =  '创建总店失败'.$user_store_data[1];
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
 
         } else {
             // 创建分店
@@ -852,10 +931,14 @@ class Action
             $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
                 $user_store_data[1], $charger_mobile,
                 $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
-                $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code);
+                $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
 
             if (!$store_data[0]) {
-                api_helper::return_data(1, '创建分店失败'.$store_data[1]);
+                $message =  '创建分店失败'.$store_data[1];
+                Response::assign('success', $success);
+                Response::assign('message', $message);
+                Response::display('result.html');
+                return false;
             }
 
             $success = 1;

@@ -26,7 +26,7 @@
                 <span class="glyphicon glyphicon-chevron-left" ></span>
             </button>
             <span class="hallList"  >新签影院</span>
-            <HR  width="100%" color=#000000 SIZE=2>
+       <!--     <HR  width="100%" color=#000000 SIZE=2>   -->
         </div>
 
     <form name="form0" id="form0"  class="main_form" action="/cinema_h5/create_user_store" method="post" >
@@ -43,9 +43,7 @@
         <table class="table" >
             <tr id="zzbRow" name="zzbRow" ><td colspan="2">专资编码：
                 <input id="zzb_code" name="zzb_code" type="text" placeholder="请输入专资编码">
-
                 <button id="search" type="button"  >搜索</button>
-
             </td></tr >
 
 
@@ -108,6 +106,46 @@
 
         data.mate_mobile = form.find('[name="mate_mobile"]').val();
         data.charger_mobile = form.find('[name="charger_mobile"]').val();
+        data.charger = form.find('[name="charger"]').val();
+        data.address = form.find('[name="address"]').val();
+        data.company = form.find('[name="company"]').val();
+        data.credit_code = form.find('[name="credit_code"]').val();
+        if (!data.company) {
+            form.find('#file0').addClass('error');
+            alert("开发票的公司名称没填写");
+            return false;
+        }
+
+        if (!data.credit_code) {
+            form.find('#file0').addClass('error');
+            alert("开发票的社会统一信用编码没填写");
+            return false;
+        }
+
+
+        if (!data.address) {
+            form.find('#file0').addClass('error');
+            alert("地址没填写");
+            return false;
+        }
+
+        if (!data.charger) {
+            form.find('#file0').addClass('error');
+            alert("负责人姓名没填写");
+            return false;
+        }
+
+        if (!data.mate_mobile) {
+            form.find('#file0').addClass('error');
+            alert("合伙人手机号没填写");
+            return false;
+        }
+
+        if (!data.charger_mobile) {
+            form.find('#file0').addClass('error');
+            alert("负责人手机号没填写");
+            return false;
+        }
 
 
    /*     if (!data.mate_mobile    || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
@@ -199,7 +237,8 @@
 
 
         }else{           //点击私人影吧
-            //隐藏专资编码
+            //清空并隐藏专资编码
+            $("input[name='zzb_code']").val("").focus(); // 清空并获得焦点
             $("#zzbRow").hide();
             //清空省市区内容
             $('#province').attr("value",'');
