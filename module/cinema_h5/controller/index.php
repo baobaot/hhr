@@ -63,7 +63,7 @@ class Action
             //当季度新增门店数
             $filter_season = array(
                 'sign_user_id' => $_SESSION['user_id'],
-                '`sign_time` <' => $date,
+                '`sign_time` >=' => $date,
                 'status' => 1
             );
             $add_season = _model('store')->getTotal($filter_season);
@@ -378,17 +378,30 @@ class Action
 
             //合伙人姓名电话
             $agency_info = _model('user')->getList(array('id' => $info['agency_id']));
-            $agency_info = $agency_info[0];
 
-            $info['agency_name']=$agency_info['realname'];
-            $info['agency_mobile']=$agency_info['mobile'];
+            if(!$agency_info){
+                $info['agency_name']='未录入';
+                $info['agency_mobile']='未录入';
+            }else{
+
+                $agency_info = $agency_info[0];
+                $info['agency_name']=$agency_info['realname'];
+                $info['agency_mobile']=$agency_info['mobile'];
+            }
+
+
 
             //店铺负责人姓名电话
             $owner_info = _model('user')->getList(array('id' => $info['owner_id']));
-            $owner_info = $owner_info[0];
+            if(!$owner_info){
+                $info['owner_name']='未录入';
+                $info['owner_mobile']='未录入';
+            }else{
+                $owner_info = $owner_info[0];
+                $info['owner_name']=$owner_info['realname'];
+                $info['owner_mobile']=$owner_info['mobile'];
+            }
 
-            $info['owner_name']=$owner_info['realname'];
-            $info['owner_mobile']=$owner_info['mobile'];
 
             // var_dump($info);
             Response::assign('info', $info);
@@ -457,11 +470,16 @@ class Action
 
                 $info[$k]['sign_user_name'] = $_SESSION['user_name'];
 
-                $info[$k]['agency_name'] = _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
+                //合伙人姓名
+                $agency_info= _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
+                if(!$agency_info){
+                    $info[$k]['agency_name']='未录入';
+                }else{
+                    $agency_info=$agency_info[0];
+                    $info[$k]['agency_name']=$agency_info;
+                }
 
-                $info[$k]['agency_name'] = _model('user')->getFields('realname', array('`id`'=> $v['agency_id']));
 
-               // $info[$k]['agency_name'] = $agency_info['id'];
             }
 
             $month = date('m'); //得到10
@@ -816,8 +834,10 @@ class Action
 
         //第二步：签约门店
         // 创建总店
-       // $userinfo['role_type'] = 10;
-        $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+        //$userinfo['role_type'] = 10;
+       // $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+        $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+
         if (!$user_store_data[0]) {
             $message = '创建总店失败,'.$user_store_data[1];
 
@@ -825,7 +845,10 @@ class Action
             // 创建分店
             //var_dump($cinema,$circuit,$file_path); exit;
 
-            $store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
+          //$store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
+
+            $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id'] );
+
             if (!$store_data[0]) {
                 $message = '创建分店失败,'.$store_data[1];
             }

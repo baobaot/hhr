@@ -28,6 +28,11 @@ div{
     text-align:center;
 }
 
+.hallList{
+    text-align:center;
+
+    margin-top: 50px;
+}
 
 
 
@@ -38,6 +43,7 @@ div{
 
 .center-block{
     height:10%;
+    margin-top: 2%;
 }
 
 
@@ -46,15 +52,12 @@ div{
     left:5%;
     font-size: 14px;
     font-weight:lighter;
-    margin-top: 3%;
+    margin-top: 1%;
     margin-left: 5%;
     background:transparent;
     border:none;
 }
 
-HR{
-    margin-top: 1%;
-}
 
 .lists{
     font-size:10px;
@@ -76,11 +79,6 @@ HR{
 }
 
 .js_focusSearchForm{
-    margin-top: 10%;
+    margin-top: 6%;
 }
 
-.hallList{
-    text-align:center;
-
-    margin-top: 20px;
-}
