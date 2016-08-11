@@ -522,20 +522,16 @@ class Action
 
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
-        $zzb_code = Request::getParam('zzb_code', 1);
+        $zzb_code = Request::getParam('zzb_code', 1);//0能查到
 
 
         $zzb_info = _model('cinema_zzb')->getList(array('zzb_code'=> $zzb_code));
         if(empty($zzb_info)){
-
-            return "没找到";
-
+            echo json_encode($zzb_info);
         }
         else{
-
             $zzb_info = $zzb_info[0];
             echo json_encode($zzb_info);
-
         }
 
     }

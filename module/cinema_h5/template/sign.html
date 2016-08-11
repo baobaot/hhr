@@ -158,7 +158,10 @@
             dataType : 'json',
             success : function(zzb_info){
 
-
+                if(zzb_info==0){
+                    alert('输入专资编码没查到门店');
+                    return false;
+                }
                 $('#cinema').attr("value", zzb_info.cinema_name);
                 $('#province').attr("value", zzb_info.province);
                 $('#city').attr("value", zzb_info.city);
