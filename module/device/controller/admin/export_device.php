@@ -14,12 +14,13 @@
  */
 class Action
 {
-    private $per_page = 100;
+    private $per_page = 10;
 
     /**
      * 显示列表
      */
-    public function index() {
+    public function index()
+    {
 
         $page_no = $status = $search_filter = $res_name = $is_excel = null;
 
@@ -53,23 +54,12 @@ class Action
 
         $type = $device_type_list[$res_name]['prefix'];
         $table = $device_type_list[$res_name]['table'];
-        $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
-
-        switch ($table) {
-            case 'machine':
-                if ($type === 'ZX') {
-                    $field = array('old_machine','machine');
-                }
-                if($type === "MX" || $type === "FX"){
-                    $field = 'machine';
-                }
-                $relation['res_name'] = $field;
-                break;
-            case 'device':
-                $relation['res_name'] = $field;
-                break;
+        $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['table'];
+        if ($type === 'ZX') {
+            $relation['res_name'] = 'old_machine';
+        } else {
+            $relation['res_name'] = $field;
         }
-
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
@@ -78,22 +68,19 @@ class Action
             $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
-        $table_name = 'store_device_relation';
-        if($is_excel == 1){
-            $relation_info = _model($table_name)->getList($relation);
-        }else{
-            $relation_info = get_data_list($table_name, $relation, ' ORDER BY `id` DESC ', $page_no, $this->per_page);
-        }
-        //$relation_info = _model('store_device_relation')->getList($relation);
-        //根据设备id和资源名获取设备编号
-        if($relation_info){
+        $relation_count = _model('store_device_relation')->getTotal($relation);
+        if ($relation_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($relation_count)) {
+                Response::assign('pager', $pager);
+            }
+            $device_by = ' ORDER BY `id` DESC ';
+            if ($is_excel != 1){
+                $device_by .= $pager->getLimit($page_no);
+            }
+            $relation_info = _model('store_device_relation')->getList($relation, $device_by);
             foreach($relation_info as $k => $v){
                 $relation_info[$k]['device_no'] = device_helper::get_code_by_res_id($v['res_id'],$v['res_name']);
-                if(strstr($relation_info[$k]['device_no'], $type) == false){
-                    unset($relation_info[$k]);
-                    continue;
-                }
-
                 if ($relation_info[$k]) {
                     $store_info = store_helper::get_store($relation_info[$k]['store_id']);
                     $relation_info[$k]['agency_id'] = $store_info['agency_id'];
@@ -116,13 +103,14 @@ class Action
                 }
                 $relation_info[$k]['store_info'] = $store_info;
             }
-            $count = count($relation_info);
             if ($is_excel == 1) {
                 $this->export_excel($relation_info);
             }
-            Response::assign('count', $count);
+            Response::assign('count', $relation_count);
         }
-
+        if(empty($relation_info)){
+            $relation_info = array();
+        }
         Response::assign('device_list', $relation_info);
         Response::assign('res_name', $res_name);
         Response::assign('status', $status);
