@@ -446,6 +446,7 @@ EOT;
         }
     }
 
+
     /**
      * 创建分店
      * @param unknown_type $user_id   用户ID
@@ -1031,6 +1032,288 @@ EOT;
 
         return $record_list;
 
+    }
+
+
+
+
+    public function create_new_user_store_tmp($cur_user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company, $agency_id)
+    {
+        $reg = '/^1[3|4|5|7|8]\d{9}$/';
+        if (!preg_match($reg, $mobile)) {
+            return array(false, '手机号格式错误');
+        }
+
+        if ($cur_user_info['role_type'] == user_config::CINEMA_ASSISTANT) {
+            // 如果是 影管专员 身份
+            $arr = _model('user_marketing')->read(array(
+                'marketing_id' => $cur_user_info['id']
+            ));
+            $agency_id =  $agency_id;
+            $marketing_id = $cur_user_info['id'];
+        }else {
+            return array(false, '身份不对');
+        }
+
+        $agency_user = user_helper::get_user_info($agency_id);
+
+        //先创建 用户信息
+        //$user_id = user_helper::create_user();
+        $user_info = array(
+            'user_name' => $mobile,
+            'realname'  => $name,
+            'nickname'  => $name,
+            'mobile'    => $mobile,
+        );
+
+        // 测试账号标记
+        if (user_helper::is_test_dealers_user($agency_id)) {
+            $user_info['is_enable']  = 0;
+        }
+
+        $role_type = user_config::STORE_OWNER;
+        $ret_user = user_helper::create_user($user_info, $role_type);
+        if (empty($ret_user)) {
+            return array(false, '用户创建失败');
+        }
+
+        $user_id  = $ret_user['user_id'];
+        $password = $ret_user['password'];
+
+        //添加总店信息
+        $insert_arr = array(
+            'user_id'           => $user_id,
+            'agency_id'         => $agency_id,
+            'marketing_id'      => $marketing_id,
+
+            'cert_type'         => $cert_type,
+            'cert_idcard_front' => $cert_idcard_front,
+            'cert_idcard_back'  => $cert_idcard_back,
+            'cert_company'      => $cert_company,
+
+            'sign_user_id'      => $cur_user_info['id'],
+            'sign_time'         => datetime(),
+            'add_time'          => datetime(),
+        );
+        $insert_arr['type'] = $type;
+        $insert_arr['title'] = $title;
+
+        $user_store_id = _model('user_store')->create($insert_arr);
+
+        global  $mc_wr;
+        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
+
+        if (!$user_store_id) {
+            return array(false, '创建总店出错了');
+        } else {
+            return array(true, $user_id);
+        }
+    }
+
+    public function create_store_new_tmp($user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $user_info,$agency_id)
+    {
+        if (!$user_id) {
+            return array(false, '请登录后操作!');
+        }
+
+        if (!$owner_id) {
+            return array(false, '缺少总店ID');
+        }
+
+        if (!$mobile) {
+            return array(false, '请填写手机号');
+        }
+
+        if ($user_info['role_type'] == user_config::CINEMA_ASSISTANT) {
+                // 如果是 影管专员 身份
+                $arr = _model('user_marketing')->read(array(
+                    'marketing_id' => $user_id
+                ));
+
+                $agency_id = $agency_id;
+                $marketing_id = $user_id;
+            }else {
+                return array(false,'身份不对');
+            }
+
+        //查询总店信息
+        //$user_id = Request::Get('user_id', 0);
+
+        $user_store = store_helper::get_user_store($owner_id);
+        if (empty($user_store)) {
+            return array(false, '店铺不存在');
+        }
+
+        $owner_info = user_helper::get_user_info($owner_id);
+
+        /*
+         if (!$title || !$address) {
+        api_helper::return_data(1, '必填信息不能为空');
+        }
+
+        if (in_array($type, store_config::$type_arr)) {
+        api_helper::return_data(1, '门店类型不对');
+        }
+        */
+
+        $store_cnt = _model('store')->getTotal(array(
+            'owner_id' => $owner_id,
+        ));
+
+        $user_owner = user_helper::get_user_info($owner_id);
+        if (!$user_owner) {
+            return array(false, '获取总店信息失败!');
+        }
+
+        // 先创建 用户信息
+        $user_name = user_helper::get_store_manger_username($user_owner['user_name'], $store_cnt + 1);
+        $user_info = array(
+            'user_name'       => $user_name,
+            'realname'        => $name,
+            'nickname'        => $name,
+            'mobile'          => $mobile,
+            'store_parent_id' => $user_owner['id'],
+            'is_auto'         => 1,
+        );
+
+        // 测试账号标记
+        if (user_helper::is_test_dealers_user($agency_id)) {
+            $user_info['is_enable']  = 1;
+        }
+
+        $role_type = user_config::STORE_MANAGER;
+        $ret_user = user_helper::create_user($user_info, $role_type);
+        if (empty($ret_user)) {
+            return array(false, '用户创建失败');
+        }
+
+        $update_arr = array(
+            'user_id'      => $ret_user['user_id'],
+            'owner_id'     => $owner_id,
+            'agency_id'    => $agency_id,
+            'marketing_id' => $marketing_id,
+            'store_order'  => $store_cnt + 1,
+            'is_chain'     => $store_cnt >= 1 ? 1 : 0,
+            'sign_user_id' => $user_id,
+            'sign_time'    => datetime(),
+        );
+
+        $uparr = array('title', 'title_branch', 'address', 'longitude', 'latitude', 'cover',);
+
+        $update_arr['title']        = $title;
+        $update_arr['title_branch'] = $title_branch;
+        $update_arr['address']      = $address;
+        $update_arr['longitude']    = $longitude;
+        $update_arr['latitude']     = $latitude;
+        $update_arr['cover']        = $cover;
+
+        //省市县编码
+        $province_id = $city_id = $district_id = 0;
+        if ($address_code >= 100000 && $address_code <= 999999) {
+            $province_id = substr($address_code, 0, 2) . '0000';
+            $city_id = substr($address_code, 0, 4) . '00';
+            $district_id = $address_code;
+
+            $update_arr['province_id'] = $province_id;
+            $update_arr['city_id']     = $city_id;
+            $update_arr['district_id'] = $district_id;
+        }
+
+        if ($type > 0 && isset(store_config::$type_arr[$type])) {
+            $update_arr['type'] = $type;
+        }
+
+        if (empty($update_arr)) {
+            return array(false, '请输入相关资料');
+        }
+
+        // 测试账号标记
+        if (user_helper::is_test_dealers_user($agency_id)) {
+            $update_arr['is_enable']  = 0;
+        }
+
+        //修改分店信息
+        $sotre_id = _model('store')->create($update_arr);
+
+        if ($sotre_id) {
+            //更新总店信息
+            $update_arr = array(
+                'store_num' => $store_cnt + 1,
+            );
+
+            if ($store_cnt <= 0) {
+                $update_arr['type'] = $type;
+                $update_arr['title'] = $title;
+            }
+
+            $filter = array(
+                'user_id' => $owner_id,
+            );
+            $user_store_info = _model('user_store')->read($filter);
+            if ($user_store_info) {
+
+                $isok = _model('user_store')->update($user_store_info['id'], $update_arr);
+
+                if ($store_cnt <= 0) {
+                    // 初始合伙人的商品
+                    // 合伙人 store 总店ID
+                    // 合伙人 user_store 总店ID FUCK
+                    // 合伙人 user_store 总店ID
+                    $user_id       = $user_store_info['user_id'];
+                    $user_store_id = $user_store_info['id'];
+                    store_helper::init_store_goods_price($user_id, $user_store_id);
+                }
+            }
+
+            $ret = array(
+                'store_id'  => $sotre_id,
+                'owner_id'  => $owner_id,
+                'user_id'   => $ret_user['user_id'],
+                'user_name' => $user_name,
+                'password'  => $ret_user['password'],
+            );
+
+            $password =  $ret_user['password'];
+
+            // 第一个分店，密码应该下发总店密码
+            if ($store_cnt == 0) {
+                global $mc_wr;
+                $password  = $mc_wr->get('store_passowrd_'.$owner_id);
+                $user_name = $user_owner['user_name'];
+                $mobile    = $user_owner['mobile'];
+            }
+
+            // $mobile = $user_owner['mobile'];
+            //             $marketing_user_info = user_helper::get_user_info($marketing_id);
+            //             $agency_user_info    = user_helper::get_user_info($agency_id);
+
+            //             // 下发短信需要的店铺信息
+
+            //             // 店铺的完整标题
+            //             $sms_store_info['store_title'] = $title.$title_branch;
+            //             // 店铺的名字
+            //             $sms_store_info['user_name']   = $user_name;
+            //             // 店铺的密码
+            //             $sms_store_info['passowrd']    = $password;
+            //             // 发给谁，总店的号码
+            //             $sms_store_info['mobile']      = $mobile;
+
+            //             // 下发短信，市场人员信息
+            //             $sms_market_info['market_user_name'] = $marketing_user_info['realname'];
+            //             $sms_market_info['market_user_id']   = $marketing_id;
+            //             $sms_market_info['market_mobile']    = $marketing_user_info['mobile'];
+
+            //             // 下发短信，经销商信息
+            //             $sms_agency_info['agency_mobile'] = $agency_user_info['mobile'];
+            //             $sms_agency_info['agency_id']     = $agency_id;
+            //             $sms_agency_info['user_name']     = $agency_user_info['realname'];
+
+            //             _widget('store.message')->market_create_store_message($sms_store_info, $sms_market_info, $sms_agency_info);
+
+            return array(true, $ret);
+        }
+
+        return array(false, '创建店铺失败');
     }
 
     /*
