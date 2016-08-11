@@ -19,8 +19,7 @@ class Action
     /**
      * 显示列表
      */
-    public function index()
-    {
+    public function index() {
 
         $page_no = $status = $search_filter = $res_name = $is_excel = null;
 
@@ -52,14 +51,7 @@ class Action
             }
         }
 
-        $type = $device_type_list[$res_name]['prefix'];
-        $table = $device_type_list[$res_name]['table'];
-        $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['table'];
-        if ($type === 'ZX') {
-            $relation['res_name'] = 'old_machine';
-        } else {
-            $relation['res_name'] = $field;
-        }
+        $relation['res_name'] = $res_name;
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
@@ -75,12 +67,12 @@ class Action
                 Response::assign('pager', $pager);
             }
             $device_by = ' ORDER BY `id` DESC ';
-            if ($is_excel != 1){
+            if ($is_excel != 1) {
                 $device_by .= $pager->getLimit($page_no);
             }
             $relation_info = _model('store_device_relation')->getList($relation, $device_by);
-            foreach($relation_info as $k => $v){
-                $relation_info[$k]['device_no'] = device_helper::get_code_by_res_id($v['res_id'],$v['res_name']);
+            foreach ($relation_info as $k => $v) {
+                $relation_info[$k]['device_no'] = device_helper::get_code_by_res_id($v['res_id'], $v['res_name']);
                 if ($relation_info[$k]) {
                     $store_info = store_helper::get_store($relation_info[$k]['store_id']);
                     $relation_info[$k]['agency_id'] = $store_info['agency_id'];
@@ -108,7 +100,7 @@ class Action
             }
             Response::assign('count', $relation_count);
         }
-        if(empty($relation_info)){
+        if (empty($relation_info)) {
             $relation_info = array();
         }
         Response::assign('device_list', $relation_info);
@@ -185,50 +177,50 @@ class Action
      */
     public function export_excel($list = array()) {
         $device_list = array();
-        foreach($list as $k=>$v){
-            if(empty($v['add_time'])){
+        foreach ($list as $k => $v) {
+            if (empty($v['add_time'])) {
                 $device_list[$k]['add_time'] = "";
-            }else{
-                $device_list[$k]['add_time']   = substr($v['add_time'], 0, 10);
+            } else {
+                $device_list[$k]['add_time'] = substr($v['add_time'], 0, 10);
             }
-            if(empty($v['machine_no'])){
-                $device_list[$k]['device_no']  = $v['device_no'];
-            }else{
-                $device_list[$k]['device_no']  = $v['machine_no'];
+            if (empty($v['machine_no'])) {
+                $device_list[$k]['device_no'] = $v['device_no'];
+            } else {
+                $device_list[$k]['device_no'] = $v['machine_no'];
             }
 
-            if($v['status'] == 0){
-                $device_list[$k]['status']     = '未出厂';
-            }elseif($v['status'] == 1){
-                $device_list[$k]['status']     = '已停用';
-            }elseif($v['status'] == 2){
-                $device_list[$k]['status']     = '已绑定';
-            }elseif($v['status'] == 3){
-                $device_list[$k]['status']     = '已损坏';
-            }elseif($v['status'] == 4){
-                $device_list[$k]['status']     = '已发货';
-            }elseif($v['status'] == 5){
-                $device_list[$k]['status']     = '入库';
-            }elseif($v['status'] == 6){
-                $device_list[$k]['status']     = '生产完成';
+            if ($v['status'] == 0) {
+                $device_list[$k]['status'] = '未出厂';
+            } elseif ($v['status'] == 1) {
+                $device_list[$k]['status'] = '已停用';
+            } elseif ($v['status'] == 2) {
+                $device_list[$k]['status'] = '已绑定';
+            } elseif ($v['status'] == 3) {
+                $device_list[$k]['status'] = '已损坏';
+            } elseif ($v['status'] == 4) {
+                $device_list[$k]['status'] = '已发货';
+            } elseif ($v['status'] == 5) {
+                $device_list[$k]['status'] = '入库';
+            } elseif ($v['status'] == 6) {
+                $device_list[$k]['status'] = '生产完成';
             }
-            if(empty($v['realname'])){
+            if (empty($v['realname'])) {
                 $device_list[$k]['realname'] = "";
-            }else{
+            } else {
                 $device_list[$k]['realname'] = $v['realname'];
             }
-            if(empty($v['agency_id'])){
+            if (empty($v['agency_id'])) {
                 $device_list[$k]['agency_id'] = "";
-            }else{
+            } else {
                 $device_list[$k]['agency_id'] = $v['agency_id'];
             }
         }
         $device_lists = array();
-        foreach($device_list as $k => $v){
+        foreach ($device_list as $k => $v) {
             $device_lists[] = $v;
         }
         $lines = array();
-        foreach($device_lists as $k=>$v){
+        foreach ($device_lists as $k => $v) {
             array_push($lines, array(
                 $v['add_time'],
                 $v['device_no'],
@@ -246,17 +238,17 @@ class Action
         // 哪几列
         $col_arr = array('A', 'B', 'C', 'D', 'E');
         // 第一排的标题
-        $col_title_arr = array('日期','箱体编码（序列号）','状态（已绑定）','合伙人','合伙人ID');
+        $col_title_arr = array('日期', '箱体编码（序列号）', '状态（已绑定）', '合伙人', '合伙人ID');
 
         foreach ($col_arr as $k => $v) {
             //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v."1", $col_title_arr[$k]);
+            $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
         }
         //填充单元格
         $key = 2;
-        foreach ($device_lists as $k=>$v) {
-            foreach ($col_arr as $k2=>$v2) {
-                $place = $v2.$key;
+        foreach ($device_lists as $k => $v) {
+            foreach ($col_arr as $k2 => $v2) {
+                $place = $v2 . $key;
                 $objActSheet->setCellValue($place, $lines[$k][$k2]);
             }
             $key++;
@@ -288,7 +280,7 @@ class Action
         exit;
     }
 
-    public function save_dealer_store_data(){
+    public function save_dealer_store_data() {
         _widget('admin_data.data')->save_dealer_store_data();
     }
 }
