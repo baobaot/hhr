@@ -1036,7 +1036,7 @@ EOT;
 
 
 
-
+    //总店
     public function create_new_user_store_tmp($cur_user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company, $agency_id)
     {
         $reg = '/^1[3|4|5|7|8]\d{9}$/';
@@ -1110,7 +1110,10 @@ EOT;
         }
     }
 
-    public function create_store_new_tmp($user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $user_info,$agency_id)
+    //分店
+    public function create_store_new_tmp($user_id, $owner_id, $mobile, $name, $title,
+        $title_branch, $type, $address_code, $address, $longitude,
+        $latitude, $cover, $user_info,$agency_id,$zzb_code, $credit_code)
     {
         if (!$user_id) {
             return array(false, '请登录后操作!');
@@ -1206,6 +1209,10 @@ EOT;
         $update_arr['longitude']    = $longitude;
         $update_arr['latitude']     = $latitude;
         $update_arr['cover']        = $cover;
+
+        //xdq add 08-11
+        $update_arr['zzb_id']                    = $zzb_code;
+        $update_arr['social_credit_code']        = $credit_code;
 
         //省市县编码
         $province_id = $city_id = $district_id = 0;
