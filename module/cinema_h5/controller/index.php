@@ -702,7 +702,7 @@ class Action
         $charger = Request::getParam('charger', '');                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
-        $zzb_code = Request::getParam('$zzb_code', 0);                 //专资编码
+        $zzb_code = Request::getParam('zzb_code', '');                 //专资编码
         $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
 
 
@@ -757,9 +757,8 @@ class Action
                 api_helper::return_data(1, '专资编码不对');
             }
 
-            $zzb_info = _model('store')->getList(array('zzb_id'=> $zzb_code));
-            if(!empty($zzb_info)){
-
+            $zzb = _model('store')->getList(array('zzb_id'=> $zzb_code));
+            if(!empty($zzb)){
                 api_helper::return_data(1, '专资编码对应门店已经被签了');
             }
 
