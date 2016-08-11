@@ -602,6 +602,24 @@ class store_helper
     }
 
     /**
+     * 通过店铺id获取合伙人id
+     */
+    public static  function get_agency_id_by_store_id($store_id)
+    {
+        if (!$store_id) {
+            return false;
+        }
+
+        $store_info = _uri('store', $store_id);
+        if ($store_info) {
+            return $store_info['agency_id'];
+        } else {
+            return 0;
+        }
+
+    }
+
+    /**
      * 判断店铺是新旧经销商
      */
     public static function is_old($store_id)

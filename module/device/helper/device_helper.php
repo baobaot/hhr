@@ -158,6 +158,7 @@ class device_helper
                 'res_id' => $device_id,
                 'res_name' => $res_name,
                 'status' => $status,
+                'agency_id' => store_helper::get_agency_id_by_store_id($store_id),
                 'add_time' => datetime()
             );
             $RET = _model('store_device_relation')->create($data);
