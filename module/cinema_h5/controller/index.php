@@ -19,25 +19,23 @@ class Action
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id']) && isset($_SESSION['user_name']) ) {
 
-       //     if (isset($_SESSION['day_pick']) && $_SESSION['day_pick']) {
-       //         $day_pick = $_SESSION['day_pick'];
-      //          Response::assign('day_pick', $day_pick);
 
-      //      } else {
-                $day_pick = date("Y-m-d");//当天日期
-                Response::assign('day_pick', $day_pick);
-       //     }
+            $day_pick = date("Y-m-d");//当天日期
+            Response::assign('day_pick', $day_pick);
 
 
             //sign_user_id
-            $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
+            $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id'],
+                '`store_order`  =' => 1));
 
             // 拼装搜索条件
             //当日新增门店数
             $filter_day = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` LIKE' => date("Y-m-d").'%' ,
-                'status' => 1
+                '`status`  >=' => 1,
+                '`store_order`  =' => 1
+
             );
             $add_day = _model('store')->getTotal($filter_day);
             if (!$add_day) {
@@ -48,7 +46,8 @@ class Action
             $filter_month = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => date("Y-m-01"),
-                'status' => 1
+                '`status` >=' => 1,
+                '`store_order`  =' => 1
             );
             $add_month = _model('store')->getTotal($filter_month);
             if (!$add_month) {
@@ -64,21 +63,21 @@ class Action
             $filter_season = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => $date,
-                'status' => 1
+                '`status`  >=' => 1,
+                '`store_order`  =' => 1
             );
             $add_season = _model('store')->getTotal($filter_season);
             if (!$add_season) {
                 $add_season = 0;
             }
 
-            //var_dump($filter_season);
-
+           // var_dump($filter_season);
 
             //当日订单数量和总金额 要与day接口的同步
             $filter_day = array(
-                'agency_id' => $_SESSION['user_id'],
-                'payoff_time LIKE' => $day_pick.'%',
-                'status' => 1
+                'marketing_id' => $_SESSION['user_id'],
+                'receiver_time LIKE' => $day_pick.'%',
+                '`status`' => 1
             );
             $output['amount'] = _model('order')->getTotal($filter_day);
             if (!$output['amount']) {
@@ -91,6 +90,8 @@ class Action
             } else {
                 $output['money'] = 0;
             }
+            //var_dump($output); exit;
+
 
             Response::assign('output', $output);
             Response::assign('user_name',  $_SESSION['user_name'] );
@@ -125,6 +126,7 @@ class Action
          //通过手机号查询到密码
         $user_info1 = _model('user')->getList(array('mobile' => $username));
         if (empty($user_info1)) {
+            api_helper::return_data(1, '此手机号没查到密码');
             return 0;
         }
         else{
@@ -145,7 +147,7 @@ class Action
                 3 =>$user_info1['hash'],
                 4 =>$user_info1['password'],
             );
-            api_helper::return_data($fail_info, 'failed');
+            api_helper::return_data(1,$fail_info);
         }
 
         //判断影院市场专员
@@ -200,7 +202,7 @@ class Action
         //当日
         $filter_day = array(
             'marketing_id' => $_SESSION['user_id'],
-            '`payoff_time` LIKE' => $date.'%' ,
+            '`receiver_time` LIKE' => $date.'%' ,
             'status' => 1
         );
 
@@ -245,7 +247,7 @@ class Action
         //当月
         $filter_day = array(
             'marketing_id' => $_SESSION['user_id'],
-            '`payoff_time` >=' => $date,
+            '`receiver_time` >=' => $date,
             'status' => 1
         );
         $output['amount'] = _model('order')->getTotal($filter_day);
@@ -285,7 +287,7 @@ class Action
         //本季
         $filter_day = array(
             'marketing_id' => $_SESSION['user_id'],
-            '`payoff_time` >' => $date,
+            '`receiver_time` >' => $date,
             'status' => 1
         );
         $output['amount'] = _model('order')->getTotal($filter_day);
@@ -440,7 +442,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                    '`payoff_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
+                    '`receiver_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
                 );
                 $amount= _model('order')->getFields('goods_num',$filter);
                 $info[$k]['amount'] = array_sum($amount);
@@ -618,6 +620,7 @@ class Action
 
             $filter = array();
             $filter['sign_user_id']= $_SESSION['user_id'];
+            $filter['store_order']= 1;  //只看总店的？
 
             $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, 20);
             // $store_count = _model('store')->getTotal(enable_filter($filter));
@@ -629,7 +632,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                     '`payoff_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
+                     '`receiver_time` >='         => date("Y-m-01", strtotime(date("Y-m-d")))
                 );
                 $amount= _model('order')->getTotal($filter);
                 if (!$amount) {
@@ -647,7 +650,7 @@ class Action
                 $filter = array(
 
                     '`store_id`'   => $v['id'],
-                    '`payoff_time` >='         => $date
+                    '`receiver_time` >='         => $date
                 );
                 $amount_season= _model('order')->getTotal($filter);
                 if (!$amount_season) {
@@ -693,7 +696,6 @@ class Action
 
         $type        = Request::getParam('bm', 0);                      //门店类型
         $company     = Request::getParam('company', 0);                //公司名称
-        $credit_code = Request::getParam('credit_code', 0);           //统一社会信用代码
         $cinema = Request::getParam('cinema', '');                      //影院
         $circuit = Request::getParam('circuit', '');                     //院线
         $province = Request::getParam('province', '');                     //省份
@@ -704,42 +706,41 @@ class Action
         $charger = Request::getParam('charger', '');                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
+        $zzb_code = Request::getParam('$zzb_code', 0);                 //专资编码
+        $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
 
 
         //var_dump($cinema,$circuit); exit;
 
         if (!$charger_mobile) {
-            $message ='负责人手机号不能为空';
-            return false;
+            api_helper::return_data(1, '负责人手机号不能为空');
+            //return false;
         }
 
         //判断 手机号是否存在
 
 
         if (!$charger) {
-            $message ='负责人姓名不能为空';
-            return false;
+            api_helper::return_data(1, '负责人姓名不能为空');
         }
 
 
         if (!$circuit) {
-            $message = '院线名称不能为空';
-            return false;
+            api_helper::return_data(1, '院线名称不能为空');
         }
 
         if (!$address) {
-            $message = '门店地址不能为空';
-            return false;
+            api_helper::return_data(1, '门店地址不能为空');
         }
 
         if (!$district) {
-            $message = '省市区不能为空';
-            return false;
+            api_helper::return_data(1, '省市区不能为空');
         }
 
 
         if($type == 1){
             $type = 100;//影院
+            //先看地区编码能找到不
             if($district){
                 $area_code = area_helper::get_area_code_by_area($district, 3);
                 if(!$area_code){
@@ -753,6 +754,19 @@ class Action
                 }
 
             }
+
+            //验证专资编码
+            $zzb_info = _model('cinema_zzb')->getList(array('zzb_code'=> $zzb_code));
+            if(empty($zzb_info)){
+                api_helper::return_data(1, '专资编码不对');
+            }
+
+            $zzb_info = _model('store')->getList(array('zzb_id'=> $zzb_code));
+            if(!empty($zzb_info)){
+
+                api_helper::return_data(1, '专资编码对应门店已经被签了');
+            }
+
         }else{
             $type = 105;//私人影吧
             $area_code = $district;
@@ -760,43 +774,38 @@ class Action
 
 
         if (in_array($type, store_config::$type_arr)) {
-            $message = '门店类型不对';
+            api_helper::return_data(1, '门店类型不对');
         }
 
         if (!$cinema) {
-            $message =  '门店名称不能为空';
-            return false;
+            api_helper::return_data(1, '门店名称不能为空');
         }
 
         if (!$mate_mobile) {
-            $message = '合伙人手机号不能为空';
-            return false;
+            api_helper::return_data(1, '合伙人手机号不能为空');
         }
 
         //判断合伙人手机号是否存在
         $mate_user_info = user_helper::get_user_info_by_mobile($mate_mobile);
         if (!$mate_user_info) {
-            $message = '此手机号没查到合伙人信息';
-            return false;
+
+            api_helper::return_data(1, '此手机号没查到合伙人信息');
         }
 
         $reg = '/^1[3|4|5|7|8]\d{9}$/';
         if (!preg_match($reg, $mate_mobile)) {
-            $message = '合伙人手机号格式错误';
-            return false;
+            api_helper::return_data(1, '合伙人手机号格式错误');
         }
 
         if (!preg_match($reg, $mate_mobile)) {
-            $message = '负责人手机号格式错误';
-            return false;
+            api_helper::return_data(1, '负责人手机号格式错误');
         }
 
 
         //判断影院市场专员
         $userinfo = user_helper::get_user_info(  $_SESSION['user_id']);
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            $message = '您的身份不是影管专员';
-            return false;
+            api_helper::return_data(1, '您的身份不是影管专员');
         }
 
         //第一步：先上传图片
@@ -810,7 +819,7 @@ class Action
 
 
         if (!$image || !$image_data ) {
-            $message = '请先上传图片';
+            api_helper::return_data(1, '请先上传图片');
         } else {
 
             $file_name = md5($image . datetime()) . '.' . $extname;
@@ -825,8 +834,7 @@ class Action
             }
 
             if (!$file_path) {
-                $message = '门头图上传失败, 请稍后重试';
-                return false;
+                api_helper::return_data(1, '门头图上传失败, 请稍后重试');
             }
         }
 
@@ -834,26 +842,29 @@ class Action
 
         //第二步：签约门店
         // 创建总店
-        //$userinfo['role_type'] = 10;
-       // $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+
+        // $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
         $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 
         if (!$user_store_data[0]) {
-            $message = '创建总店失败,'.$user_store_data[1];
+            api_helper::return_data(1, '创建总店失败'.$user_store_data[1]);
 
         } else {
             // 创建分店
-            //var_dump($cinema,$circuit,$file_path); exit;
 
-          //$store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
+           //$store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
 
-            $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id'] );
+            $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
+                $user_store_data[1], $charger_mobile,
+                $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
+                $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code);
 
             if (!$store_data[0]) {
-                $message = '创建分店失败,'.$store_data[1];
+                api_helper::return_data(1, '创建分店失败'.$store_data[1]);
             }
 
             $success = 1;
+            $message = '成功';
         }
 
 
