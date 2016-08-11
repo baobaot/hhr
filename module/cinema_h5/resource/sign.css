@@ -19,16 +19,6 @@ table{
     display: inline;
 }
 
-#glyphicon{
-    position:absolute;
-    left:5%;
-    font-size: 14px;
-    font-weight:lighter;
-    margin-top: 3%;
-    margin-left: 5%;
-    background:transparent;
-    border:none;
-}
 
 .hallList{
     text-align:center;
@@ -79,16 +69,6 @@ table{
     margin-top: 2%;
 }
 
-
-#glyphicon{
-    position:absolute;
-    left:5%;
-    font-size: 14px;
-    font-weight:lighter;
-    margin-left: 5%;
-    background:transparent;
-    border:none;
-}
 
 a,td{
     font-size: 15px;

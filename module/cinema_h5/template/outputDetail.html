@@ -35,19 +35,19 @@
         <table border  rules="row" class="lists">
             <tr   id="lists_title">
                 <td >门店名称</td>
-                <td >本月订单</td>
-                <td >本月金额</td>
-                <td >本季订单</td>
-                <td >本季金额</td>
+                <td >本月订单/单</td>
+                <td >本月金额/元</td>
+                <td >本季订单/单</td>
+                <td >本季金额/元</td>
             </tr>
                {foreach $info as $k=>$v}
         <div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
                 <tr id="lists{$v.id}">
                     <td   class="store_name" >{$v['title']}</td>
-                    <td >{$v['amount']}笔</td>
-                    <td >{$v['money']}元</td>
-                    <td >{$v['amount_season']}笔</td>
-                    <td >{$v['money_season']}元</td>
+                    <td >{$v['amount']}</td>
+                    <td >{$v['money']}</td>
+                    <td >{$v['amount_season']}</td>
+                    <td >{$v['money_season']}</td>
                 </tr>
         </div>
 

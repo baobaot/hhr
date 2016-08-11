@@ -109,6 +109,13 @@
     });
 
 
+    $('#output').click(function(){
+
+        window.location.href="/cinema_h5/outputDetail.html";
+
+    });
+
+
     $('#myinfo').click(function(){
 
         window.location.href="/cinema_h5/myinfo.html";
@@ -129,12 +136,5 @@
     });
 
 
-
-
-    $('#outputDetail').click(function(){
-
-        window.location.href="/cinema_h5/outputDetail.html";
-
-    });
 
 })(jQuery);

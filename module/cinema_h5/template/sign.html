@@ -43,7 +43,7 @@
         <table class="table" >
             <tr id="zzbRow" name="zzbRow" ><td colspan="2">专资编码：
                 <input id="zzb_code" name="zzb_code" type="text" placeholder="请输入专资编码">
-                <button id="search" type="button"  >搜索</button>
+                <button  id="search" type="button"  >搜索</button>
             </td></tr >
 
 
@@ -148,18 +148,29 @@
         }
 
 
-   /*     if (!data.mate_mobile    || !(/^\d{11}(0\d)?$/.test(data.mate_mobile))) {
-            alert("合伙人手机号格式不对");
-           // form.find('#mate_mobile').addClass('error');
-            return false;
-        }
+        //发送ajax 负责人手机号
+        $.ajax({
+            url : '/cinema_h5/check_charger?charger_mobile='+data.charger_mobile,
+            type : 'get',
+            dataType : 'json',
+            success : function(zzb_info){
 
-        if (!data.charger_mobile || !(/^\d{11}(0\d)?$/.test(data.charger_mobile))) {
-            alert("负责人手机号格式不对");
-           // form.find('#charger_mobile').addClass('error');
-            return false;
-        }
-*/
+                if(zzb_info==0){
+                    alert('输入专资编码没查到门店');
+                    return false;
+                }
+                $('#cinema').attr("value", zzb_info.cinema_name);
+                $('#province').attr("value", zzb_info.province);
+                $('#city').attr("value", zzb_info.city);
+                $('#district').attr("value", zzb_info.county);
+                $('#circuit').attr("value", zzb_info.circuit);
+
+            }
+        });
+
+
+
+
         form.submit();
     });
 

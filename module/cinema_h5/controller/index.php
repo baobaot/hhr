@@ -676,6 +676,24 @@ class Action
     }
 
 
+    //查看负责人是否已经签约
+    public function check_charger() {
+
+        $module_path = '/module/cinema_h5';
+        Response::assign('module_path', $module_path);
+        $zzb_code = Request::getParam('check_charger', 1);//0能查到
+
+
+        $zzb_info = _model('cinema_zzb')->getList(array('zzb_code'=> check_charger));
+        if(empty($zzb_info)){
+            echo json_encode($zzb_info);
+        }
+        else{
+            $zzb_info = $zzb_info[0];
+            echo json_encode($zzb_info);
+        }
+
+    }
 
 
     /**
@@ -909,11 +927,21 @@ class Action
         }
 
 
-
         //第二步：签约门店
-        // 创建总店
+        $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
+        if(!empty($charger_info)){
+            $message =  '此负责人手机已经签约过，是否继续签约分店？';
+            Response::assign('success', $success);
+            Response::assign('message', $message);
+            Response::display('result.html');
+            return false;
+        }
 
-        // $user_store_data  = _widget('store')->cinema_h5_create_new_user_store($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+
+
+
+
+        // 创建总店
         $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 
         if (!$user_store_data[0]) {
@@ -926,7 +954,7 @@ class Action
         } else {
             // 创建分店
 
-           //$store_data = _widget('store')->cinema_h5_create_store_new($_SESSION['user_id'], $user_store_data[1], $charger_mobile, $charger, $cinema, $cinema, $type, $area_code, $address, '', '', $file_path, $userinfo,$mate_user_info['id']);
+          //  var_dump($user_store_data[1]);exit;
 
             $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
                 $user_store_data[1], $charger_mobile,
