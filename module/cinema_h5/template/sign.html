@@ -110,6 +110,31 @@
         data.address = form.find('[name="address"]').val();
         data.company = form.find('[name="company"]').val();
         data.credit_code = form.find('[name="credit_code"]').val();
+
+
+        //发送ajax 查询负责人手机号
+        $.ajax({
+            url : '/cinema_h5/check_charger?charger_mobile='+data.charger_mobile,
+            type : 'get',
+            dataType : 'json',
+            success : function(charger_info){
+
+                if(charger_info==0){
+                    alert('此负责人没注册门店');
+                    return true;
+                }else{
+
+                    jConfirm('你确定这么做吗?', '确认对话框', function(r) {
+                        jAlert('是否确定 ' + r, '确定内容');
+                    });
+
+                }
+
+            }
+        });
+
+
+
         if (!data.company) {
             form.find('#file0').addClass('error');
             alert("开发票的公司名称没填写");
@@ -146,29 +171,6 @@
             alert("负责人手机号没填写");
             return false;
         }
-
-
-        //发送ajax 负责人手机号
-        $.ajax({
-            url : '/cinema_h5/check_charger?charger_mobile='+data.charger_mobile,
-            type : 'get',
-            dataType : 'json',
-            success : function(zzb_info){
-
-                if(zzb_info==0){
-                    alert('输入专资编码没查到门店');
-                    return false;
-                }
-                $('#cinema').attr("value", zzb_info.cinema_name);
-                $('#province').attr("value", zzb_info.province);
-                $('#city').attr("value", zzb_info.city);
-                $('#district').attr("value", zzb_info.county);
-                $('#circuit').attr("value", zzb_info.circuit);
-
-            }
-        });
-
-
 
 
         form.submit();

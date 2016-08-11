@@ -681,16 +681,16 @@ class Action
 
         $module_path = '/module/cinema_h5';
         Response::assign('module_path', $module_path);
-        $zzb_code = Request::getParam('check_charger', 1);//0能查到
+        $charger_mobile = Request::getParam('charger_mobile', 1);
 
 
-        $zzb_info = _model('cinema_zzb')->getList(array('zzb_code'=> check_charger));
-        if(empty($zzb_info)){
-            echo json_encode($zzb_info);
+        $charger_info = _model('user_store')->getList(array('user_id'=> $charger_mobile));
+        if(empty($charger_info)){
+            echo json_encode($charger_info);
         }
         else{
-            $zzb_info = $zzb_info[0];
-            echo json_encode($zzb_info);
+            $charger_info = $charger_info[0];
+            echo json_encode($charger_info);
         }
 
     }
@@ -928,7 +928,7 @@ class Action
 
 
         //第二步：签约门店
-        $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
+ /*       $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
         if(!empty($charger_info)){
             $message =  '此负责人手机已经签约过，是否继续签约分店？';
             Response::assign('success', $success);
@@ -936,7 +936,7 @@ class Action
             Response::display('result.html');
             return false;
         }
-
+*/
 
 
 
