@@ -1294,37 +1294,57 @@ class order_helper
     }
 
     /**
-     * 订单为商家进货时, 若使用余额则增加给经销商
+     * 进货/兑换等, 确认到货一并下发
      *
      * @param null $order_id
      * @param string $reason
      * @return bool
      */
-    public static function confirm_order_send_to_dealer($order_id = null, $reason = '') {
+    public static function confirm_order_send_addition($order_id = null, $reason = '') {
+
         if (empty($order_id)) {
             return false;
         }
 
         $order_info = _uri('order', $order_id);
 
-        //        if ($order_info['type'] == 5 && $order_info['pay_user_money'] > 0) {
-        //            user_money_helper::change_user_money(array(
-        //                'user_id' => $order_info['agency_id'],
-        //                'res_id' => 12, // 终端进货支付至经销商
-        //                'user_money' => 1 * $order_info['pay_user_money'],
-        //                'extra' => $reason,
-        //            ));
-        //        }
+        // 确认必须到货状态
+        if ($order_info['type'] != 5) {
+            return false;
+        }
 
-        // 返给合伙人抱抱币
-        if ($order_info['type'] == 5 && $order_info['pay_bbcoin'] > 0) {
+        // 兑换 - 返给合伙人抱抱币
+        if ($order_info['pay_bbcoin'] > 0) {
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $order_info['agency_id'],
-                'res_id' => bbcoin_config::RES_TYPE_CONFIRM_ORDER_SEND_DEALER, // 终端进货支付至经销商
+                'res_id' => bbcoin_config::RES_TYPE_EXCHANGE_SEND_DEALER, // 终端进货支付至经销商
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
             ));
         }
+        
+        $order_branch = _uri('order_branch', array('order_id' => $order_id));
+
+        // 散装进货 - 返给合伙人或者门店抱抱币
+        if ($order_branch && $order_branch['is_bbcoin_enable'] == 1 && $order_branch['bbcoin'] > 0) {
+
+            if ($order_branch['store_type'] == '100') { // 如果是影院, 返还给合伙人
+                $target = $order_info['agency_id'];
+                $res_id = bbcoin_config::RES_TYPE_BULK_REWARD_SEND_DEALER;
+            } else { // 其他的返还门店
+                $target = $order_info['user_id'];
+                $res_id = bbcoin_config::RES_TYPE_BULK_REWARD;
+            }
+
+            bbcoin_helper::change_bbcoin(array(
+                'user_id' => $target,
+                'res_id' => $res_id, // 终端进货支付至经销商
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'extra' => $reason,
+            ));
+        }
+
+
         return true;
     }
 

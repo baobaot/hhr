@@ -158,7 +158,7 @@ class order_widget
         if ($affected) {
 
             // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
-            order_helper::confirm_order_send_to_dealer($order_info['id']);
+            order_helper::confirm_order_send_addition($order_info['id']);
 
             // 更新分支表
             $order_branch_info = array(
