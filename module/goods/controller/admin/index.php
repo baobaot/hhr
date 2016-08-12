@@ -416,11 +416,14 @@ class Action
         $tmp_sku['price'] = $info['price'];
         $tmp_sku['stock'] = $info['stock'];
 
-        // 如果未设置抱抱币, 则设置为同出厂价, 取整!! 忽略小数位
+
         if (trim($info['bbcoin']) == '') {
-            $info['bbcoin'] = intval($info['price']);
+            // TODO bbcoin 如果未设置抱抱币, 则设置为同出厂价, 忽略小数位, 向上取整
+            $tmp_sku['bbcoin'] = ceil($info['price']);
+        } else {
+            // TODO bbcoin 如果设置了抱抱币, 直接忽略小数位
+            $tmp_sku['bbcoin'] = intval($info['bbcoin']);
         }
-        $tmp_sku['bbcoin'] = $info['bbcoin'];
 
         $tmp_sku['diff_price'] = $info['diff_price'];
         unset($info['diff_price']);
