@@ -934,6 +934,18 @@ class store_helper
     }
 
     /**
+     * 统计指定的经销商(们)下所有的门店列表
+     * @wangdk 如果总店被删除，注意分店
+     */
+    public static function get_store_agency_ids_by_update_time($filter = array())
+    {
+        $filter['status'] = array(1,2,3);
+        $filter['is_delete'] = 1;
+        $half_sql = " GROUP BY `agency_id`  ";
+        return _model('store')->getFields('agency_id', $filter, $half_sql);
+    }
+
+    /**
      * 统计门店的进货额度
      */
     public static function get_store_stock_money($store_id, $order_progress_filter = array(5, 10))
