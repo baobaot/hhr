@@ -1322,7 +1322,7 @@ class order_helper
         $order_info = _uri('order', $order_id);
 
         // 确认必须到货状态
-        if ($order_info['type'] != 5) {
+        if (empty($order_info) || $order_info['type'] != 5) {
             return false;
         }
 

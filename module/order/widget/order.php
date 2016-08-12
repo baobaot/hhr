@@ -505,10 +505,10 @@ class order_widget
             $person_info['other_assigned_name'] = $order_info['other_assigned_name'];
         }
         // 更新订单时间
-        order_helper::update_order_time($order_id, 'receiver_time');
+        order_helper::update_order_time($order_info['id'], 'receiver_time');
 
         // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
-        order_helper::confirm_order_send_addition($order_id);
+        order_helper::confirm_order_send_addition($order_info['id']);
 
         _widget('order.message')->confirm_finished_message($user_info, $store_info, $marketing_user_info, $agency_user_info, $person_info, $order_id);
     }
