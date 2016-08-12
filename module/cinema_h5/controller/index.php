@@ -26,7 +26,6 @@ class Action
 
             //sign_user_id
             $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
-            //    '`store_order`  <>' => 1
 
             // 拼装搜索条件
             //当日新增门店数
@@ -34,8 +33,6 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` LIKE' => date("Y-m-d").'%' ,
                 '`status`  >=' => 1,
-             //   '`store_order`  <>' => 1
-
             );
             $add_day = _model('store')->getTotal($filter_day);
             if (!$add_day) {
@@ -47,7 +44,6 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => date("Y-m-01"),
                 '`status` >=' => 1,
-           //     '`store_order`  <>' => 1
             );
             $add_month = _model('store')->getTotal($filter_month);
             if (!$add_month) {
@@ -64,7 +60,6 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => $date,
                 '`status`  >=' => 1,
-            //    '`store_order`  <>' => 1
             );
             $add_season = _model('store')->getTotal($filter_season);
             if (!$add_season) {
@@ -711,20 +706,19 @@ class Action
 
         $type        = Request::getParam('bm', 0);                      //门店类型
         $company     = Request::getParam('company', '');                //公司名称
-        $cinema = Request::getParam('cinema', '');                      //影院
-        $circuit = Request::getParam('circuit', '');                     //院线
-        $province = Request::getParam('province', '');                     //省份
-        $city = Request::getParam('city', '');                             //城市
-        $district = Request::getParam('district', '');                     //区县
-        $address = Request::getParam('address', '');                     //地址
-        $user_id = Request::getParam('user_id', 0);                     //签约人，就是登录用户
-        $charger = Request::getParam('charger', '');                     //负责人
+        $cinema      = Request::getParam('cinema', '');                      //影院
+        $circuit     = Request::getParam('circuit', '');                     //院线
+        $province    = Request::getParam('province', '');                     //省份
+        $city        = Request::getParam('city', '');                             //城市
+        $district    = Request::getParam('district', '');                     //区县
+        $address     = Request::getParam('address', '');                     //地址
+        $user_id     = Request::getParam('user_id', 0);                     //签约人，就是登录用户
+        $charger     = Request::getParam('charger', '');                     //负责人
         $charger_mobile = Request::getParam('charger_mobile', 0);        //负责人电话
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
-        $zzb_code = Request::getParam('zzb_code', '');                 //专资编码
+        $zzb_code    = Request::getParam('zzb_code', '');                 //专资编码
         $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
         $store_branch = Request::getParam('store_branch', '');            //是否创建分店
-        //var_dump($store_branch); exit;
 
         if (!$charger_mobile) {
             $message =  '负责人手机号不能为空';
@@ -923,7 +917,6 @@ class Action
             }
         }
 
-        //var_dump($store_branch);exit;
         //第二步：如果标志为1，表示已经创建过总店和分店，直接创建分店
         if($store_branch ==1){
 
@@ -1002,10 +995,7 @@ class Action
         Response::display('result.html');
 
     }
-
-
-
-
+    
 }
 
 
