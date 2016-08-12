@@ -723,7 +723,7 @@ class Action
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
         $zzb_code = Request::getParam('zzb_code', '');                 //专资编码
         $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
-        $store_branch = Request::getParam('store_branch', 0);            //是否创建分店
+        $store_branch = Request::getParam('store_branch', '');            //是否创建分店
         //var_dump($store_branch); exit;
 
         if (!$charger_mobile) {
@@ -923,14 +923,25 @@ class Action
             }
         }
 
-
+        //var_dump($store_branch);exit;
         //第二步：如果标志为1，表示已经创建过总店和分店，直接创建分店
-        if($store_branch == 1){
+        if($store_branch ==1){
 
             $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
             if(!empty($charger_info)){
+
+                $charger_info=$charger_info[0];
+
+        /*        $charger_user_info = _model('user_store')->getList(array('user_id'=> $charger_info['id']));
+                if(!$charger_user_info){
+                    $message =  '负责人手机已注册用户，但没签约总店';//此情况是否可能存在？？？
+                    Response::assign('success', $success);
+                    Response::assign('message', $message);
+                    Response::display('result.html');
+                    return false;
+                }*/
                 $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
-                    $user_store_data[1], $charger_mobile,
+                    $charger_info['id'], $charger_mobile,
                     $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
                     $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
 
@@ -942,8 +953,16 @@ class Action
                     return false;
                 }
 
+            }else{
+                $message =  '负责人手机号没查到总店信息';
+                Response::assign('success', $success);
+                Response::assign('message', $message);
+                Response::display('result.html');
+                return false;
             }
         }else{
+
+            var_dump($store_branch); exit;
              // 创建总店
              $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 

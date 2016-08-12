@@ -74,7 +74,7 @@
             <input type="hidden" name="hide_city">
             <input type="hidden" name="hide_district">    -->
 
-            <input type="hidden" name="store_branch" id="store_branch" value=0>
+            <input type="hidden" name="store_branch" id="store_branch" value="0">
 
         </table>
         <br><br>
@@ -160,19 +160,23 @@
             success : function(charger_info){
                 if(charger_info==0){
                     alert('此负责人没注册门店');
+                    form.submit();
                 }else{
                     //负责人注册过门店了
                     var iRet = confirm("是否确认创建分店");
-                    if( !iRet ){
+                    alert("dadadai"+iRet);
+                    if( !iRet){
+                        $("#store_branch").attr("value", '0') ;
                         return false;
+                    }else{
+                        //把分店标志置为1
+                        $("#store_branch").attr("value", '1') ;
+                        form.submit();
                     }
-                    //把分店标志置为1
-                    $("#store_branch").attr("value", 1) ;
                 }
             }
         });
 
-        form.submit();
     });
 
     /*图片预览*/
