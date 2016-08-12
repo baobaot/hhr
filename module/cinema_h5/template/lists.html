@@ -40,11 +40,9 @@
         {foreach $info as $k=>$v}
         <div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
         <table border  rules="none" class="lists" id="lists{$v.id}">
-            <tr><th class="image" rowspan="3" colspan="3" >
+            <tr><td class="image" rowspan="3" colspan="3" >
                 <img id="img"  alt="门店图" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" />
-
-            </th><!--rowspan=3，跨三行表元-->
-
+                </td><!--rowspan=3，跨三行表元-->
             <td>门店名称：{$v['title']}</td> <td >状态：{$v['status']}</td></tr>
             <tr ><td >合伙人：{$v['agency_name']}</td> <td >签约人：{$v['sign_user_name']}</td></tr>
             <tr ><td>帐号情况：{$v['is_delete']}</td> <td >{$month}月订货量：{$v['amount']}箱/{$v['money']}元</td></tr>
