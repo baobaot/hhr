@@ -401,6 +401,48 @@ class order_helper
     }
 
     /**
+     * 根据订单状态和类型还有时间统计订单详细
+     * @param number $progress
+     * @param number $type
+     * @return number
+     */
+    public static function get_order_agency_ids_by_time($progress = array(), $type = 1, $filter = array()) {
+        if (!$progress) {
+            return 0;
+        }
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
+        if (!isset($filter['is_enable'])) {
+            $filter['is_enable'] = 1;
+        }
+        $filter['status'] = 1;
+        $half_sql = " GROUP BY `agency_id`  ";
+        return _model('order')->getFields('agency_id', $filter, $half_sql);
+    }
+
+    /**
+     * 根据订单状态和类型还有时间统计订单商店ID
+     * @param number $progress
+     * @param number $type
+     * @return number
+     */
+    public static function get_store_ids_by_update_time($progress = array(), $type = 1, $filter = array()) {
+        if (!$progress) {
+            return 0;
+        }
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
+        if (!isset($filter['is_enable'])) {
+            $filter['is_enable'] = 1;
+        }
+        $filter['status'] = 1;
+        $half_sql = " GROUP BY `store_id`  ";
+        return _model('order')->getFields('store_id', $filter, $half_sql);
+    }
+
+    /**
      * 根据订单状态和类型统计订单金额
      */
     public static function get_order_money_by_progress($progress = array(), $type = 1, $filter = array()) {

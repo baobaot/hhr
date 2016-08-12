@@ -150,11 +150,22 @@ class admin_data_helper
         $filter['is_enable'] = 1;
         $filter['is_delete'] = 1;
         $filter['`agency_id` != '] = 0;
-        $filter['`add_time` >= '] = $start_time;//date('Y-m-d').' 00:00:00';
-        $filter['`add_time` <= '] = $end_time;
+        $filter['`update_time` >= '] = $start_time;//date('Y-m-d').' 00:00:00';
+        $filter['`update_time` <= '] = $end_time;
 
-        $store_list = _model('store')->getList($filter, ' ORDER BY `id` DESC');
+        $new_store_ids = _model('store')->getFields('id', $filter, ' ORDER BY `id` DESC');
+        $dealer_order_store_ids = order_helper::get_store_ids_by_update_time(array(3, 5, 10) , 1, array( 'is_enable' => 1, 'status' => 1, '`update_time` >= ' => $start_time, '`update_time` <= ' => $end_time));
+        foreach($dealer_order_store_ids as $k => $v){
+            if($dealer_order_store_ids[$k] == 0 ){
+                unset($dealer_order_store_ids[$k]);
+                continue;
+            }
+        }
 
+        $store_ids = array_unique(array_merge($new_store_ids, $dealer_order_store_ids));
+        foreach($store_ids as $k => $v){
+            $store_list[] = _uri('store', array('id' => $v));
+        }
         if ($store_list) {
             $type_arr = store_config::$type_arr;
             foreach ($store_list as $k => $v) {
@@ -245,17 +256,36 @@ class admin_data_helper
         $start_time = date('Y-m-d', $time).' 00:00:00';
         $end_time = date('Y-m-d', $time).' 23:59:59';
         //每天新增的合伙人的ID
-        $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1,'`add_time` >= '=> $start_time/*date('Y-m-d').' 00:00:00'*/,  '`add_time` <= '=> $end_time));
+        $enable_user_ids = user_helper::get_role_user_ids_by_time(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1), $start_time, $end_time);
+        //$enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1,'`add_time` >= '=> $start_time/*date('Y-m-d').' 00:00:00'*/,  '`add_time` <= '=> $end_time));
 //         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
-
-        // 获取所有有效的经销商
+        // 获取所有有效的合伙人
         $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
         if (!$dealer_ids) {
             return array();
+        }else{
+            $change_partner_ids = array();
+            //根据当天商店更新时间来判断哪些合伙人商店相关信息进行了变更
+            $store_agency_ids = store_helper::get_store_agency_ids_by_update_time(array('is_enable' => 1, 'is_delete'=>1, 'status' => array(1, 2), '`update_time` >= ' => $start_time, '`update_time` <= ' => $end_time));
+            foreach($store_agency_ids as $k => $v){
+                if($v == 0){
+                    unset($store_agency_ids[$k]);
+                    continue;
+                }
+            }
+            //根据当天订单更新时间来判断哪些合伙人订单相关信息进行了变更
+            $dealer_order_agency_ids = order_helper::get_order_agency_ids_by_time(array(3, 5, 10) , 1, array( 'is_enable' => 1, 'status' => 1, '`update_time` >= ' => $start_time, '`update_time` <= ' => $end_time));
+            foreach($dealer_order_agency_ids as $k => $v){
+                if($dealer_order_agency_ids[$k] == 0 ){
+                    unset($dealer_order_agency_ids[$k]);
+                    continue;
+                }
+            }
         }
 
+        $agency_ids = array_unique(array_merge($enable_user_ids, $store_agency_ids, $dealer_order_agency_ids));
         $dealer_list = array();
-        foreach ($enable_user_ids as $k => $v) {
+        foreach ($agency_ids as $k => $v) {
             $cur_dealer_info = user_helper::get_user_info($v);
             //             if (!$cur_dealer_info) {
             //                 // unset($dealer_ids[$k]);
