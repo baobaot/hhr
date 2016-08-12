@@ -17,6 +17,7 @@ table{
 
 #search{
     display: inline;
+
 }
 
 
@@ -72,6 +73,7 @@ table{
 
 a,td{
     font-size: 15px;
+    font-weight: bold;
 
 }
 

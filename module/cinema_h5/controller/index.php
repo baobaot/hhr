@@ -25,8 +25,8 @@ class Action
 
 
             //sign_user_id
-            $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id'],
-                '`store_order`  =' => 1));
+            $total = _model('store')->getTotal(array('sign_user_id' => $_SESSION['user_id']));
+            //    '`store_order`  <>' => 1
 
             // 拼装搜索条件
             //当日新增门店数
@@ -34,7 +34,7 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` LIKE' => date("Y-m-d").'%' ,
                 '`status`  >=' => 1,
-                '`store_order`  =' => 1
+             //   '`store_order`  <>' => 1
 
             );
             $add_day = _model('store')->getTotal($filter_day);
@@ -47,7 +47,7 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => date("Y-m-01"),
                 '`status` >=' => 1,
-                '`store_order`  =' => 1
+           //     '`store_order`  <>' => 1
             );
             $add_month = _model('store')->getTotal($filter_month);
             if (!$add_month) {
@@ -64,7 +64,7 @@ class Action
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => $date,
                 '`status`  >=' => 1,
-                '`store_order`  =' => 1
+            //    '`store_order`  <>' => 1
             );
             $add_season = _model('store')->getTotal($filter_season);
             if (!$add_season) {
@@ -616,7 +616,7 @@ class Action
 
             $filter = array();
             $filter['sign_user_id']= $_SESSION['user_id'];
-            $filter['store_order']= 1;  //只看总店的？
+           // $filter['`store_order` <>']= 1;  
 
             $info = get_data_list('store',$filter , 'ORDER BY id DESC', $page, 20);
             // $store_count = _model('store')->getTotal(enable_filter($filter));
@@ -932,9 +932,10 @@ class Action
 
                 $charger_info=$charger_info[0];
 
-        /*        $charger_user_info = _model('user_store')->getList(array('user_id'=> $charger_info['id']));
+                //此情况是否可能存在？？？比如合伙人同时也是负责人;
+        /*      $charger_user_info = _model('user_store')->getList(array('user_id'=> $charger_info['id']));
                 if(!$charger_user_info){
-                    $message =  '负责人手机已注册用户，但没签约总店';//此情况是否可能存在？？？
+                    $message =  '负责人手机已注册用户，但没签约总店';
                     Response::assign('success', $success);
                     Response::assign('message', $message);
                     Response::display('result.html');
@@ -954,7 +955,7 @@ class Action
                 }
 
             }else{
-                $message =  '负责人手机号没查到总店信息';
+                $message =  '负责人手机号没查到用户信息';
                 Response::assign('success', $success);
                 Response::assign('message', $message);
                 Response::display('result.html');
