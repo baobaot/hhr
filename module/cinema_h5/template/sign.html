@@ -9,10 +9,12 @@
     <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
     <link  href="{$module_path}/resource/sign.css" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/jquery.confirm.css">
     <meta name="viewport"
           content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
     <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.confirm.js"></script>
 
 
 </head>
@@ -72,6 +74,8 @@
             <input type="hidden" name="hide_city">
             <input type="hidden" name="hide_district">    -->
 
+            <input type="hidden" name="store_branch" id="store_branch" value=0>
+
         </table>
         <br><br>
         <a   class="ui primary button"  id="commit"  type="button">确认创建</a>
@@ -89,6 +93,7 @@
 <script>
 
     $('#commit').click(function (e) {
+
         e.preventDefault();
               var data = {}
         form.serializeArray().forEach(function (item) {
@@ -96,44 +101,19 @@
         });
 
         data.image = form.find('[name="file0"]').val();
+        data.mate_mobile = form.find('[name="mate_mobile"]').val();
+        data.charger = form.find('[name="charger"]').val();
+        data.address = form.find('[name="address"]').val();
+        data.company = form.find('[name="company"]').val();
+        data.credit_code = form.find('[name="credit_code"]').val();
+        data.charger_mobile = form.find('[name="charger_mobile"]').val();
 
-     //  alert( data.image);
+
         if (!data.image) {
             form.find('#file0').addClass('error');
             alert("没选择图片");
             return false;
         }
-
-        data.mate_mobile = form.find('[name="mate_mobile"]').val();
-        data.charger_mobile = form.find('[name="charger_mobile"]').val();
-        data.charger = form.find('[name="charger"]').val();
-        data.address = form.find('[name="address"]').val();
-        data.company = form.find('[name="company"]').val();
-        data.credit_code = form.find('[name="credit_code"]').val();
-
-
-        //发送ajax 查询负责人手机号
-        $.ajax({
-            url : '/cinema_h5/check_charger?charger_mobile='+data.charger_mobile,
-            type : 'get',
-            dataType : 'json',
-            success : function(charger_info){
-
-                if(charger_info==0){
-                    alert('此负责人没注册门店');
-                    return true;
-                }else{
-
-                    jConfirm('你确定这么做吗?', '确认对话框', function(r) {
-                        jAlert('是否确定 ' + r, '确定内容');
-                    });
-
-                }
-
-            }
-        });
-
-
 
         if (!data.company) {
             form.find('#file0').addClass('error');
@@ -172,6 +152,25 @@
             return false;
         }
 
+        //发送ajax 查询负责人手机号
+        $.ajax({
+            url : '/cinema_h5/check_charger?charger_mobile='+data.charger_mobile,
+            type : 'get',
+            dataType : 'json',
+            success : function(charger_info){
+                if(charger_info==0){
+                    alert('此负责人没注册门店');
+                }else{
+                    //负责人注册过门店了
+                    var iRet = confirm("是否确认创建分店");
+                    if( !iRet ){
+                        return false;
+                    }
+                    //把分店标志置为1
+                    $("#store_branch").attr("value", 1) ;
+                }
+            }
+        });
 
         form.submit();
     });

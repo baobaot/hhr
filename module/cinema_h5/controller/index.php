@@ -683,8 +683,7 @@ class Action
         Response::assign('module_path', $module_path);
         $charger_mobile = Request::getParam('charger_mobile', 1);
 
-
-        $charger_info = _model('user_store')->getList(array('user_id'=> $charger_mobile));
+        $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
         if(empty($charger_info)){
             echo json_encode($charger_info);
         }
@@ -692,7 +691,6 @@ class Action
             $charger_info = $charger_info[0];
             echo json_encode($charger_info);
         }
-
     }
 
 
@@ -725,9 +723,8 @@ class Action
         $mate_mobile = Request::getParam('mate_mobile', 0);            //合伙人电话
         $zzb_code = Request::getParam('zzb_code', '');                 //专资编码
         $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
-
-
-        //var_dump($cinema,$circuit); exit;
+        $store_branch = Request::getParam('store_branch', 0);            //是否创建分店
+        //var_dump($store_branch); exit;
 
         if (!$charger_mobile) {
             $message =  '负责人手机号不能为空';
@@ -927,51 +924,58 @@ class Action
         }
 
 
-        //第二步：签约门店
- /*       $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
-        if(!empty($charger_info)){
-            $message =  '此负责人手机已经签约过，是否继续签约分店？';
-            Response::assign('success', $success);
-            Response::assign('message', $message);
-            Response::display('result.html');
-            return false;
-        }
-*/
+        //第二步：如果标志为1，表示已经创建过总店和分店，直接创建分店
+        if($store_branch == 1){
 
+            $charger_info = _model('user')->getList(array('mobile'=> $charger_mobile));
+            if(!empty($charger_info)){
+                $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
+                    $user_store_data[1], $charger_mobile,
+                    $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
+                    $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
 
+                if (!$store_data[0]) {
+                    $message =  '创建分店失败'.$store_data[1];
+                    Response::assign('success', $success);
+                    Response::assign('message', $message);
+                    Response::display('result.html');
+                    return false;
+                }
 
+            }
+        }else{
+             // 创建总店
+             $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 
-        // 创建总店
-        $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
+             if (!$user_store_data[0]) {
+                 $message =  '创建总店失败'.$user_store_data[1];
+                 Response::assign('success', $success);
+                 Response::assign('message', $message);
+                 Response::display('result.html');
+                 return false;
 
-        if (!$user_store_data[0]) {
-            $message =  '创建总店失败'.$user_store_data[1];
-            Response::assign('success', $success);
-            Response::assign('message', $message);
-            Response::display('result.html');
-            return false;
+            } else {
+                 // 创建分店
+                 $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
+                     $user_store_data[1], $charger_mobile,
+                     $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
+                     $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
 
-        } else {
-            // 创建分店
+                 if (!$store_data[0]) {
+                     $message =  '创建分店失败'.$store_data[1];
+                     Response::assign('success', $success);
+                     Response::assign('message', $message);
+                     Response::display('result.html');
+                     return false;
+                 }
 
-          //  var_dump($user_store_data[1]);exit;
-
-            $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
-                $user_store_data[1], $charger_mobile,
-                $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
-                $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
-
-            if (!$store_data[0]) {
-                $message =  '创建分店失败'.$store_data[1];
-                Response::assign('success', $success);
-                Response::assign('message', $message);
-                Response::display('result.html');
-                return false;
             }
 
-            $success = 1;
-            $message = '成功';
         }
+
+
+        $success = 1;
+        $message = '成功';
 
 
         Response::assign('success', $success);
