@@ -64,7 +64,7 @@ class Action
         $data = array();
         $data['user_id'] = $param['user_id'];
         $data['admin_id'] = user_helper::get_user_id();
-        $data['bbcoin'] = intval($param['bbcoin']); // TODO bbcoin 取整
+        $data['bbcoin'] = intval($param['bbcoin']); // TODO bbcoin 取整, 后台为忽略取整
         $data['res_id'] = $param['res_id'];
         $data['extra'] = $param['extra'];
 
