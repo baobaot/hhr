@@ -13,6 +13,7 @@
  */
 class bbcoin_message_widget
 {
+    // TODO 暂时无用
     public function add_bbcoin($user_info, $bbcoin, $extra = '')
     {
         if (!$user_info) {

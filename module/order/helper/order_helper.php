@@ -30,10 +30,23 @@ class order_helper
         if (!$order_info) {
             return false;
         }
+        // 合伙人是否开启散装进货奖励
         $dealer_info = user_helper::get_user_info($order_info['agency_id']);
         $is_bbcoin_enable = isset($dealer_info['is_bbcoin_enable']) ? $dealer_info['is_bbcoin_enable'] : 0;
         if ($is_bbcoin_enable) {
-            $bbcoin = bbcoin_helper::get_bbcoin_by_order_id($order_id);
+            $bbcoin = 0;
+            $goods_ids = _model('goods')->getFields('id', array('category_id' => 1));
+            $order_relation_list = order_helper::get_order_relation_by_order_id($order_id, '', array(
+                'goods_id' => $goods_ids
+            ));
+            if (!empty($order_relation_list)) {
+                // 散装商品箱数
+                $goods_num = 0;
+                foreach ($order_relation_list as $k => $v) {
+                    $goods_num += $v['goods_num'];
+                }
+                $bbcoin = order_config::$reward['bulk_bbcoin'] * $goods_num;
+            }
             $data_order_branch['bbcoin'] = $bbcoin;
             $data_order_branch['is_bbcoin_enable'] = $is_bbcoin_enable;
         }
@@ -1322,7 +1335,7 @@ class order_helper
                 'extra' => $reason,
             ));
         }
-        
+
         $order_branch = _uri('order_branch', array('order_id' => $order_id));
 
         // 散装进货 - 返给合伙人或者门店抱抱币
@@ -1344,10 +1357,18 @@ class order_helper
             ));
         }
 
-
         return true;
     }
 
+    /**
+     * 订单数据模型
+     *
+     * 后台用
+     *
+     * @param array $order_list
+     * @return array
+     * @throws AnException
+     */
     public static function decorator_order_model($order_list = array()) {
         foreach ($order_list as $k => $v) {
             // 货品明细
