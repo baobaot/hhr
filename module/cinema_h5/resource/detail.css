@@ -6,7 +6,7 @@
 }
 
 
-.rules {
+.lists {
      margin: .3rem 0 1rem;
      padding: .5rem;
      border: 1px solid #e0e0e0;
@@ -15,7 +15,11 @@
      -moz-border-radius: 3px;
      border-radius: 3px;
      list-style-position: inside;
+     width:96%;
+     align:center;
+     margin:auto;
 }
+
 
 #logout_button {
      width: 60%;
@@ -62,9 +66,9 @@ table{
      border:none;
 }
 
-a,td{
+a{
      font-size: 15px;
-
+     font-weight: bold;
 }
 
 #position,.center-block{
@@ -74,5 +78,6 @@ a,td{
 td{
      margin-top:10%;
      text-align:left;
+     font-size: 15px;
 }
 

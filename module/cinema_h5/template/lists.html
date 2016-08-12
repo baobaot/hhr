@@ -52,6 +52,7 @@
     <table border  rules="none" class="lists" id="lists{$v.id}">
             <tr><th class="image" rowspan="3" colspan="3" >
                 <img id="img"  alt="门店图" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" />
+
             </th><!--rowspan=3，跨三行表元-->
 
             <td>门店名称：{$v['title']}</td> <td >状态：{$v['status']}</td></tr>
@@ -60,7 +61,7 @@
 
         </table>
 </div>
-           <HR  width="100%" color=#000000 SIZE=2>
+
         {/foreach}
 
 

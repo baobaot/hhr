@@ -994,7 +994,7 @@ class Action
 
 
         $success = 1;
-        $message = '成功';
+        $message = '签约成功，负责人：'.$charger.'；电话：'.$charger_mobile;
 
 
         Response::assign('success', $success);
