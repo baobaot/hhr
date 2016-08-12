@@ -962,7 +962,6 @@ class Action
             }
         }else{
 
-            var_dump($store_branch); exit;
              // 创建总店
              $user_store_data  = _widget('store')->create_new_user_store_tmp($userinfo, $charger, $charger_mobile, $cinema, $type, 0, 0, 0, 0,$mate_user_info['id'] );
 
