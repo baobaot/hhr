@@ -15,10 +15,17 @@
     <div class="ui{if $success==0} error{else} info{/if} ignored icon message">
         <div class="content">
             <div style="margin-bottom:.8rem" class="header">{$message}</div>
-            <a class="ui{if $success==0} red{else} blue{/if} button" href="{AnUrl('/cinema_h5/sign')}">返回</a>
+            <a id="return"  class="ui{if $success==0} red{else} blue{/if} button">返回</a>
         </div>
     </div>
 </div>
 </body>
 </html>
 
+<script>
+
+    $("#return").click(function(){
+        history.go(-1);
+    }) ;
+
+</script>

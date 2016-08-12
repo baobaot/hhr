@@ -30,24 +30,27 @@
         </div>
 
     <form name="form0" id="form0"  class="main_form" action="/cinema_h5/create_user_store" method="post" >
-        <input name="bm" class="bm"  type="radio" value="1" checked="checked" />影院签约
-        <input name="bm" class="bm"  type="radio" value="2"/>私人影吧
+        <input name="bm" class="bm"  type="radio" value="1" checked="checked" /><a class="bm" >影院签约</a>
+        <input name="bm" class="bm"  type="radio" value="2"/><a class="bm" >私人影吧</a>
         <HR  width="100%" color=#000000 SIZE=2>
         <a href="#" class="thumbnail">
             <img id="cover" width="80%" height="40%" alt="门店图" src="" />
         </a>
        <HR  width="100%" color=#000000 SIZE=2>
-            <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" /><br><img src="" id="img0" >
-
+            <input type="file" name="file0" id="file0" accept="image/png,image/jpg,image/jpeg" />
+            <br><img src="" id="img0" >
 
         <table class="table" >
+           <tr ><td colspan="2">
+                    是否允许赊账：
+               <input name="is_allow_credit"   type="radio" value="1" /><a class="bm" >允许</a>
+               <input name="is_allow_credit"   type="radio" value="0" checked="checked" /><a class="bm" >不允许</a>
+
+           </td></tr >
            <tr id="zzbRow" name="zzbRow" ><td colspan="2">专资编码：
                <input id="zzb_code" name="zzb_code" type="text" placeholder="请输入专资编码">
                 <button  id="search" type="button"  >搜索</button>
             </td></tr >
-
-
-
             <tr><td colspan="2">公司名称：
                 <input id="company"   name="company"  type="text" placeholder="营业执照上公司名称"></td></tr >
             <tr><td colspan="2">统一社会信用代码：<input id="credit_code"   name="credit_code" style="width: 70%" type="text" placeholder="营业执照上统一社会信用代码"></td>

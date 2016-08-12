@@ -25,10 +25,6 @@
     background-color: #7a29a3;
 }
 
-.input-group{
-    margin-left: 5%;
-    margin-right: 5%;
-}
 
 table{
     width:100%;
@@ -73,5 +69,7 @@ a,td{
 td{
     margin-top:10%;
     text-align:left;
+    font-weight: bold;
+    color: #3300aa;
 }
 

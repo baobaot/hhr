@@ -2,11 +2,10 @@ table{
     margin-top: 1px;
     margin-left: 2%;
     margin-right: 2%;
-    font-size:16px;
     cellspacing:1;
     cellpadding:1;
     text-align:left;
-    width:95%;
+    width:98%;
 
 }
 
@@ -17,7 +16,7 @@ table{
 
 #search{
     display: inline;
-
+    border-radius:5px;
 }
 
 
@@ -47,8 +46,9 @@ table{
 
 input{
     display: inline;
+    height: auto;
+    border-radius:5px;
 }
-
 
 .input-group{
     margin-left: 5%;
@@ -56,24 +56,10 @@ input{
     background-color: #987cb9;
 }
 
-table{
-    width:100%;
-    border:1px;
-    align:center;
-    cellpadding:10%;
-
-}
-
-.page_title{
-    font-size: 20px;
-    font-weight:bolder;
-    margin-top: 2%;
-}
-
 
 a,td{
     font-size: 15px;
-    font-weight: bold;
+    font-weight: normal;
 
 }
 
@@ -81,25 +67,6 @@ a,td{
     margin-top:5%;
 }
 
-td{
-    margin-top:10%;
-    text-align:left;
-}
-
-/*myinfo*/
-
-input{
-    margin-left: 5%;
-}
-
-table{
-    width:100%;
-    border:1px;
-    align:center;
-    cellpadding:10%;
-    margin-top:1%;
-
-}
 
 .page_title{
     font-size: 20px;
@@ -122,10 +89,6 @@ table{
     border:none;
 }
 
-a,td{
-    font-size: 15px;
-
-}
 
 #position,.center-block{
     margin-top:5%;
@@ -147,4 +110,24 @@ td{
     border-radius: 3px;
     list-style-position: inside;
     margin-top:5%;
+}
+
+
+#file0{
+    display:inline-block;
+    overflow:hidden;
+    cursor:default;
+    padding:0;
+    margin:10px 0px;
+    -moz-box-shadow:0px 0px 5px #ddd;
+    -webkit-box-shadow:0px 0px 5px #ddd;
+    box-shadow:0px 0px 5px #ddd;
+    -moz-border-radius:5px;
+    -webkit-border-radius:5px;
+    border-radius:5px;
+}
+
+.bm{
+    font-weight: bold;
+    font-size: medium;
 }

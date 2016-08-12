@@ -719,6 +719,7 @@ class Action
         $zzb_code    = Request::getParam('zzb_code', '');                 //专资编码
         $credit_code = Request::getParam('credit_code', 0);            //统一社会信用代码
         $store_branch = Request::getParam('store_branch', '');            //是否创建分店
+        $is_allow_credit= Request::getParam('is_allow_credit', '');            //是否允许赊账
 
         if (!$charger_mobile) {
             $message =  '负责人手机号不能为空';
@@ -937,7 +938,7 @@ class Action
                 $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
                     $charger_info['id'], $charger_mobile,
                     $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
-                    $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
+                    $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company,$is_allow_credit);
 
                 if (!$store_data[0]) {
                     $message =  '创建分店失败'.$store_data[1];
@@ -971,7 +972,8 @@ class Action
                  $store_data = _widget('store')->create_store_new_tmp($_SESSION['user_id'],
                      $user_store_data[1], $charger_mobile,
                      $charger, $cinema, $cinema, $type, $area_code, $address, '', '',
-                     $file_path, $userinfo,$mate_user_info['id'], $zzb_code, $credit_code,$company);
+                     $file_path, $userinfo,$mate_user_info['id'], $zzb_code, 
+                     $credit_code,$company,$is_allow_credit);
 
                  if (!$store_data[0]) {
                      $message =  '创建分店失败'.$store_data[1];
