@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/outputDetail.css" rel="stylesheet" type="text/css"/>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script src="{$module_path}/resource/jquery-3.0.0.min.js"></script>
+    <script src="{$module_path}/resource/bootstrap.min.js"></script>
+    <script src="{$module_path}/resource/jquery.min.js"></script>
+
+
+    <base href="http://dev.app.baobaot.com/">
+</head>
+<body>
+
+
+<div style="text-align:center">
+
+    <div class="center-block">
+        <div class="page_title ">
+            <button id="glyphicon">
+                <span class="glyphicon glyphicon-chevron-left" ></span>
+            </button>
+            <span class="hallList" >业绩详情</span>
+
+            <HR  width="100%" color=#000000 SIZE=2>
+        </div>
+
+        <table border  rules="row" class="lists">
+            <tr   id="lists_title">
+                <td >门店名称</td>
+                <td >本月订单/单</td>
+                <td >本月金额/元</td>
+                <td >本季订单/单</td>
+                <td >本季金额/元</td>
+            </tr>
+               {foreach $info as $k=>$v}
+        <div class = "single" id = "{$v.id}">   <!--当前元素的ID设置成了门店ID -->
+                <tr id="lists{$v.id}">
+                    <td   class="store_name" >{$v['title']}</td>
+                    <td >{$v['amount']}</td>
+                    <td >{$v['money']}</td>
+                    <td >{$v['amount_season']}</td>
+                    <td >{$v['money_season']}</td>
+                </tr>
+        </div>
+
+        {/foreach}
+
+        </table>
+        <br>
+        {include_core file="admin/lib/pager.html"}
+        <br> <br>
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>
+
+<script>
+
+    $("#glyphicon").click(function(){
+        window.location.href="/cinema_h5";
+    })
+</script>

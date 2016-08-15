@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+
+    <link  href="{$module_path}/resource/detail.css" rel="stylesheet" type="text/css"/>
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
+</head>
+<body>
+
+
+<div style="text-align:center">
+
+    <div class="center-block">
+
+        <div class="page_title">
+            <button id="glyphicon">
+                <span class="glyphicon glyphicon-chevron-left" ></span>
+            </button>
+            <span class="ur_outstanding" >影院详情</span>
+            <HR  width="100%" color=#000000 SIZE=2>
+        </div>
+         <img   width="90%" height="50%" alt="门店图" src="{if $info['cover']}{_image($info['cover'])}{else}{store_helper::cover($info['cover'])}{/if}" />
+
+        <HR  width="100%" color=#000000 SIZE=2>
+        <table border  rules="row" class="lists" id="{$info['id']}">
+
+            <tr><td></td><td colspan="2"><a>门店名称：</a>{$info['title']}</td><td></td></tr >
+            <tr><td></td><td><a>院线：</a>{$info['movie_type']}</td><td><a>状态：</a>{$info['status']}</td><td></td></tr >
+            <tr><td></td><td><a>负责人：</a>{$info['owner_name']}</td> <td><a>电话：</a>{$info['owner_mobile']}</td><td></td></tr>
+            <tr><td></td><td colspan="2"><a>地址：</a>{$info['address']}</td><td></td></tr >
+            <tr><td></td><td ><a>合伙人：</a>{$info['agency_name']}</td> <td><a>电话：</a>{$info['agency_mobile']}</td><td></td></tr>
+            <tr><td></td><td ><a>签约人：</a>{$info['sign_user_name']}</td> <td><a>电话：</a>{$info['sign_user_mobile']}</td><td></td></tr>
+
+        </table>
+
+        <br><br><br>
+
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>
+
+
+<script>
+
+    $("#glyphicon").click(function(){
+
+        history.go(-1);
+    }) ;
+
+
+</script>
