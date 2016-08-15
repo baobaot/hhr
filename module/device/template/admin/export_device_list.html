@@ -10,6 +10,9 @@
       <input type="hidden" name="is_advenced" value="1">
       <input type="hidden" name="status" value="{$status}">
       <p>
+        <label for="" class="search-f-label">合伙人：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+      <p>
       <label for="" class="search-f-label">添加时间：</label>
         <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
         <span class="search-f-line"></span>
@@ -35,7 +38,7 @@
         <th style="min-width:60px;">序列号</th>
         <th style="min-width:60px;">状态</th>
         <th style="min-width:60px;">最新绑定信息</th>
-        <th style="min-width:60px;">合伙人</th>
+        <th style="min-width:60px;">合伙人姓名</th>
         <th style="min-width:60px;">操作</th>
       </tr>
     </thead>

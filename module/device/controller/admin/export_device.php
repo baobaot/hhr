@@ -51,6 +51,11 @@ class Action
             }
         }
 
+        // 合伙人ID的过滤
+        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+            $relation['agency_id'] = user_helper::get_user_ids_by_realname($search_filter['user_name']);
+        }
+
         $relation['res_name'] = $res_name;
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
