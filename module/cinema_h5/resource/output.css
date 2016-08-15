@@ -40,12 +40,12 @@
 }
 #table1 td{
     width:50%;
-    border:1px solid #b997b8;
+   /* border:1px solid #b997b8;*/
 }
 
 #table1 tr{
     height:30px;
-    border:1px solid #b997b8;
+  /*  border:1px solid #b997b8;*/
 }
 
 
