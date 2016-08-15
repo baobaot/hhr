@@ -103,6 +103,7 @@ class Action
             'status' => 1,
             'search_filter' => array(),
             'res_id' => '0',
+            'is_excel' => '0',
         )));
 
         //过滤条件
@@ -167,7 +168,7 @@ class Action
         Response::assign('user_money_list', $user_money_list);
         Response::assign('user_money_type', $user_money_type);
         Response::assign('status', $status);
-        Response::assign('search_filter', $search_filter);
+        // Response::assign('search_filter', $search_filter);
 
         Response::display('admin/user_money_record_list.html');
     }
