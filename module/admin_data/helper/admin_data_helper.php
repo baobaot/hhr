@@ -150,8 +150,8 @@ class admin_data_helper
         $filter['is_enable'] = 1;
         $filter['is_delete'] = 1;
         $filter['`agency_id` != '] = 0;
-        $filter['`update_time` >= '] = $start_time;//date('Y-m-d').' 00:00:00';
-        $filter['`update_time` <= '] = $end_time;
+        $filter['`add_time` >= '] = $start_time;//date('Y-m-d').' 00:00:00';
+        $filter['`add_time` <= '] = $end_time;
 
         $new_store_ids = _model('store')->getFields('id', $filter, ' ORDER BY `id` DESC');
         $dealer_order_store_ids = order_helper::get_store_ids_by_update_time(array(3, 5, 10) , 1, array( 'is_enable' => 1, 'status' => 1, '`update_time` >= ' => $start_time, '`update_time` <= ' => $end_time));
