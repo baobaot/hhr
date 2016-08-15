@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link  href="{$module_path}/resource/bootstrap.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/bootstrap-theme.min.css" rel="stylesheet" type="text/css"/>
+    <link  href="{$module_path}/resource/myinfo.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <script type="text/javascript"  src="{$module_path}/resource/jquery.min.2.1.1.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/bootstrap.min.js"></script>
+    <script type="text/javascript"  src="{$module_path}/resource/myinfo.js"></script>
+    <script src="{$module_path}/resource/semantic.min.js"></script>
+</head>
+<body>
+
+<div style="text-align:center">
+
+    <div class="page_title">
+        <button id="glyphicon">
+        <span class="glyphicon glyphicon-chevron-left" ></span>
+        </button>
+        <span class="ur_outstanding" >我的信息</span>
+        <HR  width="100%" color=#000000 SIZE=2>
+    </div>
+
+    <h1 class="logo" style="text-align: center"></h1>
+
+    <div id="position">
+        <a>职位：</a><a>影视专员</a>
+    </div>
+
+    <div class="center-block"  >
+        <table>
+            <ol class="rules">
+            <tr>
+                <td width="10%"></td>
+                <td width="60%">姓名</td>
+                <td width="20%">{$user_info.realname}</td>
+                <td width="10%"></td>
+            </tr>
+            <tr>
+                <td width="10%"></td>
+                <td width="60%">电话</td>
+                <td width="20%">{$user_info.mobile}</td>
+                <td width="10%"></td>
+            </tr>
+            <tr>
+                <td width="10%"></td>
+                <td width="60%">客服人员
+                <td width="20%">王雪艳</td>
+                <td width="10%"></td>
+            </tr>
+            <tr>
+                    <td width="10%"></td>
+                    <td width="60%">客服电话
+                    <td width="20%">13858140579</td>
+                    <td width="10%"></td>
+            </tr>
+
+            </ol>
+        </table>
+    </div>
+    <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p>
+    <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p> <p></p>
+
+    <div class="container">
+        <button id="logout_button" class="ui primary button" type="button">退出登录</button>
+    </div>
+</div>
+</body>
+</html>
+
+<script>
+
+    $("#glyphicon").click(function(){
+        history.go(-1);
+    }) ;
+
+    $("#logout_button").click(function(){
+        window.location.href="/cinema_h5/logout";
+    }) ;
+
+</script>
