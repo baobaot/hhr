@@ -264,7 +264,9 @@ class data_widget
      */
     public function get_dealer_info_list($time = '') {
 
-        if (!$time)  $time = strtotime('-1 day');
+        if (!$time) {
+            $time = strtotime('-1 day');
+        }
 
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'dealer_data');
         $dealer_list = json_decode($data_list, true);
@@ -276,7 +278,9 @@ class data_widget
      */
     public function get_store_data_list($time = '') {
 
-        if (!$time)  $time = strtotime('-1 day');
+        if (!$time) {
+            $time = strtotime('-1 day');
+        }
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'store_data');
 
         $store_list = json_decode($data_list, true);
@@ -313,7 +317,9 @@ class data_widget
      */
     public function get_device_record_list($time = '') {
 
-        if (!$time)  $time = strtotime('-1 day');
+        if (!$time) {
+            $time = strtotime('-1 day');
+        }
         $data_list = _uri('admin_dealer_store_device_data_day', array('date' => date('Y-m-d', $time)), 'device_data');
         $device_list = json_decode($data_list, true);
 
