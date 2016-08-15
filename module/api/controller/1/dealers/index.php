@@ -884,6 +884,15 @@ class Action
                     $dealers_diff_price = dealers_helper::get_dealers_goods_diff_price($this->user_id, $value['sku_id']);
                     $goods_list[$k]['sku_list'][$key]['diff2_price'] = $dealers_diff_price;
                     $goods_list[$k]['sku_list'][$key]['price'] = (string)($v['price'] + $dealers_diff_price);
+
+                    if ($dealers_diff_price) {
+                        // TODO bbcoin 向上取整
+                        $dealers_diff_bbcoin = ceil($value['diff_bbcoin']);
+                    } else {
+                        $dealers_diff_bbcoin = 0;
+                    }
+                    $goods_list[$k]['sku_list'][$key]['diff2_bbcoin'] = $dealers_diff_bbcoin;
+                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)($v['bbcoin'] + $dealers_diff_bbcoin);
                 }
             }
         }

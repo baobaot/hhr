@@ -84,6 +84,7 @@
       <th style="width:60px;">封面</th>
       <th style="min-width:150px;">商品信息</th>
       <th style="min-width:100px;">价格</th>
+      <th style="min-width:100px;">二级差价</th>
       <!-- <th style="width:60px;">库存</th> -->
       <th style="width:40px;">销量</th>
       <th style="min-width:80px;">创建时间</th>
@@ -111,13 +112,19 @@
             商品简介：{$v.intro}
           </td>
           <td style="text-align: right">
-              <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
-              <span class="label label-default">终端供货 {num_keep_two_round($v.market_price)}</span><br/>
-              {if $v.bbcoin == 0}
-              <span class="label label-warning">抱币不可兑</span>
-              {else}
-              <span class="label label-info">抱币兑 {intval($v.bbcoin)}</span>
-              {/if}
+            <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
+            {if $v.bbcoin == 0}
+            <span class="label label-warning">抱币不可兑</span><br/>
+            {else}
+            <span class="label label-info">抱币兑 {$v.bbcoin}</span><br/>
+            {/if}
+            <span class="label label-default">终端进 {num_keep_two_round($v.market_price)}</span><br/>
+          </td>
+          <td style="text-align: right">
+            <span class="label label-default">出厂价 +{num_keep_two_round($v.diff_price)}</span><br/>
+            {if $v.bbcoin > 0}
+            <span class="label label-info">抱币兑 +{$v.diff_bbcoin}</span><br/>
+            {/if}
           </td>
           <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
           <td>{$v.sale_count}</td>
