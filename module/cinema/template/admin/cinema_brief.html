@@ -1,52 +1,14 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}影院门店展示"}
+{include_core file="admin/lib/header.html" title="影院简报"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $is_multiple}综合事业部{$multiple_user_info.realname}所属地区{/if}{if $is_delete==0}回收{/if}影院门店管理<span>在这里对{if $is_delete==0}回收{/if}影院门店进行管理</span></h2>
-    {if $is_delete}
-     {* <a href="{AnUrl('cinema/admin/cinema_manage?is_delete=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a> *}
-    {else}
-    <a href="{AnUrl('cinema/admin/cinema_manage?is_delete=1')}" class="btn btn-default btn-sm right">&lt; 返回影院门店列表</a>
-    {/if}
-    {if $is_multiple}
-        <a href="{AnUrl('cinema/admin/cinema_manage')}" class="btn btn-default btn-sm right">&lt; 返回用户列表</a>
-    {/if}
+    <h2 class="left">影院简报</h2>
   </div>
 
-  <!-- <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
-    <form action="store/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="is_delete" value="{$is_delete}">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="text" class="left" name="search_filter[title]" value="{$search_filter.title}" placeholder="{if $is_delete==0}回收{/if}影院门店名称">
-      <button type="submit" class="btn btn-success btn-sm left">搜索</button>
-      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
-    </form>
-  </div> -->
-
 <div class="search-form js_advancedForm">
-    <form action="cinema/admin/cinema_manage" method="get" class="js_focusSearchForm">
-        <input type="hidden" name="is_advenced" value="1">
-        <input type="hidden" name="is_delete" value="{$is_delete}">
-        <input type="hidden" name="status" value="{$status}">
+    <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
         <p>
-            <label for="" class="search-f-label">合伙人姓名：</label>
-            <input type="text" class="search-f-ipt1" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}">
-        </p>
-        <p>
-            <label for="" class="search-f-label">门店名称(前缀)：</label>
+            <label for="" class="search-f-label">影院名称：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
-        </p>
-        <p>
-            <label for="" class="search-f-label">门店名称(后缀)：</label>
-            <input type="text" class="search-f-ipt1" name="search_filter[title_branch]" value="{$search_filter.title_branch}">
-        </p>
-        <p>
-            <label for="" class="search-f-label">影院姓名：</label>
-            <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
-        </p>
-        <p>
-            <label for="" class="search-f-label">影院手机号：</label>
-            <input type="text" class="search-f-ipt1" name="search_filter[mobile]" value="{$search_filter.mobile}">
         </p>
         <p>
             <label for="" class="search-f-label">地区筛选：</label>
@@ -60,12 +22,6 @@
                 <option value="0">请选择区(县)</option>
             </select>
         </p>
-        <p>
-            <label for="" class="search-f-label">添加时间：</label>
-            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
-            <span class="search-f-line"></span>
-            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
-        </p>
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
 </div>
@@ -73,98 +29,75 @@
   <!--start:列表-->
   <table class="list-table">
     <caption style="height:auto;line-height:auto;">
-        <p>按状态：
-      <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=1&is_delete=$is_delete")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=2&is_delete=$is_delete")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=3&is_delete=$is_delete")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>撤店</a>
-        </p>
-        <p>
-            按类型：
-            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=0")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            {foreach store_config::$type_arr as $k=>$v}
-            {if in_array($k, $type_list)}
-            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-            {/if}
-            {/foreach}
-        </p>
-        <p>按院线：
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach store_config::$cinema_type as $k=>$v}
-        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$type&cinema_type=$k")}' {if $cinema_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-          </p>
-        <!-- <a href='{AnUrl("store/admin?status=$status&is_delete=0")}' {if $is_delete == 0} class="label label-primary" {else} class="label label-default" {/if}>回收站</a> -->
+        <!--<p>-->
+            <!--月份：-->
+            <!--{foreach $monthList as $k=>$v}-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief?date={$v}")}' {if $v == $search_filter.date} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>-->
+            <!--{/foreach}-->
+        <!--</p>-->
+        <!--<p>-->
+            <!--排序：-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>票房</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>-->
+            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>最后进货时间</a>-->
+        <!--</p>-->
+
     </caption>
     <thead><tr>
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if} -->
-      <th style="min-width:40px;">影院id</th>
-      <th style="min-width:40px;">专资办id</th>
-      <th style="min-width:60px;">影院头图</th>
-      <th style="min-width:60px;">影院信息</th>
-      <th style="min-width:60px;">所属合伙人</th>
-      <th style="min-width:60px;">所属市场专员</th>
-      <th style="min-width:60px;" >{if $is_delete==0}回收{/if}影院类型</th>
-      <th style="min-width:60px;">添加时间</th>
-      <th style="min-width:60px;">{if $is_delete==0}回收{/if}状态</th>
-      <th style="width:60px;">操作</th>
+      <th>后台id</th>
+      <th>专资编码</th>
+      <th style="min-width: 100px;">影院名称</th>
+      <th style="min-width: 70px;">签约时间</th>
+      <th style="min-width: 50px;">类型</th>
+      <th style="min-width: 70px;">院线</th>
+      <th style="min-width: 70px;">影投公司</th>
+      <th style="min-width: 40px;">省</th>
+      <th style="min-width: 40px;">市</th>
+      <th style="min-width: 40px;">区</th>
+      <th>上月票房/元</th>
+      <th>上月观影人次</th>
+      <th>上月进货金额</th>
+      <th>上月SPP</th>
+      <th>本月进货金额</th>
+      <th>最后进货时间</th>
+      <th>操作</th>
     </tr></thead>
     <tbody>
       {foreach $store_list as $k=>$v}
-        {if $v.agency_id != 0}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
           <td>{$v.id}</td>
           <td>{$v.zzb_id}</td>
-          <td>
-              <a href="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" target="_blank"><img width="100" src="{if $v['cover']}{_image($v['cover'])}{else}{store_helper::cover($v['cover'])}{/if}" /></a>
-          </td>
-          <td>
-          影院名称：{$v.cinema_name}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
-          </td>
-          <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
-          <td>{$v.cinema_assistant_name} ({$v.cinema_assistant_mobile})</td>
-          <td>{$v.type_name}</td>
+          <td>{$v.cinema_name}</td>
           <td>{time_format($v.add_time)}</td>
-          <td>
-          {if $v.status == 1}
-            <span class="label label-warning">未审核</span>
-            <!-- <a href="{AnUrl("store/admin/recover_store?id={$v.id}")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>未审核</a> -->
-          {elseif $v.status == 2}
-            <span class="label label-success">正常</span>
-            <!-- <a href="javascript:void(0);" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>正常</a> -->
-          {else}
-            <span class="label label-danger">撤店</span>
-            <!-- <a href="javascript:void(0);" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>撤店</a> -->
-          {/if}
-          </td>
+          <td>{$v.type_name}</td>
+          <td>{$v.circuit}</td>
+          <td>{$v.investment_company}</td>
+          <td>{$v.province}</td>
+          <td>{$v.city}</td>
+          <td>{$v.county}</td>
+          <td>{$v.box_office}</td>
+          <td></td>
+          <td>{$v.payoff_money}</td>
+          <td></td>
+          <td>{$v.payoff_money_new}</td>
+          <td>{$v.last_order_time}</td>
           <td>
               <a href="{AnUrl("cinema/admin/cinema_manage/show?id={$v.id}")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>查看详情</a>
-          {if $v.status == 3}
-             <a href="{AnUrl("store/admin/recover_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>恢复</a>
-          {/if}
-          <a href="{AnUrl("store/admin/get_store_device_list?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>{if $is_delete==0}回收{/if}影院门店设备</a>
-          <a href="{AnUrl("store/admin/get_store_device_record?id={$v.id}&is_delete=$is_delete")}" class="btn btn-info btn-xs"><i class="icon-trash icon-white"></i>设备绑定记录</a>
-           {if $v.is_delete == 0}
-           <a href="{AnUrl("store/admin/undelete_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs changeStatus"><i class="icon-trash icon-white"></i>还原</a>
-           {else}
-           <a href="{AnUrl("cinema/admin/cinema_manage/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a>
-           <!-- <a href="{AnUrl("store/admin/delete_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-danger btn-xs js_deleteStore"><i class="icon-trash icon-white"></i>删除影院门店</a> -->
-           {/if}
           </td>
         </tr>
-        {/if}
       {foreachelse}
           <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
       {/foreach}
     </tbody>
-    {if $status == 1}
-    <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="6"><a href="{AnUrl("store/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量禁用</a></td></tr></tfoot>
-    {/if}
   </table>
   <script type="text/javascript">
 
