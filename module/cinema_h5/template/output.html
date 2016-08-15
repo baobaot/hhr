@@ -24,10 +24,10 @@
         })
     </script>
     <script>
-        var Day_url = '{AnUrl("cinema_h5/day")}';
-        var Month_url = '{AnUrl("cinema_h5/month")}';
-        var Season_url = '{AnUrl("cinema_h5/season")}';
-        var Myinfo_url = '{AnUrl("cinema_h5/myinfo")}';
+        var Day_url = '{AnUrl("/cinema_h5/day")}';
+        var Month_url = '{AnUrl("/cinema_h5/month")}';
+        var Season_url = '{AnUrl("/cinema_h5/season")}';
+        var Myinfo_url = '{AnUrl("/cinema_h5/myinfo")}';
     </script>
 
 </head>
@@ -54,14 +54,9 @@
 
         <form action="cinema_h5" method="get" class="js_focusSearchForm">
         <div id="date" text-align="center">
-
-            <!--
-           <span id="yesterday"   class="glyphicon glyphicon-menu-left" aria-hidden="true"></span>
- <span id="tomorrow"   class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>
- -->
+            <span id="yesterday"   class="glyphicon glyphicon-menu-left" aria-hidden="true"></span>
             <input type="text" id="datePicker" class="date_picker" placeholder={$day_pick}>
-
-
+            <span id="tomorrow"   class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>
         </div>
         </form>
 
@@ -130,11 +125,9 @@
 </body>
 
 </html>
-
 <script>
 
-/*
-    $("#yesterday").click(function(){
+    $('#yesterday').click(function(){
         //获取值
 
         //alert($('#datePicker').val());
@@ -151,12 +144,13 @@
         dd.setFullYear(str[0],str[1]-1,str[2]);
         dd.setDate(dd.getDate()-1);
 
-        $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+        // $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+
+        $('#datePicker').val(dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate()).change();
 
     }) ;
 
-
-    $("#tomorrow").click(function(){
+    $('#tomorrow').click(function(){
         //获取值
 
         //alert($('#datePicker').val());
@@ -173,10 +167,11 @@
         dd.setFullYear(str[0],str[1]-1,str[2]);
         dd.setDate(dd.getDate()+1);
 
-        $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+        // $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+
+
+        $('#datePicker').val(dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate()).change();
 
     }) ;
-*/
-
 
 </script>

@@ -84,3 +84,12 @@ div{
 }
 
 
+.btn-default{
+
+    border: 1px solid;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+
+

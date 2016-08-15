@@ -88,10 +88,13 @@
 }
 
 #datePicker{
-
     width:80%;
+    height: auto;
+    display: inline-block;
 }
 
+#yesterday,#tomorrow{
+}
 
 
 

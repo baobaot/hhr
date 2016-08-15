@@ -17,7 +17,6 @@
 
     $('#datePicker').change(function(){
 
-
         //获取值
         if($(this).val() !== '0') {
             var date = $(this).val();
@@ -134,7 +133,6 @@
         window.location.href="/cinema_h5/sign.html";
 
     });
-
 
 
 })(jQuery);
