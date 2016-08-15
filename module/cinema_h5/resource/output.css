@@ -82,9 +82,9 @@
 
 
 #table_bottom{
-    margin-top: 5%;
- /* position:absolute; bottom:10px;  */
-
+    margin-top: 15%;
+  /*  position:absolute; bottom:10px;
+    margin-top: 5px;*/
 }
 
 #datePicker{
@@ -94,6 +94,7 @@
 }
 
 #yesterday,#tomorrow{
+    vertical-align: middle;
 }
 
 

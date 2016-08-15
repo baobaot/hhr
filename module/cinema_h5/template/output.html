@@ -54,6 +54,7 @@
 
         <form action="cinema_h5" method="get" class="js_focusSearchForm">
         <div id="date" text-align="center">
+
             <span id="yesterday"   class="glyphicon glyphicon-menu-left" aria-hidden="true"></span>
             <input type="text" id="datePicker" class="date_picker" placeholder={$day_pick}>
             <span id="tomorrow"   class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>
@@ -62,8 +63,8 @@
 
         <table id="table1" >
             <tr>
-                <td>进货量</td>
-                <td>进货金额</td>
+                <td>进货单量/单</td>
+                <td>进货金额/元</td>
             </tr>
             <tr>
                 <td id="output_amount">{$output['amount']}</td>
