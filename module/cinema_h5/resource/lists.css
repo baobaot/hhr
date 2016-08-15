@@ -31,7 +31,7 @@ div{
 
 .hallList{
     text-align:center;
-
+    vertical-align: middle;
     margin-top: 50px;
 }
 
@@ -53,7 +53,7 @@ div{
     left:5%;
     font-size: 14px;
     font-weight:lighter;
-    margin-top: 1%;
+    vertical-align: middle;
     margin-left: 5%;
     background:transparent;
     border:none;

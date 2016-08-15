@@ -44,6 +44,7 @@ table{
 .ur_outstanding{
     text-align:center;
     margin-top: 10%;
+    vertical-align: middle;
 }
 
 #glyphicon{
@@ -51,10 +52,10 @@ table{
     left:5%;
     font-size: 14px;
     font-weight:lighter;
-    margin-top: 1%;
     margin-left: 5%;
     background:transparent;
     border:none;
+    vertical-align: middle;
 }
 
 a,td{
