@@ -98,7 +98,18 @@
             async : false,
             success : function(res){
                 var output = res;
-                $('#date').html(" <div><a>第"+output.season+"季度业绩</a></div>");
+                var months = 0;
+                if(output.season==1){
+                    months='1-3月';
+                }else if(output.season==2){
+                    months='4-6月';
+                }else if(output.season==3){
+                    months='7-9月';
+                }else{
+                    months='10-12月';
+                }
+
+                $('#date').html(" <div><a>第"+output.season+"季度("+months+")业绩</a></div>");
                 $('#output_money').html(output.money);
                 $('#output_amount').html(output.amount);
 
