@@ -18,12 +18,13 @@ class excel_widget
         foreach ($this->_DATA as $sheet_id => $sheet_data) {
             if (is_array($sheet_data) && isset($sheet_data[0])) {
                 $this->_HANDLE->createSheet($sheet_id);
-                $this->_HANDLE->getSheet($sheet_id)->setTitle($sheet_data[0]);
+                $_sheet = $this->_HANDLE->getSheet($sheet_id);
+                $_sheet->setTitle($sheet_data[0]);
 
 
                 if (is_array($sheet_data[1])) {
                     foreach ($sheet_data[1] as $column_id => $column_data) {
-                        
+
                     }
                 }
             }
