@@ -54,7 +54,14 @@
 
         <form action="cinema_h5" method="get" class="js_focusSearchForm">
         <div id="date" text-align="center">
+
+            <!--
+           <span id="yesterday"   class="glyphicon glyphicon-menu-left" aria-hidden="true"></span>
+ <span id="tomorrow"   class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>
+ -->
             <input type="text" id="datePicker" class="date_picker" placeholder={$day_pick}>
+
+
         </div>
         </form>
 
@@ -116,7 +123,6 @@
 
 </div>
 
-
 </div>
 <!-- 为什么放到前面head里不好用？？？ -->
 <script type="text/javascript" src="{$module_path}/resource/output.js"></script>
@@ -124,3 +130,53 @@
 </body>
 
 </html>
+
+<script>
+
+/*
+    $("#yesterday").click(function(){
+        //获取值
+
+        //alert($('#datePicker').val());
+        if($('#datePicker').val() !== '') {
+            var date = $('#datePicker').val();
+        }else{
+            var my = new Date();
+            var date = my.getFullYear()+ "-"+(my.getMonth()+1) + "-"+my.getDate();
+        }
+
+        var str = date.split('-');
+
+        var dd = new Date;
+        dd.setFullYear(str[0],str[1]-1,str[2]);
+        dd.setDate(dd.getDate()-1);
+
+        $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+
+    }) ;
+
+
+    $("#tomorrow").click(function(){
+        //获取值
+
+        //alert($('#datePicker').val());
+        if($('#datePicker').val() !== '') {
+            var date = $('#datePicker').val();
+        }else{
+            var my = new Date();
+            var date = my.getFullYear()+ "-"+(my.getMonth()+1) + "-"+my.getDate();
+        }
+
+        var str = date.split('-');
+
+        var dd = new Date;
+        dd.setFullYear(str[0],str[1]-1,str[2]);
+        dd.setDate(dd.getDate()+1);
+
+        $('#datePicker').attr("value",dd.getFullYear()+ "-"+(dd.getMonth()+1) + "-"+dd.getDate());
+
+    }) ;
+*/
+
+
+</script>
