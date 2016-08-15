@@ -225,16 +225,6 @@
                     {else}
                       <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                     {/if}
-                    <!-- 送货单状态 -->
-                    {$delivery_status = $v.order_delivery_note.status}
-                    {if isset($delivery_status)}
-                      <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
-                      <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
-                      <span{if $delivery_status != 2} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
-                      <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
-                      <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
-                    {/if}
-                    <!-- /送货单状态 -->
                   </td>
                   <td data-status="{$status}" rowspan="{$order_count}">
                     {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
@@ -248,14 +238,6 @@
                       {if $v.progress == 5}
                          <!--<a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>             -->
                       {/if}
-                      <!-- 送货单操作 -->
-                      {if $delivery_status == 1}
-                        <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>审核送货单</a>
-                        <a style="display:none" data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
-                      {elseif $delivery_status == 2}
-                        <a data-id="{$v.id}" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
-                      {/if}
-                      <!-- /送货单操作 -->
                     {/if}
                     <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
                   </td>
@@ -717,5 +699,4 @@ $(function(){
   </div>
 </div>
 <div class="float-bg" style="z-index: 19999; display: none"></div>
-{include_core file="module/order_delivery_verify.html"}
 {include_core file="admin/lib/footer.html"}

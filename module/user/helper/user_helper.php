@@ -950,6 +950,14 @@ END;
     }
 
     /**
+     * 根据ID获取用户名
+     */
+    public static function get_realname_by_id($user_id) {
+        $username = _uri('user', $user_id, 'realname');
+        return $username;
+    }
+
+    /**
      * 根据ID获取是否完善资料
      */
     public static function is_perfect_by_id($user_id) {
@@ -1751,10 +1759,10 @@ END;
             return 0;
         }
 
-        $encrypt_passwd = md5(md5($password) . $user_info['hash']);
+        $encrypt_passwd = self::md5_password($password, $user_info['hash']); //md5(md5($password) . $user_info['hash']);
 
         // 新系统的密码，md5
-        if (strlen($user_info['password']) == 32 && $encrypt_passwd == $user_info['password']) {
+        if (strlen($user_info['password']) == 32 && $encrypt_passwd === $user_info['password']) {
             return $user_info['id'];
         }
 
@@ -1989,11 +1997,23 @@ END;
      * @return array
      */
     public static function get_role_user_ids($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array()) {
+            if (empty($role_id)) {
+            return array();
+        }
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id), $order);
+        if ($user_ids) {
+            $filter['id'] = $user_ids;
+            $user_ids = _model('user')->getFields('id', $filter);
+        }
+
+        return array_unique($user_ids);
+    }
+
+    public static function get_role_user_ids_by_time($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array(), $start_time, $end_time) {
         if (empty($role_id)) {
             return array();
         }
-
-        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id), $order);
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id, '`add_time` >= '=> $start_time,  '`add_time` <= '=> $end_time), $order);
         if ($user_ids) {
             $filter['id'] = $user_ids;
             $user_ids = _model('user')->getFields('id', $filter);

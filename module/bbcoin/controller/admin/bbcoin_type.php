@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com 抱抱币类型控制器 index.php
  * ============================================================================
@@ -10,29 +11,27 @@
  * $Author: 高昂 (gaoa@alltosun.com) $
  * $Date: 2014-11-17 下午6:41:46 $
  * $Id$
-*/
-
+ */
 class Action
-{   
+{
     //声明每页显示的条数
     private $per_page = 10;
 
     /**
-    * 显示抱抱币类型列表
-    */
-    public function index()
-    {
-        $page          = Request::getParam('page_no', 1);
-        $status        = Request::getParam('status', 1);
-        $is_advenced   = Request::getParam('is_advenced', 0);
+     * 显示抱抱币类型列表
+     */
+    public function index() {
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', 1);
+        $is_advenced = Request::getParam('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
 
         //过滤条件
-        $filter           = array();
+        $filter = array();
         $filter['status'] = $status;
 
         //先获取所有的父级分类的id
-        $parent_type_list = _model('bbcoin_type')->getList(array('status'=>$status, 'parent_id'=>0));
+        $parent_type_list = _model('bbcoin_type')->getList(array('status' => $status, 'parent_id' => 0));
 
         $parent_ids = array();
         $bbcoin_type_list = array();
@@ -41,7 +40,10 @@ class Action
                 array_push($parent_ids, $value['id']);
                 $bbcoin_type_list[$key]['id'] = $value['id'];
                 $bbcoin_type_list[$key]['res_name'] = $value['res_name'];
-                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array('status'=>$status, 'parent_id'=>$value['id']));
+                $bbcoin_type_list[$key]['type_list'] = _model('bbcoin_type')->getList(array(
+                    'status' => $status,
+                    'parent_id' => $value['id']
+                ));
             }
         }
 
@@ -54,13 +56,12 @@ class Action
     }
 
     /**
-    * 显示添加页面
-    */
-    public function add()
-    {
+     * 显示添加页面
+     */
+    public function add() {
         //获取所有的父级类型列表
         $filter = array();
-        $filter['status']    = 1;
+        $filter['status'] = 1;
         $filter['parent_id'] = 0;
 
         $parent_bbcoin_type_list = _model('bbcoin_type')->getList($filter);
@@ -70,33 +71,31 @@ class Action
     }
 
     /**
-    * 添加
-    */
-    public function create()
-    {
+     * 添加
+     */
+    public function create() {
         $type_info = Request::getParam('bbcoin_type', array());
 
         //检测抱抱币类型是否存在
-        $bbcoin_type_info = _model('bbcoin_type')->read(array('status'=>1, 'res_name'=>$type_info['res_name']));
+        $bbcoin_type_info = _model('bbcoin_type')->read(array('status' => 1, 'res_name' => $type_info['res_name']));
         if ($bbcoin_type_info) {
             return '抱抱币类型已经存在了';
         }
         //创建数据
         $info = array();
-        $info['res_name']  = $type_info['res_name'];
+        $info['res_name'] = $type_info['res_name'];
         $info['parent_id'] = $type_info['parent_id'];
 
         _model('bbcoin_type')->create($info);
 
-        Response::redirect('bbcoin/admin/bbcoin_type_list.html');
+        Response::redirect('bbcoin/admin/bbcoin_type.html');
 
     }
 
     /**
-    * 编辑
-    */
-    public function edit()
-    {
+     * 编辑
+     */
+    public function edit() {
         $id = Request::getParam('id', 1);
         $bbcoin_type_info = _uri('bbcoin_type', $id);
 
@@ -120,49 +119,50 @@ class Action
     }
 
     /**
-    * 更新
-    */
-    public function update()
-    {
+     * 更新
+     */
+    public function update() {
         $id = Request::getParam('id', 1);
         $bbcoin_type = Request::getParam('bbcoin_type', array());
         //检测抱抱币类型是否存在
-        $bbcoin_type_info = _model('bbcoin_type')->read(array('status'=>1, 'res_name'=>$bbcoin_type['res_name'], 'parent_id'=>$bbcoin_type['parent_id']));
+        $bbcoin_type_info = _model('bbcoin_type')->read(array(
+            'status' => 1,
+            'res_name' => $bbcoin_type['res_name'],
+            'parent_id' => $bbcoin_type['parent_id']
+        ));
         if (!$bbcoin_type_info) {
-             _model('bbcoin_type')->update($id, array('res_name'=>$bbcoin_type['res_name']));
+            _model('bbcoin_type')->update($id, array('res_name' => $bbcoin_type['res_name']));
         }
         Response::assign('status', 1);
-        Response::redirect('bbcoin/admin/bbcoin_type_list.html');
+        Response::redirect('bbcoin/admin/bbcoin_type.html');
     }
 
     /**
-    * 伪删除
-    */
-    public function delete()
-    {
+     * 伪删除
+     */
+    public function delete() {
         //接收id
-        $id  = Request::getParam('id', 0);
+        $id = Request::getParam('id', 0);
 
         $bbcoin_type_info = _uri('bbcoin_type', $id);
         if (!$bbcoin_type_info['parent_id']) {
             //判断此分类下有没有子分类
-            $count = _model('bbcoin_type')->getTotal(array('parent_id'=>$bbcoin_type_info['id']));
+            $count = _model('bbcoin_type')->getTotal(array('parent_id' => $bbcoin_type_info['id']));
             if ($count) {
                 return '请先删除子类型';
             }
-            
+
         }
 
         _model('bbcoin_type')->update($id, array('status' => 0));
-        
+
         return 'ok';
     }
 
     /**
-    * 还原
-    */
-    public function change_status()
-    {
+     * 还原
+     */
+    public function change_status() {
         //接收id
         $id = Request::Get('id', 1);
 
@@ -173,10 +173,9 @@ class Action
     }
 
     /**
-    * 检测抱抱币类型是否存在
-    */
-    public function bbcoin_type_exists()
-    {
+     * 检测抱抱币类型是否存在
+     */
+    public function bbcoin_type_exists() {
 
         $bbcoin_type = Request::getParam('bbcoin_type', '');
 
@@ -193,4 +192,5 @@ class Action
     }
 
 }
+
 ?>

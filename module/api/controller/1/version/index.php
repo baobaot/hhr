@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  index.php
  * ============================================================================
@@ -13,39 +14,36 @@
  */
 class Action
 {
-    private $token     = '';
-    private $user_id   = 0;
+    private $token = '';
+    private $user_id = 0;
     private $user_info = array();
     //核销类型
     private $type = '';
 
-    public function __construct()
-    {
-        $this->token             = an_request('token');
+    public function __construct() {
+        $this->token = an_request('token');
 
         if ($this->token) {
             $user_info = user_helper::get_user_info_by_token($this->token);
             if ($user_info && $user_info['status'] == 1) {
-                $this->user_id   = $user_info['id'];
+                $this->user_id = $user_info['id'];
                 $this->user_info = $user_info;
             }
         }
     }
 
     /**
-    * 获取版本更新
-    */
-    public function get_version()
-    {
-        $source_config = api_config::$source;
-        $res_name      = an_request('res_name');
-        $source        = an_request('source');
+     * 获取版本更新
+     */
+    public function get_version() {
+        $res_name = an_request('res_name');
+        $source = an_request('source');
 
-        if (!isset($source_config[$source])) {
+        if (!isset(api_config::$source[$source])) {
             api_helper::return_data(1, '无效的参数');
         }
 
-        $data = _widget('version')->get_latest_version($source_config[$source], $res_name);
+        $data = _widget('version')->get_latest_version(api_config::$source[$source], $res_name);
 
         if ($data) {
             api_helper::return_data(0, 'success', $data);

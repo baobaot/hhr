@@ -14,20 +14,14 @@
             return false;
         }
 
-        alert(1);
-
         if (!data.password) {
             form.find('.js-password').addClass('error');
             return false;
         }
 
-        alert(1);
-
         $.post(Login_url, data, function (ret) {
             if (ret) {
-                alert(3);
                 if (ret.flag === 0) {
-                    alert(4);
                     window.location.reload();
                     return false;
                 }

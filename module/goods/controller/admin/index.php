@@ -1,18 +1,17 @@
 <?php
 
 /**
-* alltosun.com 商品控制器 index.php
-* ============================================================================
-* 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
-* 网站地址: http://www.alltosun.com
-* ----------------------------------------------------------------------------
-* 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
-* ============================================================================
-* $Author: 吴松键 (wusj@alltosun.com) $
-* $Date: 2014-8-8 下午12:36:18 $
-* $Id$
-*/
-
+ * alltosun.com 商品控制器 index.php
+ * ============================================================================
+ * 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
+ * 网站地址: http://www.alltosun.com
+ * ----------------------------------------------------------------------------
+ * 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
+ * ============================================================================
+ * $Author: 吴松键 (wusj@alltosun.com) $
+ * $Date: 2014-8-8 下午12:36:18 $
+ * $Id$
+ */
 class Action
 {
     private $per_page = 50;
@@ -20,13 +19,12 @@ class Action
     /**
      * 显示商品列表
      */
-    public function index()
-    {
-        $page          = Request::Get('page_no', 1);
-        $status        = Request::Get('status', 1);
-        $stock         = Request::Get('stock', 1);
-        $is_sale       = Request::getParam('is_sale', 1);
-        $is_advenced   = Request::getParam('is_advenced', 0);
+    public function index() {
+        $page = Request::Get('page_no', 1);
+        $status = Request::Get('status', 1);
+        $stock = Request::Get('stock', 1);
+        $is_sale = Request::getParam('is_sale', 1);
+        $is_advenced = Request::getParam('is_advenced', 0);
         $search_filter = Request::getParam('search_filter', array());
         $goods_snapshot_id = Request::getParam('goods_snapshot_id', 0);
 
@@ -34,13 +32,15 @@ class Action
         $is_empty = 0;
         $filter = array();
         if (isset($search_filter['title']) && $search_filter['title']) {
-            $filter['`title` LIKE '] = '%'.$search_filter['title'].'%';
+            $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
         if (isset($search_filter['category_id']) && $search_filter['category_id']) {
             $filter['category_id'] = category_helper::get_children_ids($search_filter['category_id']);
             array_unshift($filter['category_id'], $search_filter['category_id']);
         }
-        if ((isset($search_filter['start_price']) && $search_filter['start_price']) ||(isset($search_filter['end_price']) && $search_filter['end_price'])) {
+        if ((isset($search_filter['start_price']) && $search_filter['start_price']) ||
+            (isset($search_filter['end_price']) && $search_filter['end_price'])
+        ) {
             if ($start_price_res = goods_helper::get_goods_by_price($search_filter['start_price'], $search_filter['end_price'])) {
                 $filter['id'] = $start_price_res;
             } else {
@@ -54,16 +54,16 @@ class Action
             $filter['sale_count <='] = $search_filter['end_sale'];
         }
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'].' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'].' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
-        $filter['status']  = $status;
+        $filter['status'] = $status;
         $filter['is_sale'] = $is_sale;
         if ($stock == 1) {
             $filter['id'] = goods_helper::get_goods_ids_by_stock();
-        } elseif($stock == 2) {
+        } elseif ($stock == 2) {
             if (goods_helper::get_goods_ids_by_stock()) {
                 $filter['`id` NOT'] = goods_helper::get_goods_ids_by_stock();
             }
@@ -81,12 +81,18 @@ class Action
                     Response::assign('pager', $pager);
                 }
 
-                $goods_list = _model('goods')->getList($filter, ' ORDER BY `view_order` DESC, `id` DESC '.$pager->getLimit($page));
-                foreach ($goods_list as $key=>$value) {
+                $goods_list = _model('goods')->getList($filter, ' ORDER BY `view_order` DESC, `id` DESC ' .
+                                                                $pager->getLimit($page));
+
+                // 哪个SB写的???
+                // 取实际SKU信息
+                foreach ($goods_list as $key => $value) {
                     // 获取商品价格
-                    $value['price'] = goods_helper::get_price_by_id($value['id']);
+                    $goods_list[$key]['price'] = goods_helper::get_price_by_id($value['id']);
                     // 获取商品库存
-                    $value['stock'] = goods_helper::get_stock_by_id($value['id']);
+                    $goods_list[$key]['stock'] = goods_helper::get_stock_by_id($value['id']);
+                    // 商品抱抱币
+                    $goods_list[$key]['bbcoin'] = goods_helper::get_bbcoin_by_id($value['id']);
                 }
             }
         }
@@ -110,10 +116,9 @@ class Action
     /**
      * 选择商品分类
      */
-    public function select_category()
-    {
+    public function select_category() {
         $category_id = Request::getParam('category_id', 0);
-        $id          = Request::getParam('id', 0);
+        $id = Request::getParam('id', 0);
 
         $category_info = _uri('category', $category_id);
 
@@ -124,8 +129,7 @@ class Action
         Response::display('admin/select_category.html');
     }
 
-    public function get_sku_list()
-    {
+    public function get_sku_list() {
         $goods_id = Request::Post('id', 0);
 
         $goods_info = _uri('goods', $goods_id);
@@ -134,33 +138,32 @@ class Action
             return '请选择要查看的商品';
         }
 
-        $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id'=>$goods_id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
+        $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $goods_id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
         $sku_ids = array_unique($sku_ids);
         $sku_list = array();
         if (!empty($sku_ids[0])) {
-            foreach ($sku_ids as $k=>$v) {
-                $sku_info = _uri('sku', array('id'=>$v));
+            foreach ($sku_ids as $k => $v) {
+                $sku_info = _uri('sku', array('id' => $v));
                 $line_list = goods_helper::get_property_value_by_sku_id($v);
 
                 $sku_value_ids = '';
-                foreach ($line_list as $key=>$value) {
-                    foreach($value['value_list'] as $pkey => $pval) {
-                        $sku_value_ids .= '-'.$pval['property_value_id'];
+                foreach ($line_list as $key => $value) {
+                    foreach ($value['value_list'] as $pkey => $pval) {
+                        $sku_value_ids .= '-' . $pval['property_value_id'];
                     }
                 }
 
-                $sku_info['line_list']     = $line_list;
+                $sku_info['line_list'] = $line_list;
                 $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
                 $sku_list[] = $sku_info;
             }
         }
-        Response::assign('sku_list',$sku_list);
+        Response::assign('sku_list', $sku_list);
         Response::assign('goods_info', $goods_info);
         Response::display('admin/sku_info.html');
     }
 
-    public function get_gift_list()
-    {
+    public function get_gift_list() {
         $goods_id = Request::Post('id', 0);
 
         $goods_info = _uri('goods', $goods_id);
@@ -171,19 +174,18 @@ class Action
 
         $list = array();
 
-        $list = _model('goods_gift_relation')->getList(array('goods_id'=>$goods_id));
+        $list = _model('goods_gift_relation')->getList(array('goods_id' => $goods_id));
 
-        foreach ($list as $k=>$v) {
+        foreach ($list as $k => $v) {
             $goods_title = _uri('goods', $v['gift_id'], 'title');
             $sku_info = goods_helper::get_sku_property($v['gift_sku_id']);
-            $list[$k]['sku_info'] = $goods_title .' '. $sku_info;
+            $list[$k]['sku_info'] = $goods_title . ' ' . $sku_info;
         }
 
         return $list;
     }
 
-    public function gift_edit()
-    {
+    public function gift_edit() {
         $num = Request::Post('num', 0);
         $gift_id = Request::Post('gift_id', 0);
 
@@ -197,13 +199,12 @@ class Action
             return '该赠送商品不存在';
         }
 
-        _model('goods_gift_relation')->update($gift_id, array('gift_num'=>$num));
+        _model('goods_gift_relation')->update($gift_id, array('gift_num' => $num));
 
         return 'ok';
     }
 
-    public function gift_del()
-    {
+    public function gift_del() {
         $gift_id = Request::Post('gift_id', 0);
 
         $gift_info = _uri('goods_gift_relation', $gift_id);
@@ -217,8 +218,7 @@ class Action
         return 'ok';
     }
 
-    public function get_add_gift_list()
-    {
+    public function get_add_gift_list() {
         $goods_id = Request::Post('goods_id', 0);
 
         $goods_info = _uri('goods', $goods_id);
@@ -229,22 +229,21 @@ class Action
 
         $list = array();
 
-        $goods_ids = _model('goods')->getFields('id', array('status'=>1));
-        $list = _model('sku')->getList(array('goods_id'=>$goods_ids));
+        $goods_ids = _model('goods')->getFields('id', array('status' => 1));
+        $list = _model('sku')->getList(array('goods_id' => $goods_ids));
 
-        foreach ($list as $k=>$v) {
+        foreach ($list as $k => $v) {
             $goods_title = _uri('goods', $v['goods_id'], 'title');
             $sku_info = goods_helper::get_sku_property($v['id']);
-            $list[$k]['sku_info'] = $goods_title .' '. $sku_info;
+            $list[$k]['sku_info'] = $goods_title . ' ' . $sku_info;
         }
 
         return $list;
     }
 
-    public function gift_add()
-    {
+    public function gift_add() {
         $goods_id = Request::Post('goods_id', 0);
-        $num   = Request::Post('num', 0);
+        $num = Request::Post('num', 0);
         $gift_sku_id = Request::Post('gift_sku_id', 0);
 
         if (!$goods_id) {
@@ -259,13 +258,13 @@ class Action
             return '请填写要赠送的数量';
         }
 
-//         $gift_info = _uri('goods_gift_relation', array('goods_id'=>$goods_id, 'gift_sku_id'=>$gift_sku_id));
+        //         $gift_info = _uri('goods_gift_relation', array('goods_id'=>$goods_id, 'gift_sku_id'=>$gift_sku_id));
 
         $info = array(
-                'goods_id'=>$goods_id,
-                'gift_sku_id'=>$gift_sku_id,
-                'gift_num'=>$num,
-                'gift_id'=>_uri('sku', $gift_sku_id, 'goods_id'),
+            'goods_id' => $goods_id,
+            'gift_sku_id' => $gift_sku_id,
+            'gift_num' => $num,
+            'gift_id' => _uri('sku', $gift_sku_id, 'goods_id'),
         );
 
         $id = _model('goods_gift_relation')->create($info);
@@ -275,19 +274,18 @@ class Action
         $list = array();
         $goods_title = _uri('goods', $info['gift_id'], 'title');
         $sku_info = goods_helper::get_sku_property($info['gift_sku_id']);
-        $list['sku_info'] = $goods_title .' '. $sku_info;
+        $list['sku_info'] = $goods_title . ' ' . $sku_info;
         $list['gift_num'] = $info['gift_num'];
         $list['id'] = $info['id'];
 
-        return array('info'=>'ok', 'data'=>$list);
+        return array('info' => 'ok', 'data' => $list);
     }
 
     /**
      * 添加商品
      */
-    public function add()
-    {
-        $id          = Request::getParam('id', 0);
+    public function add() {
+        $id = Request::getParam('id', 0);
         $category_id = Request::getParam('category_id', 0);
 
         if (!$id) {
@@ -309,31 +307,33 @@ class Action
                     $category_id = $goods_info['category_id'];
                 }
             }
-            $goods_info['price']        = goods_helper::get_price_by_id($id, 'max');
-            $goods_info['stock']        = goods_helper::get_stock_by_id($id);
-            $goods_info['diff_price']   = goods_helper::get_sku_info_by_goods_id($id);
+            $goods_info['price'] = goods_helper::get_price_by_id($id, 'max');
+            $goods_info['stock'] = goods_helper::get_stock_by_id($id);
+            $goods_info['bbcoin'] = goods_helper::get_bbcoin_by_id($id);
+            $goods_info['diff_price'] = goods_helper::get_sku_info_by_goods_id($id);
 
-            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id'=>$id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
+            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
             $sku_ids = array_unique($sku_ids);
+
             $sku_list = array();
             if (!empty($sku_ids[0])) {
-                foreach ($sku_ids as $k=>$v) {
-                    $sku_info = _uri('sku', array('id'=>$v));
+                foreach ($sku_ids as $k => $v) {
+                    $sku_info = _uri('sku', array('id' => $v));
                     $line_list = goods_helper::get_property_value_by_sku_id($v);
 
                     $sku_value_ids = '';
-                    foreach ($line_list as $key=>$value) {
-                        foreach ($value['value_list'] as $k1=>$v1) {
-                            $sku_value_ids .= '-'.$v1['property_value_id'];
+                    foreach ($line_list as $key => $value) {
+                        foreach ($value['value_list'] as $k1 => $v1) {
+                            $sku_value_ids .= '-' . $v1['property_value_id'];
                         }
                     }
 
-                    $sku_info['line_list']     = $line_list;
+                    $sku_info['line_list'] = $line_list;
                     $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
                     $sku_list[] = $sku_info;
                 }
             } else {
-                $sku_info = _uri('sku', array('goods_id'=>$id));
+                $sku_info = _uri('sku', array('goods_id' => $id));
             }
 
             // 获取渠道列表
@@ -341,7 +341,7 @@ class Action
             Response::assign('select_channel_list', $select_channel_list);
 
             Response::assign('id', $id);
-            Response::assign('sku_list',$sku_list);
+            Response::assign('sku_list', $sku_list);
             Response::assign('goods_info', $goods_info);
         }
 
@@ -356,15 +356,14 @@ class Action
     /**
      * 保存
      */
-    public function save()
-    {
-        $id          = Request::getParam('id', 0);
-        $info        = Request::getParam('info', array());
-        $sku         = Request::getParam('sku', array());
-        $cover       = Request::getParam('cover', 0);
-        $image       = Request::getParam('image', array());
+    public function save() {
+        $id = Request::getParam('id', 0);
+        $info = Request::getParam('info', array());
+        $sku = Request::getParam('sku', array());
+        $cover = Request::getParam('cover', 0);
+        $image = Request::getParam('image', array());
         $channel_ids = Request::getParam('channel_ids', array());
-        $icon      = '';
+        $icon = '';
         $sku_cover = '';
 
         if (isset($_FILES['icon'])) {
@@ -374,9 +373,9 @@ class Action
             $sku_cover = $_FILES['sku_cover'];
         }
 
-        foreach ($info as $k=>$v) {
+        foreach ($info as $k => $v) {
             if (is_array($v)) {
-                foreach ($v as $key=>$value) {
+                foreach ($v as $key => $value) {
                     if (!is_numeric($value)) {
                         $v[$key] = trim(AnFilter::filter_string($value));
                     }
@@ -386,9 +385,9 @@ class Action
             }
         }
 
-        foreach ($sku as $k=>$v) {
+        foreach ($sku as $k => $v) {
             if (is_array($v)) {
-                foreach ($v as $key=>$value) {
+                foreach ($v as $key => $value) {
                     if (!is_numeric($value)) {
                         $v[$key] = trim(AnFilter::filter_string($value));
                     }
@@ -401,6 +400,9 @@ class Action
         if (!isset($info['title']) || !$info['title']) {
             return '请填写商品标题';
         }
+        if (!isset($info['unit']) || !$info['unit']) {
+            return '请填写商品单位';
+        }
         if (!isset($info['price']) || !$info['price']) {
             return '请填写商品价格';
         }
@@ -411,16 +413,22 @@ class Action
             return '请填写商品介绍';
         }
 
-        $tmp_sku['price']      = $info['price'];
-        $tmp_sku['stock']      = $info['stock'];
+        $tmp_sku['price'] = $info['price'];
+        $tmp_sku['stock'] = $info['stock'];
+
+        // 如果未设置抱抱币, 则设置为同出厂价, 取整!! 忽略小数位
+        if (trim($info['bbcoin']) == '') {
+            $info['bbcoin'] = intval($info['price']);
+        }
+        $tmp_sku['bbcoin'] = $info['bbcoin'];
 
         $tmp_sku['diff_price'] = $info['diff_price'];
         unset($info['diff_price']);
 
         // 查询属性
         if (isset($sku['price'])) {
-            foreach ($sku['property'] as $k=>$v) {
-                $property_value_ids[$v] = _model('property_value')->getFields('id', array('property_id'=>$v));
+            foreach ($sku['property'] as $k => $v) {
+                $property_value_ids[$v] = _model('property_value')->getFields('id', array('property_id' => $v));
             }
         }
 
@@ -439,7 +447,7 @@ class Action
             $id = _model('goods')->create($info);
 
             // 上传商品图片
-            foreach ($image as $k=>$v) {
+            foreach ($image as $k => $v) {
                 if (!$v) {
                     continue;
                 }
@@ -460,25 +468,24 @@ class Action
         $is_same = 0;
 
         if ($old_property_count == $now_property_count && $now_property_count != 0) {
-            foreach ($property_list as $k=>$v) {
+            foreach ($property_list as $k => $v) {
                 if (in_array($v['id'], $sku['property'])) {
                     $is_same++;
                 }
             }
         }
 
-
         if ($is_same == $old_property_count && $old_property_count != 0) {
             // 更新icon列表信息
-            $icon_relation_list = _model('icon_relation')->getList(array('goods_id'=>$id));
+            $icon_relation_list = _model('icon_relation')->getList(array('goods_id' => $id));
             $icon_keys = array_keys($icon['name']);
             $icon = $this->exchangeArr($icon);
-            foreach ($icon_relation_list as $k=>$v) {
+            foreach ($icon_relation_list as $k => $v) {
                 $icon_id = $v['property_value_id'];
                 if (in_array($icon_id, $icon_keys)) {
                     if (!empty($icon[$icon_id]['name'])) {
                         // 删除原有图片
-                        _model('icon_relation')->delete(array('goods_id'=>$id, 'property_value_id'=>$icon_id));
+                        _model('icon_relation')->delete(array('goods_id' => $id, 'property_value_id' => $icon_id));
                         attachment_helper::del_attachment('icon', false, $v['attachment_id']);
 
                         // 更新现有图片
@@ -489,21 +496,21 @@ class Action
                         }
 
                         // 建立图片关系
-                        $icon_info['attachment_id']           = $icon_upload_info['id'];
-                        $icon_info['goods_id']          = $id;
+                        $icon_info['attachment_id'] = $icon_upload_info['id'];
+                        $icon_info['goods_id'] = $id;
                         $icon_info['property_value_id'] = $icon_id;
                         _model('icon_relation')->create($icon_info);
                         unset($icon[$icon_id]);
                     }
                 } else {
-                    _model('icon_relation')->delete(array('goods_id'=>$id, 'property_value_id'=>$icon_id));
+                    _model('icon_relation')->delete(array('goods_id' => $id, 'property_value_id' => $icon_id));
                     attachment_helper::del_attachment('icon', false, $v['attachment_id']);
                 }
             }
 
             // 更新新添加的icon
             if (count($icon)) {
-                foreach ($icon as $k=>$v) {
+                foreach ($icon as $k => $v) {
                     if (!empty($v['name'])) {
                         try {
                             $icon_info = upload_file($v, true, 'icon');
@@ -511,14 +518,14 @@ class Action
                             return $e->getMessage();
                         }
                         $icon_filter = array(
-                            'goods_id'          => $id,
+                            'goods_id' => $id,
                             'property_value_id' => $k
                         );
                         $icon_relation_info = array(
-                                'goods_id'          => $id,
-                                'property_value_id' => $k,
-                                'attachment_id'           => $icon_info['id']
-                            );
+                            'goods_id' => $id,
+                            'property_value_id' => $k,
+                            'attachment_id' => $icon_info['id']
+                        );
                         $icon_relation = _uri('icon_relation', $icon_filter);
                         if (empty($icon_relation['id'])) {
                             _model('icon_relation')->create($icon_relation_info);
@@ -530,25 +537,25 @@ class Action
             }
 
             // 更新sku信息
-            $sku_ids = _model('sku')->getFields('id', array('goods_id'=>$id));
+            $sku_ids = _model('sku')->getFields('id', array('goods_id' => $id));
             // 关联渠道表
             $this->save_channel_ids($id, $sku_ids[0], $channel_ids);
             $sku_input = $sku['price'];
-            foreach ($sku_ids as $k=>$sku_id) {
-                $sku_relation_list = _model('sku_relation')->getList(array('sku_id'=>$sku_id));
+            foreach ($sku_ids as $k => $sku_id) {
+                $sku_relation_list = _model('sku_relation')->getList(array('sku_id' => $sku_id));
                 $property_value_ids_count = count($sku_relation_list);
                 $have_same_property = 0;
-                foreach ($sku_input as $sku_k=>$sku_v) {
+                foreach ($sku_input as $sku_k => $sku_v) {
                     $curr_property_value_ids = explode('-', $sku_k);
                     $value_same = 0;
-                    foreach ($sku_relation_list as $value_k=>$value_v) {
+                    foreach ($sku_relation_list as $value_k => $value_v) {
                         if (in_array($value_v['property_value_id'], $curr_property_value_ids)) {
                             $value_same++;
                         }
                     }
                     if ($value_same == $property_value_ids_count) {
                         $have_same_property = 1;
-                        $curr_sku_ids  = $sku_k;
+                        $curr_sku_ids = $sku_k;
                         unset($sku_input[$sku_k]);
                         break;
                     }
@@ -556,15 +563,18 @@ class Action
                 // 拥有相同属性就更新
                 if ($have_same_property == 1) {
                     // 更新sku信息
-                    $new_sku['goods_id']     = $id;
-                    $new_sku['price']        = $sku['price'][$curr_sku_ids];
-                    $new_sku['stock']        = $sku['stock'][$curr_sku_ids];
+                    $new_sku['goods_id'] = $id;
+                    $new_sku['price'] = $sku['price'][$curr_sku_ids];
+                    $new_sku['stock'] = $sku['stock'][$curr_sku_ids];
                     _model('sku')->update($sku_id, $new_sku);
 
                     // 上传sku图片
                     if (!empty($sku_cover_input[$curr_sku_ids]['name'])) {
                         // 删除原有图片
-                        $attachment_relation_info = _uri('attachment_relation', array('res_name'=>'sku', 'res_id'=>$sku_id));
+                        $attachment_relation_info = _uri('attachment_relation', array(
+                            'res_name' => 'sku',
+                            'res_id' => $sku_id
+                        ));
                         if (!empty($attachment_relation_info)) {
                             attachment_helper::del_attachment('sku', $sku_id, $attachment_relation_info['attachment_id']);
                         }
@@ -585,33 +595,36 @@ class Action
                     foreach ($curr_property_value_ids as $curr_property_value_id) {
                         $tmp_value = $sku['tmp_value'][$curr_property_value_id];
                         $property_filter = array(
-                            'sku_id'            => $sku_id,
+                            'sku_id' => $sku_id,
                             'property_value_id' => $curr_property_value_id
                         );
-                        _model('sku_relation')->update($property_filter, array('tmp_value'=>$tmp_value));
+                        _model('sku_relation')->update($property_filter, array('tmp_value' => $tmp_value));
                     }
                     unset($new_sku);
                 } else {
                     // 未拥有相同属性 删除原有数据
                     // 删除原有图片
-                    $attachment_relation_info = _uri('attachment_relation', array('res_name'=>'sku', 'res_id'=>$sku_id));
+                    $attachment_relation_info = _uri('attachment_relation', array(
+                        'res_name' => 'sku',
+                        'res_id' => $sku_id
+                    ));
                     if (!empty($attachment_relation_info)) {
                         attachment_helper::del_attachment('sku', $sku_id, $attachment_relation_info['attachment_id']);
                     }
 
                     // 删除sku信息
                     _model('sku')->delete($sku_id);
-                    _model('sku_relation')->delete(array('sku_id'=>$sku_id));
+                    _model('sku_relation')->delete(array('sku_id' => $sku_id));
                 }
             }
 
             // 插入新添加的sku属性
-            if(count($sku_input)) {
-                foreach ($sku_input as $input_sku_ids=>$v) {
+            if (count($sku_input)) {
+                foreach ($sku_input as $input_sku_ids => $v) {
                     // 更新sku信息
-                    $new_sku['goods_id']     = $id;
-                    $new_sku['price']        = $sku['price'][$input_sku_ids];
-                    $new_sku['stock']        = $sku['stock'][$input_sku_ids];
+                    $new_sku['goods_id'] = $id;
+                    $new_sku['price'] = $sku['price'][$input_sku_ids];
+                    $new_sku['stock'] = $sku['stock'][$input_sku_ids];
                     $sku_id = _model('sku')->create($new_sku);
 
                     // 上传sku图片
@@ -629,17 +642,17 @@ class Action
                     // 插入sku_ralation信息
                     $curr_property_value_ids = explode('-', $input_sku_ids);
                     foreach ($curr_property_value_ids as $curr_property_value_id) {
-                        foreach ($property_value_ids as $property_k=>$property_v) {
+                        foreach ($property_value_ids as $property_k => $property_v) {
                             if (in_array($curr_property_value_id, $property_v)) {
                                 $property_id = $property_k;
                                 break;
                             }
                         }
-                        $sku_relation_info['goods_id']          = $id;
-                        $sku_relation_info['sku_id']            = $sku_id;
+                        $sku_relation_info['goods_id'] = $id;
+                        $sku_relation_info['sku_id'] = $sku_id;
                         $sku_relation_info['property_value_id'] = $curr_property_value_id;
-                        $sku_relation_info['property_id']       = $property_id;
-                        $sku_relation_info['tmp_value']         = $sku['tmp_value'][$curr_property_value_id];
+                        $sku_relation_info['property_id'] = $property_id;
+                        $sku_relation_info['tmp_value'] = $sku['tmp_value'][$curr_property_value_id];
                         _model('sku_relation')->create($sku_relation_info);
                     }
                     unset($new_sku);
@@ -648,24 +661,27 @@ class Action
         } else {
 
             // 删除原有所有sku属性
-            $sku_ids = _model('sku')->getFields('id', array('goods_id'=>$id));
+            $sku_ids = _model('sku')->getFields('id', array('goods_id' => $id));
 
             // 创建新属性
             $tmp_sku['goods_id'] = $id;
 
             if (isset($sku['price'])) {
                 if (!empty($sku_ids)) {
-                    $attachment_relation_list = _model('attachment_relation')->getList(array('res_name'=>'sku','res_id'=>$sku_ids));
+                    $attachment_relation_list = _model('attachment_relation')->getList(array(
+                        'res_name' => 'sku',
+                        'res_id' => $sku_ids
+                    ));
 
-                    _model('sku')->delete(array('goods_id'=>$id));
+                    _model('sku')->delete(array('goods_id' => $id));
 
-                    _model('sku_relation')->delete(array('goods_id'=>$id));
+                    _model('sku_relation')->delete(array('goods_id' => $id));
 
-                    _model('icon_relation')->delete(array('goods_id'=>$id));
+                    _model('icon_relation')->delete(array('goods_id' => $id));
                 }
                 //上传icon图片
                 $icon = $this->exchangeArr($icon);
-                foreach ($icon as $k=>$v) {
+                foreach ($icon as $k => $v) {
                     if (!empty($v['name'])) {
                         try {
                             $icon_info = upload_file($v, true, 'icon');
@@ -674,14 +690,14 @@ class Action
                         }
 
                         $icon_filter = array(
-                            'goods_id'          => $id,
+                            'goods_id' => $id,
                             'property_value_id' => $k
                         );
                         $icon_relation_info = array(
-                                'goods_id'          => $id,
-                                'property_value_id' => $k,
-                                'attachment_id'           => $icon_info['id']
-                            );
+                            'goods_id' => $id,
+                            'property_value_id' => $k,
+                            'attachment_id' => $icon_info['id']
+                        );
                         $icon_relation = _uri('icon_relation', $icon_filter);
                         if (empty($icon_relation['id'])) {
                             _model('icon_relation')->create($icon_relation_info);
@@ -693,7 +709,7 @@ class Action
 
                 //上传sku图片
                 $sku_cover = $this->exchangeArr($sku_cover);
-                foreach ($sku_cover as $k=>$v) {
+                foreach ($sku_cover as $k => $v) {
                     if (!empty($v['name'])) {
                         try {
                             $sku_cover_info[$k] = upload_file($v, true, 'sku');
@@ -709,7 +725,7 @@ class Action
                 $new_sku = $this->exchangeArr($new_sku);
 
                 // 创建sku记录
-                foreach ($new_sku as $k=>$v) {
+                foreach ($new_sku as $k => $v) {
                     $v['goods_id'] = $id;
                     $sku_id = _model('sku')->create($v);
 
@@ -718,7 +734,7 @@ class Action
 
                     // 添加对应的sku_relation记录
                     $value_ids = explode('-', $k);
-                    foreach ($value_ids as $key=>$value) {
+                    foreach ($value_ids as $key => $value) {
                         // 获取属性id
                         foreach ($property_value_ids as $value_k => $value_v) {
                             if (in_array($value, $value_v)) {
@@ -726,11 +742,11 @@ class Action
                                 break;
                             }
                         }
-                        $sku_relation_info['goods_id']          = $id;
-                        $sku_relation_info['sku_id']            = $sku_id;
+                        $sku_relation_info['goods_id'] = $id;
+                        $sku_relation_info['sku_id'] = $sku_id;
                         $sku_relation_info['property_value_id'] = $value;
-                        $sku_relation_info['property_id']       = $property_id;
-                        $sku_relation_info['tmp_value']         = $sku['tmp_value'][$value];
+                        $sku_relation_info['property_id'] = $property_id;
+                        $sku_relation_info['tmp_value'] = $sku['tmp_value'][$value];
                         _model('sku_relation')->create($sku_relation_info);
                     }
                 }
@@ -741,7 +757,7 @@ class Action
                     // 关联渠道
                     $this->save_channel_ids($id, $sku_id, $channel_ids);
                 } else {
-                    _model('sku')->update(array('goods_id'=>$id), $tmp_sku);
+                    _model('sku')->update(array('goods_id' => $id), $tmp_sku);
                     $this->save_channel_ids($id, $sku_ids[0], $channel_ids);
                 }
             }
@@ -755,19 +771,18 @@ class Action
      * @param unknown_type $sku_id
      * @param unknown_type $channel_ids
      */
-    private function save_channel_ids($goods_id, $sku_id, $channel_ids)
-    {
+    private function save_channel_ids($goods_id, $sku_id, $channel_ids) {
         if ($channel_ids) {
 
             $filter['goods_id'] = $goods_id;
-            $filter['sku_id']   = $sku_id;
+            $filter['sku_id'] = $sku_id;
             $channel_info = _model('channel_goods_sku_relation')->read($filter);
             if ($channel_info) {
                 _model('channel_goods_sku_relation')->delete($filter);
             }
 
             $data['goods_id'] = $goods_id;
-            $data['sku_id']   = $sku_id;
+            $data['sku_id'] = $sku_id;
             $data['add_time'] = date('Y-m-d H:i:s');
 
             foreach ($channel_ids as $k => $v) {
@@ -781,8 +796,7 @@ class Action
      * 删除
      * @return array
      */
-    public function delete()
-    {
+    public function delete() {
         $id = Request::getParam('id');
 
         if (!$id) {
@@ -790,7 +804,7 @@ class Action
         }
 
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -805,7 +819,7 @@ class Action
             }
 
             if (1 == $goods_info['status']) {
-                _model('goods')->update($v, array('status'=>0));
+                _model('goods')->update($v, array('status' => 0));
             } else {
                 _model('goods')->delete($v);
             }
@@ -818,8 +832,7 @@ class Action
      * 更改状态
      * @return array
      */
-    public function change_status()
-    {
+    public function change_status() {
         $id = Request::getParam('id', 0);
         $status = Request::getParam('status', 1);
 
@@ -833,7 +846,7 @@ class Action
         }
 
         if (1 == $status) {
-            _model('goods')->update($id, array('status'=>1));
+            _model('goods')->update($id, array('status' => 1));
         }
 
         return 'ok';
@@ -843,8 +856,7 @@ class Action
      * 是否盘点
      * @return array
      */
-    public function change_init()
-    {
+    public function change_init() {
         $id = Request::getParam('id');
 
         if (!$id) {
@@ -852,7 +864,7 @@ class Action
         }
 
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -864,7 +876,7 @@ class Action
 
             $is_sale = $goods_info['is_init'] ? 0 : 1;
 
-            _model('goods')->update($v, array('is_init'=>$is_sale));
+            _model('goods')->update($v, array('is_init' => $is_sale));
         }
 
         return 'ok';
@@ -874,8 +886,7 @@ class Action
      * 是否上架
      * @return array
      */
-    public function change_sale()
-    {
+    public function change_sale() {
         $id = Request::getParam('id');
 
         if (!$id) {
@@ -883,7 +894,7 @@ class Action
         }
 
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -895,7 +906,7 @@ class Action
 
             $is_sale = $goods_info['is_sale'] ? 0 : 1;
 
-            _model('goods')->update($v, array('is_sale'=>$is_sale));
+            _model('goods')->update($v, array('is_sale' => $is_sale));
         }
 
         return 'ok';
@@ -905,16 +916,15 @@ class Action
      * ajax删除图片
      * @return array
      */
-    public function set_cover()
-    {
-        $goods_id   = Request::getParam('goods_id', 0);
-        $file_id  = Request::getParam('file_id', 0);
+    public function set_cover() {
+        $goods_id = Request::getParam('goods_id', 0);
+        $file_id = Request::getParam('file_id', 0);
 
         if (!$goods_id) {
             return '请选择要设置位封面的图片';
         }
 
-        _model('goods')->update($goods_id, array('cover'=>$file_id));
+        _model('goods')->update($goods_id, array('cover' => $file_id));
 
         return 'ok';
     }
@@ -923,13 +933,12 @@ class Action
      * ajax删除图片
      * @return array
      */
-    public function delete_res()
-    {
+    public function delete_res() {
         $res_name = Request::getParam('res_name', 'recommend');
-        $res_id   = Request::getParam('res_id', 0);
-        $file_id  = Request::getParam('file_id', 0);
+        $res_id = Request::getParam('res_id', 0);
+        $file_id = Request::getParam('file_id', 0);
         $is_cover = Request::getParam('is_cover', 0);
-        $cover    = Request::getParam('cover', 0);
+        $cover = Request::getParam('cover', 0);
 
         if (!$file_id) {
             return '请选择需要删除的图片';
@@ -938,10 +947,10 @@ class Action
         attachment_helper::del_attachment_relation($res_name, $res_id, $file_id);
 
         if ($cover && $res_id) {
-            _model('goods')->update($res_id, array('cover'=>$cover));
+            _model('goods')->update($res_id, array('cover' => $cover));
         } else {
             if ($is_cover == 1) {
-                _model('goods')->update($res_id, array('cover'=>''));
+                _model('goods')->update($res_id, array('cover' => ''));
             }
         }
 
@@ -952,8 +961,7 @@ class Action
      * ajax查看推荐信息
      * @return array
      */
-    public function view_recommend()
-    {
+    public function view_recommend() {
         $goods_id = Request::getParam('goods_id', 0);
 
         if (!$goods_id) {
@@ -962,16 +970,19 @@ class Action
 
         $goods_info = _uri('goods', $goods_id);
 
-        $recommend_relation_list = _model('attachment_relation')->getList(array('res_id'=>$goods_id, 'res_name'=>'recommend'), ' LIMIT 0,1');
+        $recommend_relation_list = _model('attachment_relation')->getList(array(
+            'res_id' => $goods_id,
+            'res_name' => 'recommend'
+        ), ' LIMIT 0,1');
         PRINT_R($recommend_relation_list);
         if (!empty($recommend_relation_list[0]['attachment_id'])) {
             $file_info = _uri('attachment', $recommend_relation_list[0]['attachment_id']);
 
             $view_info['recommend'] = $goods_info['recommend'];
             $view_info['attachment_path'] = $file_info['path'];
-            $view_info['attachment_id']   = $file_info['id'];
+            $view_info['attachment_id'] = $file_info['id'];
 
-            return array('info'=>'ok','data'=>$view_info);
+            return array('info' => 'ok', 'data' => $view_info);
         }
 
         return '暂无图片';
@@ -981,18 +992,17 @@ class Action
      * ajax推荐到首页
      * @return array
      */
-    public function check_recommend()
-    {
-        $goods_id  = Request::getParam('goods_id', 0);
+    public function check_recommend() {
+        $goods_id = Request::getParam('goods_id', 0);
         $recommend = Request::getParam('recommend', 0);
-        $file_id   = Request::getParam('file_id', 0);
+        $file_id = Request::getParam('file_id', 0);
         if (!$goods_id) {
             return '请选择要推荐的内容';
         }
 
         $goods_info = _uri('goods', $goods_id);
 
-        _model('goods')->update($goods_id, array('recommend'=>$recommend));
+        _model('goods')->update($goods_id, array('recommend' => $recommend));
 
         return 'ok';
     }
@@ -1000,31 +1010,30 @@ class Action
     /**
      * ajax 获取关联商品信息
      */
-    public function get_goods_list()
-    {
+    public function get_goods_list() {
         $pid = Request::Post('pid', 0);
         $goods_id = Request::getParam('goods_id', 0);
 
         if ($pid < 0) {
-            return array('info'=>'ok', 'data'=>'');
+            return array('info' => 'ok', 'data' => '');
         }
 
         $list = array();
-        $list = _model('category')->getList(array('parent_id'=>$pid, 'res_name'=>'goods', 'status'=>1));
+        $list = _model('category')->getList(array('parent_id' => $pid, 'res_name' => 'goods', 'status' => 1));
 
         if ($list) {
             $method = 'category';
         } else {
             $method = 'goods';
-            $filter = array('category_id'=>$pid, 'status'=>1);
+            $filter = array('category_id' => $pid, 'status' => 1);
             $count = _model('goods')->getTotal($filter);
             if (!$count) {
-                return array('info'=>'ok', 'data'=>'<div style="padding:10px;">该分类下没有商品</div>');
+                return array('info' => 'ok', 'data' => '<div style="padding:10px;">该分类下没有商品</div>');
             }
 
             $relation_ids = goods_helper::get_goods_relation_ids($goods_id);
             $list = _model('goods')->getList($filter);
-            foreach ($list as $k=>$v) {
+            foreach ($list as $k => $v) {
                 if ($v['id'] == $goods_id || in_array($v['id'], $relation_ids)) {
                     unset($list[$k]);
                 }
@@ -1032,21 +1041,20 @@ class Action
         }
         Response::assign('method', $method);
         Response::assign('list', $list);
-        $data = Response::fetch(MODULE_PATH.'/goods/template/admin/slt_goods.html');
+        $data = Response::fetch(MODULE_PATH . '/goods/template/admin/slt_goods.html');
 
-        return array('info'=>'ok', 'data'=>$data);
+        return array('info' => 'ok', 'data' => $data);
     }
 
     /**
      * 建立促销商品关联
      * @return string
      */
-    public function add_relation_goods()
-    {
+    public function add_relation_goods() {
         $goods_id = Request::getParam('goods_id', 0);
         $relation_ids = explode(',', AnFilter::filter_string(Request::getParam('relation_ids', '')));
         $discount_arr = explode(',', AnFilter::filter_string(Request::getParam('discount_arr', '')));
-        $price_arr    = explode(',', AnFilter::filter_string(Request::getParam('price_arr', '')));
+        $price_arr = explode(',', AnFilter::filter_string(Request::getParam('price_arr', '')));
         $relation_flip = array_flip($relation_ids);
         if (!$goods_id) {
             return '请选择需要进行关联的主商品';
@@ -1056,10 +1064,10 @@ class Action
         $delete_ids = array();
         $goods_relation_ids = goods_helper::get_goods_relation_ids($goods_id);
         if ($goods_relation_ids) {
-            foreach ($goods_relation_ids as $k=>$v) {
+            foreach ($goods_relation_ids as $k => $v) {
                 $filter = array(
-                    'goods_id'=>$goods_id,
-                    'relation_goods_id'=>$v
+                    'goods_id' => $goods_id,
+                    'relation_goods_id' => $v
                 );
                 if (in_array($v, $relation_ids)) {
                     $delete_ids[] = $v;
@@ -1076,13 +1084,13 @@ class Action
         }
 
         if ($relation_ids) {
-            foreach ($relation_ids as $k=>$v) {
+            foreach ($relation_ids as $k => $v) {
                 if (!in_array($v, $delete_ids) && $v) {
                     $key = $relation_flip[$v];
                     $info = array(
-                        'goods_id'   => $goods_id,
+                        'goods_id' => $goods_id,
                         'relation_goods_id' => $v,
-                        'discount'   => (int)$discount_arr[$key],
+                        'discount' => (int)$discount_arr[$key],
                         'sale_price' => $price_arr[$key]
                     );
                     _model('goods_relation')->create($info);
@@ -1096,8 +1104,7 @@ class Action
     /**
      * ajax 获取已添加关联商品信息
      */
-    public function get_relation_list()
-    {
+    public function get_relation_list() {
         $goods_id = Request::getParam('goods_id', 0);
         if (!$goods_id) {
             return '当前商品还有没关联商品';
@@ -1106,15 +1113,14 @@ class Action
         $relation_list = goods_helper::get_goods_relation_list($goods_id);
 
         Response::assign('relation_list', $relation_list);
-        $data = Response::fetch(MODULE_PATH.'/goods/template/admin/relation_list.html');
+        $data = Response::fetch(MODULE_PATH . '/goods/template/admin/relation_list.html');
 
-        return array('info'=>'ok', 'data'=>$data);
+        return array('info' => 'ok', 'data' => $data);
     }
 
-    public function eidt_realtion_goods()
-    {
-        $id         = Request::getParam('id', 0);
-        $discount   = Request::getParam('discount', '');
+    public function eidt_realtion_goods() {
+        $id = Request::getParam('id', 0);
+        $discount = Request::getParam('discount', '');
         $sale_price = Request::getParam('sale_price', '');
         if (!$id) {
             return '请选择需要修改的商品';
@@ -1125,19 +1131,18 @@ class Action
             'sale_price' => $sale_price
         );
 
-        _model('goods_relation')->update(array('id'=>$id), $info);
+        _model('goods_relation')->update(array('id' => $id), $info);
 
         return 'ok';
     }
 
-    public function delete_relation_goods()
-    {
+    public function delete_relation_goods() {
         $id = Request::getParam('id', 0);
         if (!$id) {
             return '请选择要删除的商品';
         }
 
-        _model('goods_relation')->delete(array('id'=>$id));
+        _model('goods_relation')->delete(array('id' => $id));
 
         return 'ok';
     }
@@ -1146,17 +1151,17 @@ class Action
      * 三维数组转换
      * @return array
      */
-    private function exchangeArr($arr)
-    {
+    private function exchangeArr($arr) {
         if (!is_array($arr)) {
             return;
         }
-        foreach ($arr as $key=>$value) {
-            foreach ($value as $k=>$v) {
+        foreach ($arr as $key => $value) {
+            foreach ($value as $k => $v) {
                 $new_arr[$k][$key] = $v;
             }
         }
         return $new_arr;
     }
 }
+
 ?>

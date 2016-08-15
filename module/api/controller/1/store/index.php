@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com 门店控制器 index.php
  * ============================================================================
@@ -19,8 +20,7 @@ class Action
     private $user_id = 0;
     private $user_info = array();
 
-    public function __construct()
-    {
+    public function __construct() {
         $this->token = an_request('token', 'post');
 
         if ($this->token) {
@@ -36,35 +36,32 @@ class Action
     /**
      * 显示列表
      */
-    public function index()
-    {
+    public function index() {
 
     }
 
     /**
      * 返回抱抱b文案
      */
-    public function get_baobaob_rule_text()
-    {
+    public function get_baobaob_rule_text() {
         // store, agency
-        $type           = an_request('type', '', 'post');
+        $type = an_request('type', '', 'post');
         // 1 打开包包币  0 关闭
         $is_bbcoin_enable = an_request('is_bbcoin_enable', 0, 'post');
         $result = _widget('store')->get_baobaob_rule_text($type, $is_bbcoin_enable);
-        api_helper::return_data(0, array('info'=>$result));
+        api_helper::return_data(0, array('info' => $result));
     }
 
     /**
      * 删除门店信息
      */
-    public function del_user_store()
-    {
+    public function del_user_store() {
         // 验证接口
-        $owner_id      = an_request('owner_id', 0, 'post');
+        $owner_id = an_request('owner_id', 0, 'post');
 
         $check_params = array(
-                // 店主名
-                'owner_id'  => $owner_id
+            // 店主名
+            'owner_id' => $owner_id
         );
 
         if (!$owner_id) {
@@ -75,7 +72,7 @@ class Action
 
         // 是否有绑定设备
         if (!store_helper::is_user_store_bind_device($owner_id)) {
-           api_helper::return_data(1, '请先解绑所有的设备!');
+            api_helper::return_data(1, '请先解绑所有的设备!');
         }
 
         // 是否有未处理完的订单
@@ -95,8 +92,7 @@ class Action
     /**
      * 返回分店类型接口
      */
-    public function get_store_type()
-    {
+    public function get_store_type() {
         $ret = store_config::$type_arr;
         api_helper::return_data(0, 'success', $ret);
     }
@@ -104,38 +100,37 @@ class Action
     /**
      * 签约门店
      */
-    public function create_user_store()
-    {
+    public function create_user_store() {
         // 验证接口
         //$store_id = Request::Get('store_id', 0);
-        $name              = Request::Post('name', '');
-        $mobile            = trim(Request::Post('mobile', ''));
+        $name = Request::Post('name', '');
+        $mobile = trim(Request::Post('mobile', ''));
 
         //$cover = Request::Post('cover', '');
-        $title             = Request::Post('title', '');
-        $type              = Request::Post('type', 0);
+        $title = Request::Post('title', '');
+        $type = Request::Post('type', 0);
 
-        $cert_type         = Request::Post('cert_type', 0);
+        $cert_type = Request::Post('cert_type', 0);
         $cert_idcard_front = Request::Post('cert_idcard_front', '');
-        $cert_idcard_back  = Request::Post('cert_idcard_back', '');
-        $cert_company      = Request::Post('cert_company', '');
+        $cert_idcard_back = Request::Post('cert_idcard_back', '');
+        $cert_company = Request::Post('cert_company', '');
 
         $check_params = array(
-                // 店主名
-                'name'              => $name,
-                // 手机号
-                'mobile'            => $mobile,
-                // 门店名
-                'title'             => $title,
-//                 'type'              => $type,
-                // 认证类型认证类型 0营业执照+身份证 1身份证
-                'cert_type'         => $cert_type,
-                // 身份证正面照
-                'cert_idcard_front' => $cert_idcard_front,
-                // 身份证背面照
-                'cert_idcard_back'  => $cert_idcard_back,
-                // 营业执照
-                'cert_company'      => $cert_company
+            // 店主名
+            'name' => $name,
+            // 手机号
+            'mobile' => $mobile,
+            // 门店名
+            'title' => $title,
+            //                 'type'              => $type,
+            // 认证类型认证类型 0营业执照+身份证 1身份证
+            'cert_type' => $cert_type,
+            // 身份证正面照
+            'cert_idcard_front' => $cert_idcard_front,
+            // 身份证背面照
+            'cert_idcard_back' => $cert_idcard_back,
+            // 营业执照
+            'cert_company' => $cert_company
         );
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
@@ -143,7 +138,7 @@ class Action
 
         if ($this->user_info['role_type'] == user_config::AGENCY) {
             // 如果是 合伙人 身份
-            $agency_id    = $this->user_id;
+            $agency_id = $this->user_id;
             $marketing_id = $this->user_id;
         } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
             // 如果是 市场人员 身份
@@ -171,13 +166,13 @@ class Action
         //$user_id = user_helper::create_user();
         $user_info = array(
             'user_name' => $mobile,
-            'realname'  => $name,
-            'mobile'    => $mobile,
+            'realname' => $name,
+            'mobile' => $mobile,
         );
 
         // 测试账号标记
         if (user_helper::is_test_dealers_user($agency_id)) {
-            $user_info['is_enable']  = 0;
+            $user_info['is_enable'] = 0;
         }
 
         $role_type = user_config::STORE_OWNER;
@@ -191,18 +186,18 @@ class Action
 
         //添加总店信息
         $insert_arr = array(
-            'user_id'           => $user_id,
-            'agency_id'         => $agency_id,
-            'marketing_id'      => $marketing_id,
+            'user_id' => $user_id,
+            'agency_id' => $agency_id,
+            'marketing_id' => $marketing_id,
 
-            'cert_type'         => $cert_type,
+            'cert_type' => $cert_type,
             'cert_idcard_front' => $cert_idcard_front,
-            'cert_idcard_back'  => $cert_idcard_back,
-            'cert_company'      => $cert_company,
+            'cert_idcard_back' => $cert_idcard_back,
+            'cert_company' => $cert_company,
 
-            'sign_user_id'      => $this->user_id,
-            'sign_time'         => datetime(),
-            'add_time'          => datetime(),
+            'sign_user_id' => $this->user_id,
+            'sign_time' => datetime(),
+            'add_time' => datetime(),
         );
         if (isset(store_config::$type_arr[$type])) {
             $insert_arr['type'] = $type;
@@ -214,14 +209,14 @@ class Action
         $id = _model('user_store')->create($insert_arr);
 
         $ret = array(
-            'user_id'  => $user_id,
+            'user_id' => $user_id,
             'owner_id' => $user_id,
-           // 'password' => $password,
+            // 'password' => $password,
         );
 
 
-        global  $mc_wr;
-        $mc_wr->set('store_passowrd_'.$user_id, $password, 60);
+        global $mc_wr;
+        $mc_wr->set('store_passowrd_' . $user_id, $password, 60);
 
         if ($id) {
             api_helper::return_data(0, 'success', $ret);
@@ -235,44 +230,43 @@ class Action
      * 更新门店(编辑总店)new
      * @author gaoa@alltosun.com
      */
-    public function update_user_store()
-    {
+    public function update_user_store() {
         // 验证接口
-        $owner_id             = Request::Post('owner_id', 0);
-        $name                 = Request::Post('name', '');
-        $title                = Request::Post('title', '');
-        $type                 = Request::Post('type', '');
-        $cert_type            = Request::Post('cert_type', 0);
-        $cert_idcard_front    = Request::Post('cert_idcard_front', '');
+        $owner_id = Request::Post('owner_id', 0);
+        $name = Request::Post('name', '');
+        $title = Request::Post('title', '');
+        $type = Request::Post('type', '');
+        $cert_type = Request::Post('cert_type', 0);
+        $cert_idcard_front = Request::Post('cert_idcard_front', '');
         $is_cert_idcard_front = Request::Post('is_cert_idcard_front', 0);
-        $cert_idcard_back     = Request::Post('cert_idcard_back', '');
-        $is_cert_idcard_back  = Request::Post('is_cert_idcard_back', 0);
-        $cert_company         = Request::Post('cert_company', '');
-        $is_cert_company      = Request::Post('is_cert_company', 0);
+        $cert_idcard_back = Request::Post('cert_idcard_back', '');
+        $is_cert_idcard_back = Request::Post('is_cert_idcard_back', 0);
+        $cert_company = Request::Post('cert_company', '');
+        $is_cert_company = Request::Post('is_cert_company', 0);
 
         $check_params = array(
             // 总店用户id
-            'owner_id'             => $owner_id,
+            'owner_id' => $owner_id,
             // 店主名
-            'name'                 => $name,
+            'name' => $name,
             // 门店名
-            'title'                => $title,
+            'title' => $title,
             // 门店类型
-            'type'                 => $type,
+            'type' => $type,
             // 认证类型认证类型 0营业执照+身份证 1身份证
-            'cert_type'            => $cert_type,
+            'cert_type' => $cert_type,
             // 身份证正面照
-            'cert_idcard_front'    => $cert_idcard_front,
+            'cert_idcard_front' => $cert_idcard_front,
             // 是否上传正面照
             'is_cert_idcard_front' => $is_cert_idcard_front,
             // 身份证背面照
-            'cert_idcard_back'     => $cert_idcard_back,
+            'cert_idcard_back' => $cert_idcard_back,
             // 是否上传背面照
-            'is_cert_idcard_back'  => $is_cert_idcard_back,
+            'is_cert_idcard_back' => $is_cert_idcard_back,
             // 营业执照
-            'cert_company'         => $cert_company,
+            'cert_company' => $cert_company,
             // 是否上传营业执照
-            'is_cert_company'      => $is_cert_company
+            'is_cert_company' => $is_cert_company
         );
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
@@ -289,25 +283,24 @@ class Action
      * 查看总店信息
      * @author gaoa@alltosun.com
      */
-//     public function show_user_store()
-//     {
-//         // 验证接口
-//         $owner_id          = Request::Post('owner_id', 0);
+    //     public function show_user_store()
+    //     {
+    //         // 验证接口
+    //         $owner_id          = Request::Post('owner_id', 0);
 
-//         $check_params = array(
-//             // 总店用户id
-//             'owner_id'          => $owner_id,
-//         );
-//         $api_stat_id = api_helper::check_sign($check_params, 1);
+    //         $check_params = array(
+    //             // 总店用户id
+    //             'owner_id'          => $owner_id,
+    //         );
+    //         $api_stat_id = api_helper::check_sign($check_params, 1);
 
-//         _widget('store')->show_user_store();
-//     }
+    //         _widget('store')->show_user_store();
+    //     }
 
     /**
      * 更新总店信息
      */
-    public function updae_user_store()
-    {
+    public function updae_user_store() {
         api_helper::return_data(1, '该接口没实现');
 
         // 验证接口
@@ -357,8 +350,8 @@ class Action
         //$user_id = user_helper::create_user();
         $user_info = array(
             'user_name' => $mobile,
-            'realname'  => $name,
-            'mobile'    => $mobile,
+            'realname' => $name,
+            'mobile' => $mobile,
         );
         $role_type = user_config::STORE_OWNER;
         $ret_user = user_helper::create_user($user_info, $role_type);
@@ -372,22 +365,22 @@ class Action
 
         //添加总店信息
         $id = _model('user_store')->create(array(
-            'user_id'           => $user_id,
-            'agency_id'         => $agency_id,
-            'marketing_id'      => $marketing_id,
+            'user_id' => $user_id,
+            'agency_id' => $agency_id,
+            'marketing_id' => $marketing_id,
 
-            'cert_type'         => $cert_type,
+            'cert_type' => $cert_type,
             'cert_idcard_front' => $cert_idcard_front,
-            'cert_idcard_back'  => $cert_idcard_back,
-            'cert_company'      => $cert_company,
+            'cert_idcard_back' => $cert_idcard_back,
+            'cert_company' => $cert_company,
 
-            'sign_user_id'      => $this->user_id,
-            'sign_time'         => datetime(),
-            'add_time'          => datetime(),
+            'sign_user_id' => $this->user_id,
+            'sign_time' => datetime(),
+            'add_time' => datetime(),
         ));
 
         $ret = array(
-            'user_id'  => $user_id,
+            'user_id' => $user_id,
             'owner_id' => $user_id,
             'password' => $password,
         );
@@ -404,35 +397,34 @@ class Action
     /**
      * 创建分店
      */
-    public function create_store()
-    {
+    public function create_store() {
         // 验证接口
-        $owner_id     = an_request('owner_id', 0);
-        $mobile       = an_request('mobile', '');
-        $name         = an_request('name', '');
-        $mobile       = trim($mobile);
+        $owner_id = an_request('owner_id', 0);
+        $mobile = an_request('mobile', '');
+        $name = an_request('name', '');
+        $mobile = trim($mobile);
         //获取分店信息
-        $title        = an_request('title', '');
+        $title = an_request('title', '');
         $title_branch = an_request('title_branch', '');
-        $type         = an_request('type', 0);
+        $type = an_request('type', 0);
         $address_code = an_request('address_code', -1);
-        $address      = an_request('address', '');
-        $longitude    = an_request('longitude', '');
-        $latitude     = an_request('latitude', '');
-        $cover        = an_request('cover', '');
+        $address = an_request('address', '');
+        $longitude = an_request('longitude', '');
+        $latitude = an_request('latitude', '');
+        $cover = an_request('cover', '');
 
         $check_params = array(
-                'owner_id'     => $owner_id,
-                'mobile'       => $mobile,
-                'name'         => $name,
-                'title'        => $title,
-                'title_branch' => $title_branch,
-                'type'         => $type,
-                'address_code' => $address_code,
-                'address'      => $address,
-                'longitude'    => $longitude,
-                'latitude'     => $latitude,
-                'cover'        => $cover
+            'owner_id' => $owner_id,
+            'mobile' => $mobile,
+            'name' => $name,
+            'title' => $title,
+            'title_branch' => $title_branch,
+            'type' => $type,
+            'address_code' => $address_code,
+            'address' => $address,
+            'longitude' => $longitude,
+            'latitude' => $latitude,
+            'cover' => $cover
         );
 
         // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
@@ -453,25 +445,24 @@ class Action
      * 更新分店
      * @author gaoa@alltosun.com
      */
-    public function update_store_info()
-    {
+    public function update_store_info() {
         // 验证接口
-        $store_id     = an_request('store_id', 0);
-        $name         = an_request('name', '');
-        $mobile       = an_request('mobile', '');
+        $store_id = an_request('store_id', 0);
+        $name = an_request('name', '');
+        $mobile = an_request('mobile', '');
         $title_branch = Request::Post('title_branch', '');
-        $address      = an_request('address', '');
-        $cover        = an_request('cover', '');
-        $is_cover     = an_request('is_cover', 0);
+        $address = an_request('address', '');
+        $cover = an_request('cover', '');
+        $is_cover = an_request('is_cover', 0);
 
         $check_params = array(
-            'store_id'     => $store_id,
-            'name'         => $name,
-            'mobile'       => $mobile,
+            'store_id' => $store_id,
+            'name' => $name,
+            'mobile' => $mobile,
             'title_branch' => $title_branch,
-            'address'      => $address,
-            'cover'        => $cover,
-            'is_cover'     => $is_cover
+            'address' => $address,
+            'cover' => $cover,
+            'is_cover' => $is_cover
         );
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
@@ -487,48 +478,47 @@ class Action
      * 签约总店 new
      * @author gaoa@alltosun.com
      */
-    public function create_new_user_store()
-    {
+    public function create_new_user_store() {
         // 总店信息
-        $name              = an_request('name', '', 'post');
-        $mobile            = trim(an_request('mobile', '', 'post'));
-        $title             = an_request('title', '', 'post');
-        $type              = an_request('type', 0, 'post');
-        $cert_type         = an_request('cert_type', 0, 'post');
+        $name = an_request('name', '', 'post');
+        $mobile = trim(an_request('mobile', '', 'post'));
+        $title = an_request('title', '', 'post');
+        $type = an_request('type', 0, 'post');
+        $cert_type = an_request('cert_type', 0, 'post');
         $cert_idcard_front = an_request('cert_idcard_front', '', 'post');
-        $cert_idcard_back  = an_request('cert_idcard_back', '', 'post');
-        $cert_company      = an_request('cert_company', '', 'post');
+        $cert_idcard_back = an_request('cert_idcard_back', '', 'post');
+        $cert_company = an_request('cert_company', '', 'post');
 
         // 分店信息
-        $title_branch      = an_request('title_branch', '', 'post');
-        $address_code      = an_request('address_code', -1, 'post');
-        $address           = an_request('address', '', 'post');
-        $longitude         = an_request('longitude', '', 'post');
-        $latitude          = an_request('latitude', '', 'post');
-        $cover             = an_request('cover', '', 'post');
+        $title_branch = an_request('title_branch', '', 'post');
+        $address_code = an_request('address_code', -1, 'post');
+        $address = an_request('address', '', 'post');
+        $longitude = an_request('longitude', '', 'post');
+        $latitude = an_request('latitude', '', 'post');
+        $cover = an_request('cover', '', 'post');
 
         $check_params = array(
             // 总店店主名
-            'name'              => $name,
+            'name' => $name,
             // 总店手机号
-            'mobile'            => $mobile,
+            'mobile' => $mobile,
             // 门店名
-            'title'             => $title,
+            'title' => $title,
             // 认证类型认证类型 0营业执照+身份证 1身份证
-            'cert_type'         => $cert_type,
+            'cert_type' => $cert_type,
             // 身份证正面照
             'cert_idcard_front' => $cert_idcard_front,
             // 身份证背面照
-            'cert_idcard_back'  => $cert_idcard_back,
+            'cert_idcard_back' => $cert_idcard_back,
             // 营业执照
-            'cert_company'      => $cert_company,
-            'title_branch'      => $title_branch,
-            'type'              => $type,
-            'address_code'      => $address_code,
-            'address'           => $address,
-            'longitude'         => $longitude,
-            'latitude'          => $latitude,
-            'cover'             => $cover
+            'cert_company' => $cert_company,
+            'title_branch' => $title_branch,
+            'type' => $type,
+            'address_code' => $address_code,
+            'address' => $address,
+            'longitude' => $longitude,
+            'latitude' => $latitude,
+            'cover' => $cover
         );
 
         // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
@@ -568,7 +558,7 @@ class Action
         }
 
         // 创建总店
-        $user_store_data  = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company);
+        $user_store_data = _widget('store')->create_new_user_store($this->user_info, $name, $mobile, $title, $type, $cert_type, $cert_idcard_front, $cert_idcard_back, $cert_company);
         if (!$user_store_data[0]) {
             api_helper::return_data(1, $user_store_data[1]);
         } else {
@@ -587,35 +577,34 @@ class Action
     /**
      * 更新分店资料
      */
-    public function update_store()
-    {
+    public function update_store() {
         // 验证接口
-        $mobile       = Request::Post('mobile', '');
-        $name         = Request::Post('name', '');
-        $mobile       = trim($mobile);
+        $mobile = Request::Post('mobile', '');
+        $name = Request::Post('name', '');
+        $mobile = trim($mobile);
         //获取分店信息
-        $title        = Request::Post('title', '');
+        $title = Request::Post('title', '');
         $title_branch = Request::Post('title_branch', '');
-        $type         = Request::Post('type', 0);
+        $type = Request::Post('type', 0);
         $address_code = Request::Post('address_code', 0);
-        $address      = Request::Post('address', '');
-        $longitude    = Request::Post('longitude', '');
-        $latitude     = Request::Post('latitude', '');
-        $cover        = Request::Post('cover', '');
+        $address = Request::Post('address', '');
+        $longitude = Request::Post('longitude', '');
+        $latitude = Request::Post('latitude', '');
+        $cover = Request::Post('cover', '');
 
         $check_params = array(
-                'mobile'       => $mobile,
-                'name'         => $name,
-                'mobile'       => $mobile,
-                'title'        => $title,
-                'title_branch' => $title_branch,
-                'type'         => $type,
-                'address_code' => $address_code,
-                'address'      => $address,
-                'longitude'    => $longitude,
-                'latitude'     => $latitude,
-                'cover'        => $cover
-            );
+            'mobile' => $mobile,
+            'name' => $name,
+            'mobile' => $mobile,
+            'title' => $title,
+            'title_branch' => $title_branch,
+            'type' => $type,
+            'address_code' => $address_code,
+            'address' => $address,
+            'longitude' => $longitude,
+            'latitude' => $latitude,
+            'cover' => $cover
+        );
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
@@ -718,8 +707,7 @@ class Action
      * 撤店理由列表
      * gaoa add
      */
-    public function stop_reason_list()
-    {
+    public function stop_reason_list() {
         // 验证接口
         $api_stat_id = api_helper::check_sign(array());
 
@@ -727,7 +715,9 @@ class Action
             api_helper::return_data(1, '请先登录!');
         }
 
-        if ($this->user_info['role_type'] != user_config::AGENCY && $this->user_info['role_type'] != user_config::MARKETING) {
+        if ($this->user_info['role_type'] != user_config::AGENCY &&
+            $this->user_info['role_type'] != user_config::MARKETING
+        ) {
             api_helper::return_data(1, '只有市场人员和合伙人才能撤销门店!');
             return;
         }
@@ -742,17 +732,16 @@ class Action
     /**
      * 暂停总店运营
      */
-    public function stop_user_store()
-    {
+    public function stop_user_store() {
         //判断是否有权限
 
-        $owner_id    = Request::Post('owner_id', 0);
+        $owner_id = Request::Post('owner_id', 0);
         $stop_reason = Request::Post('stop_reason', '');
 
         $chekc_params = array(
-                'owner_id'   => $owner_id,
-                'top_reason' => $stop_reason
-            );
+            'owner_id' => $owner_id,
+            'top_reason' => $stop_reason
+        );
 
         $api_stat_id = api_helper::check_sign($chekc_params);
 
@@ -768,7 +757,7 @@ class Action
         $isok = _model('user_store')->update(array(
             'user_id' => $owner_id,
         ), array(
-            'status'      => store_config::STATUS_STOP,
+            'status' => store_config::STATUS_STOP,
             'stop_reason' => $stop_reason,
         ));
 
@@ -785,8 +774,7 @@ class Action
     /**
      * 暂停运营
      */
-    public function stop_store()
-    {
+    public function stop_store() {
         //判断是否有权限
 
         $store_id = Request::Post('store_id', 0);
@@ -810,7 +798,7 @@ class Action
         $isok = _model('store')->update(array(
             'id' => $store_id,
         ), array(
-            'status'         => store_config::STATUS_STOP,
+            'status' => store_config::STATUS_STOP,
             'machine_serial' => '', //回收保温箱
         ));
 
@@ -819,13 +807,13 @@ class Action
 
         //更新总店信息
         $machine_count = _model('store')->getTotal(array(
-            'owner_id'          => $owner_id,
+            'owner_id' => $owner_id,
             'machine_serial !=' => '',
         ));
 
         $store_count = _model('store')->getTotal(array(
             'owner_id' => $owner_id,
-            'status'   => array(
+            'status' => array(
                 store_config::STATUS_TRIAL,
                 store_config::STATUS_NORMAL,
             ),
@@ -833,7 +821,7 @@ class Action
 
         $update_arr = array(
             'machine_num' => $machine_count,
-            'store_num'   => $store_count,
+            'store_num' => $store_count,
         );
         if ($store_count <= 0) {
             //$update_arr['status'] = store_config::STATUS_STOP;
@@ -844,7 +832,7 @@ class Action
         ), $update_arr);
 
         // 伪删除这个分店的店长
-        _model('user')->update($store['user_id'], array('status'=>0));
+        _model('user')->update($store['user_id'], array('status' => 0));
 
         if ($isok) {
 
@@ -861,14 +849,13 @@ class Action
     /**
      * 恢复运营
      */
-    public function recover_store()
-    {
+    public function recover_store() {
         //判断是否有权限
 
         $store_id = Request::Post('store_id', 0);
 
         $check_params = array(
-                'store_id' => $store_id
+            'store_id' => $store_id
         );
 
         $store = store_helper::get_store($store_id);
@@ -884,40 +871,40 @@ class Action
 
         //更新分店信息
         $isok = _model('store')->update(array(
-                'id' => $store_id,
+            'id' => $store_id,
         ), array(
-                'status'         => store_config::STATUS_TRIAL,
-                'machine_serial' => '', //回收保温箱
+            'status' => store_config::STATUS_TRIAL,
+            'machine_serial' => '', //回收保温箱
         ));
 
         //更新总店信息
         $machine_count = _model('store')->getTotal(array(
-                'owner_id'          => $owner_id,
-                'machine_serial !=' => '',
+            'owner_id' => $owner_id,
+            'machine_serial !=' => '',
         ));
 
         $store_count = _model('store')->getTotal(array(
-                'owner_id' => $owner_id,
-                'status'   => array(
-                        store_config::STATUS_TRIAL,
-                        store_config::STATUS_NORMAL,
-                ),
+            'owner_id' => $owner_id,
+            'status' => array(
+                store_config::STATUS_TRIAL,
+                store_config::STATUS_NORMAL,
+            ),
         ));
 
         $update_arr = array(
-                'machine_num' => $machine_count,
-                'store_num'   => $store_count,
+            'machine_num' => $machine_count,
+            'store_num' => $store_count,
         );
         if ($store_count <= 0) {
             //$update_arr['status'] = store_config::STATUS_STOP;
         }
 
         $isok = _model('user_store')->update(array(
-                'user_id' => $owner_id,
+            'user_id' => $owner_id,
         ), $update_arr);
 
         // 恢复这个分店的店长
-        _model('user')->update($store['user_id'], array('status'=>1));
+        _model('user')->update($store['user_id'], array('status' => 1));
 
         if ($isok) {
 
@@ -934,8 +921,7 @@ class Action
     /**
      * 修改设备序列号
      */
-    public function update_machine_serial()
-    {
+    public function update_machine_serial() {
         // 验证接口
         //$api_stat_id = api_helper::check_sign(array(), 1);
 
@@ -943,13 +929,13 @@ class Action
             api_helper::return_data(1, '请先登录');
         }
 
-        $store_id       = Request::Get('store_id', 0);
+        $store_id = Request::Get('store_id', 0);
         $machine_serial = Request::Get('machine_serial', '');
 
         $check_params = array(
-                'store_id'       => $store_id,
-                'machine_serial' => $machine_serial
-            );
+            'store_id' => $store_id,
+            'machine_serial' => $machine_serial
+        );
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
         if ($store_id <= 0) {
@@ -1012,17 +998,16 @@ class Action
     /**
      * 获取总店信息
      */
-    public function get_user_store()
-    {
+    public function get_user_store() {
         //判断是否有权限
 
         //如果是总店店长
-        $owner_id   = Request::getParam('owner_id', 0);
+        $owner_id = Request::getParam('owner_id', 0);
 
         // 接口验证
         $check_params = array(
-                'owner_id' => $owner_id
-            );
+            'owner_id' => $owner_id
+        );
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
         $user_store = store_helper::get_user_store($owner_id);
@@ -1034,9 +1019,9 @@ class Action
         $role_type = user_helper::get_user_role_type($owner_id);
 
         $sale_money_month = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_month', 'price');
-        $sale_num_month   = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_month', 'box');
+        $sale_num_month = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_month', 'box');
 
-        $sale_num_today   = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_day', 'box');
+        $sale_num_today = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_day', 'box');
         $sale_money_today = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'curr_day', 'price');
 
         $sale_num_yesterday = _widget('stat.api_stat')->get_owner_sale_data($owner_id, 'prev_day', 'box');
@@ -1049,7 +1034,7 @@ class Action
         }
 
         // 根据owner_id获取用户信息
-//         $owner_info = user_helper::get_user_info($owner_id);
+        //         $owner_info = user_helper::get_user_info($owner_id);
         // 获取当前总店id下所有分店的所有积分
         $owner_score = stat_helper::get_user_store_score($owner_id);
 
@@ -1073,38 +1058,38 @@ class Action
         }
 
         $ret = array(
-            'owner_id'             => $user_store['user_id'],
-            'agency_id'            => $user_store['agency_id'],
-            'marketing_id'         => $user_store['marketing_id'],
-            'store_num'            => $user_store['store_num'],
-            'stop_store_num'       => $stop_store_num,
-            'machine_num'          => $user_store['machine_num'],
-            'cert_type'            => $user_store['cert_type'],
-            'cert_company'         => user_helper::cert_image($user_store['cert_company']),
-            'cert_idcard_front'    => user_helper::cert_image($user_store['cert_idcard_front']),
-            'cert_idcard_back'     => user_helper::cert_image($user_store['cert_idcard_back']),
+            'owner_id' => $user_store['user_id'],
+            'agency_id' => $user_store['agency_id'],
+            'marketing_id' => $user_store['marketing_id'],
+            'store_num' => $user_store['store_num'],
+            'stop_store_num' => $stop_store_num,
+            'machine_num' => $user_store['machine_num'],
+            'cert_type' => $user_store['cert_type'],
+            'cert_company' => user_helper::cert_image($user_store['cert_company']),
+            'cert_idcard_front' => user_helper::cert_image($user_store['cert_idcard_front']),
+            'cert_idcard_back' => user_helper::cert_image($user_store['cert_idcard_back']),
             // 是否有营业执照
             'is_have_cert_company' => $is_have_cert_company,
             // 是否有身份证
-            'is_have_cert_idcard'  => $is_have_cert_idcard,
-            'score'                => $owner_score,
-            'type'                 => $user_store['type'],
-            'type_str'             => $type_str,
-            'title'                => $user_store['title'],
-            'add_time'             => $user_store['add_time'],
+            'is_have_cert_idcard' => $is_have_cert_idcard,
+            'score' => $owner_score,
+            'type' => $user_store['type'],
+            'type_str' => $type_str,
+            'title' => $user_store['title'],
+            'add_time' => $user_store['add_time'],
 
-            'name'                 => $owner_user['realname'],
-            'mobile'               => $owner_user['mobile'],
-            'sign_user_name'       => $sign_user_info['realname'],
-            'sign_user_mobile'     => $sign_user_info['mobile'],
+            'name' => $owner_user['realname'],
+            'mobile' => $owner_user['mobile'],
+            'sign_user_name' => $sign_user_info['realname'],
+            'sign_user_mobile' => $sign_user_info['mobile'],
 
-            'sale_money_month'     => $sale_money_month, // 本月销售金额
-            'sale_num_month'       => $sale_num_month, // 本月销售箱数
+            'sale_money_month' => $sale_money_month, // 本月销售金额
+            'sale_num_month' => $sale_num_month, // 本月销售箱数
 
-            'sale_num_today'       => $sale_num_today, //今日销售数量
-            'sale_money_today'     => $sale_money_today, //今日销售金额
+            'sale_num_today' => $sale_num_today, //今日销售数量
+            'sale_money_today' => $sale_money_today, //今日销售金额
 
-            'sale_num_yesterday'   => $sale_num_yesterday, //昨日销售数量
+            'sale_num_yesterday' => $sale_num_yesterday, //昨日销售数量
             'sale_money_yesterday' => $sale_money_yesterday, //昨日销售金额
 
 
@@ -1132,8 +1117,7 @@ class Action
     /**
      * 获取分店信息
      */
-    public function get_store()
-    {
+    public function get_store() {
         //判断是否有权限
 
         //如果是总店店长
@@ -1142,8 +1126,8 @@ class Action
 
         // 接口验证
         $check_params = array(
-                'store_id' => $store_id
-            );
+            'store_id' => $store_id
+        );
 
         $auth_arr = store_helper::check_store_auth($this->user_info, $store_id);
         if (!$auth_arr[0]) {
@@ -1183,26 +1167,26 @@ class Action
         $sign_user_info = user_helper::get_user_info($store['sign_user_id']);
 
         $ret = array(
-            'store_id'         => $store['id'],
-            'title'            => $store['title'],
-            'title_branch'     => $store['title_branch'],
-            'cover'            => store_helper::cover($store['cover']),
-            'address'          => $store['address'],
-            'address_code'     => $store['district_id'],
-            'longitude'        => $store['longitude'],
-            'latitude'         => $store['latitude'],
-            'score'            => $store['score'],
-            'level'            => $store['level'],
-            'type'             => $store['type'],
-            'type_str'         => $type_str,
-            'status'           => $store['status'],
-            'store_order'      => $store['store_order'],
+            'store_id' => $store['id'],
+            'title' => $store['title'],
+            'title_branch' => $store['title_branch'],
+            'cover' => store_helper::cover($store['cover']),
+            'address' => $store['address'],
+            'address_code' => $store['district_id'],
+            'longitude' => $store['longitude'],
+            'latitude' => $store['latitude'],
+            'score' => $store['score'],
+            'level' => $store['level'],
+            'type' => $store['type'],
+            'type_str' => $type_str,
+            'status' => $store['status'],
+            'store_order' => $store['store_order'],
 
-            'name'             => $store_user['realname'],
-            'mobile'           => $store_user['mobile'],
-            'sign_user_name'   => $sign_user_info['realname'],
+            'name' => $store_user['realname'],
+            'mobile' => $store_user['mobile'],
+            'sign_user_name' => $sign_user_info['realname'],
             'sign_user_mobile' => $sign_user_info['mobile'],
-            'sign_user_id'     => $sign_user_info['id'],
+            'sign_user_id' => $sign_user_info['id'],
 
             // 'sale_money_month'     => $sale_arr['purchase_money'], // 本月销售金额
             // 'sale_num_month'       => $sale_arr['purchase_num'], // 本月销售箱数
@@ -1213,19 +1197,19 @@ class Action
             // 'sale_num_yesterday'   => $sale_arr_yesterday['purchase_num'], //昨日销售数量
             // 'sale_money_yesterday' => $sale_arr_yesterday['purchase_money'], //昨日销售金额
 
-            'sale_money_month'     => $sale_money_month, // 本月销售金额
-            'sale_num_month'       => $sale_num_month, // 本月销售箱数
+            'sale_money_month' => $sale_money_month, // 本月销售金额
+            'sale_num_month' => $sale_num_month, // 本月销售箱数
 
-            'sale_num_today'       => $sale_num_today, //今日销售数量
-            'sale_money_today'     => $sale_money_today, //今日销售金额
+            'sale_num_today' => $sale_num_today, //今日销售数量
+            'sale_money_today' => $sale_money_today, //今日销售金额
 
-            'sale_num_yesterday'   => $sale_num_yesterday, //昨日销售数量
+            'sale_num_yesterday' => $sale_num_yesterday, //昨日销售数量
             'sale_money_yesterday' => $sale_money_yesterday, //昨日销售金额
 
         );
 
         // 获取设备列表详情
-        $ret['device_list'] = _widget('machine')->get_store_all_device_list($store_id);
+        $ret['device_list'] = device_helper::get_store_all_device_list_by_store_id($store_id);
 
         api_helper::return_data(0, 'success', $ret);
     }
@@ -1233,8 +1217,7 @@ class Action
     /**
      * 获取 总店老板/店长的所有分店信息
      */
-    public function list_my_stores()
-    {
+    public function list_my_stores() {
         // 验证接口
         $api_stat_id = api_helper::check_sign(array(), 1);
         api_helper::get_user_info();
@@ -1267,18 +1250,18 @@ class Action
             }
 
             $stores[] = array(
-                'store_id'           => $store['id'],
-                'title'              => $store['title'],
-                'title_branch'       => $store['title_branch'],
-                'user_store_title'   => $user_store_title,
-                'cover'              => store_helper::cover($store['cover']),
-                'address'            => $store['address'],
-                'address_code'       => $store['district_id'],
-                'longitude'          => $store['longitude'],
-                'latitude'           => $store['latitude'],
-                'score'              => $store['score'],
-                'level'              => $store['level'],
-                'status'             => $store['status'],
+                'store_id' => $store['id'],
+                'title' => $store['title'],
+                'title_branch' => $store['title_branch'],
+                'user_store_title' => $user_store_title,
+                'cover' => store_helper::cover($store['cover']),
+                'address' => $store['address'],
+                'address_code' => $store['district_id'],
+                'longitude' => $store['longitude'],
+                'latitude' => $store['latitude'],
+                'score' => $store['score'],
+                'level' => $store['level'],
+                'status' => $store['status'],
             );
         }
         api_helper::return_data(0, 'success', $stores);
@@ -1301,8 +1284,7 @@ class Action
     /**
      * 区域管理 选择终端类型页面
      */
-    public function list_stores_digest()
-    {
+    public function list_stores_digest() {
         // 验证接口
         $api_stat_id = api_helper::check_sign(array(), 1);
         api_helper::get_user_info();
@@ -1334,7 +1316,9 @@ class Action
         }
 
 
-        $arr = _model('store')->getAll('select type, count(*) as cnt from store where status != 0 ' . $where . ' group by `type`');
+        $arr = _model('store')->getAll('select type, count(*) as cnt from store where status != 0 ' .
+                                       $where .
+                                       ' group by `type`');
         if (!empty($arr)) {
             //重排
             foreach ($arr as $v) {
@@ -1344,15 +1328,15 @@ class Action
 
             $all = 0;
             $ret[0] = array(
-                'type'  => 0,
-                'name'  => '全部终端',
+                'type' => 0,
+                'name' => '全部终端',
                 'count' => 0,
             );
             foreach (store_config::$type_arr as $type => $name) {
                 if (isset($arr2[$type])) {
                     $ret[] = array(
-                        'type'  => $type,
-                        'name'  => $name,
+                        'type' => $type,
+                        'name' => $name,
                         'count' => $arr2[$type],
                     );
 
@@ -1371,22 +1355,21 @@ class Action
     /**
      * 区域管理 根据终端类型等选择
      */
-    public function list_stores_info_by_type()
-    {
+    public function list_stores_info_by_type() {
         // 验证接口
-        $page_size       = Request::getParam('page_size', 20);
-        $page            = Request::getParam('page_no', 1);
-        $status          = Request::getParam('status', -1);
+        $page_size = Request::getParam('page_size', 20);
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', -1);
         $only_chain_shop = Request::getParam('only_chain_shop', 0);
-        $type            = Request::getParam('type', 0);
+        $type = Request::getParam('type', 0);
 
         $check_params = array(
-                'page_size'       => $page_size,
-                'page_no'         => $page,
-                'status'          => $status,
-                'only_chain_shop' => 'only_chain_shop',
-                'type'            => $type
-            );
+            'page_size' => $page_size,
+            'page_no' => $page,
+            'status' => $status,
+            'only_chain_shop' => 'only_chain_shop',
+            'type' => $type
+        );
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
         api_helper::get_user_info();
@@ -1439,17 +1422,17 @@ class Action
 
             foreach ($store_list as $k => $store) {
                 $info = array(
-                    'store_id'     => $store['id'],
-                    'title'        => $store['title'],
+                    'store_id' => $store['id'],
+                    'title' => $store['title'],
                     'title_branch' => $store['title_branch'],
-                    'cover'        => store_helper::cover($store['cover']),
-                    'address'      => $store['address'],
+                    'cover' => store_helper::cover($store['cover']),
+                    'address' => $store['address'],
                     'address_code' => $store['district_id'],
-                    'longitude'    => $store['longitude'],
-                    'latitude'     => $store['latitude'],
-                    'score'        => $store['score'],
-                    'level'        => $store['level'],
-                    'status'       => $store['status'],
+                    'longitude' => $store['longitude'],
+                    'latitude' => $store['latitude'],
+                    'score' => $store['score'],
+                    'level' => $store['level'],
+                    'status' => $store['status'],
                 );
 
                 //积分
@@ -1474,7 +1457,7 @@ class Action
 
                 //销售额
                 $info['sale_info'] = array(
-                    'money'  => '1000',
+                    'money' => '1000',
                     'number' => '20',
                 );
 
@@ -1496,42 +1479,40 @@ class Action
     /**
      * 获取 合伙人的所有店铺信息(总店和第一分店)
      */
-    public function list_agency_user_stores()
-    {
+    public function list_agency_user_stores() {
         // 验证接口
-        $page_size         = Request::getParam('page_size', '0');
-        $page              = Request::getParam('page_no',1);
-        $status            = Request::getParam('status', '-1');
+        $page_size = Request::getParam('page_size', '0');
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', '-1');
         // 只查连锁店
-        $only_chain_shop   = Request::getParam('only_chain_shop', '0');
-        $type              = Request::getParam('type', '0');
-        $marketing_id      = Request::getParam('marketing_id', 0);
-        $dealer_id         = Request::getParam('dealer_id', 0);
-        $is_unset          = Request::getParam('unset', 0);
+        $only_chain_shop = Request::getParam('only_chain_shop', '0');
+        $type = Request::getParam('type', '0');
+        $marketing_id = Request::getParam('marketing_id', 0);
+        $dealer_id = Request::getParam('dealer_id', 0);
+        $is_unset = Request::getParam('unset', 0);
         $realname_or_title = Request::getParam('realname_or_title', '');
-        $v                 = Request::getParam('v', 0);
+        $v = Request::getParam('v', 0);
 
         $check_params = array(
-            'page_size'       => $page_size,
-            'page'            => $page,
-            'status'          => $status,
+            'page_size' => $page_size,
+            'page' => $page,
+            'status' => $status,
             'only_chain_shop' => $only_chain_shop,
-            'type'            => $type
+            'type' => $type
         );
 
         // 兼容老接口
         if ($v > 1.6) {
             $page_size = 10;
         } else {
-            $page_size =1000;
+            $page_size = 1000;
         }
 
-        $api_stat_id = api_helper::check_sign($check_params, 1);
+        api_helper::check_sign($check_params, 1);
         api_helper::get_user_info();
 
         if ($this->user_info['role_type'] == user_config::AGENCY) {
             // 如果是合伙人
-            $uid                 = $this->user_id;
             $filter['agency_id'] = $this->user_id;
 
             if ($marketing_id && $marketing_id != $dealer_id) {
@@ -1540,7 +1521,6 @@ class Action
 
         } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
             // 如果是市场人员
-            $uid                    = $this->user_id;
             $filter['marketing_id'] = $this->user_id;
             $filter['sign_user_id'] = $this->user_id;
 
@@ -1555,11 +1535,13 @@ class Action
         // 未改价的店铺列表，合伙人和市场人员都有
         $user_store_ids = array();
         if ($this->user_info['role_type'] == user_config::AGENCY) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list($this->user_id, 0);
+            $user_store_ids = dealers_helper::get_unset_price_store_list($this->user_id, 0);
             $unset_device_store_ids = dealers_helper::get_unset_device_store_list($this->user_id, $marketing_id);
-        } else if ($this->user_info['role_type'] == user_config::MARKETING) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list(0, $this->user_id);
-            $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
+        } else {
+            if ($this->user_info['role_type'] == user_config::MARKETING) {
+                $user_store_ids = dealers_helper::get_unset_price_store_list(0, $this->user_id);
+                $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
+            }
         }
 
         if ($is_unset) {
@@ -1570,8 +1552,10 @@ class Action
         }
 
         if ($realname_or_title) {
-            $filter['(`title` LIKE '] = '%'.$realname_or_title.'%';
-            $search_user_ids = _model('user')->getFields('id', array('`realname` LIKE ' => '%'.$realname_or_title.'%'));
+            $filter['(`title` LIKE '] = '%' . $realname_or_title . '%';
+            $search_user_ids = _model('user')->getFields('id', array(
+                '`realname` LIKE ' => '%' . $realname_or_title . '%'
+            ));
             if ($search_user_ids) {
                 $filter['OR `user_id`'] = $search_user_ids;
             } else {
@@ -1579,18 +1563,19 @@ class Action
             }
             if ($status != -1) {
                 $filter[') and `status`'] = $status;
-                $status_store_filter = array_merge($filter, array('is_delete'=>1));
+                $status_store_filter = array_merge($filter, array('is_delete' => 1));
                 $status_owner_ids = get_app_fields('store', 'owner_id', $filter, 'ORDER BY `id` DESC', $page, $page_size);
             } else {
-                $filter[') and `status`'] = array( 1, 2, 3);
+                $filter[') and `status`'] = array(1, 2, 3);
             }
         } else {
             if ($status != -1) {
                 $filter['status'] = $status;
-                $status_store_filter = array_merge($filter, array('is_delete'=>1));                
+                $status_store_filter = array_merge($filter, array('is_delete' => 1));
+
                 $status_owner_ids = get_app_fields('store', 'owner_id', $filter, 'ORDER BY `id` DESC', $page, $page_size);
             } else {
-                $filter['status'] = array( 1, 2, 3);
+                $filter['status'] = array(1, 2, 3);
             }
         }
 
@@ -1605,33 +1590,33 @@ class Action
         }
 
         $owner_ids = $owner_id_fields['fields'];
-//         print_r($owner_ids);
-        $user_store_filter = array('user_id'=>$owner_ids);
+        //         print_r($owner_ids);
+        $user_store_filter = array('user_id' => $owner_ids);
 
-        $owner_filter      = array('id'=>$owner_ids);
+        $owner_filter = array('id' => $owner_ids);
         if ($status == -1) {
-            $store_filter      = array('owner_id'=>$owner_ids);
+            $store_filter = array('owner_id' => $owner_ids);
         } else {
-            $store_filter      = array('owner_id'=>$owner_ids, 'status'=>$status);
+            $store_filter = array('owner_id' => $owner_ids, 'status' => $status);
         }
 
         // 总店列表
-        $user_store_list   = _model('user_store')->getList($user_store_filter);
+        $user_store_list = _model('user_store')->getList($user_store_filter);
 
         // 总店店主列表
-        $owner_info_list   = _model('user')->getList($owner_filter);
+        $owner_info_list = _model('user')->getList($owner_filter);
 
         // 第一家分店列表
-        $store_list        = _model('store')->getList($store_filter, ' ORDER BY `store_order`');
+        $store_list = _model('store')->getList($store_filter, ' ORDER BY `store_order`');
 
         // 获取所有第一家分店店主用户信息
-        $store_user_ids    = _model('store')->getFields('user_id', $store_filter);
-        $store_user_filter = array('id'=>$store_user_ids);
-        $store_user_list   = _model('user')->getList($store_user_filter);
+        $store_user_ids = _model('store')->getFields('user_id', $store_filter);
+        $store_user_filter = array('id' => $store_user_ids);
+        $store_user_list = _model('user')->getList($store_user_filter);
 
-        $store_user_list   = api_helper::array_to_filelds_assoc('id', $store_user_list);
-        $owner_info_list   = api_helper::array_to_filelds_assoc('id', $owner_info_list);
-        $store_list        = api_helper::array_to_filelds_assoc('owner_id', $store_list);
+        $store_user_list = api_helper::array_to_filelds_assoc('id', $store_user_list);
+        $owner_info_list = api_helper::array_to_filelds_assoc('id', $owner_info_list);
+        $store_list = api_helper::array_to_filelds_assoc('owner_id', $store_list);
 
         // 签约人ids
         $marketing_ids = array();
@@ -1655,8 +1640,7 @@ class Action
         foreach ($user_store_list as $arr) {
             $owner_id = $arr['user_id'];
             $marketing_id = $arr['marketing_id'];
-            if (
-                !isset($owner_info_list[$owner_id]) ||
+            if (!isset($owner_info_list[$owner_id]) ||
                 !isset($store_list[$owner_id]) ||
                 !isset($marketing_list[$marketing_id])
             ) {
@@ -1664,9 +1648,9 @@ class Action
                 continue;
             }
 
-            $owner_info     = $owner_info_list[$owner_id];
+            $owner_info = $owner_info_list[$owner_id];
             $marketing_info = $marketing_list[$marketing_id];
-            $store          = $store_list[$owner_id];
+            $store = $store_list[$owner_id];
             if (isset($store_user_list[$store['user_id']])) {
                 $store_user = $store_user_list[$store['user_id']];
             } else {
@@ -1680,20 +1664,20 @@ class Action
             // 计算店铺等级
             // $level = score_record_helper::get_user_score_level($owner_score);
             $store_info = array(
-                'store_id'     => $store['id'],
-                'title'        => $store['title'],
+                'store_id' => $store['id'],
+                'title' => $store['title'],
                 //'title_branch' => $store['title_branch'],
-                'cover'        => store_helper::cover($store['cover']),
+                'cover' => store_helper::cover($store['cover']),
                 // 'address'      => $store['address'],
                 // 'address_code' => $store['district_id'],
                 // 'longitude'    => $store['longitude'],
                 // 'latitude'     => $store['latitude'],
-                'score'        => $owner_score,
+                'score' => $owner_score,
                 // 'level'        => $level,
-                'status'       => $store['status'],
+                'status' => $store['status'],
 
                 //'name'         => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
-                'mobile'       => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
+                'mobile' => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
             );
 
             //总进货信息
@@ -1714,30 +1698,30 @@ class Action
             $ret[] = array(
                 'user_store' => array(
                     // 'store_id'       => $store_info['store_id'],
-                    'owner_id'       => $arr['user_id'],
-                    'agency_id'      => $arr['agency_id'],
-                    'store_num'      => $arr['store_num'],
+                    'owner_id' => $arr['user_id'],
+                    'agency_id' => $arr['agency_id'],
+                    'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
-                    'machine_num'    => $arr['machine_num'],
-                    'device_num'     => machine_helper::get_device_num_by_owner_id($owner_id),
-                    'add_time'       => $arr['add_time'],
+                    'machine_num' => $arr['machine_num'],
+                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'add_time' => $arr['add_time'],
 
 
-                    'name'           => $owner_info['realname'],
+                    'name' => $owner_info['realname'],
                     // 'mobile'         => $owner_info['mobile'],
 
                     'marketing_info' => array(
                         'user_id' => $arr['marketing_id'],
-                        'name'    => $marketing_info['realname'] . '',
+                        'name' => $marketing_info['realname'] . '',
                         //'mobile'  => $marketing_info['mobile'] . '',
                     ),
 
-                    'purchase_info'  => array(
+                    'purchase_info' => array(
                         'number' => $purchase_num,
-                        'money'  => $purchase_money,
+                        'money' => $purchase_money,
                     ),
                 ),
-                'store'      => (object)$store_info
+                'store' => (object)$store_info
 
             );
 
@@ -1752,10 +1736,10 @@ class Action
                 'data_list' => $ret,
 
                 'data_list_count' => count($ret),
-                'data_list_c'     => count($owner_ids),
+                'data_list_c' => count($owner_ids),
 
-                'fail_ids'        => $fail_arr,
-                'pages'           => $owner_id_fields['page'],
+                'fail_ids' => $fail_arr,
+                'pages' => $owner_id_fields['page'],
 
                 // 未调价
                 'unset_price_store_num' => (string)count($user_store_ids),
@@ -1775,34 +1759,33 @@ class Action
     /**
      * 获取 合伙人的所有店铺信息(总店和第一分店)
      */
-    public function list_agency_user_stores3()
-    {
+    public function list_agency_user_stores3() {
         // 验证接口
-        $page_size       = Request::getParam('page_size', '0');
-        $page            = Request::getParam('page_no',1);
-        $status          = Request::getParam('status', '-1');
+        $page_size = Request::getParam('page_size', '0');
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', '-1');
         // 只查连锁店
         $only_chain_shop = Request::getParam('only_chain_shop', '0');
-        $type            = Request::getParam('type', '0');
-        $marketing_id    = Request::getParam('marketing_id', 0);
-        $dealer_id       = Request::getParam('dealer_id', 0);
-        $is_unset        = Request::getParam('unset', 0);
-        $title           = Request::getParam('title', '');
-        $v               = Request::getParam('v', 0);
+        $type = Request::getParam('type', '0');
+        $marketing_id = Request::getParam('marketing_id', 0);
+        $dealer_id = Request::getParam('dealer_id', 0);
+        $is_unset = Request::getParam('unset', 0);
+        $title = Request::getParam('title', '');
+        $v = Request::getParam('v', 0);
 
         $check_params = array(
-                'page_size'       => $page_size,
-                'page'            => $page,
-                'status'          => $status,
-                'only_chain_shop' => $only_chain_shop,
-                'type'            => $type
+            'page_size' => $page_size,
+            'page' => $page,
+            'status' => $status,
+            'only_chain_shop' => $only_chain_shop,
+            'type' => $type
         );
 
         // 兼容老接口
         if ($v > 1.6) {
             $page_size = 10;
         } else {
-            $page_size =1000;
+            $page_size = 1000;
         }
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
@@ -1810,7 +1793,7 @@ class Action
 
         if ($this->user_info['role_type'] == user_config::AGENCY) {
             // 如果是合伙人
-            $uid                 = $this->user_id;
+            $uid = $this->user_id;
             $filter['agency_id'] = $this->user_id;
 
             if ($marketing_id) {
@@ -1819,7 +1802,7 @@ class Action
 
         } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
             // 如果是市场人员
-            $uid                    = $this->user_id;
+            $uid = $this->user_id;
             $filter['marketing_id'] = $this->user_id;
             $filter['sign_user_id'] = $this->user_id;
 
@@ -1834,11 +1817,13 @@ class Action
         // 未改价的店铺列表，合伙人和市场人员都有
         $user_store_ids = array();
         if ($this->user_info['role_type'] == user_config::AGENCY) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list($this->user_id, 0);
+            $user_store_ids = dealers_helper::get_unset_price_store_list($this->user_id, 0);
             $unset_device_store_ids = dealers_helper::get_unset_device_store_list($this->user_id, $marketing_id);
-        } else if ($this->user_info['role_type'] == user_config::MARKETING) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list(0, $this->user_id);
-            $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
+        } else {
+            if ($this->user_info['role_type'] == user_config::MARKETING) {
+                $user_store_ids = dealers_helper::get_unset_price_store_list(0, $this->user_id);
+                $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
+            }
         }
 
         if ($is_unset) {
@@ -1851,11 +1836,11 @@ class Action
         if ($status != -1) {
             $filter['status'] = $status;
         } else {
-            $filter['status'] = array( 1, 2, 3);
+            $filter['status'] = array(1, 2, 3);
         }
 
         if ($title) {
-            $filter['`title` LIKE '] = '%'.$title.'%';
+            $filter['`title` LIKE '] = '%' . $title . '%';
         }
 
         $fail_arr = array();
@@ -1882,7 +1867,7 @@ class Action
             }
 
             $filter_store = array(
-                    'owner_id'  => $owner_id,
+                'owner_id' => $owner_id,
             );
 
             $store_num_filter = array();
@@ -1909,254 +1894,20 @@ class Action
                 // 计算店铺等级
                 // $level = score_record_helper::get_user_score_level($owner_score);
                 $store_info = array(
-                        'store_id'     => $store['id'],
-                        'title'        => $store['title'],
-                        //'title_branch' => $store['title_branch'],
-                        'cover'        => store_helper::cover($store['cover']),
-                        // 'address'      => $store['address'],
-                        // 'address_code' => $store['district_id'],
-                        // 'longitude'    => $store['longitude'],
-                        // 'latitude'     => $store['latitude'],
-                        'score'        => $owner_score,
-                        // 'level'        => $level,
-                        'status'       => $store['status'],
-
-                        //'name'         => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
-                        // 'mobile'       => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
-                );
-            } else {
-                $fail_arr[] = $arr['user_id'];
-                continue;
-            }
-
-            //合伙人信息
-            $marketing_info = user_helper::get_user_info($arr['marketing_id']);
-            if (!$marketing_info) {
-                continue;
-            }
-
-            //总进货信息
-            // $purchase_info = stat_helper::get_owner_all_purchase($arr['user_id']);
-            $purchase_num = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'box');
-            $purchase_money = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'price');
-            $purchase_money = num_keep_two_round($purchase_money);
-
-
-            if ($this->user_info['role_type'] == user_config::MARKETING) {
-                $store_num_filter['sign_user_id'] = $this->user_id;
-            }
-            // 同价门店数量
-            $arr['store_num'] = _model('store')->getTotal($store_num_filter);
-            // 获取撤店数量
-            $stop_store_num = store_helper::get_store_num($owner_id, store_config::STATUS_STOP);
-
-            $ret[] = array(
-                    'user_store' => array(
-                            // 'store_id'       => $store_info['store_id'],
-                            'owner_id'       => $arr['user_id'],
-                            'agency_id'      => $arr['agency_id'],
-                            'store_num'      => $arr['store_num'],
-                            'stop_store_num' => $stop_store_num,
-                            'machine_num'    => $arr['machine_num'],
-                            'device_num'     => machine_helper::get_device_num_by_owner_id($owner_id),
-                            'add_time'       => $arr['add_time'],
-
-
-                            'name'           => $owner_info['realname'],
-                            // 'mobile'         => $owner_info['mobile'],
-
-                            'marketing_info' => array(
-                                    'user_id' => $arr['marketing_id'],
-                                    'name'    => $marketing_info['realname'] . '',
-                                    //'mobile'  => $marketing_info['mobile'] . '',
-                            ),
-
-                            'purchase_info'  => array(
-                                    'number' => $purchase_num,
-                                    'money'  => $purchase_money,
-                            ),
-                    ),
-                    'store'      => (object)$store_info
-
-            );
-        }
-
-        $result = $ret;
-
-        if ($v > 1.6) {
-            $result = array(
-                    'data_list' => $ret,
-
-                    'data_list_count' => count($ret),
-                    'data_list_c'     => count($user_store_arr['data']),
-
-                    'fail_ids'        => $fail_arr,
-                    'pages'    => $user_store_arr['page'],
-
-                    // 未调价
-                    'unset_price_store_num' => (string)count($user_store_ids),
-                    // 未绑定设备，未调价
-                    'unset_device_store_num' => (string)count($unset_device_store_ids)
-            );
-        }
-
-        if (!count($ret)) {
-            api_helper::return_data(1, '暂无门店信息');
-        } else {
-            api_helper::return_data(0, 'success', $result);
-        }
-        }
-    /**
-     * 获取 合伙人的所有店铺信息(总店和第一分店)旧版
-     */
-    public function list_agency_user_stores_bak()
-    {
-        // 验证接口
-        $page_size       = Request::getParam('page_size', '0');
-        $page            = Request::getParam('page_no',1);
-        $status          = Request::getParam('status', '-1');
-        // 只查连锁店
-        $only_chain_shop = Request::getParam('only_chain_shop', '0');
-        $type            = Request::getParam('type', '0');
-        $marketing_id    = Request::getParam('marketing_id', 0);
-        $dealer_id       = Request::getParam('dealer_id', 0);
-        $is_unset        = Request::getParam('unset', 0);
-        $title           = Request::getParam('title', '');
-        $v               = Request::getParam('v', 0);
-
-        $check_params = array(
-            'page_size'       => $page_size,
-            'page'            => $page,
-            'status'          => $status,
-            'only_chain_shop' => $only_chain_shop,
-            'type'            => $type
-        );
-
-        // 兼容老接口
-        if ($v > 1.6) {
-            $page_size = 10;
-        } else {
-            $page_size =1000;
-        }
-
-        $api_stat_id = api_helper::check_sign($check_params, 1);
-        api_helper::get_user_info();
-
-        if ($this->user_info['role_type'] == user_config::AGENCY) {
-            // 如果是合伙人
-            $uid                 = $this->user_id;
-            $filter['agency_id'] = $this->user_id;
-
-            if ($marketing_id) {
-                $filter['marketing_id'] = $marketing_id;
-            }
-
-        } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
-            // 如果是市场人员
-            $uid                    = $this->user_id;
-            $filter['marketing_id'] = $this->user_id;
-            $filter['sign_user_id'] = $this->user_id;
-
-        } else {
-            api_helper::return_data(1, '身份不对');
-        }
-
-        if (isset(store_config::$type_arr[$type])) {
-            $filter['type'] = $type;
-        }
-
-        // 未改价的店铺列表，合伙人和市场人员都有
-        $user_store_ids = array();
-        if ($this->user_info['role_type'] == user_config::AGENCY) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list($this->user_id, 0);
-            $unset_device_store_ids = dealers_helper::get_unset_device_store_list($this->user_id, $marketing_id);
-        } else if ($this->user_info['role_type'] == user_config::MARKETING) {
-            $user_store_ids         = dealers_helper::get_unset_price_store_list(0, $this->user_id);
-            $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
-        }
-
-        if ($is_unset) {
-            if (!$user_store_ids) {
-                api_helper::return_data(1, '暂无门店信息');
-            }
-            $filter = $user_store_ids;
-        }
-
-        if ($status != -1) {
-            $filter['status'] = $status;
-        } else {
-            $filter['status'] = array( 1, 2, 3);
-        }
-
-        if ($title) {
-            $filter['`title` LIKE '] = '%'.$title.'%';
-        }
-
-        $fail_arr = array();
-        $user_store_arr = get_app_data_list('user_store', $filter, 'ORDER BY `id` DESC', $page, $page_size);
-        if (!$user_store_arr) {
-            api_helper::return_data(1, '暂无门店信息');
-        }
-        //      待优化吧
-        foreach ($user_store_arr['data'] as $arr) {
-            $owner_ids[] = $arr['user_id'];
-            $marketing_id = $arr['marketing_id'];
-        }
-
-        // 先查 总店信息
-        $ret = array();
-        foreach ($user_store_arr['data'] as $arr) {
-
-            $owner_id = $arr['user_id'];
-            $owner_info = user_helper::get_user_info($owner_id);
-
-            if (empty($owner_info)) {
-                continue;
-                $fail_arr[] = $arr['user_id'];
-            }
-
-            $filter_store = array(
-                'owner_id'  => $owner_id,
-            );
-
-            $store_num_filter = array();
-            $store_num_filter['owner_id'] = $owner_id;
-
-            if ($status != -1) {
-                $filter_store['status'] = $status;
-                $store_num_filter['status'] = $status;
-            }
-
-            $store = _model('store')->read($filter_store, 'order by id ASC', ' LIMIT 0, 1');
-
-            $store_info = array();
-            if (!empty($store)) {
-                $store_user = user_helper::get_user_info($store['user_id']);
-
-                if (!$store_user) {
-                    continue;
-                }
-
-                // 获取当前总店id下所有分店的所有积分
-                $owner_score = stat_helper::get_user_store_score($store['owner_id']);
-
-                // 计算店铺等级
-                // $level = score_record_helper::get_user_score_level($owner_score);
-                $store_info = array(
-                    'store_id'     => $store['id'],
-                    'title'        => $store['title'],
+                    'store_id' => $store['id'],
+                    'title' => $store['title'],
                     //'title_branch' => $store['title_branch'],
-                    'cover'        => store_helper::cover($store['cover']),
+                    'cover' => store_helper::cover($store['cover']),
                     // 'address'      => $store['address'],
                     // 'address_code' => $store['district_id'],
                     // 'longitude'    => $store['longitude'],
                     // 'latitude'     => $store['latitude'],
-                    'score'        => $owner_score,
+                    'score' => $owner_score,
                     // 'level'        => $level,
-                    'status'       => $store['status'],
+                    'status' => $store['status'],
 
                     //'name'         => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
-                    'mobile'       => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
+                    // 'mobile'       => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
                 );
             } else {
                 $fail_arr[] = $arr['user_id'];
@@ -2187,30 +1938,30 @@ class Action
             $ret[] = array(
                 'user_store' => array(
                     // 'store_id'       => $store_info['store_id'],
-                    'owner_id'       => $arr['user_id'],
-                    'agency_id'      => $arr['agency_id'],
-                    'store_num'      => $arr['store_num'],
+                    'owner_id' => $arr['user_id'],
+                    'agency_id' => $arr['agency_id'],
+                    'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
-                    'machine_num'    => $arr['machine_num'],
-                    'device_num'     => machine_helper::get_device_num_by_owner_id($owner_id),
-                    'add_time'       => $arr['add_time'],
+                    'machine_num' => $arr['machine_num'],
+                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'add_time' => $arr['add_time'],
 
 
-                    'name'           => $owner_info['realname'],
+                    'name' => $owner_info['realname'],
                     // 'mobile'         => $owner_info['mobile'],
 
                     'marketing_info' => array(
                         'user_id' => $arr['marketing_id'],
-                        'name'    => $marketing_info['realname'] . '',
+                        'name' => $marketing_info['realname'] . '',
                         //'mobile'  => $marketing_info['mobile'] . '',
                     ),
 
-                    'purchase_info'  => array(
+                    'purchase_info' => array(
                         'number' => $purchase_num,
-                        'money'  => $purchase_money,
+                        'money' => $purchase_money,
                     ),
                 ),
-                'store'      => (object)$store_info
+                'store' => (object)$store_info
 
             );
         }
@@ -2222,10 +1973,246 @@ class Action
                 'data_list' => $ret,
 
                 'data_list_count' => count($ret),
-                'data_list_c'     => count($user_store_arr['data']),
+                'data_list_c' => count($user_store_arr['data']),
 
-                'fail_ids'        => $fail_arr,
-                'pages'    => $user_store_arr['page'],
+                'fail_ids' => $fail_arr,
+                'pages' => $user_store_arr['page'],
+
+                // 未调价
+                'unset_price_store_num' => (string)count($user_store_ids),
+                // 未绑定设备，未调价
+                'unset_device_store_num' => (string)count($unset_device_store_ids)
+            );
+        }
+
+        if (!count($ret)) {
+            api_helper::return_data(1, '暂无门店信息');
+        } else {
+            api_helper::return_data(0, 'success', $result);
+        }
+    }
+
+    /**
+     * 获取 合伙人的所有店铺信息(总店和第一分店)旧版
+     */
+    public function list_agency_user_stores_bak() {
+        // 验证接口
+        $page_size = Request::getParam('page_size', '0');
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', '-1');
+        // 只查连锁店
+        $only_chain_shop = Request::getParam('only_chain_shop', '0');
+        $type = Request::getParam('type', '0');
+        $marketing_id = Request::getParam('marketing_id', 0);
+        $dealer_id = Request::getParam('dealer_id', 0);
+        $is_unset = Request::getParam('unset', 0);
+        $title = Request::getParam('title', '');
+        $v = Request::getParam('v', 0);
+
+        $check_params = array(
+            'page_size' => $page_size,
+            'page' => $page,
+            'status' => $status,
+            'only_chain_shop' => $only_chain_shop,
+            'type' => $type
+        );
+
+        // 兼容老接口
+        if ($v > 1.6) {
+            $page_size = 10;
+        } else {
+            $page_size = 1000;
+        }
+
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+        api_helper::get_user_info();
+
+        if ($this->user_info['role_type'] == user_config::AGENCY) {
+            // 如果是合伙人
+            $uid = $this->user_id;
+            $filter['agency_id'] = $this->user_id;
+
+            if ($marketing_id) {
+                $filter['marketing_id'] = $marketing_id;
+            }
+
+        } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
+            // 如果是市场人员
+            $uid = $this->user_id;
+            $filter['marketing_id'] = $this->user_id;
+            $filter['sign_user_id'] = $this->user_id;
+
+        } else {
+            api_helper::return_data(1, '身份不对');
+        }
+
+        if (isset(store_config::$type_arr[$type])) {
+            $filter['type'] = $type;
+        }
+
+        // 未改价的店铺列表，合伙人和市场人员都有
+        $user_store_ids = array();
+        if ($this->user_info['role_type'] == user_config::AGENCY) {
+            $user_store_ids = dealers_helper::get_unset_price_store_list($this->user_id, 0);
+            $unset_device_store_ids = dealers_helper::get_unset_device_store_list($this->user_id, $marketing_id);
+        } else {
+            if ($this->user_info['role_type'] == user_config::MARKETING) {
+                $user_store_ids = dealers_helper::get_unset_price_store_list(0, $this->user_id);
+                $unset_device_store_ids = dealers_helper::get_unset_device_store_list(0, $this->user_id);
+            }
+        }
+
+        if ($is_unset) {
+            if (!$user_store_ids) {
+                api_helper::return_data(1, '暂无门店信息');
+            }
+            $filter = $user_store_ids;
+        }
+
+        if ($status != -1) {
+            $filter['status'] = $status;
+        } else {
+            $filter['status'] = array(1, 2, 3);
+        }
+
+        if ($title) {
+            $filter['`title` LIKE '] = '%' . $title . '%';
+        }
+
+        $fail_arr = array();
+        $user_store_arr = get_app_data_list('user_store', $filter, 'ORDER BY `id` DESC', $page, $page_size);
+        if (!$user_store_arr) {
+            api_helper::return_data(1, '暂无门店信息');
+        }
+        //      待优化吧
+        foreach ($user_store_arr['data'] as $arr) {
+            $owner_ids[] = $arr['user_id'];
+            $marketing_id = $arr['marketing_id'];
+        }
+
+        // 先查 总店信息
+        $ret = array();
+        foreach ($user_store_arr['data'] as $arr) {
+
+            $owner_id = $arr['user_id'];
+            $owner_info = user_helper::get_user_info($owner_id);
+
+            if (empty($owner_info)) {
+                continue;
+                $fail_arr[] = $arr['user_id'];
+            }
+
+            $filter_store = array(
+                'owner_id' => $owner_id,
+            );
+
+            $store_num_filter = array();
+            $store_num_filter['owner_id'] = $owner_id;
+
+            if ($status != -1) {
+                $filter_store['status'] = $status;
+                $store_num_filter['status'] = $status;
+            }
+
+            $store = _model('store')->read($filter_store, 'order by id ASC', ' LIMIT 0, 1');
+
+            $store_info = array();
+            if (!empty($store)) {
+                $store_user = user_helper::get_user_info($store['user_id']);
+
+                if (!$store_user) {
+                    continue;
+                }
+
+                // 获取当前总店id下所有分店的所有积分
+                $owner_score = stat_helper::get_user_store_score($store['owner_id']);
+
+                // 计算店铺等级
+                // $level = score_record_helper::get_user_score_level($owner_score);
+                $store_info = array(
+                    'store_id' => $store['id'],
+                    'title' => $store['title'],
+                    //'title_branch' => $store['title_branch'],
+                    'cover' => store_helper::cover($store['cover']),
+                    // 'address'      => $store['address'],
+                    // 'address_code' => $store['district_id'],
+                    // 'longitude'    => $store['longitude'],
+                    // 'latitude'     => $store['latitude'],
+                    'score' => $owner_score,
+                    // 'level'        => $level,
+                    'status' => $store['status'],
+
+                    //'name'         => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
+                    'mobile' => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
+                );
+            } else {
+                $fail_arr[] = $arr['user_id'];
+                continue;
+            }
+
+            //合伙人信息
+            $marketing_info = user_helper::get_user_info($arr['marketing_id']);
+            if (!$marketing_info) {
+                continue;
+            }
+
+            //总进货信息
+            // $purchase_info = stat_helper::get_owner_all_purchase($arr['user_id']);
+            $purchase_num = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'box');
+            $purchase_money = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'price');
+            $purchase_money = num_keep_two_round($purchase_money);
+
+
+            if ($this->user_info['role_type'] == user_config::MARKETING) {
+                $store_num_filter['sign_user_id'] = $this->user_id;
+            }
+            // 同价门店数量
+            $arr['store_num'] = _model('store')->getTotal($store_num_filter);
+            // 获取撤店数量
+            $stop_store_num = store_helper::get_store_num($owner_id, store_config::STATUS_STOP);
+
+            $ret[] = array(
+                'user_store' => array(
+                    // 'store_id'       => $store_info['store_id'],
+                    'owner_id' => $arr['user_id'],
+                    'agency_id' => $arr['agency_id'],
+                    'store_num' => $arr['store_num'],
+                    'stop_store_num' => $stop_store_num,
+                    'machine_num' => $arr['machine_num'],
+                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'add_time' => $arr['add_time'],
+
+
+                    'name' => $owner_info['realname'],
+                    // 'mobile'         => $owner_info['mobile'],
+
+                    'marketing_info' => array(
+                        'user_id' => $arr['marketing_id'],
+                        'name' => $marketing_info['realname'] . '',
+                        //'mobile'  => $marketing_info['mobile'] . '',
+                    ),
+
+                    'purchase_info' => array(
+                        'number' => $purchase_num,
+                        'money' => $purchase_money,
+                    ),
+                ),
+                'store' => (object)$store_info
+
+            );
+        }
+
+        $result = $ret;
+
+        if ($v > 1.6) {
+            $result = array(
+                'data_list' => $ret,
+
+                'data_list_count' => count($ret),
+                'data_list_c' => count($user_store_arr['data']),
+
+                'fail_ids' => $fail_arr,
+                'pages' => $user_store_arr['page'],
 
                 // 未调价
                 'unset_price_store_num' => (string)count($user_store_ids),
@@ -2244,32 +2231,31 @@ class Action
     /**
      * 获取 合伙人的所有店铺信息(总店和第一分店)
      */
-    public function list_agency_user_stores2()
-    {
+    public function list_agency_user_stores2() {
         // 验证接口
-        $page_size       = Request::getParam('page_size', '0');
-        $page            = Request::getParam('page_no',1);
-        $status          = Request::getParam('status', '-1');
+        $page_size = Request::getParam('page_size', '0');
+        $page = Request::getParam('page_no', 1);
+        $status = Request::getParam('status', '-1');
         // 只查连锁店
         $only_chain_shop = Request::getParam('only_chain_shop', '0');
-        $type            = Request::getParam('type', '0');
-        $marketing_id    = Request::getParam('marketing_id', 0);
-        $dealer_id       = Request::getParam('dealer_id', 0);
-        $is_unset        = Request::getParam('unset', 0);
+        $type = Request::getParam('type', '0');
+        $marketing_id = Request::getParam('marketing_id', 0);
+        $dealer_id = Request::getParam('dealer_id', 0);
+        $is_unset = Request::getParam('unset', 0);
 
         $check_params = array(
-                'page_size'       => $page_size,
-                'page'            => $page,
-                'status'          => $status,
-                'only_chain_shop' => $only_chain_shop,
-                'type'            => $type
-         );
+            'page_size' => $page_size,
+            'page' => $page,
+            'status' => $status,
+            'only_chain_shop' => $only_chain_shop,
+            'type' => $type
+        );
 
         // 兼容老接口
         if ($page_size == 0) {
             $page_size = 100;
         } else {
-            $page_size =10;
+            $page_size = 10;
         }
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
@@ -2297,20 +2283,20 @@ class Action
         if ($status != -1) {
             $filter['status'] = $status;
         } else {
-            $fitler['status'] = array( 1, 2, 3);
+            $fitler['status'] = array(1, 2, 3);
         }
 
-//         if ($status != -1) {
-//             $all_user_store_arr = _model('store')->getList($filter, 'GROUP BY `owner_id` ORDER BY `id` DESC');
-//         } else {
-//             $all_user_store_arr = _model('store')->getList($filter, 'GROUP BY `owner_id` ORDER BY `id` DESC');
+        //         if ($status != -1) {
+        //             $all_user_store_arr = _model('store')->getList($filter, 'GROUP BY `owner_id` ORDER BY `id` DESC');
+        //         } else {
+        //             $all_user_store_arr = _model('store')->getList($filter, 'GROUP BY `owner_id` ORDER BY `id` DESC');
 
-//         }
+        //         }
         $all_user_store_arr = get_data_list('store', $filter, 'GROUP BY `owner_id` ORDER BY `id` DESC', $page, $page_size);
 
         $user_store_arr = array();
         foreach ($all_user_store_arr as $key => $val) {
-            $cur_user_info = _uri('user_store', array('user_id'=>$val['owner_id']));
+            $cur_user_info = _uri('user_store', array('user_id' => $val['owner_id']));
             if ($cur_user_info && $cur_user_info['user_id'] != $this->user_id && $cur_user_info['user_id'] != 0) {
                 array_push($user_store_arr, $cur_user_info);
             }
@@ -2326,9 +2312,9 @@ class Action
             }
 
             $filter_store = array(
-                'owner_id'  => $owner_id,
-//                 'cover != ' => '',
-//                 'title != ' => ''
+                'owner_id' => $owner_id,
+                //                 'cover != ' => '',
+                //                 'title != ' => ''
             );
             $store_num_filter = array();
             $store_num_filter['owner_id'] = $owner_id;
@@ -2355,20 +2341,20 @@ class Action
 
 
                 $store_info = array(
-                    'store_id'     => $store['id'],
-                    'title'        => $store['title'],
+                    'store_id' => $store['id'],
+                    'title' => $store['title'],
                     'title_branch' => $store['title_branch'],
-                    'cover'        => store_helper::cover($store['cover']),
-                    'address'      => $store['address'],
+                    'cover' => store_helper::cover($store['cover']),
+                    'address' => $store['address'],
                     'address_code' => $store['district_id'],
-                    'longitude'    => $store['longitude'],
-                    'latitude'     => $store['latitude'],
-                    'score'        => $owner_score,
-                    'level'        => $level,
-                    'status'       => $store['status'],
+                    'longitude' => $store['longitude'],
+                    'latitude' => $store['latitude'],
+                    'score' => $owner_score,
+                    'level' => $level,
+                    'status' => $store['status'],
 
-                    'name'         => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
-                    'mobile'       => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
+                    'name' => empty($store_user['realname']) ? $owner_info['realname'] : $store_user['realname'],
+                    'mobile' => empty($store_user['mobile']) ? $owner_info['mobile'] : $store_user['mobile'],
                 );
             } else {
                 continue;
@@ -2399,30 +2385,30 @@ class Action
             $ret[] = array(
                 'user_store' => array(
                     // 'store_id'       => $store_info['store_id'],
-                    'owner_id'       => $arr['user_id'],
-                    'agency_id'      => $arr['agency_id'],
-                    'store_num'      => $arr['store_num'],
+                    'owner_id' => $arr['user_id'],
+                    'agency_id' => $arr['agency_id'],
+                    'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
-                    'machine_num'    => $arr['machine_num'],
-                    'device_num'     => machine_helper::get_device_num_by_owner_id($owner_id),
-                    'add_time'       => $arr['add_time'],
+                    'machine_num' => $arr['machine_num'],
+                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'add_time' => $arr['add_time'],
 
 
-                    'name'           => $owner_info['realname'],
-                    'mobile'         => $owner_info['mobile'],
+                    'name' => $owner_info['realname'],
+                    'mobile' => $owner_info['mobile'],
 
                     'marketing_info' => array(
                         'user_id' => $arr['marketing_id'],
-                        'name'    => $marketing_info['realname'] . '',
-                        'mobile'  => $marketing_info['mobile'] . '',
+                        'name' => $marketing_info['realname'] . '',
+                        'mobile' => $marketing_info['mobile'] . '',
                     ),
 
-                    'purchase_info'  => array(
+                    'purchase_info' => array(
                         'number' => $purchase_num,
-                        'money'  => $purchase_money,
+                        'money' => $purchase_money,
                     ),
                 ),
-                'store'      => (object)$store_info,
+                'store' => (object)$store_info,
                 // 未调价
                 'unset_price_store_num' => (string)dealers_helper::get_unset_price_store_list($this->user_id),
                 // 未绑定设备，未调价
@@ -2438,24 +2424,23 @@ class Action
     /**
      * 获取 总店老板的所有分店信息
      */
-    public function list_agency_owner_stores()
-    {
+    public function list_agency_owner_stores() {
         // 验证接口
-        $pre_num  = 100;
+        $pre_num = 100;
         $owner_id = Request::getParam('owner_id', 0);
-        $status   = Request::getParam('status', -1);
-        $page_no  = Request::getParam('page', 0);
+        $status = Request::getParam('status', -1);
+        $page_no = Request::getParam('page', 0);
 
         $check_params = array(
-                'owner_id' => $owner_id,
-                'status'   => $status
-            );
+            'owner_id' => $owner_id,
+            'status' => $status
+        );
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
         api_helper::get_user_info();
 
         $filter = array(
-            'owner_id'  => $owner_id,
+            'owner_id' => $owner_id,
             'status !=' => 0,
         );
 
@@ -2506,45 +2491,44 @@ class Action
             $level = score_record_helper::get_user_score_level($user['score']);
 
             $stores[] = array(
-                'store_id'     => $store['id'],
-                'type'         => $store['type'],
-                'store_order'  => $store['store_order'],
-                'type_str'     => '',
-                'title'        => $store['title'],
+                'store_id' => $store['id'],
+                'type' => $store['type'],
+                'store_order' => $store['store_order'],
+                'type_str' => '',
+                'title' => $store['title'],
                 'title_branch' => $store['title_branch'],
-                'cover'        => store_helper::cover($store['cover']),
-                'address'      => $store['address'],
+                'cover' => store_helper::cover($store['cover']),
+                'address' => $store['address'],
                 'address_code' => $store['district_id'],
-                'longitude'    => $store['longitude'],
-                'latitude'     => $store['latitude'],
-                'score'        => $user['score'],
-                'level'        => $level,
-                'name'         => $user['realname'],
-                'mobile'       => $user['mobile'],
-                'status'       => $store['status'],
-                'device_num'   => machine_helper::get_device_num_by_store_id($store['id'])
+                'longitude' => $store['longitude'],
+                'latitude' => $store['latitude'],
+                'score' => $user['score'],
+                'level' => $level,
+                'name' => $user['realname'],
+                'mobile' => $user['mobile'],
+                'status' => $store['status'],
+                'device_num' => machine_helper::get_device_num_by_store_id($store['id'])
             );
 
         }
 
         $ret = array(
             'user_store' => array(
-                'owner_id'    => $user_store['user_id'],
-                'agency_id'   => $user_store['agency_id'],
-                'store_num'   => $user_store['store_num'],
+                'owner_id' => $user_store['user_id'],
+                'agency_id' => $user_store['agency_id'],
+                'store_num' => $user_store['store_num'],
                 'machine_num' => $user_store['machine_num'],
-                'device_num'  => machine_helper::get_device_num_by_owner_id($user_store['user_id']),
-                'add_time'    => $user_store['add_time'],
+                'device_num' => machine_helper::get_device_num_by_owner_id($user_store['user_id']),
+                'add_time' => $user_store['add_time'],
             ),
-            'stores'     => $stores
+            'stores' => $stores
 
         );
         api_helper::return_data(0, 'success', $ret);
     }
 
     // 获取合伙人店铺信息
-    public function get_agency_store_info()
-    {
+    public function get_agency_store_info() {
         // 验证接口
         $api_stat_id = api_helper::check_sign(array(), 1);
 
@@ -2554,7 +2538,7 @@ class Action
 
         $filter = array(
             'user_id' => $this->user_id,
-            'status'  => 1
+            'status' => 1
         );
         $store_info = _model('store')->read($filter);
         if (!$store_info) {
@@ -2566,24 +2550,32 @@ class Action
     /**
      * 绑定店铺和设备
      */
-    public function bind_store_device()
-    {
-        $store_id  = Request::Post('store_id', 0);
+    public function bind_store_device() {
+
+        // 店铺id
+        $store_id = Request::Post('store_id', 0);
+        // 设备编号
         $device_no = Request::Post('device_no', '');
-        $status    = Request::Post('status', 2);
-        $unbind_reason    = Request::Post('unbind_reason', '');
-        $extra    = Request::Post('extra', '');
+        // 状态
+        $status = Request::Post('status', 2);
+        // 解绑理由
+        $unbind_reason = Request::Post('unbind_reason', '');
+        // 附加信息
+        $extra = Request::Post('extra', '');
 
         $check_params = array(
-                'store_id'      => $store_id,
-                'device_no'     => $device_no,
-                'status'        => $status,
-                'unbind_reason' => $unbind_reason,
-                'extra'         => $extra
+            'store_id' => $store_id,
+            'device_no' => $device_no,
+            'status' => $status,
+            'unbind_reason' => $unbind_reason,
+            'extra' => $extra
         );
         api_helper::check_sign($check_params, 1);
 
-        $res = _widget('machine')->bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
+        // $res = _widget('machine')->bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
+        // $res = device_helper::bind_store_device($check_params);
+        $res = device_helper::bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
+
         if ($res['flag'] == 'success') {
             api_helper::return_data(0, 'success');
         } else {
@@ -2595,13 +2587,12 @@ class Action
     /**
      * 获取总店下分店的设备情况
      */
-    public function get_store_device_num_list()
-    {
+    public function get_store_device_num_list() {
 
         $store_id = Request::post('store_id', 0);
 
         $check_params = array(
-                'store_id' => $store_id
+            'store_id' => $store_id
         );
         api_helper::check_sign($check_params, 1);
 
@@ -2616,8 +2607,7 @@ class Action
     /**
      * 获取单家门店下的设备绑定情况
      */
-    public function get_store_device()
-    {
+    public function get_store_device() {
         $store_id = Request::post('store_id', 0);
         $check_params = array(
             'store_id' => $store_id
@@ -2641,8 +2631,7 @@ class Action
     /**
      * 获取门店设备绑定概况信息(新)
      */
-    public function get_store_device_info_list()
-    {
+    public function get_store_device_info_list() {
         $store_id = Request::post('store_id', 0);
         $check_params = array(
             'store_id' => $store_id
@@ -2654,7 +2643,8 @@ class Action
             api_helper::return_data(1, '这家店铺不存在');
         }
 
-        $list = _widget('machine')->get_store_device_info_list($store_id);
+        // $list = _widget('machine')->get_store_device_info_list($store_id);
+        $list = device_helper::get_store_device_list_by_store_id($store_id);
 
         api_helper::return_data(0, 'success', $list);
     }
@@ -2663,8 +2653,7 @@ class Action
     /**
      * 获取门店下的某一个分类下的设备列表(新)
      */
-    public function get_store_device_list()
-    {
+    public function get_store_device_list() {
         $store_id = Request::post('store_id', 0);
         $res_name = Request::Post('res_name', '');
 
@@ -2679,11 +2668,13 @@ class Action
             api_helper::return_data(1, '这家店铺不存在');
         }
 
-        if (!in_array($res_name, machine_config::$res_name_list)) {
+        $RES = device_config::res_index();
+
+        if (!array_key_exists($res_name, $RES)) {
             api_helper::return_data(1, '设备类型不存在');
         }
 
-        $list = _widget('machine')->get_store_device_list($store_id, $res_name);
+        $list = device_helper::get_store_typed_device_by_store_id($store_id, $res_name);
 
         api_helper::return_data(0, 'success', $list);
     }

@@ -48,8 +48,8 @@ class Action
     }
 
     public function login() {
-        $username = Request::Post('username', 0);     //手机号
-        $password = Request::Post('password', 0);     //密码
+        $username = Request::Post('username', '');     //手机号
+        $password = Request::Post('password', '');     //密码
 
         // 验证手机号
         if (!(user_helper::is_mobile($username))) {
@@ -131,6 +131,7 @@ class Action
                     'parent_id' => $parent_id,
                     'store_id' => $store_id,
                     'src' => $file_path,
+                    'status' => 0,
                     'upload_time' => datetime()   //后加的，新上传的时间也要变
                 );
 

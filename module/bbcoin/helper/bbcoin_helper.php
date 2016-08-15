@@ -259,21 +259,92 @@ class bbcoin_helper
     /**
      * 增加抱抱币记录(默认是确认到货增加抱抱币)
      */
-    public static function add_bbcoin_record($user_id, $bbcoin, $extra = '', $admin_id = 0) {
-        if (!$bbcoin) {
+    public static function add_bbcoin_record($param = array()) {
+
+        $rule = array(
+            'user_id' => null,
+            'role_id' => 0,
+            'admin_id' => 0,
+            'bbcoin' => 0,
+            'add_time' => datetime(),
+            'res_id' => 2,
+            'order_id' => 0,
+            'extra' => '',
+        );
+
+        $record = parse_param($rule, $param);
+
+        if (!$record['user_id']) {
             return false;
         }
 
-        $record['res_id'] = 2;
-        $record['user_id'] = $user_id;
-        $record['add_time'] = date('Y-m-d H:i:s');
-        $record['bbcoin'] = $bbcoin;
-        $record['extra'] = $extra;
-        $record['admin_id'] = $admin_id;
+        if ($record['admin_id'] > 0) {
+            $record['role_id'] = user_helper::get_user_role_id($record['admin_id']);
+        }
 
-        return _model('bbcoin_record')->create($record);
+        $res = _model('bbcoin_record')->create($record);
+
+        return $res ? true : false;
     }
 
+    /**
+     * 变更抱抱币
+     *
+     * @param {array}
+     *  => {integer} user_id 当前登陆用户id
+     *  => {integer} store_id 店铺的id
+     *  => {integer} order_id 订单id
+     *  => {integer} bbcoin 抱抱币数,如果需要减抱抱币,直接传负数即可
+     *  => {integer} res_id 抱抱币类型id 参考 bbcoin_type
+     *  => {integer} admin_id 管理员id
+     *  => {integer} role_id 角色id
+     *  => {string} extra 备注
+     * @return {boolean}
+     * @throws AnException
+     */
+    public static function change_bbcoin($param = array()) {
+
+        $rule = array(
+            'user_id' => null,
+            'admin_id' => 0,
+            'bbcoin' => 0,
+            'res_id' => bbcoin_config::RES_TYPE_PURCHASE, // 默认进货
+            'order_id' => 0,
+            'extra' => '',
+        );
+
+        $data = parse_param($rule, $param);
+
+        if (!$data['user_id'] || !is_numeric($data['bbcoin'])) {
+            return false;
+        }
+
+        $user_info = user_helper::get_user_info($data['user_id']);
+        if (!$user_info) {
+            return false;
+        }
+
+        $new_bbcoin = $data['bbcoin'] + $user_info['bbcoin'];
+
+        if ($new_bbcoin < 0) {
+            $new_bbcoin = 0;
+        }
+
+        // if ($data['bbcoin'] != 0) {
+        $res = user_helper::update_user_info($data['user_id'], array(
+            'bbcoin' => $new_bbcoin,
+            'update_time' => datetime()
+        ));
+        if (!$res) {
+            return false;
+        }
+        // }
+
+        // 仅仅是记录一下
+        self::add_bbcoin_record($data);
+
+        return true;
+    }
 
     public static function get_bbcoin_by_user_id($user_id) {
         return _uri('user', $user_id, 'bbcoin');

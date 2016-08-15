@@ -5,6 +5,12 @@ class URLTracker extends Request
     private static $RULE;
     private static $CURRENT;
 
+    /**
+     * set/get rule
+     *
+     * @param array $rule
+     * @return mixed
+     */
     public static function rule($rule = array()) {
         if (empty($rule)) {
             return self::$RULE;
@@ -13,6 +19,12 @@ class URLTracker extends Request
         self::$RULE = $rule;
     }
 
+    /**
+     * initialize
+     *
+     * @param array $rule
+     * @return array
+     */
     public static function init(array $rule) {
         self::rule($rule);
         $_vs = array();
@@ -23,6 +35,13 @@ class URLTracker extends Request
         return self::$CURRENT;
     }
 
+    /**
+     * parse query args and return query string
+     *
+     * @param array $values
+     * @param bool $update
+     * @return string
+     */
     public static function parse($values = array(), $update = false) {
         if (is_string($values)) {
             parse_str($values, $_Q);
@@ -38,21 +57,47 @@ class URLTracker extends Request
         return http_build_query(self::diff($C, self::$RULE));
     }
 
+    /**
+     * a single version of self::parse
+     *
+     * @param $key
+     * @param $value
+     * @param bool $update
+     * @return string
+     */
     public static function set($key, $value, $update = false) {
         return self::parse(array("$key" => $value), $update);
     }
 
-    public static function val($key) {
-        return self::$CURRENT[$key];
+    /**
+     * get current value by key
+     *
+     * @param $key
+     * @return mixed
+     */
+    public static function val($key, $member = null) {
+        if (is_array(self::$CURRENT[$key]) && $member !== null) {
+            return self::$CURRENT[$key][$member];
+        } else {
+            return self::$CURRENT[$key];
+        }
+        return null;
     }
 
+    /**
+     * deff
+     *
+     * @param $from
+     * @param array $against
+     * @return array
+     */
     public static function diff($from, $against = array()) {
         $_n = array();
         foreach ($from as $k => $v) {
             if (!array_key_exists($k, $against)) {
                 $_n[$k] = $v;
             } else {
-                // 同为数组
+                // they are all array
                 if (is_array($v) && is_array($against[$k])) {
                     $_cmb = self::diff($v, $against[$k]);
                     if (!empty($_cmb)) {
@@ -66,6 +111,13 @@ class URLTracker extends Request
         return $_n;
     }
 
+    /**
+     * convert types
+     *
+     * @param $value
+     * @param string $default
+     * @return array|float|int|string
+     */
     private static function reflex($value, $default = '') {
         if (is_string($default)) {
             return (string)$value;

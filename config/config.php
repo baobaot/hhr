@@ -47,10 +47,17 @@ define('UPLOAD_PATH', ROOT_PATH . '/' . UPLOAD_FOLDER);
  */
 if (ONDEV) {
     define('STATIC_URL', SITE_URL);
+    define('EXPORT_PATH', '/data/wwwroot/dev.app.baobaot.com/images/data/');
 } else {
     define('STATIC_URL', 'http://static.baobaot.com');
+    define('EXPORT_PATH', '/data/www/baobaotang_link/images/data/');
 }
 
+if (is_readable(ROOT_PATH . '/_version')) {
+    define('APP_VERSION', md5(file_get_contents(ROOT_PATH . '/_version')));
+} else {
+    define('APP_VERSION', md5(time()));
+}
 
 /**
  * 静态文件目录
@@ -84,12 +91,12 @@ if (ANPOWER && Request::Get("cache", 1) == 0) {
 
 define("REMEMBER_ME", 1);
 
-define('PROJECT_NS', 'baobaotang20160421');                            // 定义项目自有的namespace（已用于MC）
+define('PROJECT_NS', 'baobaotang20160715'); // 定义项目自有的namespace（已用于MC）
 
-define('ADMIN_EMAIL', 'ninghx@alltosun.com');                // 定义管理员邮箱
+define('ADMIN_EMAIL', 'ninghx@alltosun.com'); // 定义管理员邮箱
 
-define('SCRIPT_EMAIL', 'ninghx@alltosun.com');              // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
-define('MERGE_BG', '#ffffff');                         // 缩略图补偿背景色
+define('SCRIPT_EMAIL', 'ninghx@alltosun.com'); // 定义执行计划任务等脚本发生错误时报告错误日志的邮箱
+define('MERGE_BG', '#ffffff'); // 缩略图补偿背景色
 
 // 以下所有配置需要根据具体项目进行修改
 // 数据库、Smarty、Controller、Memcache配置
@@ -312,23 +319,28 @@ if (ONDEV) {
  * Baobaotang open api address
  */
 if (ONDEV) {
-    define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
-} else {
     define('BBT_OPEN_PATH', 'http://dev.open.baobaot.com/api/');
+} else {
+    define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
 }
+
+/**
+ * Baobaotang open api account
+ */
+define('BBT_OPEN_USER', 'baobaotang');
+define('BBT_OPEN_SECURE', 'PuhqljeF94FQhOf7');
 
 /**
  * Baobaotang open api security publish key
  */
-define('BBT_OPEN_PUB_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
-define('BBT_OPEN_PUB_KEY_1', 'BHQ1NxR1NJYjNEUUVCQVFVQUE0R05BRENCaVFLQmdRREh6');
-define('BBT_OPEN_PUB_KEY_2', 'K09ZR2gyWm5IdTFFMTg1aWwzVVlxQ0wNCjVlNmM4NzhCa2');
-define('BBT_OPEN_PUB_KEY_3', '0wUEhCZWU5Ym40dHFxdHBqbFRmWithWk5UU1JrcXNqSmV4');
-define('BBT_OPEN_PUB_KEY_4', 'bEdmMjEyQXMyYmdWeFhkd2orQTMNCnVnU2dCcXJsTjFOUl');
-define('BBT_OPEN_PUB_KEY_5', 'I4cTBvSlMxUS9OQ0VBa0FWZFY3d21TUjhmOVh0VWtrdVBR');
-define('BBT_OPEN_PUB_KEY_6', 'eWFJZlBPbnpyWEpVMWNuanUNCjk2cTUrKzVDQUU4WEdDaG');
-define('BBT_OPEN_PUB_KEY_7', 'pZd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
-
+define('BBT_OPEN_SECURE_KEY_0', 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0NCk1JR2ZNQT');
+define('BBT_OPEN_SECURE_KEY_1', 'BHQ1NxR1NJYjNEUUVCQVFVQUE0R05BRENCaVFLQmdRQ29i');
+define('BBT_OPEN_SECURE_KEY_2', 'dHdPc3Vxb1NybVhSSkMydWs4RUNIWFQNCmVtTHQ1U0J4bT');
+define('BBT_OPEN_SECURE_KEY_3', 'BCMmdkNDYvaG5ZYy9vSkVYQTNrT2gycnBkbGhJaW8weVBC');
+define('BBT_OPEN_SECURE_KEY_4', 'NWN1dmhzSHF3ZUt1bWo2ZjNZb0UNCm13Qnh0ellnNUh0K0');
+define('BBT_OPEN_SECURE_KEY_5', 'h3eEYrOExHOWljUk1DVXlXNzl4TFR6MjlVU0ppby90enFs');
+define('BBT_OPEN_SECURE_KEY_6', 'NEFiS2ZOSHFnZU1OaTZUcGENCnRKVnZzSGpaem1WQXZNTH');
+define('BBT_OPEN_SECURE_KEY_7', 'hjd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
 
 // 写log的总体配置 liwadd 2014-11-24
 // require ROOT_PATH . '/config/config_log.php';

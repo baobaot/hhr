@@ -1532,6 +1532,11 @@ fieldset[disabled] .btn-link:focus {
     width: 100%;
 }
 
+.list-table .abs-center {
+    text-align: center;
+    vertical-align: middle;
+}
+
 .table {
     width: 100%;
     _width: auto;
@@ -1581,7 +1586,7 @@ fieldset[disabled] .btn-link:focus {
     font-size: 12px;
     white-space: nowrap;
     font-weight: bold;
-    padding: 10px 15px;
+    padding: 8px;
 }
 
 .list-table input {
@@ -1596,11 +1601,19 @@ fieldset[disabled] .btn-link:focus {
 .list-table tbody tr td {
     height: auto;
     color: #434343;
-    padding: 13px 15px;
+    padding: 8px;
 }
 
 .list-table tbody tr td .btn {
     margin: 0 0 2px;
+}
+
+.list-table tbody tr td.hr {
+    overflow: hidden;
+    height: 3px;
+    font-size: 0;
+    padding: 0;
+    background-color: #e9e9e9;
 }
 
 .list-table tbody p {
@@ -1615,6 +1628,18 @@ fieldset[disabled] .btn-link:focus {
     width: 59px;
     height: 47px;
     border: 1px solid #e9e9e9;
+}
+
+.list-table tbody tr td hr,
+.list-table tbody tr td .hr {
+    display: block;
+    padding: 0;
+    margin-bottom: 2px;
+    border: 1px solid gray;
+}
+
+.list-table tbody tr td .label {
+    line-height: 1.2em;
 }
 
 select {
@@ -1660,7 +1685,7 @@ select {
 }
 
 .add-form tr td .btn-sm .add-f-radio {
-    margin-top:-.2em;
+    margin-top: -.2em;
 }
 
 .add-f-label {
@@ -5982,7 +6007,7 @@ a:hover {
     padding: 2px 8px !important;
     border: 1px solid transparent !important;
     display: inline-block;
-    line-height: 1.5;
+    line-height: 1.5 !important;
     border-radius: 0;
     vertical-align: middle !important;
 }

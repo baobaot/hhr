@@ -4,9 +4,13 @@
     <h2 class="left">任务管理<span>任务列表</span></h2>
   </div>
 
+<a style="margin-top:5px; display:block; float:right;"  href="weicheng/admin/export"
+   class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
+
+
 
 <div class="search-form js_advancedForm">
-  <form action="fengshen/admin" method="get" class="js_focusSearchForm">
+  <form action="weicheng/admin" method="get" class="js_focusSearchForm">
     <input type="hidden" name="image" value="1">
     <p>
     <label for="" class="search-f-label" >合伙人名称：</label>
@@ -241,301 +245,21 @@
 
 
 
-      // 声明一个字段映射
-      var field_mapping = new Array();
 
-      field_mapping['id'] = '店铺id';
-      field_mapping['user_name'] = '分店店长';
-      field_mapping['owner_name'] = '总店店长';
-      /* field_mapping['agency_name'] = '合伙人';
-       field_mapping['marketing_name'] = '市场人员'; */
-      field_mapping['type'] = '掌柜门店类型';
-      field_mapping['store_title'] = '掌柜门店名称';
-      field_mapping['cover'] = '门头图';
-      field_mapping['store_order'] = '分店序号';
-      field_mapping['address'] = '掌柜门店地址';
-      field_mapping['score'] = '掌柜门店积分';
-      field_mapping['level'] = '掌柜门店等级';
-      field_mapping['sign_user_name'] = '签约人员';
-      field_mapping['sign_user_mobile'] = '签约人员的手机号';
-      field_mapping['sign_time'] = '签约时间';
+        //导出
+      $('#export').click(function(){
 
-      // 设备状态
-      var device_status_arr = new Array();
-      device_status_arr[0] = '出厂';
-      device_status_arr[1] = '损坏';
-      device_status_arr[2] = '正常';
-      device_status_arr[3] = '停用';
-      device_status_arr[404] = '暂无';
-
-
-      // 将指定的元素设置为可视区域居中
-      function center_format(obj){
-        // 获取可是窗口的宽度
-        var winWidth  = $(window).width();
-        var winHeight = $(window).height();
-
-        // 计算窗体本身的宽和高
-        var objWidth = obj.width();
-        var objHeight = obj.height();
-
-        // 设置窗体的位置
-        obj.css('position', 'fixed');
-        // 计算left和top值
-        var objLeft = (winWidth - objWidth)/2;
-        // var objTop = (winHeight - objHeight)/3; // 如果除以2感觉不是垂直居中
-        obj.css('left', objLeft+'px');
-        obj.css('top', '20px');
-
-      }
-
-      // 高级搜索
-      $('.js_advanced').click(function(e){
-        e.preventDefault();
-        var thisObj = $(this);
-        var outBox  = thisObj.closest('form');
-        if (thisObj.hasClass('js_isOpen')) {
-          thisObj.removeClass('js_isOpen open');
-          outBox.find('input').show();
-          outBox.find('button').show();
-          $('.js_advancedForm').hide();
-        } else {
-          thisObj.addClass('js_isOpen open');
-          outBox.find('input').hide();
-          outBox.find('button').hide();
-          $('.js_advancedForm').show();
-        }
-      });
-
-      // 查看掌柜门店设备信息
-      $('.js_storeDevice').click(function(){
-        // 获取此掌柜门店的id
-        var url = $(this).attr('url');
-        var th = $(this);
-        // 发送ajax查询掌柜门店信息
+        var export_date =  $('#export_date').val();
+        //发送ajax
         $.ajax({
-          url : url,
-          type : "get",
-          dataType : 'json',
-          error : function (res) {
-            showMsg('暂无设备绑定记录!');
+          url : 'weicheng/admin/export?export_date='+ export_date,
+          success : function(){
           },
-          success : function(res){
-
-            if (res != 'no') {
-              var infoList = res;
-              $('.float-bg').show();
-              var list = $('.js_secondDealerList').clone(true, true);
-
-              list.find('.js_dealerTitle').html('设备信息');
-              var head = $('<tr><th style="width:200px;text-align:center;border:1px solid #ccc">设备类型</th><th style="width:200px;text-align:center;border:1px solid #ccc">设备序列号</th><th style="width:200px;text-align:center;border:1px solid #ccc">绑定状态</th></tr>');
-              list.find('.js_expressTable').append(head);
-              $('body').append(list);
-              list.find('.js_verifySuccess').hide();
-
-
-              // 设置弹窗的位置
-              center_format(list);
-              list.show();
-
-              // 说明 存在掌柜门店信息
-
-              var str = '<tr>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">一代保温箱</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList['old_machine']['device_no']+'</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+device_status_arr[infoList['old_machine']['status']]+'</td></tr><tr>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">二代保温箱</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList['machine']['device_no']+'</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+device_status_arr[infoList['machine']['status']]+'</td></tr><tr>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">广告机</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList['adbox']['device_no']+'</td>';
-              str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+device_status_arr[infoList['adbox']['status']]+'</td>';
-              str += '</tr>';
-              var info = $(str);
-              list.find('.js_expressTable').append(info);
-
-
-              list.find('.js_closeDealerList').click(function(){
-                list.hide();
-                list.remove();
-                $('.float-bg').hide();
-              });
-
-            } else {
-              showMsg('此{if $is_delete==0}回收{/if}掌柜门店下暂无设备!');
-            }
-          }
-        });
-
-        return false;
-      });
-
-
-
-
-
-      // 查看掌柜门店设备绑定记录
-      $('.js_storeDeviceRecord').click(function(){
-        // 获取此掌柜门店的id
-        var url = $(this).attr('url');
-        var th = $(this);
-        // 发送ajax查询掌柜门店信息
-        $.ajax({
-          url : url,
-          type : "get",
+          type : 'get',
           dataType : 'json',
-          error : function (res) {
-            showMsg('暂无设备绑定记录!');
-          },
-          success : function(res){
-
-            if (res != 'no') {
-              var infoList = res;
-              $('.float-bg').show();
-              var list = $('.js_secondDealerList').clone(true, true);
-
-              list.find('.js_dealerTitle').html('设备绑定记录');
-              var head = $('<tr><th style="width:200px;text-align:center;border:1px solid #ccc">设备类型</th><th style="width:200px;text-align:center;border:1px solid #ccc">设备序列号</th><th style="width:200px;text-align:center;border:1px solid #ccc">时间</th><th style="width:200px;text-align:center;border:1px solid #ccc">绑定状态</th></tr>');
-              list.find('.js_expressTable').append(head);
-              $('body').append(list);
-              list.find('.js_verifySuccess').hide();
-
-
-              // 设置弹窗的位置
-              center_format(list);
-              list.show();
-
-              // 说明 存在掌柜门店信息
-              for (var i in infoList) {
-                var str = '<tr>';
-                str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList[i]['device_name']+'</td>';
-                str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList[i]['device_no']+'</td>';
-                str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList[i]['add_time']+'</td>';
-                str += '<td style="width:200px;text-align:center;border:1px solid #ccc">'+device_status_arr[infoList[i]['status']]+'</td>';
-                str += '</tr>';
-                var info = $(str);
-                list.find('.js_expressTable').append(info);
-              }
-
-              list.find('.js_closeDealerList').click(function(){
-                list.hide();
-                list.remove();
-                $('.float-bg').hide();
-              });
-
-            } else {
-              showMsg('暂无设备绑定记录!');
-            }
-          }
+          async : false,
         });
-
-        return false;
       });
-
-
-      // 查看掌柜门店信息
-      $('.js_verifyStore').click(function(){
-        // 获取此掌柜门店的id
-        var url = $(this).attr('url');
-        var th = $(this);
-        // 发送ajax查询掌柜门店信息
-        $.ajax({
-          url : url,
-          type : "get",
-          dataType : 'json',
-          error : function (res) {
-            showMsg('暂无{if $is_delete==0}回收{/if}掌柜门店信息!');
-          },
-          success : function(res){
-            if (res != 'no') {
-              var infoList = res;
-              $('.float-bg').show();
-              var list = $('.js_secondDealerList').clone(true, true);
-
-              // list.find('.js_dealerTitle').html('审核掌柜门店');
-
-              list.find('.js_verifySuccess').attr('href', '{AnUrl("store/admin/recover_store")}'+'?id='+infoList['id']);
-              $('body').append(list);
-
-              // 设置弹窗的位置
-              center_format(list);
-              list.show();
-
-              // 说明 存在掌柜门店信息
-              for (var i in infoList) {
-                var info = $('<tr><td style="width:200px;text-align:center;border:1px solid #ccc">'+field_mapping[i]+'</td><td style="width:200px;text-align:center;border:1px solid #ccc">'+infoList[i]+'</td></tr>');
-                list.find('.js_expressTable').append(info);
-              }
-
-              list.find('.js_closeDealerList').click(function(){
-                list.hide();
-                list.remove();
-                $('.float-bg').hide();
-              });
-
-            } else {
-              alert('暂无{if $is_delete==0}回收{/if}掌柜门店信息!');
-            }
-          }
-        });
-
-        return false;
-      });
-
-
-
-      // 单个掌柜门店删除
-      $(".js_deleteStore").live('click',function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        var selectId = $(this).closest("tr").attr("id").substring(8);
-        var roleId = $(this).closest("tr").data("id");
-        if (!selectId) {
-          alert('请选择要操作记录');
-        }
-
-        var clickObj = $(this);
-        var url = clickObj.attr("href");
-        var cardListBox = clickObj.closest('.cardListBox');
-        var lines = $(this).parent().attr('rowspan');
-        showConfirm('确定要删除这家掌柜门店吗？', 1, function(){
-          $.post(url, {  'id':selectId }, function(json){
-            if (json.info != 'ok') {
-              alert(json.info);
-            } else {
-              clickObj.closest("tr").fadeOut(function(){
-                if (lines) {
-                  for (var i = 1; i < lines; i++) {
-                    $(this).next().remove();
-                  }
-                };
-                $(this).remove();
-                interLineColor();
-                showMsg('删除成功!被删除掌柜门店可在回收站还原.', 1);
-                if (cardListBox) {
-                  var trNum = cardListBox.find('.deleteOne').length;
-                  var level_total = cardListBox.attr('data-level_total');
-                  consoleLog(trNum);
-                  consoleLog(level_total);
-                  if (trNum < level_total) {
-                    $('.addCard').show();
-                  }
-                }
-
-
-              });
-            }
-          }, 'json');
-        });
-        return false;
-      });
-
-
-
-
-
-
-
     });
 
   $(function(){

@@ -189,6 +189,9 @@ class Action
         // 未处理的订单 @wangdk
         $unassigned_num = stat_helper::get_agency_unassigned_num($user_id);
 
+        //xdq - 2 旗下所有影院门店欠款总额 未付款
+        $unpayed_sum = stat_helper::count_agency_unpayed($user_id);
+
         // 商品种类数量
         $store_goods_category_num = goods_helper::get_store_goods_stock_category_num($user_store['id']);
 
@@ -226,7 +229,6 @@ class Action
         }
 
         $ret = array(
-
             'user_id' => $user_id,
             'name' => $user_info['realname'] . ($user_info['user_money'] ? ' ' . $user_info['user_money'] . '元' : ''),
             'avatar' => $user_info['avatar'],
@@ -237,7 +239,8 @@ class Action
             'mobile' => $user_info['mobile'], // 电话
             'score' => $user_info['score'], // 积分数
             'bbcoin' => $user_info['bbcoin'],// 抱抱币
-            'user_money' => $user_info['user_money'] . '元', // 用户余额
+            'user_money' => $user_info['user_money'], // 用户余额
+            // TODO bbcoin 是否开启使用抱抱币
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($user_id),// 是否开启抱抱币
             'store_house' => $dealer_address, // 合伙人默认的仓库地址
             'dealer_name' => $dealer_name, // 仓库收货人
@@ -270,7 +273,14 @@ class Action
             'all_store_goods_category_num' => $all_store_goods_category_num,  //库存商品种类总数量(包括库存是0的)
             'sale_money_all' => (string)$sale_money_all,  // 总的销售额
             'sale_num_all' => $sale_num_all,
-            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num()
+            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num(),
+
+            // 未付总额
+            'unpayed_sum' => $unpayed_sum,  //xdq add
+            // 押金
+            'deposit_money' => $user_info['deposit_money'],
+            // 保证金
+            'bargain_money' => $user_info['bargain_money'],
 
         );
 
@@ -492,8 +502,8 @@ class Action
             'user_money' => _uri('user', $store['user_id'], 'user_money'),
             //$this->user_info['user_money'] . '元', //用户余额
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id),
-            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num()
-
+            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num(),
+            'is_allow_credit' => $store['is_allow_credit']  //xdq add 2017-07-12
         );
 
         // 添加登陆记录

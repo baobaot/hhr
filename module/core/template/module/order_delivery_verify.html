@@ -1,0 +1,194 @@
+<!-- 审核送货单 -->
+<style>
+    .js-delivery-note-verify {
+        width: 440px;
+        z-index: 20000;
+    }
+
+    .js-delivery-note-verify .line {
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #e6e6e6;
+    }
+
+    .js-delivery-note-verify table {
+        width: 100%;
+    }
+
+    .js-delivery-note-verify table td {
+        padding: 2px;
+    }
+
+    .js-delivery-note-verify table td:first-child {
+        text-align: right;
+        width: 100px;
+        vertical-align: top;
+    }
+
+    .js-delivery-note-verify .js-verify-form pre {
+        background-color: #f8f8f8;
+        border: 1px solid #e6e6e6;
+        padding: 3px;
+        margin: 3px 0;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        border-radius: 3px;
+    }
+
+    .js-delivery-note-verify .js-step-2 table td {
+        text-align: center;
+    }
+
+    .js-delivery-note-verify textarea {
+        resize: none;
+        width: 100%;
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic {
+        height: 410px;
+        width: 410px;
+        position: relative;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic a {
+        height: 100%;
+        width: 100%;
+        display: block;
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+        background-size: contain;
+        margin-bottom: 20px;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate {
+        display: none;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate > div {
+        height: 32px;
+        width: 32px;
+        padding: 0;
+        position: absolute;
+        top: 5px;
+        -webkit-background-size: 28px;
+        background-size: 28px;
+        background-position: 50% 3px;
+        background-repeat: no-repeat;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate .js-delivery-note-rotate-left {
+        background-image: url("/images/admin/btn-rotate-left.png");
+        right: 5px;
+    }
+
+    .js-delivery-note-verify .js-delivery-note-pic .js-delivery-note-rotate .js-delivery-note-rotate-right {
+        background-image: url("/images/admin/btn-rotate-right.png");
+        right: 42px;
+    }
+
+    .js-delivery-note-verify .float-confirm-con p {
+        padding-bottom: 10px;
+    }
+
+    .js-delivery-note-verify .float-confirm-con p.fs22 {
+        font-size: 22px;
+    }
+
+    .js-delivery-note-verify .float-confirm-btns {
+        text-align: right;
+        padding: 0;
+    }
+
+    .js-delivery-note-verify .js-dealer-name, .js-delivery-note-verify .js-display-cash, .js-delivery-note-verify .js-display-bbcoin {
+        font-size: 1.6em;
+        padding: 0 5px;
+    }
+
+    .js-delivery-note-verify td .js-dealer-name {
+        font-size: 1.2em;
+    }
+
+    .js-delivery-note-verify td.js-display-cash,
+    .js-delivery-note-verify td.js-display-bbcoin {
+        font-size: 56px;
+    }
+
+    .js-delivery-note-verify .js-dealer-name {
+        color: #0086d6;
+    }
+
+    .js-delivery-note-verify .js-display-cash {
+        color: #d69116;
+    }
+
+    .js-delivery-note-verify .js-display-bbcoin {
+        color: #8fca4b;
+    }
+
+    .js-delivery-note-verify .js-change-bbcoin-btn,
+    .js-delivery-note-verify .js-change-bbcoin-cancel-btn {
+        font-size: 12px;
+        padding: 0 2px;
+        margin-top: -12px;
+        margin-left: 5px;
+    }
+
+    .js-delivery-note-verify .js-change-bbcoin .add-f-ipt1 {
+        width: auto;
+    }
+</style>
+<div class="float-confirm js-delivery-note-verify" style="display:none">
+    <div class="float-confirm-con">
+        <h2 class="fs22 blue2 line"></h2>
+        <div class="js-delivery-note-pic line">
+            <a target="_blank"></a>
+            <div class="js-delivery-note-rotate">
+                <div data-deg="-90" class="btn btn-default js-delivery-note-rotate-left"></div>
+                <div data-deg="90" class="btn btn-default js-delivery-note-rotate-right"></div>
+            </div>
+        </div>
+        <form id="step-1">
+            <div class="js-step-1 js-return-form line" style="display: none"></div>
+            <div class="js-step-1 js-change-bbcoin line" style="display: none">
+                <table>
+                    <tr>
+                        <td>变更抱抱币：</td>
+                        <td>
+                            <input type="number" class="add-f-ipt1" name="changed_bbcoin"/><a
+                                class="btn btn-warning js-change-bbcoin-cancel-btn" href="javascript:void(0)">取消</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>变更理由：</td>
+                        <td>
+                            <textarea class="add-f-area" name="changed_reason"></textarea>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </form>
+        <div class="js-step-2 js-verify-form line" style="display: none"></div>
+        <div class="js-step-2 js-delivery-reject line" style="display: none">
+            <table>
+                <form>
+                    <tr>
+                        <td>驳回理由：</td>
+                        <td>
+                            <textarea class="add-f-area" name="reject_reason"></textarea>
+                        </td>
+                    </tr>
+                </form>
+            </table>
+        </div>
+        <div class="js-step-1 float-confirm-btns"></div>
+        <div class="js-step-2 float-confirm-btns" style="display: none">
+            <a class="btn btn-success btn-sm js-entry-btn" href="javascript:void(0);">确认</a>
+            <a class="btn btn-default btn-sm js-cancel-btn" href="javascript:void(0);">取消</a>
+        </div>
+    </div>
+</div>
+{load_js file='module/order_delivery_note.js'}
+<!-- //审核送货单 -->

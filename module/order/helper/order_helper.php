@@ -388,6 +388,48 @@ class order_helper
     }
 
     /**
+     * 根据订单状态和类型还有时间统计订单详细
+     * @param number $progress
+     * @param number $type
+     * @return number
+     */
+    public static function get_order_agency_ids_by_time($progress = array(), $type = 1, $filter = array()) {
+        if (!$progress) {
+            return 0;
+        }
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
+        if (!isset($filter['is_enable'])) {
+            $filter['is_enable'] = 1;
+        }
+        $filter['status'] = 1;
+        $half_sql = " GROUP BY `agency_id`  ";
+        return _model('order')->getFields('agency_id', $filter, $half_sql);
+    }
+
+    /**
+     * 根据订单状态和类型还有时间统计订单商店ID
+     * @param number $progress
+     * @param number $type
+     * @return number
+     */
+    public static function get_store_ids_by_update_time($progress = array(), $type = 1, $filter = array()) {
+        if (!$progress) {
+            return 0;
+        }
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
+        if (!isset($filter['is_enable'])) {
+            $filter['is_enable'] = 1;
+        }
+        $filter['status'] = 1;
+        $half_sql = " GROUP BY `store_id`  ";
+        return _model('order')->getFields('store_id', $filter, $half_sql);
+    }
+
+    /**
      * 根据订单状态和类型统计订单金额
      */
     public static function get_order_money_by_progress($progress = array(), $type = 1, $filter = array()) {
@@ -1197,6 +1239,8 @@ class order_helper
         $list = _model('order_delivery_note')->getList(array('order_id' => $order_id));
         if (!empty($list) && isset($list[0])) {
             $list[0]['path'] = _image($list[0]['path']);
+            // 抱抱币取整
+            $list[0]['return_bbcoin'] = sprintf("%d", $list[0]['return_bbcoin']);
             return $list[0];
         }
         return array();
@@ -1256,6 +1300,116 @@ class order_helper
         }
 
         return $order_balance;
+    }
+
+    /**
+     * 取消订单, 退回余额和抱抱币
+     *
+     * @param $order_id
+     */
+    public static function cancel_order_send_back($order_id = null, $reason = '') {
+        if (empty($order_id)) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if ($order_info['pay_user_money'] > 0) {
+            user_money_helper::change_user_money(array(
+                'user_id' => $order_info['user_id'],
+                'res_id' => user_money_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
+                'user_money' => 1 * $order_info['pay_user_money'],
+                'extra' => $reason,
+            ));
+        }
+
+        if ($order_info['pay_bbcoin'] > 0) {
+            bbcoin_helper::change_bbcoin(array(
+                'user_id' => $order_info['user_id'],
+                'res_id' => bbcoin_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'extra' => $reason,
+            ));
+        }
+
+        return true;
+    }
+
+    /**
+     * 订单为商家进货时, 若使用余额则增加给经销商
+     *
+     * @param null $order_id
+     * @param string $reason
+     * @return bool
+     */
+    public static function confirm_order_send_to_dealer($order_id = null, $reason = '') {
+        if (empty($order_id)) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        //        if ($order_info['type'] == 5 && $order_info['pay_user_money'] > 0) {
+        //            user_money_helper::change_user_money(array(
+        //                'user_id' => $order_info['agency_id'],
+        //                'res_id' => 12, // 终端进货支付至经销商
+        //                'user_money' => 1 * $order_info['pay_user_money'],
+        //                'extra' => $reason,
+        //            ));
+        //        }
+
+        // 返给合伙人抱抱币
+        if ($order_info['type'] == 5 && $order_info['pay_bbcoin'] > 0) {
+            bbcoin_helper::change_bbcoin(array(
+                'user_id' => $order_info['agency_id'],
+                'res_id' => bbcoin_config::RES_TYPE_CONFIRM_ORDER_SEND_DEALER, // 终端进货支付至经销商
+                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'extra' => $reason,
+            ));
+        }
+        return true;
+    }
+
+    /**
+     * 拼装order详细信息
+     *
+     * @param array $order_list
+     * @return array
+     * @throws AnException
+     */
+    public static function decorator_order_model($order_list = array()) {
+        foreach ($order_list as $k => $v) {
+            // 货品明细
+            $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
+                'order_id' => $v['id'],
+                'status' => 1
+            ));
+            $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+            // 兑换明细
+            $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                'order_id' => $v['id'],
+                'status' => 1
+            ));
+            $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+
+            // 送货单明细
+            $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+
+            // 合伙人
+            $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+
+            // 掌柜门店
+            $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
+
+            // 掌柜明细
+            $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
+
+            // 掌柜所属群组
+            $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+        }
+
+        return $order_list;
     }
 }
 

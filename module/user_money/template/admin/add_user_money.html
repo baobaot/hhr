@@ -7,7 +7,7 @@
 </div>
 <!--start:余额记录新增-->
 <div class="add-form">
-  <form action="{AnUrl('user_money/admin/create')}" method="post" enctype="multipart/form-data">
+  <form action="{AnUrl('user_money/admin/user_money/change')}" method="post" enctype="multipart/form-data">
     <input type="hidden" name="user_money[user_id]" value="{$user_info.id}">
     <table class="table" cellpadding="0" cellspacing="0" style="position:relative;">
       <tr>
@@ -56,9 +56,9 @@
 <!--end:余额记录新增-->
 <script>
 
-$(function(){ 
+$(function(){
   //控制ajax的同步还是异步
-  var ajaxAsync = true;   
+  var ajaxAsync = true;
   var checkUserUnique = false;
 
   // 提交验证
@@ -68,12 +68,12 @@ $(function(){
       showMsg('余额数不能为空!');
       return false;
     };
-    
+
     if($('textarea[name="user_money[extra]"]').val() == ''){
         showMsg('请填写备注信息!');
         return false;
     }
-    
+
   });
 
   //余额除了数字之外的字符过滤
@@ -81,7 +81,7 @@ $(function(){
   $('input[name="user_money[user_money]"]').keyup(function(){
     var reg = /[^-+0123456789]+)?/g;
     $(this).val($(this).val().replace(reg, ''));
-    
+
     //获取第一个字符
     $firstLetter = $(this).val().substr(0, 1);
     var signReg = /[^0123456789]+/g;
@@ -90,10 +90,10 @@ $(function(){
     $leftLetter = $leftLetter.replace(signReg, '');
     //最后拼接
     $(this).val($firstLetter+$leftLetter);
-    
+
   });
   {/literal *}
-  
+
 });
 
 </script>
