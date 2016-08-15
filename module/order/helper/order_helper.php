@@ -1370,6 +1370,13 @@ class order_helper
         return true;
     }
 
+    /**
+     * 拼装order详细信息
+     *
+     * @param array $order_list
+     * @return array
+     * @throws AnException
+     */
     public static function decorator_order_model($order_list = array()) {
         foreach ($order_list as $k => $v) {
             // 货品明细
