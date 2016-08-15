@@ -1113,7 +1113,7 @@ EOT;
     //分店  cinema_h5
     public function create_store_new_tmp($user_id, $owner_id, $mobile, $name, $title,
         $title_branch, $type, $address_code, $address, $longitude,
-        $latitude, $cover, $user_info,$agency_id,$zzb_code, $credit_code,$company)
+        $latitude, $cover, $user_info,$agency_id,$zzb_code, $credit_code,$company, $is_allow_credit)
     {
         if (!$user_id) {
             return array(false, '请登录后操作!');
@@ -1203,6 +1203,7 @@ EOT;
         $update_arr['zzb_id']                    = $zzb_code;
         $update_arr['social_credit_code']        = $credit_code;
         $update_arr['company']                   = $company;
+        $update_arr['is_allow_credit']           = $is_allow_credit;
 
 
         //省市县编码
