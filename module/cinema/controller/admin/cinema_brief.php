@@ -146,7 +146,7 @@ class Action
             'month >=' => $sectionMonth[0],
             'month <=' => $sectionMonth[1]);
 //
-        $cinema_month_report = _model('cinema_month_report')->getList($last_month);
+        $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = ' ORDER BY `id` DESC ',$page_no = $page, $per_page = $this->per_page);
         foreach($cinema_month_report as $ck => $cv){
             $cinema = _model('store')->read(array('id' => $cv['store_id']));
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
@@ -188,7 +188,6 @@ class Action
                 $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];;
             }
 
-            var_dump($new_month_cinema_order_money);
             $cinema_month_report[$ck]['payoff_money_new'] = $new_month_cinema_order_money;
 
         }
