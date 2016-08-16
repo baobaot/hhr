@@ -15,7 +15,7 @@
     <script src="{$module_path}/resource/jquery.min.js"></script>
 
 
-    <base href="http://dev.app.baobaot.com/">
+    <base href="http://app.baobaot.com/">
 </head>
 <body>
 
@@ -28,8 +28,8 @@
                 <span class="glyphicon glyphicon-chevron-left" ></span>
             </button>
             <span class="hallList" >业绩详情</span>
-
-            <HR  width="100%" color=#000000 SIZE=2>
+        </div>
+        <HR  width="100%" color=#000000 SIZE=2>
         </div>
 
         <table border  rules="row" class="lists">
@@ -69,6 +69,7 @@
 <script>
 
     $("#glyphicon").click(function(){
-        window.location.href="/cinema_h5";
+        //window.location.href="/cinema_h5";
+        history.go(-1);
     })
 </script>
