@@ -211,5 +211,11 @@ class Action
         //$this->success('导出完成',U('Beacon/download', array('backup'=>'runtime', 'file'=>"$csvname")));
     }
 
-
+    public function download() {
+        $topic_name = Request::Get('topic_name', '');
+        if (empty($topic_name) || !in_array($topic_name, topic_config::$TOPIC)) {
+            return false;
+        }
+        return _widget('topic.data')->download($topic_name);
+    }
 }

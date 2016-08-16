@@ -87,12 +87,21 @@ class Action
                 // 哪个SB写的???
                 // 取实际SKU信息
                 foreach ($goods_list as $key => $value) {
-                    // 获取商品价格
-                    $goods_list[$key]['price'] = goods_helper::get_price_by_id($value['id']);
-                    // 获取商品库存
-                    $goods_list[$key]['stock'] = goods_helper::get_stock_by_id($value['id']);
-                    // 商品抱抱币
-                    $goods_list[$key]['bbcoin'] = goods_helper::get_bbcoin_by_id($value['id']);
+
+                    $sku_info = goods_helper::get_sku_info_by_goods_id($value['id']);
+
+                    if (!empty($sku_info)) {
+                        // 获取商品价格
+                        $goods_list[$key]['price'] = $sku_info['price'];
+                        // 获取商品价格差价
+                        $goods_list[$key]['diff_price'] = $sku_info['diff_price'];
+                        // 获取商品库存
+                        $goods_list[$key]['stock'] = $sku_info['stock'];
+                        // 商品抱抱币
+                        $goods_list[$key]['bbcoin'] = intval($sku_info['bbcoin']);
+                        // 商品抱抱币
+                        $goods_list[$key]['diff_bbcoin'] = intval($sku_info['diff_bbcoin']);
+                    }
                 }
             }
         }
@@ -309,39 +318,40 @@ class Action
             }
             $goods_info['price'] = goods_helper::get_price_by_id($id, 'max');
             $goods_info['stock'] = goods_helper::get_stock_by_id($id);
-            $goods_info['bbcoin'] = goods_helper::get_bbcoin_by_id($id);
-            $goods_info['diff_price'] = goods_helper::get_sku_info_by_goods_id($id);
+            $goods_info['diff_price'] = goods_helper::get_diff_price_by_goods_id($id);
+            $goods_info['bbcoin'] = goods_helper::get_bbcoin_by_goods_id($id);
+            $goods_info['diff_bbcoin'] = goods_helper::get_diff_bbcoin_by_goods_id($id);
 
-            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
-            $sku_ids = array_unique($sku_ids);
-
-            $sku_list = array();
-            if (!empty($sku_ids[0])) {
-                foreach ($sku_ids as $k => $v) {
-                    $sku_info = _uri('sku', array('id' => $v));
-                    $line_list = goods_helper::get_property_value_by_sku_id($v);
-
-                    $sku_value_ids = '';
-                    foreach ($line_list as $key => $value) {
-                        foreach ($value['value_list'] as $k1 => $v1) {
-                            $sku_value_ids .= '-' . $v1['property_value_id'];
-                        }
-                    }
-
-                    $sku_info['line_list'] = $line_list;
-                    $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
-                    $sku_list[] = $sku_info;
-                }
-            } else {
-                $sku_info = _uri('sku', array('goods_id' => $id));
-            }
+            //            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
+            //            $sku_ids = array_unique($sku_ids);
+            //
+            //            $sku_list = array();
+            //            if (!empty($sku_ids[0])) {
+            //                foreach ($sku_ids as $k => $v) {
+            //                    $sku_info = _uri('sku', array('id' => $v));
+            //                    $line_list = goods_helper::get_property_value_by_sku_id($v);
+            //
+            //                    $sku_value_ids = '';
+            //                    foreach ($line_list as $key => $value) {
+            //                        foreach ($value['value_list'] as $k1 => $v1) {
+            //                            $sku_value_ids .= '-' . $v1['property_value_id'];
+            //                        }
+            //                    }
+            //
+            //                    $sku_info['line_list'] = $line_list;
+            //                    $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
+            //                    $sku_list[] = $sku_info;
+            //                }
+            //            } else {
+            //                $sku_info = _uri('sku', array('goods_id' => $id));
+            //            }
 
             // 获取渠道列表
             $select_channel_list = channel_helper::get_goods_sku_channel_list($id);
             Response::assign('select_channel_list', $select_channel_list);
 
             Response::assign('id', $id);
-            Response::assign('sku_list', $sku_list);
+            //Response::assign('sku_list', $sku_list);
             Response::assign('goods_info', $goods_info);
         }
 
@@ -416,14 +426,22 @@ class Action
         $tmp_sku['price'] = $info['price'];
         $tmp_sku['stock'] = $info['stock'];
 
-        // 如果未设置抱抱币, 则设置为同出厂价, 取整!! 忽略小数位
-        if (trim($info['bbcoin']) == '') {
-            $info['bbcoin'] = intval($info['price']);
-        }
-        $tmp_sku['bbcoin'] = $info['bbcoin'];
 
+        if (trim($info['bbcoin']) == '') {
+            // TODO bbcoin 如果未设置抱抱币, 则设置为同出厂价, 忽略小数位, 向上取整
+            $tmp_sku['bbcoin'] = ceil($info['price']);
+        } else {
+            // TODO bbcoin 如果设置了抱抱币, 直接忽略小数位
+            $tmp_sku['bbcoin'] = intval($info['bbcoin']);
+        }
+
+        // 差价
         $tmp_sku['diff_price'] = $info['diff_price'];
         unset($info['diff_price']);
+
+        // 差币
+        $tmp_sku['diff_bbcoin'] = $info['diff_bbcoin'];
+        unset($info['diff_bbcoin']);
 
         // 查询属性
         if (isset($sku['price'])) {

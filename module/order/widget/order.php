@@ -156,10 +156,6 @@ class order_widget
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
         if ($affected) {
-
-            // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
-            order_helper::confirm_order_send_to_dealer($order_info['id']);
-
             // 更新分支表
             $order_branch_info = array(
                 'receiver_type' => $receiver_type,
@@ -509,10 +505,10 @@ class order_widget
             $person_info['other_assigned_name'] = $order_info['other_assigned_name'];
         }
         // 更新订单时间
-        order_helper::update_order_time($order_id, 'receiver_time');
+        order_helper::update_order_time($order_info['id'], 'receiver_time');
 
-        // 确认到货增加抱抱币
-        bbcoin_helper::add_bbcoin($order_info['id']);
+        // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
+        order_helper::confirm_order_send_addition($order_info['id']);
 
         _widget('order.message')->confirm_finished_message($user_info, $store_info, $marketing_user_info, $agency_user_info, $person_info, $order_id);
     }

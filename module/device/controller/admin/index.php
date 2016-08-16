@@ -21,13 +21,14 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $search_filter = $res_name = null;
+        $page_no = $status = $search_filter = $res_name = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
             'status' => -1,
             'search_filter' => array(),
             'res_name' => 'old_machine',
+            'is_excel' => 0,
         )));
 
         // 拼装搜索条件
@@ -89,6 +90,8 @@ class Action
                     $relation_info = _uri('store_device_relation', $relation);
                     if ($relation_info) {
                         $store_info = store_helper::get_store($relation_info['store_id']);
+                        $device_list[$k]['agency_id'] = $store_info['agency_id'];
+                        $device_list[$k]['realname'] = user_helper::get_realname_by_id($store_info['agency_id']);
                         if ($store_info) {
                             $province_info = area_helper::get_area_info(@$store_info['province_id']);
                             $city_info = area_helper::get_area_info(@$store_info['city_id']);

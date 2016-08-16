@@ -3,6 +3,7 @@
   <div class="page-header border-bottom clearfix">
     <h2 class="left">抱抱币记录管理<span>在这里对抱抱币进行管理</span></h2>
   	<a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
+    <a href='{AnUrl("bbcoin/admin?{URLTracker::set("is_excel", "1")}")}' class="btn btn-success btn-sm right">导出Excel</a>
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('bbcoin/admin')}" method="get" class="js_focusSearchForm">

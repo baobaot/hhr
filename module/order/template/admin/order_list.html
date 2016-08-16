@@ -101,8 +101,12 @@
               <tr data-id="{$v.id}" id="dataList{$v.id}">
                 {if $key == 0}
                   <td rowspan="{$v.sku_count}">
-                    订单号：<br>{order_helper::order_id_encode($v.id)}<br />
-                    下单时间：<br>{$v.add_time}<br /><br />
+                    {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
+                    {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
+                    {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
+                    {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0}<br />{/if}
+                    订单号：<br />{order_helper::order_id_encode($v.id)}<br />
+                    下单时间：<br />{$v.add_time}<br /><br />
                     {if $v.task_user_id}代理下单：<br>{user_helper::display_name($v.task_user_id)}<br /><br />{/if}
                     {if $v.task_desc}代理备注：<br>{$v.task_desc}<br /><br />{/if}
                     {if $v.transaction_id}
@@ -205,24 +209,24 @@
                       <a class="btn btn-xs btn-success" href="{AnUrl("order/admin/order_detail?id={$v.id}&status=$status")}">订单详情</a>
                         {if $v.status != 0}
                           {if $v.progress == 1}
-                            {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if $v.is_payoff}
                                   <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
                                 {/if}
                             {/if}
                             {*<a class="btn btn-xs btn-primary js_addGoods">添加商品</a>*}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if !$v.is_payoff}
                                   <a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认凭证</a>
                                 {/if}
                               <a class="btn btn-xs btn-primary js_cancelOrderBtn">取消订单</a>
                             {/if}
                           {elseif $v.progress == 3}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                               <a class="btn btn-xs btn-primary js_deliveryBtn" data-express_id="{$v.id}">订单发货</a>
                             {/if}
                           {elseif $v.progress == 5}
-                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN}
+                            {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                               <a class="btn btn-xs btn-warning js_finishDealerOrder" data-express_id="{$v.id}">确认到货</a>
                             {/if}
                           {/if}

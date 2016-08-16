@@ -18,12 +18,6 @@
     <form action="device/admin" method="get" class="js_focusSearchForm">
       <input type="hidden" name="is_advenced" value="1">
       <input type="hidden" name="status" value="{$status}">
-      <p>
-      <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
-        <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
-      </p>
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
   </div>
@@ -51,6 +45,7 @@
         <th style="min-width:60px;">序列号</th>
         <th style="min-width:60px;">状态</th>
         <th style="min-width:60px;">最新绑定信息</th>
+        <th style="min-width:60px;">合伙人</th>
         <th style="min-width:60px;">操作</th>
       </tr>
     </thead>
@@ -71,6 +66,7 @@
           <br/>&nbsp;&nbsp;详细地址：{$v.store_info.address}
           {/if}
           </td>
+          <td>{$v.realname} </td>
           <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}&res_name={$res_name}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
 
         </tr>

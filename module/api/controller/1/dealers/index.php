@@ -884,6 +884,15 @@ class Action
                     $dealers_diff_price = dealers_helper::get_dealers_goods_diff_price($this->user_id, $value['sku_id']);
                     $goods_list[$k]['sku_list'][$key]['diff2_price'] = $dealers_diff_price;
                     $goods_list[$k]['sku_list'][$key]['price'] = (string)($v['price'] + $dealers_diff_price);
+
+                    if ($dealers_diff_price) {
+                        // TODO bbcoin 向上取整
+                        $dealers_diff_bbcoin = ceil($value['diff_bbcoin']);
+                    } else {
+                        $dealers_diff_bbcoin = 0;
+                    }
+                    $goods_list[$k]['sku_list'][$key]['diff2_bbcoin'] = $dealers_diff_bbcoin;
+                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)($v['bbcoin'] + $dealers_diff_bbcoin);
                 }
             }
         }
@@ -1952,7 +1961,7 @@ class Action
         if ($order_id) {
 
             // 成功再扣余额
-            if (isset($info['pay_user_money'])) {
+            if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {
                 user_money_helper::change_user_money(array(
                     'user_id' => $user_info['id'],
                     'user_money' => -1 * $info['pay_user_money']
@@ -1961,7 +1970,7 @@ class Action
             }
 
             // 成功再扣抱抱币
-            if (isset($info['pay_bbcoin'])) {
+            if (isset($info['pay_bbcoin']) && $info['pay_bbcoin'] > 0) {
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
                     'res_id' => bbcoin_config::RES_TYPE_EXCHANGE,

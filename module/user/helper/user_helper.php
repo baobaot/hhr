@@ -950,6 +950,14 @@ END;
     }
 
     /**
+     * 根据ID获取用户名
+     */
+    public static function get_realname_by_id($user_id) {
+        $username = _uri('user', $user_id, 'realname');
+        return $username;
+    }
+
+    /**
      * 根据ID获取是否完善资料
      */
     public static function is_perfect_by_id($user_id) {
@@ -1989,11 +1997,23 @@ END;
      * @return array
      */
     public static function get_role_user_ids($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array()) {
+            if (empty($role_id)) {
+            return array();
+        }
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id), $order);
+        if ($user_ids) {
+            $filter['id'] = $user_ids;
+            $user_ids = _model('user')->getFields('id', $filter);
+        }
+
+        return array_unique($user_ids);
+    }
+
+    public static function get_role_user_ids_by_time($role_id, $order = 'ORDER BY `id` DESC LIMIT 0, 100', $filter = array(), $start_time, $end_time) {
         if (empty($role_id)) {
             return array();
         }
-
-        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id), $order);
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id, '`add_time` >= '=> $start_time,  '`add_time` <= '=> $end_time), $order);
         if ($user_ids) {
             $filter['id'] = $user_ids;
             $user_ids = _model('user')->getFields('id', $filter);

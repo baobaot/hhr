@@ -43,19 +43,6 @@ class user_money_helper
     }
 
     /**
-     * 散装货每箱5个包包币
-     * @return number
-     */
-    public static function get_goods_baobaob_num() {
-        return 5;
-    }
-
-    public static function get_goods_baobaob_num2($num) {
-        return 5 * $num;
-    }
-
-
-    /**
      * 格式化余额列表
      * @param unknown_type $data
      */
@@ -144,33 +131,35 @@ class user_money_helper
     }
 
     /**
+     * TODO 作废
+     *
      * 通过订单id获取余额的数量
      */
-    public static function get_user_money_by_order_id($order_id) {
-        if (!$order_id) {
-            return 0;
-        }
-
-        // 获取此订单的散装订单商品列表信息
-        // 统计所有是散装的商品id
-        $goods_ids = _model('goods')->getFields('id', array('category_id' => 1));
-        $order_relation_list = order_helper::get_order_relation_by_order_id($order_id, '', array(
-            'order_id' => $order_id,
-            'goods_id' => $goods_ids
-        ));
-        if (!$order_relation_list) {
-            return 0;
-        }
-
-        // 散装商品箱数
-        $goods_num = 0;
-        foreach ($order_relation_list as $k => $v) {
-            $goods_num += $v['goods_num'];
-        }
-
-        $user_money_rate = user_money_helper::get_goods_baobaob_num();
-        return $user_money_rate * $goods_num;
-    }
+    //    public static function get_user_money_by_order_id($order_id) {
+    //        if (!$order_id) {
+    //            return 0;
+    //        }
+    //
+    //        // 获取此订单的散装订单商品列表信息
+    //        // 统计所有是散装的商品id
+    //        $goods_ids = _model('goods')->getFields('id', array('category_id' => 1));
+    //        $order_relation_list = order_helper::get_order_relation_by_order_id($order_id, '', array(
+    //            'order_id' => $order_id,
+    //            'goods_id' => $goods_ids
+    //        ));
+    //        if (!$order_relation_list) {
+    //            return 0;
+    //        }
+    //
+    //        // 散装商品箱数
+    //        $goods_num = 0;
+    //        foreach ($order_relation_list as $k => $v) {
+    //            $goods_num += $v['goods_num'];
+    //        }
+    //
+    //        $user_money_rate = user_money_helper::get_goods_baobaob_num();
+    //        return $user_money_rate * $goods_num;
+    //    }
 
     /**
      * 通过订单id增加用户余额,返回增加的余额数

@@ -113,6 +113,14 @@ class order_config
         '3' => '送货单驳回',
         '4' => '送货单已审已收款', // 确认已回款
     );
+
+    /**
+     * 下单奖励
+     * @var array
+     */
+    public static $reward = array(
+        'bulk_bbcoin' => 5
+    );
 }
 
 ?>

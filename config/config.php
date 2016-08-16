@@ -47,10 +47,17 @@ define('UPLOAD_PATH', ROOT_PATH . '/' . UPLOAD_FOLDER);
  */
 if (ONDEV) {
     define('STATIC_URL', SITE_URL);
+    define('EXPORT_PATH', '/data/wwwroot/dev.app.baobaot.com/images/data/');
 } else {
     define('STATIC_URL', 'http://static.baobaot.com');
+    define('EXPORT_PATH', '/data/www/baobaotang_link/images/data/');
 }
 
+if (is_readable(ROOT_PATH . '/_version')) {
+    define('APP_VERSION', md5(file_get_contents(ROOT_PATH . '/_version')));
+} else {
+    define('APP_VERSION', md5(time()));
+}
 
 /**
  * 静态文件目录
@@ -84,7 +91,7 @@ if (ANPOWER && Request::Get("cache", 1) == 0) {
 
 define("REMEMBER_ME", 1);
 
-define('PROJECT_NS', 'baobaotang20160715'); // 定义项目自有的namespace（已用于MC）
+define('PROJECT_NS', 'baobaotang20160808'); // 定义项目自有的namespace（已用于MC）
 
 define('ADMIN_EMAIL', 'ninghx@alltosun.com'); // 定义管理员邮箱
 

@@ -428,8 +428,9 @@ class dealers_widget
         // 更新订单时间
         order_helper::update_order_time($order_info['id'], 'receiver_time');
         
+        // TODO !
         // 确认到货增加抱抱币
-        bbcoin_helper::add_bbcoin($order_info['id']);
+        // bbcoin_helper::add_bbcoin($order_info['id']);
 
         _widget('dealers.message')->confirm_finished_message($store_user_info, $order_info);
     }

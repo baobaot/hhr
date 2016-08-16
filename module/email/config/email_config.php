@@ -15,20 +15,25 @@
 class email_config
 {
     public static $coder_email_list = array(
+        //'sujunzhe@chamerfood.com',
+        'wangrunshi@chamerfood.com',
+        //'374804706@qq.com',
         // 'wangdk@alltosun.com',
-        'gaoa@alltosun.com',
-        '2598347459@qq.com',
+        //'gaoa@alltosun.com',
+        //'2598347459@qq.com',
         // '858860660@qq.com',
     );
     
     public static $user_email_list = array(
-        '2598347459@qq.com',
-        'gaoa@alltosun.com',
-        'wangdk@alltosun.com',
-        '858860660@qq.com',
+        //'374804706@qq.com',
+        //'2598347459@qq.com',
+        //'gaoa@alltosun.com',
+        //'wangdk@alltosun.com',
+        //'858860660@qq.com',
         //'jaysonmeng@chamerfood.com',
         //'tianpeng@chamerfood.com',
-	'sujunzhe@chamerfood.com'
+        'wangrunshi@chamerfood.com',
+	    'sujunzhe@chamerfood.com',
     );
 }
 
