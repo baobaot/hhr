@@ -322,36 +322,36 @@ class Action
             $goods_info['bbcoin'] = goods_helper::get_bbcoin_by_goods_id($id);
             $goods_info['diff_bbcoin'] = goods_helper::get_diff_bbcoin_by_goods_id($id);
 
-            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
-            $sku_ids = array_unique($sku_ids);
-
-            $sku_list = array();
-            if (!empty($sku_ids[0])) {
-                foreach ($sku_ids as $k => $v) {
-                    $sku_info = _uri('sku', array('id' => $v));
-                    $line_list = goods_helper::get_property_value_by_sku_id($v);
-
-                    $sku_value_ids = '';
-                    foreach ($line_list as $key => $value) {
-                        foreach ($value['value_list'] as $k1 => $v1) {
-                            $sku_value_ids .= '-' . $v1['property_value_id'];
-                        }
-                    }
-
-                    $sku_info['line_list'] = $line_list;
-                    $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
-                    $sku_list[] = $sku_info;
-                }
-            } else {
-                $sku_info = _uri('sku', array('goods_id' => $id));
-            }
+            //            $sku_ids = _model('sku_relation')->getFields('sku_id', array('goods_id' => $id), ' ORDER BY `property_id` ASC , `property_value_id` ASC, `sku_id` ASC ');
+            //            $sku_ids = array_unique($sku_ids);
+            //
+            //            $sku_list = array();
+            //            if (!empty($sku_ids[0])) {
+            //                foreach ($sku_ids as $k => $v) {
+            //                    $sku_info = _uri('sku', array('id' => $v));
+            //                    $line_list = goods_helper::get_property_value_by_sku_id($v);
+            //
+            //                    $sku_value_ids = '';
+            //                    foreach ($line_list as $key => $value) {
+            //                        foreach ($value['value_list'] as $k1 => $v1) {
+            //                            $sku_value_ids .= '-' . $v1['property_value_id'];
+            //                        }
+            //                    }
+            //
+            //                    $sku_info['line_list'] = $line_list;
+            //                    $sku_info['sku_value_ids'] = trim($sku_value_ids, '-');
+            //                    $sku_list[] = $sku_info;
+            //                }
+            //            } else {
+            //                $sku_info = _uri('sku', array('goods_id' => $id));
+            //            }
 
             // 获取渠道列表
             $select_channel_list = channel_helper::get_goods_sku_channel_list($id);
             Response::assign('select_channel_list', $select_channel_list);
 
             Response::assign('id', $id);
-            Response::assign('sku_list', $sku_list);
+            //Response::assign('sku_list', $sku_list);
             Response::assign('goods_info', $goods_info);
         }
 
