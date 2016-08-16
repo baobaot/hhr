@@ -140,6 +140,7 @@ try {
     // 加载所有模块
     AnModule::loadAll();
     _widget('admin_data.data')->save_dealer_store_data($date_to_run);
+    _widget('bulletin.bulletin')->save_partner_bulletin();
 } catch (Exception $e) {
     $logs[] = $e;
     $exception = true;
