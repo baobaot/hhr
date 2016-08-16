@@ -16,74 +16,71 @@ class Action
      */
     public function brief() {
         $page = Request::getParam('page_no', 1);
-        $status = Request::getParam('status', -1);
-        $progress = Request::getParam('progress', '-1');
+//        $status = Request::getParam('status', -1);
+//        $progress = Request::getParam('progress', '-1');
         $search_filter = Request::getParam('search_filter', array());
-        $is_delete = Request::getParam('is_delete', 1);
-        $test = Request::getParam('test', 0);
-        $type = Request::getParam('type', -1);
-        $movie_type = Request::getParam('movie_type', -1);
-        $cinema_type = Request::getParam('cinema_type', -1);
-        $no_long_lati = Request::getParam('no_long_lati', 0);
-        $no_cert_company = Request::getParam('no_cert_company', 0);
-        $no_id_card = Request::getParam('no_id_card', 0);
-        $is_multiple = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
-        $multiple_id = Request::getParam('multiple_id', 0);// 综合事业部用户ID
+//        $is_delete = Request::getParam('is_delete', 1);
+//        $test = Request::getParam('test', 0);
+//        $type = Request::getParam('type', -1);
+//        $movie_type = Request::getParam('movie_type', -1);
+//        $cinema_type = Request::getParam('cinema_type', -1);
+//        $no_long_lati = Request::getParam('no_long_lati', 0);
+//        $no_cert_company = Request::getParam('no_cert_company', 0);
+//        $no_id_card = Request::getParam('no_id_card', 0);
+//        $is_multiple = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
+//        $multiple_id = Request::getParam('multiple_id', 0);// 综合事业部用户ID
 
         // 拼装搜索条件
-        $is_empty = 0;
+//        $is_empty = 0;
         $filter = array();
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
         }
+//        if ($type != -1) {
+//            $filter['type'] = [$type];
+//        } else {
+            $filter['type'] = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
+//        }
 
-        $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
-
-        if ($type != -1) {
-            $filter['type'] = [$type];
-        } else {
-            $filter['type'] = $cinema_type_list;
-        }
-
-        if ($cinema_type > 0) {
-            $filter['cinema_type'] = $cinema_type;
-        }
+//        if ($cinema_type > 0) {
+//            $filter['cinema_type'] = $cinema_type;
+//        }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
 
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
-        if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
-            $dealer_ids = user_helper::get_user_ids_by_realname($search_filter['dealer_name']);
-            if (!$dealer_ids) {
-                $dealer_ids = user_helper::get_user_ids_by_nickname($search_filter['dealer_name']);
-            }
-            if ($dealer_ids) {
-                $filter['agency_id'] = $dealer_ids;
-            }
-        }
+//        if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
+//            $dealer_ids = user_helper::get_user_ids_by_realname($search_filter['dealer_name']);
+//            if (!$dealer_ids) {
+//                $dealer_ids = user_helper::get_user_ids_by_nickname($search_filter['dealer_name']);
+//            }
+//            if ($dealer_ids) {
+//                $filter['agency_id'] = $dealer_ids;
+//            }
+//        }
+//
+//        if (isset($search_filter['realname']) && $search_filter['realname']) {
+//            $store_user_ids = user_helper::get_user_ids_by_realname($search_filter['realname']);
+//            if (!$store_user_ids) {
+//                $store_user_ids = user_helper::get_user_ids_by_nickname($search_filter['realname']);
+//            }
+//            if ($store_user_ids) {
+//                $filter['user_id'] = $store_user_ids;
+//            }
+//        }
 
-        if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $store_user_ids = user_helper::get_user_ids_by_realname($search_filter['realname']);
-            if (!$store_user_ids) {
-                $store_user_ids = user_helper::get_user_ids_by_nickname($search_filter['realname']);
-            }
-            if ($store_user_ids) {
-                $filter['user_id'] = $store_user_ids;
-            }
-        }
-
-        if (isset($search_filter['mobile']) && $search_filter['mobile']) {
-            $store_user_id_list = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
-            if ($store_user_id_list) {
-                if (isset($filter['user_id'])) {
-                    $filter['user_id'] = array_intersect($filter['user_id'], $store_user_id_list);
-                } else {
-                    $filter['user_id'] = $store_user_id_list;
-                }
-            }
-        }
+//        if (isset($search_filter['mobile']) && $search_filter['mobile']) {
+//            $store_user_id_list = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
+//            if ($store_user_id_list) {
+//                if (isset($filter['user_id'])) {
+//                    $filter['user_id'] = array_intersect($filter['user_id'], $store_user_id_list);
+//                } else {
+//                    $filter['user_id'] = $store_user_id_list;
+//                }
+//            }
+//        }
 
         if (isset($search_filter['district_id']) && $search_filter['district_id']) {
             $filter['district_id'] = $search_filter['district_id'];
@@ -99,30 +96,35 @@ class Action
             Response::assign('area', $area);
         }
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
-        }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
-        }
+//        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+//            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+//        }
+//        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+//            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+//        }
 
-        if ($progress != '-1' || $status == 0) {
-            $filter['status'] = $status;
-        } else {
-            $filter['1'] = 1;
-        }
+//        if ($progress != '-1' || $status == 0) {
+//            $filter['status'] = $status;
+//        } else {
+//            $filter['1'] = 1;
+//        }
+//
+//        if ('-1' != $status) {
+//            $filter['status'] = $status;
+//        } else {
+//            $filter['status >= '] = 0;
+//        }
+//
+//        // 没有经纬度
+//        if ($no_long_lati) {
+//            $filter['(`longitude`'] = 0;
+//            $filter['OR `latitude`'] = 0;
+//            $filter[') and `id` > '] = 0;
+//        }
 
-        if ('-1' != $status) {
-            $filter['status'] = $status;
-        } else {
-            $filter['status >= '] = 0;
-        }
-
-        // 没有经纬度
-        if ($no_long_lati) {
-            $filter['(`longitude`'] = 0;
-            $filter['OR `latitude`'] = 0;
-            $filter[') and `id` > '] = 0;
+        if(!isset($search_filter['month'])){
+            $mlist = $this->getMonthList();
+            $search_filter['month'] = end($mlist);
         }
 
         /**
@@ -136,109 +138,124 @@ class Action
         //             $filter['`agency_id` NOT '] = $agency_id_filter;
         //         }
         // 传-1的时候查看所有的信息
-        $filter['is_enable'] = 1;
+//        $filter['is_enable'] = 1;
 
-        $filter['`agency_id` !='] = 0;
-
-        $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page, $this->per_page);
-
-        //上个月票房
+        //获取相关月份的数据
+        $sectionMonth = $this->getTheMonth(date($search_filter['month'].'-01'));
         $last_month = array(
-            'box_office_month >=' => $this->getLastMonth()[0],
-            'box_office_month <=' => $this->getLastMonth()[1],
-            'is_enable' => 1);
-        $box_office = _model('cinema_box_office') -> getList($last_month);
-        $box_office_list = array();
-        foreach ($box_office as $k=>$v){
-            $box_office_list[$v['zzb_code']] = $v['box_office'];
-        }
+            'month >=' => $sectionMonth[0],
+            'month <=' => $sectionMonth[1]);
+//
+        $cinema_month_report = _model('cinema_month_report')->getList($last_month);
+        foreach($cinema_month_report as $ck => $cv){
+            $cinema = _model('store')->read(array('id' => $cv['store_id']));
+            $cinema_month_report[$ck]['id'] = $cv['store_id'];
+            $cinema_month_report[$ck]['zzb_id'] = $cinema['zzb_id'];
 
-        if ($store_list) {
-            $type_arr = store_config::$type_arr;
-            //上个月影院进货
-            $last_month = array(
-                'confirm_payoff_time >=' => $this->getLastMonth()[0],
-                'confirm_payoff_time <=' => $this->getLastMonth()[1],
-                'status' => 1,
-                'is_payoff' => 1);
 
-            //本月进货
-            $new_month = array(
-                'confirm_payoff_time >=' => $this->getTheMonth(time()),
-                'status' => 1,
-                'is_payoff' => 1);
-
-            foreach ($store_list as $k => $v) {
-                $user_info = _uri('user', @$v['owner_id']);
-
-                //上个月进货统计
-                $last_month['store_id'] = $v['id'];
-                $last_month_cinema_order = _model('order')->getList($last_month);
-                $last_month_cinema_order_money = 0;
-                foreach($last_month_cinema_order as $kl=>$vl){
-                    $last_month_cinema_order_money = $last_month_cinema_order_money + $vl['payoff_money'];
-                }
-                //本月进货
-                $new_month['store_id'] = $v['id'];
-                $new_month_cinema_order = _model('order')->getList($new_month);
-                $new_month_cinema_order_money = 0;
-                foreach ($new_month_cinema_order as $kn=>$vn){
-                    $new_month_cinema_order_money = $new_month_cinema_order_money + $vn['payoff_money'];
-                }
-
-                $store_list[$k]['payoff_money'] = $last_month_cinema_order_money;
-                $store_list[$k]['payoff_money_new'] = $new_month_cinema_order_money;
-
-                if ($user_info) {
-                    $store_list[$k]['user_name'] = $user_info['user_name'];
-                    $store_list[$k]['mobile'] = $user_info['mobile'];
-                }
-                if (isset($type_arr[$v['type']])) {
-                    $store_list[$k]['type_name'] = $type_arr[$v['type']];
-                }
-                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
-                if ($cinema_info) {
-                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
-                        : $v['title'];
-                    $store_list[$k]['circuit'] = $cinema_info['circuit'];
-                    $store_list[$k]['investment_company'] = $cinema_info['investment_company'];
-                    if($cinema_info['province']){
-                        $store_list[$k]['province'] = $cinema_info['province'];
-                    }
-                    if($cinema_info['city']){
-                        $store_list[$k]['city'] = $cinema_info['city'];
-                    }
-                    if($cinema_info['county']){
-                        $store_list[$k]['county'] = $cinema_info['county'];
-                    }
-                }
-
-                if($v['zzb_id']){
-                    if(isset($box_office_list[$v['zzb_id']])){
-                        $store_list[$k]['box_office'] = $box_office_list[$v['zzb_id']];
-                    }
-                }
-
-                //获取最后进货时间
-                $last_order_time = _model('order')->read(array('store_id' => $v['id']), ' order BY `confirm_payoff_time` DESC ');
-
-                if($last_order_time){
-                    $store_list[$k]['last_order_time'] = $last_order_time['confirm_payoff_time'];
+            $cinema_month_report[$ck]['cinema_name'] = $cinema['title'];
+            if($cinema['zzb_id'] && $cinema['zzb_id'] > 0){
+                $zzb_cinema = _model('cinema_zzb')->read(array('zzb_code' => $cinema['zzb_id']));
+                if($zzb_cinema){
+                    $cinema_month_report[$ck]['cinema_name'] = $zzb_cinema['cinema_name'];
+                    $cinema_month_report[$ck]['circuit'] = $zzb_cinema['circuit'];
+                    $cinema_month_report[$ck]['investment_company'] = $zzb_cinema['investment_company'];
+                    $cinema_month_report[$ck]['province'] = $zzb_cinema['province'];
+                    $cinema_month_report[$ck]['city'] = $zzb_cinema['city'];
+                    $cinema_month_report[$ck]['county'] = $zzb_cinema['county'];
                 }
             }
+
+            $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
+            $cinema_month_report[$ck]['type_name'] = $cinema['type'];
+
+            $last_order_time = _model('order')->read(array('store_id' =>$cv['store_id'], 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
+            if($last_order_time){
+                $cinema_month_report[$ck]['last_order_time'] = $last_order_time['add_time'];
+            }
+
+
+            $new_month = array(
+                'add_time >=' => $this->getTheMonth(time()),
+                'status' => 1,
+                'is_enable' => 1);
+
+            //本月进货
+            $new_month['store_id'] = $cv['store_id'];
+            $new_month_cinema_order = _model('order')->getList($new_month);
+            $new_month_cinema_order_money = 0;
+            foreach ($new_month_cinema_order as $kn=>$vn){
+                $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];;
+            }
+
+            var_dump($new_month_cinema_order_money);
+            $cinema_month_report[$ck]['payoff_money_new'] = $new_month_cinema_order_money;
+
         }
 
-        Response::assign('store_list', $store_list);
-        Response::assign('status', $status);
-        Response::assign('movie_type', $movie_type);
-        Response::assign('is_delete', $is_delete);
-        Response::assign('type', $type);
-        Response::assign('cinema_type', $cinema_type);
-        Response::assign('type_list', $cinema_type_list);
-        Response::assign('progress', $progress);
+        Response::assign('store_list', $cinema_month_report);
         Response::assign('search_filter', $search_filter);
         Response::assign('monthList', $this->getMonthList());
         Response::display('admin/cinema_brief.html');
+    }
+
+    public function july(){
+        $time =  date('2016-03-01');
+        $this->cinema_month_order($time);
+        echo 'done';
+    }
+
+
+    // 生成每个月报表数据
+    private function cinema_month_order($give_time){
+        //指定月影院进货
+
+
+        $all_cinema_list = _model('store')->getList(array(
+            'type' => array(100, 105),
+            'is_enable' => 1
+            ));
+        foreach($all_cinema_list as $k=>$v){
+            $give_month = $this->getTheMonth($give_time);
+            $month = array(
+                'store_id' => $v['id'],
+                'add_time >=' => $give_month[0],
+                'add_time <=' => $give_month[1],
+                'status' => 1,
+                );
+
+            //获取的订单量
+            $month_cinema_order = _model('order')->getList($month);
+            //指定月份进货金额
+            $month_cinema_order_money_count = 0;
+            foreach($month_cinema_order as $mk => $mv){
+                $month_cinema_order_money_count = $month_cinema_order_money_count + (float)$mv['price'];
+            }
+
+            //指定月份票房
+            $month_cinema_box_office_count = -1;
+            if($v['zzb_id']){
+                $box_office_month = array(
+                    'zzb_code' => $v['zzb_id'],
+                    'box_office_month >=' => $give_month[0],
+                    'box_office_month <=' => $give_month[1],
+                    'is_enable' => 1);
+                $box_office = _model('cinema_box_office') -> read($box_office_month);
+                if($box_office){
+                    $month_cinema_box_office_count = $box_office['box_office'];
+                }
+
+            }
+
+            $cinema_month_report = _model('cinema_month_report')->create(array(
+                'store_id' => $v['id'],
+                'month' => $give_month[1],
+                'box_office' => $month_cinema_box_office_count,
+                'viewers' => ceil($month_cinema_box_office_count / 35),
+                'order_money' => $month_cinema_order_money_count,
+                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_box_office_count / 30.0)) : -1.0
+            ));
+        }
     }
 
     //返回从今年1月到目前的月份
@@ -278,327 +295,6 @@ class Action
         return array($firstday,$lastday);
     }
 
-    /**
-     * 修改状态
-     */
-    public function change_status() {
-        $id = Request::getParam('id', 0);
-        $status = Request::getParam('status', -1);
-        if (!$id) {
-            return '请选择要更改的内容';
-        }
-
-        $info = _uri('store', $id);
-        if ($status == $info['status']) {
-            return '已经执行过此操作，不用重复提交';
-        }
-
-        _model('store')->update($id, array('status' => $status));
-
-        return 'ok';
-    }
-
-    /**
-     * 恢复运营
-     */
-    public function recover_store() {
-        $id = Request::getParam('id', '0');
-        $extra = Request::getParam('extra', '');
-        $store_type = Request::getParam('store_type', -1);
-
-        $extra = substr($extra, 0, 100);
-
-        if (!$id) {
-            return '请选择要更改的内容';
-        }
-
-        $info = _uri('store', $id);
-        //         if (store_config::STATUS_NORMAL == $info['status']) {
-        //             return '已经执行过此操作，不用重复提交';
-        //         }
-
-        _model('store')->update($id, array('status' => store_config::STATUS_NORMAL, 'extra' => $extra));
-
-        if ($store_type == -1) {
-            Response::redirect(AnUrl('store/admin'));
-        } else {
-            Response::redirect(AnUrl('store/admin/movie_store'));
-        }
-
-    }
-
-
-    /**
-     * 编辑影院信息
-     */
-    public function edit() {
-        $id = Request::getParam('id', 0);
-        $store_type = Request::getParam('store_type', -1);
-
-        if (!$id) {
-            return '请选择门店';
-        }
-
-        $store_info = store_helper::get_store($id);
-        if (!$store_info) {
-            return '此门店不存在';
-        }
-
-        $user_info = user_helper::get_user_info($store_info['user_id']);
-        if (!$user_info) {
-            return '掌柜不存在';
-        }
-
-        $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
-        $store_info['mobile'] = $user_info['mobile'];
-
-
-        //        获取合伙人列表
-        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY);
-        $agency_info = array();
-        if ($agency_list) {
-            $agency_info = _model('user')->getList(array('id' => $agency_list));
-        }
-
-
-        //        获取影院专员列表
-        $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT);
-        $cinema_assistant_info = array();
-        if ($cinema_assistant_list) {
-            $cinema_assistant_info = _model('user')->getList(array('id' => $cinema_assistant_list));
-        }
-
-        // 获取影院管理员列表
-        $cinema_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_MANAGER);
-        $cinema_manager_info = array();
-        if ($cinema_manager_list) {
-            $cinema_manager_info = _model('user')->getList(array('id' => $cinema_manager_list));
-        }
-
-        //获取影投账号列表
-        $cinema_investment_manager_info = array();
-        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER);
-        if ($cinema_investment_manager_list) {
-            $cinema_investment_manager_info = _model('user')->getList(array('id' => $cinema_investment_manager_list));
-        }
-
-
-        if ($store_info['district_id']) {
-            $area = _widget('area')->get_area_info_by_area_code($store_info['district_id']);
-        } elseif ($store_info['city_id']) {
-            $area = _widget('area')->get_area_info_by_area_code($store_info['city_id']);
-        } elseif ($store_info['province_id']) {
-            $area = _widget('area')->get_area_info_by_area_code($store_info['province_id']);
-        } else {
-            $area = array();
-        }
-
-        // 门店图片
-        if (ONDEV) {
-            $store_info['cover'] = ltrim($store_info['cover'], '/');
-        }
-
-        Response::assign('id', $id);
-        Response::assign('area', $area);
-        Response::assign('store_type', $store_type);
-        Response::assign('store_info', $store_info);
-        Response::assign('agency_info', $agency_info);
-        Response::assign('cinema_manager_info', $cinema_manager_info);
-        Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
-        Response::assign('cinema_assistant_info', $cinema_assistant_info);
-        Response::display('admin/edit.html');
-    }
-
-    /**
-     * 更新门店信息
-     */
-    public function update() {
-        $info = Request::getParam('info', array());
-        $store_id = $info['id'];
-
-        $k = 'cover';
-        if (isset($_FILES[$k]) && $_FILES[$k]['tmp_name']) {
-            $image_info = upload_file($_FILES[$k], false);
-            if ($image_info) {
-                $info[$k] = isset($image_info['file_path']) ? $image_info['file_path'] : $image_info;
-            }
-        }
-
-        $affected = _model('store')->update($store_id, $info);
-        if ($affected) {
-            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id=' . $store_id));
-        } else {
-            Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id=' . $store_id));
-        }
-
-    }
-
-    /**
-     *
-     * 影院详情页
-     */
-    public function show() {
-        $id = Request::getParam('id', 0);
-
-        if (!$id) {
-            return '请选择门店!';
-        }
-
-        $info = _uri('store', $id);
-
-        $store_device_list = array();
-        $zzb_info = array();
-        if ($info) {
-            // 获取分店店长,总店店长和签约人员姓名
-            $user_info = _uri('user', $info['owner_id']);
-            $info['owner_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
-            $info['mobile'] = $user_info['mobile'];
-
-            $info['agency_info'] = user_helper::get_user_info($info['agency_id']);
-            $info['cinema_assistant_info'] = user_helper::get_user_info($info['cinema_assistant_id']);
-            $info['cinema_manager_info'] = user_helper::get_user_info($info['cinema_manager_id']);
-            $info['cinema_investment_manager_info'] = user_helper::get_user_info($info['cinema_investment_manager_id']);
-
-            $info['level'] = score_record_helper::get_user_score_level($info['score']) . '级';
-
-            $info['store_type'] = store_config::$type_arr[$info['type']];
-
-            foreach (machine_config::$res_name_list as $k => $v) {
-                $list = _widget('machine')->get_store_device_list($id, $v);
-                if ($list) {
-                    $store_device_list[$k]['res_name'] = $v;
-                    $store_device_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                    $store_device_list[$k]['device_list'] = $list;
-                }
-            }
-            //专资办数据
-            $zzb_info = _uri('cinema_zzb', array('zzb_code' => $info['zzb_id']));
-        }
-
-        Response::assign('id', $id);
-        Response::assign('store_info', $info);
-        Response::assign('store_device_list', $store_device_list);
-        Response::assign('zzb_info', $zzb_info);
-
-        Response::display('admin/cinema_details.html');
-    }
-
-
-    /**
-     *
-     * 获取门店设备绑定记录
-     */
-    public function get_store_device_record() {
-        $id = Request::getParam('id', 0);
-        $is_delete = Request::getParam('is_delete', 1);
-        $store_type = Request::getParam('store_type', -1);
-
-        if (!$id) {
-            return false;
-        }
-
-        $store_info = _uri('store', $id);
-
-        $record_list = array();
-        $record_list = store_helper::get_store_device_record($id);
-
-        Response::assign('store_type', $store_type);
-        Response::assign('is_delete', $is_delete);
-        Response::assign('store_info', $store_info);
-        Response::assign('record_list', $record_list);
-        Response::display('admin/store_device_record.html');
-
-    }
-
-    /**
-     * 获取门店设备信息
-     */
-    public function get_store_device_list() {
-        $id = Request::getParam('id', 0);
-        $is_delete = Request::getParam('is_delete', 1);
-        $store_type = Request::getParam('store_type', -1);
-
-        if (!$id) {
-            return false;
-        }
-
-        $store_info = _uri('store', $id);
-
-        //         $record_list = store_helper::get_store_device_list($id);
-
-        $record_list = array();
-        foreach (machine_config::$res_name_list as $k => $v) {
-            $list = _widget('machine')->get_store_device_list($id, $v);
-            if ($list) {
-                $record_list[$k]['res_name'] = $v;
-                $record_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                $record_list[$k]['device_list'] = $list;
-            }
-        }
-
-        Response::assign('store_type', $store_type);
-        Response::assign('is_delete', $is_delete);
-        Response::assign('store_info', $store_info);
-        Response::assign('record_list', $record_list);
-        Response::display('admin/store_device_list.html');
-
-    }
-
-    /**
-     * 删除门店
-     */
-    public function delete_store() {
-        $id = Request::getParam('id');
-        if (!$id) {
-            return '请选择要删除的内容';
-        }
-        $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k => $v) {
-            if (!$v) {
-                continue;
-            }
-
-            $store_info = _uri('store', (int)$v);
-            if (!$store_info) {
-                continue;
-            }
-
-            if (1 == $store_info['is_delete']) {
-                _model('store')->update($v, array('is_delete' => 0));
-            }
-        }
-
-        return 'ok';
-
-    }
-
-    /**
-     * 取消删除
-     */
-    public function undelete_store() {
-        $id = Request::getParam('id');
-        if (!$id) {
-            return '请选择要删除的内容';
-        }
-        $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k => $v) {
-            if (!$v) {
-                continue;
-            }
-
-            $store_info = _uri('store', (int)$v);
-            if (!$store_info) {
-                continue;
-            }
-
-            if (0 == $store_info['is_delete']) {
-                _model('store')->update($v, array('is_delete' => 1));
-            }
-        }
-
-        return 'ok';
-    }
-
 
     /**
      * 三维数组转换
@@ -615,5 +311,4 @@ class Action
         }
         return $new_arr;
     }
-
 }

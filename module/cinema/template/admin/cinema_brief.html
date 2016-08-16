@@ -22,6 +22,14 @@
                 <option value="0">请选择区(县)</option>
             </select>
         </p>
+        <p>
+            <label for="" class="search-f-label">月份筛选：</label>
+            <select name="search_filter[month]" style="width:120px;">
+                {foreach $monthList as $k=>$v}
+                <option value="{$v}" {if $v == $search_filter['month']}selected="selected"{/if}>{$v}</option>
+                {/foreach}
+            </select>
+        </p>
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
 </div>
@@ -29,21 +37,15 @@
   <!--start:列表-->
   <table class="list-table">
     <caption style="height:auto;line-height:auto;">
-        <!--<p>-->
-            <!--月份：-->
-            <!--{foreach $monthList as $k=>$v}-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief?date={$v}")}' {if $v == $search_filter.date} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>-->
-            <!--{/foreach}-->
-        <!--</p>-->
-        <!--<p>-->
-            <!--排序：-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>票房</a>-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>-->
-            <!--<a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>最后进货时间</a>-->
-        <!--</p>-->
+        <p>
+            排序：
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
+            <a href='{AnUrl("cinema/admin/cinema_brief/brief")}' {if $order_type == 5} class="label label-primary" {else} class="label label-default" {/if}>最后进货时间</a>
+        </p>
 
     </caption>
     <thead><tr>
@@ -60,10 +62,10 @@
       <th style="min-width: 40px;">省</th>
       <th style="min-width: 40px;">市</th>
       <th style="min-width: 40px;">区</th>
-      <th>上月票房/元</th>
-      <th>上月观影人次</th>
-      <th>上月进货金额</th>
-      <th>上月SPP</th>
+      <th>{$search_filter['month']} 票房/元</th>
+      <th>{$search_filter['month']} 观影人次</th>
+      <th>{$search_filter['month']} 进货金额</th>
+      <th>{$search_filter['month']} SPP</th>
       <th>本月进货金额</th>
       <th>最后进货时间</th>
       <th>操作</th>
@@ -85,9 +87,9 @@
           <td>{$v.city}</td>
           <td>{$v.county}</td>
           <td>{$v.box_office}</td>
-          <td></td>
-          <td>{$v.payoff_money}</td>
-          <td></td>
+          <td>{$v.viewers}</td>
+          <td>{$v.order_money}</td>
+          <td>{$v.spp}</td>
           <td>{$v.payoff_money_new}</td>
           <td>{$v.last_order_time}</td>
           <td>
