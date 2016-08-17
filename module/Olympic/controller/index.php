@@ -108,7 +108,7 @@ class Action
         if (!$image || !$image_data || !$store_id) {
             $message = '上传失败, 请确认门店与图片';
         } else {
-            $table_name = 'topic_fengshen';
+            $table_name = 'topic_olympic';
             $file_name = md5($image . datetime()) . '.' . $extname;
 
             // 图片上传
@@ -133,7 +133,6 @@ class Action
                     'src' => $file_path,
                     'status' => 0,
                     'upload_time' => datetime(),   //后加的，新上传的时间也要变
-                    'tasks' => 1, //奥运 - 1
                 );
 
                 $list = _model($table_name)->getList(array('store_id' => $store_id, 'parent_id' => $parent_id));
