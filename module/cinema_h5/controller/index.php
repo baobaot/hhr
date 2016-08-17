@@ -32,7 +32,7 @@ class Action
             $filter_day = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` LIKE' => date("Y-m-d").'%' ,
-                '`status`  >=' => 1,
+               // '`status`  >=' => 1,
             );
             $add_day = _model('store')->getTotal($filter_day);
             if (!$add_day) {
@@ -43,7 +43,7 @@ class Action
             $filter_month = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => date("Y-m-01"),
-                '`status` >=' => 1,
+              //  '`status` >=' => 1,
             );
             $add_month = _model('store')->getTotal($filter_month);
             if (!$add_month) {
@@ -59,7 +59,7 @@ class Action
             $filter_season = array(
                 'sign_user_id' => $_SESSION['user_id'],
                 '`sign_time` >=' => $date,
-                '`status`  >=' => 1,
+              //  '`status`  >=' => 1,
             );
             $add_season = _model('store')->getTotal($filter_season);
             if (!$add_season) {
