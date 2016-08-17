@@ -1204,7 +1204,7 @@ EOT;
         $update_arr['social_credit_code']        = $credit_code;
         $update_arr['company']                   = $company;
         $update_arr['is_allow_credit']           = $is_allow_credit;
-        $update_arr['cinema_assistant_id']       = $marketing_id;
+        $update_arr['cinema_assistant_id']       = $marketing_id;  //建分店时插入影院专员id
 
 
         //省市县编码
