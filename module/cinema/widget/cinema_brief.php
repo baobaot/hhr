@@ -39,8 +39,6 @@ class cinema_brief_widget{
             } else {
                 $month_cinema_box_office_count = -1;
             }
-
-
         }
     }
 
