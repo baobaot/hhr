@@ -885,6 +885,7 @@ class Action
                     $goods_list[$k]['sku_list'][$key]['diff2_price'] = $dealers_diff_price;
                     $goods_list[$k]['sku_list'][$key]['price'] = (string)($v['price'] + $dealers_diff_price);
 
+                    // 如果允许加价则加币
                     if ($dealers_diff_price) {
                         // TODO bbcoin 向上取整
                         $dealers_diff_bbcoin = ceil($value['diff_bbcoin']);
@@ -892,7 +893,7 @@ class Action
                         $dealers_diff_bbcoin = 0;
                     }
                     $goods_list[$k]['sku_list'][$key]['diff2_bbcoin'] = $dealers_diff_bbcoin;
-                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)($v['bbcoin'] + $dealers_diff_bbcoin);
+                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)(ceil($v['bbcoin']) + $dealers_diff_bbcoin);
                 }
             }
         }
