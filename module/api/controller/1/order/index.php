@@ -577,11 +577,11 @@ class Action
 
                 foreach ($exange_list as $item) {
 
-                    $goods_info = goods_helper::get_goods_info($item['goods_id']);
+                    // $goods_info = goods_helper::get_goods_info($item['goods_id']);
 
                     $filter = array(
-                        'sku_id' => $v['sku_id'],
-                        'goods_id' => $v['goods_id'],
+                        'sku_id' => $item['sku_id'],
+                        'goods_id' => $item['goods_id'],
                     );
 
                     $filter['store_id'] = $user_store_info['id'];
