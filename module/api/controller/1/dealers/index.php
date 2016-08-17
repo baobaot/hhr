@@ -893,7 +893,7 @@ class Action
                         $dealers_diff_bbcoin = 0;
                     }
                     $goods_list[$k]['sku_list'][$key]['diff2_bbcoin'] = $dealers_diff_bbcoin;
-                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)($v['bbcoin'] + $dealers_diff_bbcoin);
+                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)(ceil($v['bbcoin']) + $dealers_diff_bbcoin);
                 }
             }
         }
