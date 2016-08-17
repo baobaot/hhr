@@ -51,7 +51,6 @@ class Action
             }
 
 
-
             $season = ceil((date('n')) / 3);//当月是第几季度
             $date = date('Y-m-01', mktime(0, 0, 0, $season * 3 - 3 + 1, 1, date('Y')));
 
