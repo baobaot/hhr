@@ -73,7 +73,7 @@ class data_widget
 
         $dir = $this->dir . 'topic_' . $topic_name;
 
-        $zipFile = $dir . '.zip';
+        $zipFile = $dir . '.zip';      
         if (file_exists($zipFile)) {
             Response::redirect(STATIC_URL . '/images/data/topic_' . $topic_name . '.zip');
         } elseif (is_dir($dir)) {

@@ -166,10 +166,10 @@ class Action
         $export_date = Request::getParam('export_date', 0);
 
         $filter = array(
-            '`upload_time`>' => 0
+            '1' => 1
         );
 
-        $photo_list = get_data_list('topic_weicheng', $filter, 'ORDER BY upload_time DESC', '');
+        $photo_list = _model('topic_weicheng')->getList($filter, 'ORDER BY upload_time DESC');
         if (count($photo_list) > 20000) {
             $this->error('导出数据过多会导致内存溢出！请分别查询导出！');
         }
