@@ -29,6 +29,7 @@ class Action
 //        $no_id_card = Request::getParam('no_id_card', 0);
 //        $is_multiple = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
 //        $multiple_id = Request::getParam('multiple_id', 0);// 综合事业部用户ID
+        $order_type = Request::getParam('order_type', -1);
 
         // 拼装搜索条件
 //        $is_empty = 0;
@@ -96,6 +97,7 @@ class Action
             Response::assign('area', $area);
         }
 
+
 //        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
 //            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
 //        }
@@ -140,13 +142,48 @@ class Action
         // 传-1的时候查看所有的信息
 //        $filter['is_enable'] = 1;
 
+        //获取省市
+        $area = _model('area')->getList(array('status' => 1));
+        $areaList = array();
+        foreach($area as $k => $v){
+            $areaList[$v['area_code']] = $v['area'];
+        }
+
+        //筛选商店数据
+        $store_list = _model('store')->getFields('id', $filter);
+        if(!$store_list){
+            $store_list = -1;
+        }
+
+        //排序
+        $order_string = ' ORDER BY `id` DESC ';
+        if($order_type == 1){
+            $order_string = ' ORDER BY `box_office` DESC ';
+        }
+        if($order_type == 2){
+            $order_string = ' ORDER BY `viewers` DESC ';
+        }
+        if($order_type == 3){
+            $order_string = ' ORDER BY `order_money` DESC ';
+        }
+        if($order_type == 4){
+            $order_string = ' ORDER BY `spp` DESC ';
+        }
+//        if($order_type == 5){
+//            $orderlist = _model('order')->getFields('store_id',array('store_id' => $store_list), ' order by `add_time` DESC');
+//            $store_list = array_unique($orderlist);
+//            var_dump($store_list);
+//        }
+
         //获取相关月份的数据
         $sectionMonth = $this->getTheMonth(date($search_filter['month'].'-01'));
         $last_month = array(
             'month >=' => $sectionMonth[0],
-            'month <=' => $sectionMonth[1]);
-//
-        $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = ' ORDER BY `id` DESC ',$page_no = $page, $per_page = $this->per_page);
+            'month <=' => $sectionMonth[1],
+            'store_id' => $store_list,
+        );
+
+        $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = $order_string, $page_no = $page, $per_page = $this->per_page);
         foreach($cinema_month_report as $ck => $cv){
             $cinema = _model('store')->read(array('id' => $cv['store_id']));
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
@@ -160,42 +197,88 @@ class Action
                     $cinema_month_report[$ck]['cinema_name'] = $zzb_cinema['cinema_name'];
                     $cinema_month_report[$ck]['circuit'] = $zzb_cinema['circuit'];
                     $cinema_month_report[$ck]['investment_company'] = $zzb_cinema['investment_company'];
-                    $cinema_month_report[$ck]['province'] = $zzb_cinema['province'];
-                    $cinema_month_report[$ck]['city'] = $zzb_cinema['city'];
-                    $cinema_month_report[$ck]['county'] = $zzb_cinema['county'];
                 }
             }
+
+            $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
+            $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
+            $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
 
             $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
             $cinema_month_report[$ck]['type_name'] = $cinema['type'];
 
-            $last_order_time = _model('order')->read(array('store_id' =>$cv['store_id'], 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
-            if($last_order_time){
-                $cinema_month_report[$ck]['last_order_time'] = $last_order_time['add_time'];
-            }
-
-
-            $new_month = array(
-                'add_time >=' => $this->getTheMonth(time()),
-                'status' => 1,
-                'is_enable' => 1);
-
-            //本月进货
-            $new_month['store_id'] = $cv['store_id'];
-            $new_month_cinema_order = _model('order')->getList($new_month);
-            $new_month_cinema_order_money = 0;
-            foreach ($new_month_cinema_order as $kn=>$vn){
-                $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];;
-            }
-
-            $cinema_month_report[$ck]['payoff_money_new'] = $new_month_cinema_order_money;
+//            $last_order_time = _model('order')->read(array('store_id' =>$cv['store_id'], 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
+//            if($last_order_time){
+//                $cinema_month_report[$ck]['last_order_time'] = $last_order_time['add_time'];
+//            }
+//
+//
+//            $new_month = array(
+//                'add_time >=' => $this->getTheMonth(time()),
+//                'status' => 1,
+//                'is_enable' => 1);
+//
+//            //本月进货
+//            $new_month['store_id'] = $cv['store_id'];
+//            $new_month_cinema_order = _model('order')->getList($new_month);
+//            $new_month_cinema_order_money = 0;
+//            foreach ($new_month_cinema_order as $kn=>$vn){
+//                $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];;
+//            }
+//
+//            $cinema_month_report[$ck]['payoff_money_new'] = $new_month_cinema_order_money;
 
         }
 
         Response::assign('store_list', $cinema_month_report);
         Response::assign('search_filter', $search_filter);
         Response::assign('monthList', $this->getMonthList());
+        Response::assign('order_type', $order_type);
         Response::display('admin/cinema_brief.html');
+    }
+
+    public function detail(){
+        $id = Request::getParam('id', 0);
+
+        if(!$id){
+            api_helper::return_data(0, '商铺信息有误');
+        }
+
+        $returnArray = [];
+
+        $last_order_time = _model('order')->read(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
+        if($last_order_time){
+            $returnArray['last_order_time'] = $last_order_time['add_time'];
+        } else {
+            $returnArray['last_order_time'] = '';
+        }
+
+        $new_month = array(
+            'add_time >=' => $this->getTheMonth(time()),
+            'status' => 1,
+            'is_enable' => 1);
+
+        //本月进货
+        $new_month['store_id'] = $id;
+        $new_month_cinema_order = _model('order')->getList($new_month);
+        $new_month_cinema_order_money = 0;
+        foreach ($new_month_cinema_order as $kn=>$vn){
+            $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];
+        }
+
+        $returnArray['new_month_cinema_order_money'] = $new_month_cinema_order_money;
+
+        $cinema = _model('store')->read(array('id' => $id));
+        if($cinema['zzb_id']){
+            $zzb_cinema = _model('cinema_zzb')->read(array('zzb_code' => $cinema['zzb_id']));
+            $returnArray['circuit'] = $zzb_cinema['circuit'];
+            $returnArray['investment_company'] = $zzb_cinema['investment_company'];
+        } else {
+            $returnArray['circuit'] = '';
+            $returnArray['investment_company'] = '';
+        }
+
+        api_helper::return_data(1, $returnArray);
     }
 
     public function july(){
@@ -288,7 +371,7 @@ class Action
         return array($firstday, $lastday);
     }
 
-    function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
+    private function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
         $firstday = date("Y-m-01",strtotime($date));
         $lastday = date("Y-m-d",strtotime("$firstday +1 month -1 day"));
         return array($firstday,$lastday);
