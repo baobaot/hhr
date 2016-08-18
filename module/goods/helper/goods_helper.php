@@ -388,7 +388,7 @@ class goods_helper
     }
 
     /**
-     *通过商品的id  查询经销商商品的价格区间
+     * 通过商品的id  查询经销商商品的价格区间
      * @param string $type 最大值或最小值 或区间
      * @return string 商品价格区间
      */
