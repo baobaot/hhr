@@ -56,23 +56,23 @@
   </div>
 
   <!--start:列表-->
-  <table class="list-table">
-    <caption style="height: auto">
-      <span style="margin-bottom:5px;">按状态：
+<div class="list-table-filters">
+    <p>
+        <span class="label label-info">按状态</span>
         <a href="{AnUrl("user/admin?{URLTracker::set("status", 1)}")}" {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
         <a href="{AnUrl("user/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已禁用</a>
-      </span><br/>
-      <span>按条件：
+    </p>
+    <p>
+        <span class="label label-info">按条件</span>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=0&only_dealer=0")}")}" {if $dealer_level == 0 && $only_dealer == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=-1&only_dealer=1")}")}" {if $dealer_level == -1 && $only_dealer == 1} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=1&only_dealer=1")}")}" {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
         <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=2&only_dealer=1")}")}" {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
-      </span><br/>
-<!--       <a href='{AnUrl("user/admin?status=$status&dealer_level=1")}' {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
-      <a href='{AnUrl("user/admin?status=$status&dealer_level=2")}' {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
-       -->
-        {include_core file="admin/lib/pager.html"}
-    </caption>
+    </p>
+</div>
+
+{include_core file="admin/lib/pager.html"}
+  <table class="list-table">
     <thead><tr>
       {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
@@ -119,9 +119,14 @@
           <td>{time_format($v.add_time)}</td>
           <td>
               {if $v.status}
-              <span class="label label-success">正常</span>
+              <span class="label label-success">正常</span><br />
               {else}
-              <span class="label label-danger">已禁用</span>
+              <span class="label label-danger">已禁用</span><br />
+              {/if}
+              {if $v.role_id == user_config::AGENCY}
+                {if $v.is_bbcoin_enable > 0}
+                   <span class="label label-success">抱币奖</span><br />
+                {/if}
               {/if}
           </td>
           {if $status == 1}
