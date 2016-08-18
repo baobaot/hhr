@@ -190,14 +190,13 @@ class goods_helper
             return false;
         }
 
-        $list = array();
         $list = _model('sku')->getList(array('goods_id' => $goods_id));
 
         foreach ($list as $k => $v) {
             $list[$k]['sku_id'] = $v['id'];
             $list[$k]['price'] = num_keep_two_round($v['price'] + $addon_price);
-            // TODO bbcoin 向上取整
-            $list[$k]['bbcoin'] = ceil($v['bbcoin'] + $addon_price);
+            // TODO bbcoin 向上取整, 浮动加价如果含小数位, 同样向上取整
+            $list[$k]['bbcoin'] = ceil($v['bbcoin']) + ceil($addon_price);
             $list[$k]['property'] = self::get_property_value_by_sku_id($v['id']);
         }
 
@@ -1048,13 +1047,14 @@ class goods_helper
     }
 
     /**
+     * TODO 废弃
      * 获取商品的sku列表(价格是历史订单的价格),经销商进货订单详情使用,预计要废弃掉，2016-04-23,改用 get_old_store_sku_list_user_order_detail
      */
     public static function discard_get_old_store_sku_list_user_order_detail($store_id, $goods_id, $order_id, $addon_price = 0.00) {
         if (!$store_id || !$goods_id) {
             return array();
         }
-        $sku_list = goods_helper::get_sku_list($goods_id);
+        $sku_list = goods_helper::get_sku_list($goods_id, $addon_price);
         if ($sku_list) {
             foreach ($sku_list as $k => $v) {
                 $order_relation_info = order_helper::get_order_relation_by_order_id($order_id, '', array('goods_id' => $goods_id));
@@ -1066,6 +1066,7 @@ class goods_helper
     }
 
     /**
+     * TODO 废弃
      * 获取商品的sku列表(价格是历史订单的价格),门店订单使用
      */
     public static function get_old_store_sku_list($store_id, $goods_id, $order_id, $addon_price = 0.00) {

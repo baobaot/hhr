@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  dealers_helper.php
  * ============================================================================
@@ -18,8 +19,7 @@ class dealers_helper
      * @param unknown_type $user_store_id
      * @return Ambigous <number, number>|boolean
      */
-    public static function is_unset_order_user_store($user_store_id)
-    {
+    public static function is_unset_order_user_store($user_store_id) {
         // 所有分店
         $store_list = store_helper::get_user_store_list_id($user_store_id);
         if ($store_list) {
@@ -30,7 +30,10 @@ class dealers_helper
                 $store_ids[] = $val['id'];
             }
             // 总店或者分店存在订单都不能迁移
-            return $num  = order_helper::get_order_num_by_progress(array(1, 3, 5), 5, array('store_id'=>$store_ids, 'is_enable'=>array(0, 1)));
+            return $num = order_helper::get_order_num_by_progress(array(1, 3, 5), 5, array(
+                'store_id' => $store_ids,
+                'is_enable' => array(0, 1)
+            ));
         }
 
         return false;
@@ -42,8 +45,7 @@ class dealers_helper
      * @param unknown_type $marketing_id
      * @return unknown
      */
-    public static function get_unset_device_store_list($owner_id, $marketing_id)
-    {
+    public static function get_unset_device_store_list($owner_id, $marketing_id) {
         $unset_store_device_ids = array();
         $user_store_list = store_helper::get_user_store_list_by_id($owner_id, $marketing_id);
         if ($user_store_list) {
@@ -60,8 +62,7 @@ class dealers_helper
      * 获取经销商为调过价的店铺
      * @param unknown_type $user_id
      */
-    public static function get_unset_price_store_list($owner_id , $marketing_id)
-    {
+    public static function get_unset_price_store_list($owner_id, $marketing_id) {
         $unset_store_price_ids = array();
         $user_store_list = store_helper::get_user_store_list_by_id($owner_id, $marketing_id);
         if ($user_store_list) {
@@ -81,10 +82,9 @@ class dealers_helper
      * @param unknown_type $type
      * @return boolean
      */
-    public static function get_last_7day($user_id, $type)
-    {
-        $filter['user_id']  = $user_id;
-        $filter['type']     = $type;
+    public static function get_last_7day($user_id, $type) {
+        $filter['user_id'] = $user_id;
+        $filter['type'] = $type;
 
         $info = _model('last_change_record')->read($filter);
         if (!$info) {
@@ -104,36 +104,34 @@ class dealers_helper
      * @param unknown_type $store_id
      * @param unknown_type $type
      */
-    public static function save_last_change_record($user_id, $store_id, $type)
-    {
-        $filter['user_id']  = $user_id;
+    public static function save_last_change_record($user_id, $store_id, $type) {
+        $filter['user_id'] = $user_id;
         $filter['store_id'] = $store_id;
-        $filter['type']     = $type;
+        $filter['type'] = $type;
 
         $date = date('Y-m-d H:i:s');
         $record_info = _model('last_change_record')->read($filter);
         if (!$record_info) {
 
-            $data             = $filter;
+            $data = $filter;
             $data['add_time'] = $date;
 
             return _model('last_change_record')->create($data);
         }
 
-        return _model('last_change_record')->update($record_info['id'], array('add_time'=>$date));
+        return _model('last_change_record')->update($record_info['id'], array('add_time' => $date));
     }
 
     /**
      * 获取经销商的默认仓库信息
      * @param unknown $user_id
      */
-    public static function get_default_dealer_address($user_id, $filter = array())
-    {
+    public static function get_default_dealer_address($user_id, $filter = array()) {
         if (!$user_id) {
             return array();
         }
 
-        $filter['user_id']    = $user_id;
+        $filter['user_id'] = $user_id;
         $filter['is_default'] = 1;
 
         return _uri('dealer_address', $filter);
@@ -144,18 +142,17 @@ class dealers_helper
      * @param unknown_type $user_info
      * @return string
      */
-    public static function market_list_add_agency_info($user_info)
-    {
-        $agency_info['id']              = '-1';
-        $agency_info['avatar']          = '';
-        $agency_info['mobile']          = '';
-        $agency_info['realname']        = $user_info['realname'].'(合伙人)';
-        $agency_info['user_name']       = $user_info['user_name'];
-        $agency_info['gender']          = 1;
+    public static function market_list_add_agency_info($user_info) {
+        $agency_info['id'] = '-1';
+        $agency_info['avatar'] = '';
+        $agency_info['mobile'] = '';
+        $agency_info['realname'] = $user_info['realname'] . '(合伙人)';
+        $agency_info['user_name'] = $user_info['user_name'];
+        $agency_info['gender'] = 1;
         $agency_info['all_sales_money'] = '0';
-        $agency_info['all_sales_num']   = '0';
-        $agency_info['no_deliver_num']  = '0';
-        $agency_info['store_num']       = '0';
+        $agency_info['all_sales_num'] = '0';
+        $agency_info['no_deliver_num'] = '0';
+        $agency_info['store_num'] = '0';
 
         return $agency_info;
     }
@@ -165,9 +162,8 @@ class dealers_helper
      * @param unknown_type $realname
      * @return string
      */
-    public static function market_list_add_tag($realname)
-    {
-        return $realname.'(市场人员)';
+    public static function market_list_add_tag($realname) {
+        return $realname . '(市场人员)';
     }
 
     /**
@@ -176,8 +172,7 @@ class dealers_helper
      * @param unknown_type $tmp_user_info
      * @return [type]
      */
-    public static function market_stat_info($marketing_id, &$tmp_user_info)
-    {
+    public static function market_stat_info($marketing_id, &$tmp_user_info) {
         // 历史业绩
         $tmp_user_info['all_sales_money'] = _widget('stat.api_stat')->get_marketing_sale_data($marketing_id, 'all', 'price');
         $tmp_user_info['all_sales_money'] = (string)$tmp_user_info['all_sales_money'];
@@ -194,34 +189,32 @@ class dealers_helper
         $tmp_user_info['no_deliver_num'] = stat_helper::get_marketing_no_deliver_num($marketing_id);
 
         // 负责店铺的数目
-//         $tmp_user_info['store_num'] = stat_helper::get_marketing_store_num($marketing_id);
+        //         $tmp_user_info['store_num'] = stat_helper::get_marketing_store_num($marketing_id);
         $tmp_user_info['store_num'] = store_helper::get_marketing_user_store_num($marketing_id);
 
         return $tmp_user_info;
     }
 
-    private function get_store_order($store_ids)
-    {
+    private function get_store_order($store_ids) {
         $filter['store_id'] = $store_ids;
-        $filter['progress'] = array(1,3,5);
+        $filter['progress'] = array(1, 3, 5);
         $filter['type'] = 5;
         return _model('order')->getTotal($filter);
     }
 
     /**
      * 总店(包括分店)转义到新的市场人员旗下
-     * @param unknown_type $owner_id  总店的用户ID
+     * @param unknown_type $owner_id 总店的用户ID
      * @param unknown_type $market_id 市场人员ID
      * @param unknown_type $agency_id 经销商ID
      */
-    public static function user_store_to_market($owner_id, $market_id, $agency_id = 0)
-    {
+    public static function user_store_to_market($owner_id, $market_id, $agency_id = 0) {
         // 总店
         $user_store_info = store_helper::get_user_store_info_by_id($owner_id);
         if ($user_store_info) {
 
-             // 不能重复迁移
-            if ($user_store_info['marketing_id'] == $market_id)  {
+            // 不能重复迁移
+            if ($user_store_info['marketing_id'] == $market_id) {
                 return array(false, '当前门店已经属于该市场人员，请勿重复迁移!');
             }
 
@@ -237,7 +230,10 @@ class dealers_helper
                 }
 
                 // 总店或者分店存在订单都不能迁移
-                $order_num = order_helper::get_order_num_by_progress(array(1, 3, 5), 5, array('store_id'=>$store_ids, 'is_enable'=>array(0, 1)));
+                $order_num = order_helper::get_order_num_by_progress(array(1, 3, 5), 5, array(
+                    'store_id' => $store_ids,
+                    'is_enable' => array(0, 1)
+                ));
                 if ($order_num) {
                     return array(false, '门店有存在未完成的订单!');
                 }
@@ -252,21 +248,22 @@ class dealers_helper
     /**
      * 补充经销商商仓库地址信息，如果仓库地址未补充手机号和收货人，默认收货人和手机号是经销商的
      * @param unknown_type $dealer_user_id 经销商用户ID
-     * @param unknown_type $addres_id  仓库ID
-     * @param unknown_type $info      填充的数组
+     * @param unknown_type $addres_id 仓库ID
+     * @param unknown_type $info 填充的数组
      * @return unknown
      */
-    public static function get_dealer_address_info($dealer_user_id, $addres_id, &$info = array())
-    {
-        if (!$addres_id) return $info;
+    public static function get_dealer_address_info($dealer_user_id, $addres_id, &$info = array()) {
+        if (!$addres_id) {
+            return $info;
+        }
 
         $dealer_address_info = _uri('dealer_address', $addres_id);
         if ($dealer_address_info) {
             $info['dealer_address'] = $dealer_address_info['dealer_address'];
 
-            $info['province']       = $dealer_address_info['province_code'];
-            $info['city']           = $dealer_address_info['city_code'];
-            $info['district']       = $dealer_address_info['county_code'];
+            $info['province'] = $dealer_address_info['province_code'];
+            $info['city'] = $dealer_address_info['city_code'];
+            $info['district'] = $dealer_address_info['county_code'];
         }
 
         return $info;
@@ -277,8 +274,7 @@ class dealers_helper
      * @param unknown_type $agency_id
      * @return multitype:Ambigous <multitype:, string, unknown, Obj, mixed>
      */
-    public static function get_dealers_staff_info($market_id)
-    {
+    public static function get_dealers_staff_info($market_id) {
         $market_info = _model('user_marketing')->read(array('marketing_id' => $market_id));
         return $market_info;
     }
@@ -288,8 +284,7 @@ class dealers_helper
      * @param unknown_type $agency_id
      * @return multitype:Ambigous <multitype:, string, unknown, Obj, mixed>
      */
-    public static function get_dealers_staff_list($agency_id)
-    {
+    public static function get_dealers_staff_list($agency_id) {
         $market_user_list = array();
         $market_filter['agency_id'] = $agency_id;
         $market_list = _model('user_marketing')->getList($market_filter);
@@ -307,8 +302,7 @@ class dealers_helper
      * 获取经销商的等级
      * @param unknown_type $user_id
      */
-    public static function get_dealers_level($user_id)
-    {
+    public static function get_dealers_level($user_id) {
         $dealers_info = user_helper::get_user_info($user_id);
         if ($dealers_info) {
             return $dealers_info['dealer_level'];
@@ -324,9 +318,8 @@ class dealers_helper
      * @param unknown_type $goods_id
      * @param unknown_type $user_id
      */
-    public static function get_dealers_goods_diff_price($user_id, $sku_id)
-    {
-        $diff_price  = 0;
+    public static function get_dealers_goods_diff_price($user_id, $sku_id) {
+        $diff_price = 0;
         $level = self::get_dealers_level($user_id);
 
         $user_info = user_helper::get_user_info($user_id);
@@ -344,14 +337,40 @@ class dealers_helper
     }
 
     /**
+     * 获取二级经销商兑换差价
+     *
+     * @param $user_id
+     * @param $sku_id
+     * @return int|string
+     */
+    public static function get_dealers_goods_diff_bbcoin($user_id, $sku_id) {
+        $diff_bbcoin = 0;
+        $level = self::get_dealers_level($user_id);
+
+        $user_info = user_helper::get_user_info($user_id);
+        if ($user_info) {
+
+            // 必须是一级经销商设置旗下的二级经销商加价
+            if ($user_info['is_diff_price'] && $level == 2) {
+
+                // 获取当前sku的二级经销商的差价
+                $diff_bbcoin = goods_helper::get_diff_bbcoin_by_id($sku_id);
+                return $diff_bbcoin;
+            }
+        }
+        return $diff_bbcoin;
+    }
+
+    /**
      * 根据商铺ID获取经销商的用户信息
      * @param unknown_type $store_id
      * @wangdk
      */
-    public static function get_dealers_user_info($store_id)
-    {
+    public static function get_dealers_user_info($store_id) {
         $store_info = store_helper::get_store($store_id);
-        if (!$store_info) return false;
+        if (!$store_info) {
+            return false;
+        }
 
         if (!$store_info['agency_id']) {
             return false;
@@ -363,8 +382,7 @@ class dealers_helper
     /**
      * 统计经销商所有库存总量
      */
-    public static function get_dealer_stock($dealer_ids = array())
-    {
+    public static function get_dealer_stock($dealer_ids = array()) {
         if (!$dealer_ids) {
             return 0;
         }
@@ -381,12 +399,11 @@ class dealers_helper
      * @param $page_no 页码数
      * @param $page_num 每页显示条数
      */
-    public static function get_dealer_address_list($dealer_id, $page_no = 1, $page_num = 20)
-    {
+    public static function get_dealer_address_list($dealer_id, $page_no = 1, $page_num = 20) {
 
         $filter = array();
         $filter['user_id'] = $dealer_id;
-        $filter['status']  = 1;
+        $filter['status'] = 1;
 
         // 获取用户名
         $user_info = user_helper::get_user_info($dealer_id);
@@ -394,7 +411,7 @@ class dealers_helper
         $dealer_address_list = get_data_list('dealer_address', $filter, 'ORDER BY `province_code`,`city_code`,`county_code`', $page_no, $page_num);
 
         if ($dealer_address_list) {
-            foreach ($dealer_address_list as $k=>$v) {
+            foreach ($dealer_address_list as $k => $v) {
 
                 $province_info = area_helper::get_area_info($v['province_code']);
                 if ($province_info) {
@@ -403,12 +420,12 @@ class dealers_helper
                     $province_name = '';
                 }
 
-                $city_info = _uri('area', array('area_code'=>$v['city_code']));
+                $city_info = _uri('area', array('area_code' => $v['city_code']));
 
                 if ($city_info) {
                     $city_name = $city_info['area'];
                     $dealer_address_list[$k]['city_name'] = $city_name;
-                    $county_info   = area_helper::get_area_info($v['county_code']);
+                    $county_info = area_helper::get_area_info($v['county_code']);
 
                     if ($county_info) {
                         $county_name = $county_info['area'];
@@ -422,39 +439,39 @@ class dealers_helper
             return $dealer_address_list;
 
         } else {
-//             $default_dealer_address = _uri('dealer_address', array('user_id' => $dealer_id, 'is_default' => 1));
-//             if (!$default_dealer_address) {
+            //             $default_dealer_address = _uri('dealer_address', array('user_id' => $dealer_id, 'is_default' => 1));
+            //             if (!$default_dealer_address) {
 
-//                 // 说明合伙人的默认地址还没有存入到关系表中
-//                 if (!$user_info) {
-//                     return array();
-//                 }
-//                 $area_tree_info = _widget('area')->get_area_info_by_area_code($user_info['area_code']);
-//                 $dealer_address_info = array();
+            //                 // 说明合伙人的默认地址还没有存入到关系表中
+            //                 if (!$user_info) {
+            //                     return array();
+            //                 }
+            //                 $area_tree_info = _widget('area')->get_area_info_by_area_code($user_info['area_code']);
+            //                 $dealer_address_info = array();
 
-//                 if (isset($area_tree_info['county_info'])) {
-//                     $dealer_address_info['county_code']   = $area_tree_info['county_info']['area_code'];
-//                     $dealer_address_info['city_code']     = $area_tree_info['city_info']['area_code'];
-//                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
+            //                 if (isset($area_tree_info['county_info'])) {
+            //                     $dealer_address_info['county_code']   = $area_tree_info['county_info']['area_code'];
+            //                     $dealer_address_info['city_code']     = $area_tree_info['city_info']['area_code'];
+            //                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
 
-//                 } elseif (isset($area_tree_info['city_info'])) {
-//                     $dealer_address_info['city_code']     = $area_tree_info['city_info']['area_code'];
-//                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
+            //                 } elseif (isset($area_tree_info['city_info'])) {
+            //                     $dealer_address_info['city_code']     = $area_tree_info['city_info']['area_code'];
+            //                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
 
-//                 } elseif (isset($area_tree_info['province_info'])) {
-//                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
-//                 }
+            //                 } elseif (isset($area_tree_info['province_info'])) {
+            //                     $dealer_address_info['province_code'] = $area_tree_info['province_info']['area_code'];
+            //                 }
 
-//                 $dealer_address_info['is_default'] = 1;
-//                 $dealer_address_info['add_time'] = date('Y-m-d H:i:s');
-//                 $dealer_address_info['update_time'] = date('Y-m-d H:i:s');
-//                 $dealer_address_info['dealer_address'] = $user_info['store_house'];
-//                 $dealer_address_info['user_id'] = $dealer_id;
+            //                 $dealer_address_info['is_default'] = 1;
+            //                 $dealer_address_info['add_time'] = date('Y-m-d H:i:s');
+            //                 $dealer_address_info['update_time'] = date('Y-m-d H:i:s');
+            //                 $dealer_address_info['dealer_address'] = $user_info['store_house'];
+            //                 $dealer_address_info['user_id'] = $dealer_id;
 
-//                 _model('dealer_address')->create($dealer_address_info);
-//                 // 递归
-//                 return dealers_helper::get_dealer_address_list($dealer_id, $page_no, $page_num);
-//             }
+            //                 _model('dealer_address')->create($dealer_address_info);
+            //                 // 递归
+            //                 return dealers_helper::get_dealer_address_list($dealer_id, $page_no, $page_num);
+            //             }
         }
     }
 
