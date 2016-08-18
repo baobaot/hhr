@@ -217,6 +217,46 @@ class api_helper
         }
     }
 
+    public static function _p() {
+
+        if (D_BUG || ONDEV) {
+
+            if (!func_num_args()) {
+                return;
+            }
+
+            if (!is_dir(APP_LOG_DIR)) {
+                $isok = @mkdir(APP_LOG_DIR, 0777, true);
+                if (!$isok) {
+                    return;
+                }
+            }
+
+            $path = APP_LOG_DIR . '/api-' . date("Ymd") . '.log';
+
+            $line = '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>' . "\n";
+
+            $args = func_get_args();
+
+            foreach ($args as $msg) {
+
+                $line .= date("Y-m-d H:i:s\t\t");
+                //$line .= substr(session_id(), 0, 6) . "\t";
+
+                if (is_numeric($msg) || is_string($msg)) {
+                    $line .= $msg;
+                } elseif (is_array($msg)) {
+                    $line .= json_encode($msg, JSON_UNESCAPED_UNICODE);
+                }
+
+                $line .= "\n";
+            }
+
+            $line .= '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<';
+            file_put_contents($path, $line . "\n", FILE_APPEND);
+        }
+    }
+
     public static function write_log($msg) {
         if (D_BUG || ONDEV) {
             if (!is_dir(APP_LOG_DIR)) {
@@ -225,7 +265,6 @@ class api_helper
                     return;
                 }
             }
-
 
             $path = APP_LOG_DIR . '/api-' . date("Ymd") . '.log';
 
