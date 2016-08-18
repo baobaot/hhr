@@ -1,0 +1,69 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="设备简报"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">设备简报<span>在这里查看设备信息的简报信息并导出</span></h2>
+    <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
+</div>
+<div class="search-form js_advancedForm">
+    <form action="bulletin/admin/device_bulletin" method="get" class="js_focusSearchForm">
+        <p>
+            <label for="" class="search-f-label">添加时间：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        </p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+</div>
+{include_core file="admin/lib/pager.html"}
+<table class="list-table">
+    <thead>
+        <th style="min-width:60px;">ZX设备</th>
+        <th style="min-width:60px;">MX设备</th>
+        <th style="min-width:60px;">FX设备</th>
+        <th style="min-width:60px;">OS设备</th>
+        <th style="min-width:60px;">合计数</th>
+        <th style="min-width:60px;">日期</th>
+    </thead>
+    <tbody>
+    {foreach $relation_info as $k=>$v}
+    <tr>
+        <td>{$v.device_bind_data.zx_machine_num}</td>
+        <td>{$v.device_bind_data.mx_machine_num}</td>
+        <td>{$v.device_bind_data.fx_machine_num}</td>
+        <td>{$v.device_bind_data.os_machine_num}</td>
+        <td>{$v.device_bind_data.all_machine_num}</td>
+        <td>{$v.date}</td>
+    </tr>
+    {foreachelse}
+    <tr><td class="txtleft" colspan="17">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
+<script type="text/javascript">
+    $(function(){
+        // 高级搜索
+        $('.js_advanced').click(function(e){
+            e.preventDefault();
+            var thisObj = $(this);
+            var outBox  = thisObj.closest('form');
+            if (thisObj.hasClass('js_isOpen')) {
+                thisObj.removeClass('js_isOpen open');
+                outBox.find('input').show();
+                outBox.find('button').show();
+                $('.js_advancedForm').hide();
+            } else {
+                thisObj.addClass('js_isOpen open');
+                outBox.find('input').hide();
+                outBox.find('button').hide();
+                $('.js_advancedForm').show();
+            }
+        });
+
+    });
+</script>
+{include_core file="admin/lib/pager.html"}
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+{include_core file="admin/lib/footer.html"}
