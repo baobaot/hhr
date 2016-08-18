@@ -349,6 +349,12 @@ class Action
             $store_info['cover'] = ltrim($store_info['cover'], '/');
         }
 
+        //合同编号
+        $contract = _model('store_contract')->read(array('store_id' => $id));
+        if($contract){
+            $store_info['contract'] = $contract['code'];
+        }
+
         Response::assign('id', $id);
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
@@ -366,6 +372,8 @@ class Action
     public function update() {
         $info = Request::getParam('info', array());
         $store_id = $info['id'];
+        $contract_id = trim($info['contract']);
+        unset($info['contract']);
 
         $k = 'cover';
         if (isset($_FILES[$k]) && $_FILES[$k]['tmp_name']) {
@@ -376,6 +384,17 @@ class Action
         }
 
         $affected = _model('store')->update($store_id, $info);
+
+        //更新合同
+        if($contract_id){
+            $contract = _model('store_contract')->read(array('code' => $contract_id));
+            if($contract){
+                _model('store_contract')->update(array('code' => $contract_id), array('store_id' => $store_id));
+            } else {
+                _model('store_contract')->create(array('code' => $contract_id, 'store_id' => $store_id));
+            }
+        }
+
         if ($affected) {
             Response::redirect(AnUrl('cinema/admin/cinema_manage/show?id=' . $store_id));
         } else {
