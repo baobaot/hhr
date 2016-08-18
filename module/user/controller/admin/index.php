@@ -21,16 +21,16 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $is_advenced = $search_filter = null;
+        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $role_type = $is_advenced = $search_filter = $is_bbcoin_enable = null;
 
         extract(URLTracker::init(array(
             'page' => 1,
             'status' => 1,
-            'only_dealer' => 0,
-            'dealer_level' => 0,
+            'role_type' => -1,
             'assistant_user_id' => 0,
             // 'role_id' => 0,
             'is_advenced' => 0,
+            'is_bbcoin_enable' => -1,
             'search_filter' => array()
         )));
 
@@ -101,20 +101,41 @@ class Action
 
         $filter['is_enable'] = 1;
 
-        // 合伙人过滤
-        if ($only_dealer) {
+        // 强制合伙人
+        if ($is_bbcoin_enable > -1) {
             $filter['dealer_level > '] = 0;
-            if ($dealer_level) {
-                if ($dealer_level == -1) {
-                    $filter['dealer_level > '] = 0;
-                } else {
-                    $filter['dealer_level'] = $dealer_level;
-                }
-            } else {
-                $filter['dealer_level >= '] = 0;
+            $filter['is_bbcoin_enable'] = $is_bbcoin_enable == 1 ? 1 : 0;
+            if (!in_array($role_type, array(0, 1, 2))) {
+                $role_type = 0;
+                URLTracker::set('role_type', 0, true);
             }
-        } else {
-            $filter['dealer_level >= '] = 0;
+        }
+
+        switch ($role_type) {
+            case -1:
+                // 全部
+                break;
+            case 0:
+                // 只看合伙人
+                $filter['dealer_level > '] = 0;
+                break;
+            case 1:
+                // 一级合伙人
+                $filter['dealer_level'] = 1;
+                break;
+            case 2:
+                // 二级合伙人
+                $filter['dealer_level'] = 2;
+                break;
+            case 3:
+                // 门店
+                $filter['store_parent_id > '] = 0;
+                break;
+            case 5:
+                // 其他
+                $filter['dealer_level'] = 0;
+                $filter['store_parent_id'] = 0;
+                break;
         }
 
         // 获取此助理的所有合伙人

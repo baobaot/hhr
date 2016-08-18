@@ -63,11 +63,19 @@
         <a href="{AnUrl("user/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已禁用</a>
     </p>
     <p>
-        <span class="label label-info">按条件</span>
-        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=0&only_dealer=0")}")}" {if $dealer_level == 0 && $only_dealer == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=-1&only_dealer=1")}")}" {if $dealer_level == -1 && $only_dealer == 1} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
-        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=1&only_dealer=1")}")}" {if $dealer_level == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
-        <a href="{AnUrl("user/admin?{URLTracker::parse("dealer_level=2&only_dealer=1")}")}" {if $dealer_level == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
+        <span class="label label-info">按身份</span>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", -1)}")}" {if URLTracker::val("role_type") == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", 0)}")}" {if URLTracker::val("role_type") == 0} class="label label-primary" {else} class="label label-default" {/if}>只看合伙人</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", 1)}")}" {if URLTracker::val("role_type") == 1} class="label label-primary" {else} class="label label-default" {/if}>一级合伙人</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", 2)}")}" {if URLTracker::val("role_type") == 2} class="label label-primary" {else} class="label label-default" {/if}>二级合伙人</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", 3)}")}" {if URLTracker::val("role_type") == 3} class="label label-primary" {else} class="label label-default" {/if}>门店用户(不含总店)</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("role_type", 5)}")}" {if URLTracker::val("role_type") == 5} class="label label-primary" {else} class="label label-default" {/if}>其他</a>
+    </p>
+    <p>
+        <span class="label label-info">合伙人</span>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_bbcoin_enable", -1)}")}" {if URLTracker::val("is_bbcoin_enable") == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_bbcoin_enable", 0)}")}" {if URLTracker::val("is_bbcoin_enable") == 0} class="label label-primary" {else} class="label label-default" {/if}>抱抱币进货奖励 - 未开启</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_bbcoin_enable", 1)}")}" {if URLTracker::val("is_bbcoin_enable") == 1} class="label label-primary" {else} class="label label-default" {/if}>抱抱币进货奖励 - 已开启</a>
     </p>
 </div>
 
@@ -106,14 +114,16 @@
               <img width="60" src="{user_helper::avatar($v['id'])}">
           </td> -->
           <td>
-            {if $v.parent_id > 0}父级合伙人:{$v.parent_user_name}<br/>{/if}
             {* 性别：{if $v.gender == 1}男{elseif $v.gender == 0}女{else}未知{/if}<br /> *}
             手机号码：{$v.mobile}<br />
-            真实姓名：{$v.realname}
+            真实姓名：{$v.realname}<br />
+            {if $v.parent_id > 0}
+              父级合伙人：<a class="username" href="{AnUrl("user/admin")}?search_filter%5Buser_name%5D={$v.parent_user_name}">{$v.parent_user_name}</a><br/>
+            {/if}
             {if $v.role_id == user_config::MARKETING}
-            <br/>合伙人ID：{$v.dealer_info.id}
-            <br/>合伙人姓名：{if $v.dealer_info.realname}{$v.dealer_info.realname}{else}{$v.dealer_info.nickname}{/if}
-            <br/>合伙人手机号：{$v.dealer_info.mobile}
+              合伙人ID：{$v.dealer_info.id}<br />
+              合伙人姓名：{if $v.dealer_info.realname}{$v.dealer_info.realname}{else}{$v.dealer_info.nickname}{/if}<br />
+              合伙人手机号：{$v.dealer_info.mobile}<br />
             {/if}
           </td>
           <td>{time_format($v.add_time)}</td>
