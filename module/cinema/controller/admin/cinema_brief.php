@@ -246,11 +246,18 @@ class Action
 
         $returnArray = [];
 
-        $last_order_time = _model('order')->read(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
-        if($last_order_time){
-            $returnArray['last_order_time'] = $last_order_time['add_time'];
-        } else {
-            $returnArray['last_order_time'] = '';
+        //总进货金额
+        $all_order = _model('order')->getList(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
+
+        $returnArray['last_order_time'] = '';
+        $returnArray['all_order_money'] = 0;
+
+        if($all_order){
+            $returnArray['last_order_time'] = $all_order[0]['add_time']; //最新进货时间
+            $returnArray['all_order_money'] = 0;
+            foreach($all_order as $k => $v){
+                $returnArray['all_order_money'] += $v['price'];
+            }
         }
 
         $new_month = array(
@@ -276,6 +283,24 @@ class Action
         } else {
             $returnArray['circuit'] = '';
             $returnArray['investment_company'] = '';
+        }
+
+        $owner = _model('user')->read(array('id' => $cinema['owner_id']));
+        $agency = _model('user')->read(array('id' => $cinema['agency_id']));
+        $cinema_assistant = _model('user')->read(array('id' => $cinema['cinema_assistant_id']));
+
+        $returnArray['owner'] = '';
+        $returnArray['agency'] = '';
+        $returnArray['cinema_assistant'] = '';
+
+        if($owner){
+            $returnArray['owner'] = $owner['realname'].' / '.$owner['mobile'];
+        }
+        if($agency){
+            $returnArray['agency'] = $agency['realname'].' / '.$agency['mobile'];
+        }
+        if($cinema_assistant){
+            $returnArray['cinema_assistant'] = $cinema_assistant['realname'].' / '.$cinema_assistant['mobile'];
         }
 
         api_helper::return_data(1, $returnArray);

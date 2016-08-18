@@ -226,7 +226,7 @@
 
     $(function () {
         var temp = '<div class="linkpop list_detail_pop" style="display: none;">\
-                <div class="inner-linkpop" style="padding: 8px;">\
+                <div class="inner-linkpop" style="padding:8px;max-width:inherit;">\
                 <span>\
                 <i class="arrowpop"></i>\
                 <b class="arrowpop2"></b>\
@@ -240,10 +240,18 @@
                 <th>影投公司</th>\
                 <th>最后进货时间</th>\
                 <th>本月进货金额</th>\
+                <th>影院专员</th>\
+                <th>合伙人</th>\
+                <th>影院负责人</th>\
+                <th>累计进货金额</th>\
                 </tr>\
                 </thead>\
                 <tbody>\
                 <tr>\
+                <td></td>\
+                <td></td>\
+                <td></td>\
+                <td></td>\
                 <td></td>\
                 <td></td>\
                 <td></td>\
@@ -286,6 +294,10 @@
 
             data_id = new_data_id;
 
+            if(!data_id){
+                return;
+            }
+
             $.ajax({
                 url : '{AnUrl("cinema/admin/cinema_brief/detail?id=")}' + data_id,
                 type : 'get',
@@ -296,6 +308,10 @@
                         layerDetailContent[1].innerHTML = cinema_detail.message.investment_company;
                         layerDetailContent[2].innerHTML = cinema_detail.message.last_order_time;
                         layerDetailContent[3].innerHTML = cinema_detail.message.new_month_cinema_order_money;
+                        layerDetailContent[4].innerHTML = cinema_detail.message.agency;
+                        layerDetailContent[5].innerHTML = cinema_detail.message.owner;
+                        layerDetailContent[6].innerHTML = cinema_detail.message.cinema_assistant;
+                        layerDetailContent[7].innerHTML = cinema_detail.message.all_order_money;
 
                         var position = $(tar).position();
 
