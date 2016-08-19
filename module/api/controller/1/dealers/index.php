@@ -880,9 +880,9 @@ class Action
                     }
 
                     $goods_list[$k]['sku_list'][$key]['stock'] = $stock;
-
+                    
                     // 二级合伙人加价，允许的情况下
-                    if ($this->user_info['is_diff_price'] && dealers_helper::get_dealers_level($this->user_id)) {
+                    if ($this->user_info['is_diff_price'] && dealers_helper::get_dealers_level($this->user_id) == 2) {
                         $dealers_diff_price = $value['diff_price'];
                         // TODO bbcoin 向上取整
                         $dealers_diff_bbcoin = ceil($value['diff_bbcoin']);
@@ -1719,6 +1719,9 @@ class Action
 
         // TODO FUCK!! 二级合伙人差价，注意下面保存用到了这个变量
         $is_diff_price = 0;
+        if (dealers_helper::get_dealers_level($this->user_id) == 2) {
+            $is_diff_price = 1;
+        }
 
         $diff_sum_price = 0;
 
