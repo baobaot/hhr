@@ -2201,6 +2201,30 @@ function checkLogin($return_url = '') {
 }
 
 /**
+ * @param $a
+ * @param $b
+ * @return array
+ */
+function array_extend($a, $b) {
+    if (function_exists('array_replace_recursive')) {
+        return array_replace_recursive($a, $b);
+    } else {
+        foreach ($b as $k => $v) {
+            if (is_array($v)) {
+                if (!isset($a[$k])) {
+                    $a[$k] = $v;
+                } else {
+                    $a[$k] = array_extend($a[$k], $v);
+                }
+            } else {
+                $a[$k] = $v;
+            }
+        }
+        return $a;
+    }
+}
+
+/**
  * @param [... array]
  * @return array|null
  */
