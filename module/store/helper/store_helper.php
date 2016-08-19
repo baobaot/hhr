@@ -941,6 +941,54 @@ class store_helper
     }
 
     /**
+     * 统计门店的进货数量
+     */
+    public static function get_store_stock_num($store_id, $order_progress_filter = array(5, 10)) {
+        if (!$store_id) {
+            return 0;
+        }
+        $filter = array(
+            'progress' => $order_progress_filter,
+            'type' => 5,
+            'is_enable' => 1,
+            'status' => 1
+        );
+
+        $store_order_list = order_helper::get_store_order_list($store_id, $filter);
+        $number = 0;
+        if ($store_order_list) {
+            foreach ($store_order_list as $k => $v) {
+                $number += $v['goods_num'];
+            }
+        }
+        return $number;
+    }
+
+    /**
+     * 统计门店的出货数量
+     */
+    public static function get_store_sell_num($store_id, $order_progress_filter = array(5, 10)) {
+        if (!$store_id) {
+            return 0;
+        }
+        $filter = array(
+            'progress' => $order_progress_filter,
+            'type' => 1,
+            'is_enable' => 1,
+            'status' => 1
+        );
+
+        $store_order_list = order_helper::get_store_order_list($store_id, $filter);
+        $number = 0;
+        if ($store_order_list) {
+            foreach ($store_order_list as $k => $v) {
+                $number += $v['goods_num'];
+            }
+        }
+        return $number;
+    }
+
+    /**
      * 更新经销商的默认仓库地址
      */
     public static function update_dealer_default_address($dealer_address_id, $order_id) {

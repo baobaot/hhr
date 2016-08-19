@@ -62,6 +62,21 @@ class device_helper
     }
 
     /**
+     * 根据合伙人id和相关状态获取绑定设备总数
+     *
+     * @param $id
+     * @param $res_name
+     * @return bool
+     */
+    public static function get_bind_device_count_by_agency_id($agency_id) {
+        $filter = array();
+        $filter['agency_id'] = $agency_id;
+        $filter['status'] = 2;
+        $count = _model('store_device_relation')->getTotal($filter);
+        return $count;
+    }
+
+    /**
      * 根据设备id和资源名获取设备编号
      *
      * @param $id
