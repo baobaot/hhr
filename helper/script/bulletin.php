@@ -2,16 +2,8 @@
 <?php
 
 /**
- * alltosun.com 计划任务脚本 save_admin_data.php
- * ============================================================================
- * 版权所有 (C) 2009-2011 北京互动阳光科技有限公司，并保留所有权利。
- * 网站地址: http://www.alltosun.com
- * ----------------------------------------------------------------------------
- * 许可声明：这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
- * ============================================================================
- * $Author: 高昂 (gaoa@alltosun.com) $
- * $Date: 2016-4-8 下午12:01:30 $
- * $Id: $
+ * Bulletin
+ * 统计类数据写入
  */
 
 /**
@@ -33,11 +25,11 @@ if (in_array('--help', $_SERVER['argv'])) {
 
 Execute cron script for AnCMS
 
-Usage: /usr/local/php/bin/php {$script_filename} [options] <HTTP_HOST> <URL>
-Example: /usr/local/php/bin/php {$script_filename} --ondev "cms.alltosun.net" admin/fix_data/staff_friend
-
+Usage: /usr/local/php/bin/php {$script_filename} [options]
+Example: /usr/local/php/bin/php {$script_filename} --ondev --date:2016-08-08
+Options:
    --ondev        Execute this script on develop environment, which will use development config.
-   --date:YY-mm-dd        Date to export
+   --date:YYYY-mm-dd        Date to export
    --host:HTTP_HOST      The domain for AnCMS to run with.
    --url:URL            The url for the script to visit, temporarily only for path1/pathX/controller/action
 
