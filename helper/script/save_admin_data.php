@@ -141,6 +141,7 @@ try {
     AnModule::loadAll();
     _widget('admin_data.data')->save_dealer_store_data($date_to_run);
     _widget('bulletin.bulletin')->save_partner_bulletin();
+    _widget('bulletin.app_order_device_bulletin')->save_admin_app_order_device_bulletin_day($date_to_run);
 } catch (Exception $e) {
     $logs[] = $e;
     $exception = true;

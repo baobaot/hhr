@@ -38,9 +38,9 @@ class Action
                 $relation_info[$k]['partner_dealer_data'] = json_decode($v['partner_dealer_data'], true);
                 $relation_info[$k]['manager_dealer_data'] = json_decode($v['manager_dealer_data'], true);
             }
-            /*if ($is_excel == 1) {
+            if ($is_excel == 1) {
                 $this->export_excel($relation_info);
-            }*/
+            }
             Response::assign('count', $relation_count);
         }
         if (empty($relation_info)) {
@@ -54,18 +54,22 @@ class Action
     }
 
     /**
-     * APP总体信息
+     * APP简报信息导出
      */
     public function export_excel($list = array()) {
-
         $lines = array();
         foreach ($list as $k => $v) {
             array_push($lines, array(
-                $v['add_time'],
-                $v['device_no'],
-                $v['status'],
-                $v['realname'],
-                $v['agency_id'],
+                $v['partner_dealer_data']['partner_num'],
+                $v['partner_dealer_data']['place_an_order'],
+                $v['partner_dealer_data']['un_place_an_order'],
+                $v['partner_dealer_data']['is_sign_store'],
+                $v['partner_dealer_data']['marketing_num'],
+                $v['manager_dealer_data']['store_num'],
+                $v['manager_dealer_data']['stock_manage_num'],
+                $v['manager_dealer_data']['unstock_manage_num'],
+                $v['manager_dealer_data']['unstock_device_num'],
+                $v['date'],
             ));
         }
         //初始化excel对象
@@ -75,18 +79,25 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E');
+        $col_arr1 = array('A', 'F');
+        $col_arr2 = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J');
         // 第一排的标题
-        $col_title_arr = array('日期', '箱体编码（序列号）', '状态（已绑定）', '合伙人', '合伙人ID');
+        $col_title_arr1 = array('合伙人APP数据', '掌柜端APP数据');
+        // 第二排的标题
+        $col_title_arr2 = array('合伙人总数', '未下单人数', '已下单人数', '已签门店人数', '员工总数', '掌柜数量', '未绑设备数', '已进货门店数', '未进货门店数', '日期');
 
-        foreach ($col_arr as $k => $v) {
+        foreach ($col_arr1 as $k => $v) {
             //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
+            $objActSheet->setCellValue($v . "1", $col_title_arr1[$k]);
+        }
+        foreach ($col_arr2 as $k => $v) {
+            //设置单位格内容A1,B1,C1,D1
+            $objActSheet->setCellValue($v . "2", $col_title_arr2[$k]);
         }
         //填充单元格
-        $key = 2;
+        $key = 3;
         foreach ($list as $k => $v) {
-            foreach ($col_arr as $k2 => $v2) {
+            foreach ($col_arr2 as $k2 => $v2) {
                 $place = $v2 . $key;
                 $objActSheet->setCellValue($place, $lines[$k][$k2]);
             }
@@ -101,7 +112,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = "设备绑定信息.xls";
+        $title = '截至'.date("Y-m-d")."APP简报信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
