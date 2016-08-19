@@ -1113,11 +1113,11 @@ class order_helper
      * @param  [type] $store_id [description]
      * @return [type]           [description]
      */
-    public static function get_store_order_num($store_id) {
-        $filter = array(
+    public static function get_store_order_num($store_id, $filter = array()) {
+        $filter = array_extend(array(
             'store_id' => $store_id,
             'status' => 1
-        );
+        ), $filter);
         $order_num = _model('order')->getTotal($filter);
         return $order_num;
     }
