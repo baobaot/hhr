@@ -880,7 +880,7 @@ class Action
                     }
 
                     $goods_list[$k]['sku_list'][$key]['stock'] = $stock;
-                    
+
                     // 二级合伙人加价，允许的情况下
                     if ($this->user_info['is_diff_price'] && dealers_helper::get_dealers_level($this->user_id) == 2) {
                         $dealers_diff_price = $value['diff_price'];
@@ -1956,7 +1956,7 @@ class Action
             $info['score'] = $return_score_data['score'];
         }
 
-        // TODO FUCK!! 二级合伙人存在订单差价, 如果为0, 这有个毛意义!!
+        // 差价标记
         $info['is_diff_price'] = $is_diff_price;
         // 差价总额
         $info['diff_sum_price'] = $diff_sum_price;
