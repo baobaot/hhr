@@ -1394,7 +1394,7 @@ class order_helper
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $target,
                 'res_id' => $res_id, // 终端进货支付至经销商
-                'bbcoin' => 1 * $order_info['pay_bbcoin'],
+                'bbcoin' => 1 * $order_branch['bbcoin'],
                 'extra' => $reason,
             ));
         }
