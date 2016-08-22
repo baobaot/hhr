@@ -10,6 +10,9 @@
     {if $is_multiple}
         <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt; 返回用户列表</a>
     {/if}
+      {if $search_filter.start_date || $search_filter.end_date }
+      <a href="{get_url()}?&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
+        {/if}
   </div>
 
   <!-- <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
