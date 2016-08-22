@@ -1,0 +1,138 @@
+table{
+    margin-top: 1px;
+    margin-left: 2%;
+    margin-right: 2%;
+    cellspacing:1;
+    cellpadding:1;
+    text-align:left;
+    width:98%;
+
+}
+
+
+#credit_code{
+    width: 100%;
+}
+
+
+.hallList{
+    text-align:center;
+    margin-top: 10%;
+}
+
+#commit {
+    width: 60%;
+    margin-bottom: 13px;
+    font-size: 16px;
+    text-align: center;
+    background-color: #7a29a3;
+    border: 1px solid ;
+}
+
+
+#province{
+    width: 50%;
+}
+#city{
+    width: 50%;
+}
+#district{
+    width: 50%;
+}
+
+input{
+    display: inline;
+    height: auto;
+    border-radius:5px;
+}
+
+.input-group{
+    margin-left: 5%;
+    margin-right: 5%;
+}
+
+
+a,td{
+    font-size: 15px;
+    font-weight: normal;
+
+}
+
+#position,.center-block{
+    margin-top:5%;
+}
+
+
+.page_title{
+    font-size: 20px;
+    font-weight:bolder;
+    margin-top: 3%;
+}
+
+
+.hallList{
+    text-align:center;
+}
+
+#glyphicon{
+    position:absolute;
+    left:5%;
+    font-size: 14px;
+    font-weight:lighter;
+    margin-left: 5%;
+    background:transparent;
+    border:none;
+}
+
+
+#position,.center-block{
+    margin-top:5%;
+}
+
+td{
+    margin-top:10%;
+    text-align:left;
+}
+
+
+.main_form {
+    /* margin: .3rem 0 1rem;  */
+    padding: .5rem;
+    border: 1px solid #e0e0e0;
+    background-color: #f8f8f8;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    list-style-position: inside;
+    margin-top:5%;
+}
+
+.bm{
+    font-weight: bold;
+    font-size: medium;
+}
+
+.file,#search {
+    position: relative;
+    display: inline-block;
+    background: #7a29a3;
+    border: 1px solid;
+    border-radius: 5px;
+    padding: 4px 12px;
+    overflow: hidden;
+    color: white;
+    text-decoration: none;
+    text-indent: 0;
+    line-height: 20px;
+}
+.file input {
+    position: absolute;
+    font-size: 100px;
+    right: 0;
+    top: 0;
+    opacity: 0;
+}
+
+.file:hover {
+    color: white;
+}

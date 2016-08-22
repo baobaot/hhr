@@ -70,6 +70,17 @@ class URLTracker extends Request
     }
 
     /**
+     * drop query args and return query string
+     */
+    public static function drop($key) {
+        $C = self::$CURRENT;
+        if (isset(self::$CURRENT[$key])) {
+            $C[$key] = self::$RULE[$key];
+        }
+        return http_build_query(self::diff($C, self::$RULE));
+    }
+
+    /**
      * get current value by key
      *
      * @param $key

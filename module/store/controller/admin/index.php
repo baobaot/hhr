@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com 门店控制器 index.php
  * ============================================================================
@@ -15,51 +16,53 @@ class Action
 {
     private $per_page = 20;
 
-    public function __construct()
-    {
+    public function __construct() {
 
     }
 
     /**
      * 显示列表
      */
-    public function index()
-    {
-        $page            = Request::getParam('page_no', 1);
-        $status          = Request::getParam('status', -1);
-        $progress        = Request::getParam('progress', '-1');
-        $search_filter   = Request::getParam('search_filter', array());
-        $is_delete       = Request::getParam('is_delete', 1);
-        $type            = Request::getParam('type', -1);
-        $test            = Request::getParam('test', 0);
-        $movie_type      = Request::getParam('movie_type', -1);
-        $no_long_lati    = Request::getParam('no_long_lati', 0);
-        $no_cert_company = Request::getParam('no_cert_company', 0);
-        $no_id_card      = Request::getParam('no_id_card', 0);
-        $is_multiple     = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
-        $multiple_id     = Request::getParam('multiple_id', 0);// 综合事业部用户ID
-        
+    public function index() {
+
+        $page_no = $status = $progress = $search_filter = $is_delete = $type = $movie_type = $no_long_lati = $no_cert_company = $no_id_card = $is_multiple = $multiple_id = null;
+
+        extract(URLTracker::init(array(
+            'page_id' => 1,
+            'status' => -1,
+            'progress' => '-1',
+            'search_filter' => array(),
+            'is_delete' => 1,
+            'type' => '-1',
+            'movie_type' => -1,
+            'no_long_lati' => 0,
+            'no_cert_company' => 0,
+            'no_id_card' => 0,
+            'is_multiple' => 0,
+            'multiple_id' => 0,
+        )));
+
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
         }
-        
+
         if ($type != -1) {
             $filter['type'] = $type;
         }
-        
+
         if ($movie_type != -1) {
             $filter['movie_type'] = $movie_type;
         }
-        
+
         if (isset($search_filter['title']) && $search_filter['title']) {
-            $filter['`title` LIKE '] = '%'.$search_filter['title'].'%';
+            $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
         if (isset($search_filter['title_branch']) && $search_filter['title_branch']) {
-            $filter['`title_branch` LIKE '] = '%'.$search_filter['title_branch'].'%';
+            $filter['`title_branch` LIKE '] = '%' . $search_filter['title_branch'] . '%';
         }
 
         if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
@@ -106,17 +109,21 @@ class Action
             $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
             Response::assign('area', $area);
         }
-        
+
         // 查看综合事业部旗下的门店
         if ($is_multiple) {
             $multiple_user_info = user_helper::get_user_info($multiple_id);
-            
-            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array('user_id'=>$multiple_id, 'status' => 1));
+
+            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array(
+                'user_id' => $multiple_id,
+                'status' => 1
+            ));
             if (!isset($filter['province_id'])) {
                 if ($multiple_province_codes) {
                     $filter['province_id'] = $multiple_province_codes;
                 } else {
-                    $filter['province_id'] = 0;                }
+                    $filter['province_id'] = 0;
+                }
             } else {
                 if (!in_array($filter['province_id'], $multiple_province_codes)) {
                     $filter['province_id'] = 0;
@@ -151,41 +158,40 @@ class Action
             $filter['OR `latitude`'] = 0;
             $filter[') and `id` > '] = 0;
         }
-        
+
         $agency_id_filter = array(0);
         /**
          * 过滤掉指定的经销商对应的门店
          */
-//         $test_dealer_ids = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-//         if ($test_dealer_ids) {
-//             foreach ($test_dealer_ids as $k => $v) {
-//                 array_push($agency_id_filter, $v['id']);
-//             }
-//             $filter['`agency_id` NOT '] = $agency_id_filter;
-//         }
+        //         $test_dealer_ids = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
+        //         if ($test_dealer_ids) {
+        //             foreach ($test_dealer_ids as $k => $v) {
+        //                 array_push($agency_id_filter, $v['id']);
+        //             }
+        //             $filter['`agency_id` NOT '] = $agency_id_filter;
+        //         }
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
         }
 
-        if ($test != 1) {
-            $filter['is_enable'] = 1;
-        }
+        $filter['is_enable'] = 1;
 
         $filter['`agency_id` !='] = 0;
 
-        $store_list = array();
-        $store_list = get_data_list('store', $filter, ' order BY `id` DESC ', $page, $this->per_page);
+        $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
         if ($store_list) {
             $type_arr = store_config::$type_arr;
             foreach ($store_list as $k => $v) {
-                $user_info = _uri('user', @$v['owner_id']);
-                if ($user_info) {
-                    $store_list[$k]['user_name'] = $user_info['user_name'];
-                    $store_list[$k]['mobile']    = $user_info['mobile'];
+                if ($v['owner_id'] > 0) {
+                    $user_info = _uri('user', $v['owner_id']);
+                    if ($user_info) {
+                        $store_list[$k]['user_name'] = $user_info['user_name'];
+                        $store_list[$k]['mobile'] = $user_info['mobile'];
+                    }
                 }
                 if (isset($type_arr[$v['type']])) {
-                    $store_list[$k]['type_name']  = $type_arr[$v['type']];
+                    $store_list[$k]['type_name'] = $type_arr[$v['type']];
                 }
                 if ($v['agency_id']) {
                     $dealer_info = _uri('user', $v['agency_id']);
@@ -194,13 +200,26 @@ class Action
                         $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
                     }
                 }
+
+                // 添加门店下单数(实时数据)
+                $order_filter = array();
+                if (isset($filter['add_time >='])) {
+                    $order_filter['add_time >='] = $filter['add_time >='];
+                }
+                if (isset($filter['add_time <='])) {
+                    $order_filter['add_time <='] = $filter['add_time <='];
+                }
+                if (!empty($order_filter)) {
+                    $store_list[$k]['order_period_sum'] = order_helper::get_store_order_num($v['id'], $order_filter);
+                }
+                $store_list[$k]['order_sum'] = order_helper::get_store_order_num($v['id']);
             }
         }
 
         Response::assign('store_list', $store_list);
         Response::assign('status', $status);
-        Response::assign('type', $type);
-        Response::assign('movie_type', $movie_type);
+        // Response::assign('type', $type);
+        // Response::assign('movie_type', $movie_type);
         Response::assign('is_delete', $is_delete);
 
         Response::assign('progress', $progress);
@@ -211,8 +230,7 @@ class Action
     /**
      * 修改状态
      */
-    public function change_status()
-    {
+    public function change_status() {
         $id = Request::getParam('id', 0);
         $status = Request::getParam('status', -1);
         if (!$id) {
@@ -232,8 +250,7 @@ class Action
     /**
      * 恢复运营
      */
-    public function recover_store()
-    {
+    public function recover_store() {
         $id = Request::getParam('id', '0');
         $extra = Request::getParam('extra', '');
         $store_type = Request::getParam('store_type', -1);
@@ -245,25 +262,24 @@ class Action
         }
 
         $info = _uri('store', $id);
-//         if (store_config::STATUS_NORMAL == $info['status']) {
-//             return '已经执行过此操作，不用重复提交';
-//         }
+        //         if (store_config::STATUS_NORMAL == $info['status']) {
+        //             return '已经执行过此操作，不用重复提交';
+        //         }
 
-        _model('store')->update($id, array('status' => store_config::STATUS_NORMAL, 'extra'=>$extra));
+        _model('store')->update($id, array('status' => store_config::STATUS_NORMAL, 'extra' => $extra));
 
         if ($store_type == -1) {
             Response::redirect(AnUrl('store/admin'));
         } else {
             Response::redirect(AnUrl('store/admin/movie_store'));
         }
-        
+
     }
 
     /**
      * 审核门店,显示门店信息
      */
-    public function verify_store()
-    {
+    public function verify_store() {
         $id = Request::getParam('id', 0);
         $is_delete = Request::getParam('is_delete', 1);
         $store_type = Request::getParam('store_type', -1);
@@ -285,42 +301,42 @@ class Action
             // 获取主店信息
             $user_store_info = store_helper::get_user_store($info['owner_id']);
             if ($user_store_info) {
-//                 if ($user_store_info['cert_company']) {
-//                     $user_store_info['cert_company'] = _image($user_store_info['cert_company'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_front']) {
-//                     $user_store_info['cert_idcard_front'] = _image($user_store_info['cert_idcard_front'], 'store-small');
-//                 }
-//                 if ($user_store_info['cert_idcard_back']) {
-//                     $user_store_info['cert_idcard_back'] = _image($user_store_info['cert_idcard_back'], 'store-small');
-//                 }
+                //                 if ($user_store_info['cert_company']) {
+                //                     $user_store_info['cert_company'] = _image($user_store_info['cert_company'], 'store-small');
+                //                 }
+                //                 if ($user_store_info['cert_idcard_front']) {
+                //                     $user_store_info['cert_idcard_front'] = _image($user_store_info['cert_idcard_front'], 'store-small');
+                //                 }
+                //                 if ($user_store_info['cert_idcard_back']) {
+                //                     $user_store_info['cert_idcard_back'] = _image($user_store_info['cert_idcard_back'], 'store-small');
+                //                 }
                 // 处理主店信息
                 Response::assign('user_store_info', $user_store_info);
             }
 
             //  处理门店信息
             $store_info = array(
-                'id'               => $info['id'],
-                'user_name'        => $user_info['realname'], //分店店长
-                'owner_name'       => @$owner_info['realname'], // 总店店长
-                'sign_user_name'   => $sign_user_info['realname'], // 签约人员
+                'id' => $info['id'],
+                'user_name' => $user_info['realname'], //分店店长
+                'owner_name' => @$owner_info['realname'], // 总店店长
+                'sign_user_name' => $sign_user_info['realname'], // 签约人员
                 'sign_user_mobile' => $sign_user_info['mobile'], // 签约人员的手机号
-                'sign_time'        => $info['sign_time'], // 签约时间
-                'type'             => store_config::$type_arr[$info['type']], // 门店类型
-                'score'            => $user_info['score'], //积分
-                'level'            => score_record_helper::get_user_score_level($user_info['score']).'级', // 门店等级
-                'address'          => $info['address'], // 门店地址
-                'longitude'        => $info['longitude'], // 经度
-                'latitude'         => $info['latitude'], // 纬度
-                'store_title'      => $info['title'].'-'.$info['title_branch'], // 门店名称
-//                 'cover'            => _image($info['cover'], 'store-small'), // 门头图
-                'cover'            => $info['cover'], // 门头图
-                'status'           => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
-                'is_delete'        => $info['is_delete']
+                'sign_time' => $info['sign_time'], // 签约时间
+                'type' => store_config::$type_arr[$info['type']], // 门店类型
+                'score' => $user_info['score'], //积分
+                'level' => score_record_helper::get_user_score_level($user_info['score']) . '级', // 门店等级
+                'address' => $info['address'], // 门店地址
+                'longitude' => $info['longitude'], // 经度
+                'latitude' => $info['latitude'], // 纬度
+                'store_title' => $info['title'] . '-' . $info['title_branch'], // 门店名称
+                //                 'cover'            => _image($info['cover'], 'store-small'), // 门头图
+                'cover' => $info['cover'], // 门头图
+                'status' => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
+                'is_delete' => $info['is_delete']
             );
-            
+
             $store_device_list = array();
-            foreach (machine_config::$res_name_list as $k=>$v) {
+            foreach (machine_config::$res_name_list as $k => $v) {
                 $list = _widget('machine')->get_store_device_list($id, $v);
                 if ($list) {
                     $store_device_list[$k]['res_name'] = $v;
@@ -341,11 +357,10 @@ class Action
     /**
      * 编辑门店信息
      */
-    public function edit()
-    {
+    public function edit() {
         $id = Request::getParam('id', 0);
         $store_type = Request::getParam('store_type', -1);
-        
+
         if (!$id) {
             return '请选择门店';
         }
@@ -367,7 +382,8 @@ class Action
             $store_info['marketing_name'] = '';
         } else {
             $marketing_info = user_helper::get_user_info($store_info['marketing_id']);
-            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname'] : $marketing_info['nickname'];
+            $store_info['marketing_name'] = @$marketing_info['realname'] ? $marketing_info['realname']
+                : $marketing_info['nickname'];
         }
 
         if ($store_info['district_id']) {
@@ -395,23 +411,22 @@ class Action
     /**
      * 更新门店信息
      */
-    public function update()
-    {
-        $info        = Request::getParam('info', array());
-        $province    = Request::getParam('province');
-        $city        = Request::getParam('city');
-        $county      = Request::getParam('county');
-        $store_id    = $info['id'];
-        $store_type  = Request::getParam('store_type', -1);
+    public function update() {
+        $info = Request::getParam('info', array());
+        $province = Request::getParam('province');
+        $city = Request::getParam('city');
+        $county = Request::getParam('county');
+        $store_id = $info['id'];
+        $store_type = Request::getParam('store_type', -1);
         $cinema_type = Request::getParam('cinema_type', 0);
-        $movie_type  = Request::getParam('movie_type', 0);
+        $movie_type = Request::getParam('movie_type', 0);
 
         $store_info = array();
         // 门店详细地址
-        $store_info['address']      = $info['address'];
+        $store_info['address'] = $info['address'];
         // 门店后缀名
         $store_info['title_branch'] = $info['title_branch'];
-        
+
         $store = _uri('store', $store_id);
         if ($store) {
             // 只有影院门店有影院类型
@@ -438,27 +453,27 @@ class Action
         }
 
         if ($area_code) {
-//             if (substr($area_code, 0, 2) != '00') {
-//                 $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-//                 if (substr($area_code, 2, 2) != '00') {
-//                     $store_info['city_id'] = substr($area_code, 0, 4).'00';
-//                     if (substr($area_code, 4, 2) != '00') {
-//                         $store_info['district_id'] = $area_code;
-//                     }
-//                 }
-//             }
+            //             if (substr($area_code, 0, 2) != '00') {
+            //                 $store_info['province_id'] = substr($area_code, 0, 2).'0000';
+            //                 if (substr($area_code, 2, 2) != '00') {
+            //                     $store_info['city_id'] = substr($area_code, 0, 4).'00';
+            //                     if (substr($area_code, 4, 2) != '00') {
+            //                         $store_info['district_id'] = $area_code;
+            //                     }
+            //                 }
+            //             }
             if (substr($area_code, 4, 2) != '00') {
                 $store_info['district_id'] = $area_code;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
+                $store_info['city_id'] = substr($area_code, 0, 4) . '00';
+                $store_info['province_id'] = substr($area_code, 0, 2) . '0000';
             } elseif (substr($area_code, 2, 2) != '00') {
                 $store_info['district_id'] = 0;
-                $store_info['city_id']     = substr($area_code, 0, 4).'00';
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
+                $store_info['city_id'] = substr($area_code, 0, 4) . '00';
+                $store_info['province_id'] = substr($area_code, 0, 2) . '0000';
             } elseif (substr($area_code, 0, 2) != '00') {
                 $store_info['district_id'] = 0;
-                $store_info['city_id']     = 0;
-                $store_info['province_id'] = substr($area_code, 0, 2).'0000';
+                $store_info['city_id'] = 0;
+                $store_info['province_id'] = substr($area_code, 0, 2) . '0000';
             }
         } else {
             // 如果都是空,相当于没有做修改
@@ -481,7 +496,7 @@ class Action
         } else {
             Response::redirect(AnUrl('store/admin/movie_store'));
         }
-        
+
     }
 
 
@@ -489,8 +504,7 @@ class Action
      *
      * 获取门店设备绑定记录
      */
-    public function get_store_device_record()
-    {
+    public function get_store_device_record() {
         $id = Request::getParam('id', 0);
         $is_delete = Request::getParam('is_delete', 1);
         $store_type = Request::getParam('store_type', -1);
@@ -515,8 +529,7 @@ class Action
     /**
      * 获取门店设备信息
      */
-    public function get_store_device_list()
-    {
+    public function get_store_device_list() {
         $id = Request::getParam('id', 0);
         $is_delete = Request::getParam('is_delete', 1);
         $store_type = Request::getParam('store_type', -1);
@@ -527,10 +540,10 @@ class Action
 
         $store_info = _uri('store', $id);
 
-//         $record_list = store_helper::get_store_device_list($id);
+        //         $record_list = store_helper::get_store_device_list($id);
 
         $record_list = array();
-        foreach (machine_config::$res_name_list as $k=>$v) {
+        foreach (machine_config::$res_name_list as $k => $v) {
             $list = _widget('machine')->get_store_device_list($id, $v);
             if ($list) {
                 $record_list[$k]['res_name'] = $v;
@@ -538,7 +551,7 @@ class Action
                 $record_list[$k]['device_list'] = $list;
             }
         }
-        
+
         Response::assign('store_type', $store_type);
         Response::assign('is_delete', $is_delete);
         Response::assign('store_info', $store_info);
@@ -550,14 +563,13 @@ class Action
     /**
      * 删除门店
      */
-    public function delete_store()
-    {
+    public function delete_store() {
         $id = Request::getParam('id');
         if (!$id) {
             return '请选择要删除的内容';
         }
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -568,7 +580,7 @@ class Action
             }
 
             if (1 == $store_info['is_delete']) {
-                _model('store')->update($v, array('is_delete'=>0));
+                _model('store')->update($v, array('is_delete' => 0));
             }
         }
 
@@ -579,14 +591,13 @@ class Action
     /**
      * 取消删除
      */
-    public function undelete_store()
-    {
+    public function undelete_store() {
         $id = Request::getParam('id');
         if (!$id) {
             return '请选择要删除的内容';
         }
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
@@ -597,7 +608,7 @@ class Action
             }
 
             if (0 == $store_info['is_delete']) {
-                _model('store')->update($v, array('is_delete'=>1));
+                _model('store')->update($v, array('is_delete' => 1));
             }
         }
 
@@ -609,13 +620,12 @@ class Action
      * 三维数组转换
      * @return array
      */
-    private function exchangeArr($arr)
-    {
+    private function exchangeArr($arr) {
         if (!is_array($arr)) {
             return;
         }
-        foreach ($arr as $key=>$value) {
-            foreach ($value as $k=>$v) {
+        foreach ($arr as $key => $value) {
+            foreach ($value as $k => $v) {
                 $new_arr[$k][$key] = $v;
             }
         }
