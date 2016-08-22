@@ -89,6 +89,11 @@ class Action
         //         }
         if ($progress == 15) {
             $filter['progress'] = 15;
+        }elseif($progress == 24){
+            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-86400);
+            $filter['pay_time >= '] = date("Y-m-d H:i:s",time()-172400);
+        }elseif($progress == 48){
+            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-172400);
         } else {
             $filter['progress <'] = 15;
         }
@@ -112,7 +117,14 @@ class Action
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
-            $filter['progress'] = intval($progress);
+            if($progress == 24){
+                $filter['progress'] = 3;
+            }elseif($progress == 48){
+                $filter['progress'] = 3;
+            }else{
+                $filter['progress'] = intval($progress);
+            }
+
         }
 
         if (isset($exchange_type) && $exchange_type != '') {
@@ -145,7 +157,7 @@ class Action
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }
-
+print_r($filter);
         $order_list = array();
         if (!$is_empty) {
             $order_count = _model('order')->getTotal(enable_filter($filter));
