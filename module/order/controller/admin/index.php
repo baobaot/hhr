@@ -157,7 +157,7 @@ class Action
         if (isset($type) && $type) {
             $filter['type'] = $type;
         }
-print_r($filter);
+
         $order_list = array();
         if (!$is_empty) {
             $order_count = _model('order')->getTotal(enable_filter($filter));
