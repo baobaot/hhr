@@ -152,6 +152,5 @@ class bulletin_widget
             }
         }
 
-        exit;
     }
 }
