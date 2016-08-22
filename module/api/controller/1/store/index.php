@@ -95,7 +95,8 @@ class Action
     public function get_store_type() {
         $ret = store_config::$type_arr;
         // 屏蔽影院和私人影吧签约, 统一走影院 cinema_h5
-        unset($ret['100'], $ret['105']);
+        // 只屏蔽影院 2016-08-22 @珊珊
+        // unset($ret['100']);
         api_helper::return_data(0, 'success', $ret);
     }
 
