@@ -25,7 +25,7 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $progress = $search_filter = $is_delete = $type = $movie_type = $no_long_lati = $no_cert_company = $no_id_card = $is_multiple = $multiple_id = null;
+        $page_no = $status = $progress = $search_filter = $is_delete = $type = $movie_type = $no_long_lati = $no_cert_company = $no_id_card = $is_multiple = $multiple_id = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_id' => 1,
@@ -40,6 +40,7 @@ class Action
             'no_id_card' => 0,
             'is_multiple' => 0,
             'multiple_id' => 0,
+            'is_excel' => 0,
         )));
 
         // 拼装搜索条件
@@ -178,8 +179,12 @@ class Action
         $filter['is_enable'] = 1;
 
         $filter['`agency_id` !='] = 0;
+        if($is_excel != 1){
+            $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
+        }else{
+            $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, 1000);
+        }
 
-        $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
         if ($store_list) {
             $type_arr = store_config::$type_arr;
             foreach ($store_list as $k => $v) {
@@ -213,6 +218,9 @@ class Action
                     $store_list[$k]['order_period_sum'] = order_helper::get_store_order_num($v['id'], $order_filter);
                 }
                 $store_list[$k]['order_sum'] = order_helper::get_store_order_num($v['id']);
+            }
+            if ($is_excel == 1) {
+                $this->export_excel($store_list);
             }
         }
 
@@ -630,6 +638,96 @@ class Action
             }
         }
         return $new_arr;
+    }
+
+    /**
+     * 商店导出信息
+     */
+    public function export_excel($list = array()) {
+        $lines = array();
+        foreach ($list as $k => $v) {
+            if($v['status'] == 1){
+                $v['store_status'] = "未审核";
+            }elseif($v['status'] == 2){
+                $v['store_status'] = "正常";
+            }else{
+                $v['store_status'] = "撤店";
+            }
+            array_push($lines, array(
+                $v['id'],
+                $v['title'].'('.$v['title_branch'].')',
+                $v['mobile'],
+                $v['dealer_name'],
+                $v['dealer_mobile'],
+                $v['address'],
+                $v['type_name'],
+                $v['add_time'],
+                $v['store_status'],
+                $v['order_period_sum'],
+                $v['order_sum'],
+            ));
+        }
+        //初始化excel对象
+        $objPHPExcel = new PHPExcel();
+        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
+        //设置当前的sheet索引，用于后续的内容操纵
+        $objPHPExcel->setActiveSheetIndex(0);
+        $objActSheet = $objPHPExcel->getActiveSheet();
+        // 哪几列
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K');
+        // 第一排的标题
+        $col_title_arr = array(
+            '店铺id',
+            '店铺名称',
+            '店长手机号',
+            '合伙人',
+            '合伙人手机号',
+            '店铺地址',
+            '掌柜门店类型',
+            '添加时间',
+            '掌柜门店状态',
+            '订单数',
+            '订单总数',
+        );
+
+        foreach ($col_arr as $k => $v) {
+            //设置单位格内容A1,B1,C1,D1
+            $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
+        }
+        //填充单元格
+        $key = 2;
+        foreach ($list as $k => $v) {
+            foreach ($col_arr as $k2 => $v2) {
+                $place = $v2 . $key;
+                $objActSheet->setCellValue($place, $lines[$k][$k2]);
+            }
+            $key++;
+        }
+
+        //设置页面类型
+        header("Content-Type: application/vnd.ms-excel");
+        //用于下载的文件头
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/download");
+        header("Content-Type: application/octet-stream");
+
+        //$title = trim($catebirthday_gift_recordry_name."表").".xls";
+        $title = date("Y-m-d")."门店统计信息统计.xls";
+        // ff正常，ie不正常，下面是从网站找到的解决方案
+        if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
+            $title = rawurlencode($title);
+        }
+        header("Content-Disposition: attachment; filename=" . $title);
+        header("Content-Transfer-Encoding: binary");
+        //最后修改时间
+        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
+        //不使用缓存
+        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
+        header('Cache-Control: public');
+        header("Expires: 0");
+        header("Pragma: public");
+        $objWriter->save('php://output');
+        exit;
     }
 
 }
