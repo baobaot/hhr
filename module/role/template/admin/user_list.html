@@ -16,6 +16,7 @@
   <table class="list-table">
     <thead><tr>
       <th>登录名</th>
+      <th>姓名</th>
       <th>手机</th>
       <th>角色组名</th>
       <th>添加时间</th>
@@ -28,10 +29,9 @@
           <td><input type="checkbox" class="listSelect"></td>
           {/if}
           <td>{$user_info = _uri('user', $v.user_id)}{$user_info.user_name}</td>
+          <td>{$user_info.realname}</td>
           <td>{$user_info.mobile}</td>
-          <td>
-              {$role_info.title}
-          </td>
+          <td>{$role_info.title}</td>
           <td>{$v.add_time}</td>
           <td>
               <a href="{AnUrl("role/admin/delete_user?user_id={$v.user_id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除</a>
