@@ -138,10 +138,7 @@ class Action
             return '请选择要更改的内容';
         }
 
-        //        $info = _uri('topic_olympic', $id);
-        //        if ($status == $info['status']) {
-        //            return '已经执行过此操作，不用重复提交';
-        //        }
+        
 
         _model('topic_dahuaxiyou')->update($id, array('status' => $status));
 
