@@ -61,6 +61,7 @@ class Action
         foreach ($list as $k => $v) {
             array_push($lines, array(
                 $v['partner_dealer_data']['partner_num'],
+                $v['partner_dealer_data']['today_order_partner_num'],
                 $v['partner_dealer_data']['place_an_order'],
                 $v['partner_dealer_data']['un_place_an_order'],
                 $v['partner_dealer_data']['is_sign_store'],
@@ -80,11 +81,11 @@ class Action
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
         $col_arr1 = array('A', 'F');
-        $col_arr2 = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J');
+        $col_arr2 = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'H');
         // 第一排的标题
         $col_title_arr1 = array('合伙人APP数据', '掌柜端APP数据');
         // 第二排的标题
-        $col_title_arr2 = array('合伙人总数', '未下单人数', '已下单人数', '已签门店人数', '员工总数', '掌柜数量', '未绑设备数', '已进货门店数', '未进货门店数', '日期');
+        $col_title_arr2 = array('合伙人总数', '今日下单人数', '已下单人数', '未下单人数', '已签门店人数', '员工总数', '掌柜数量', '未绑设备数', '已进货门店数', '未进货门店数', '日期');
 
         foreach ($col_arr1 as $k => $v) {
             //设置单位格内容A1,B1,C1,D1

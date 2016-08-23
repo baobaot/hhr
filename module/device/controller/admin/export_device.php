@@ -219,6 +219,17 @@ class Action
             } else {
                 $device_list[$k]['agency_id'] = $v['agency_id'];
             }
+            if (empty($v['store_info']['id'])) {
+                $device_list[$k]['store_id'] = "";
+            } else {
+                $device_list[$k]['store_id'] = $v['store_id'];
+            }
+            if (empty($v['store_info']['id'])) {
+                $device_list[$k]['store_id'] = "";
+            } else {
+                $device_list[$k]['store_id'] = $v['store_id'];
+            }
+            $device_list[$k]['store_name'] = $v['store_info']['title'].'('.$v['store_info']['title_branch'].')';
         }
         $device_lists = array();
         foreach ($device_list as $k => $v) {
@@ -232,6 +243,8 @@ class Action
                 $v['status'],
                 $v['realname'],
                 $v['agency_id'],
+                $v['store_id'],
+                $v['store_name'],
             ));
         }
         //初始化excel对象
@@ -241,9 +254,9 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G');
         // 第一排的标题
-        $col_title_arr = array('日期', '箱体编码（序列号）', '状态（已绑定）', '合伙人', '合伙人ID');
+        $col_title_arr = array('日期', '箱体编码（序列号）', '状态（已绑定）', '合伙人', '合伙人ID', '绑定商店ID', '绑定商店名称');
 
         foreach ($col_arr as $k => $v) {
             //设置单位格内容A1,B1,C1,D1

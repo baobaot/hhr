@@ -56,6 +56,8 @@ class bulletin_helper
 
             if($v['marketing_num'] != 0)  $marketing_num[] = $v['marketing_num'];
         }
+        //今日下单人数
+        $partner_app_list['today_order_partner_num'] = count(order_helper::get_order_list_by_progress(array(1, 3, 5, 10, 15) , 1, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00', 'add_time <=' => date('Y-m-d', $time).' 23:59:59')));
         $partner_app_list['place_an_order'] = count($place_an_order);
         $partner_app_list['un_place_an_order'] = count($un_place_an_order);
         $partner_app_list['is_sign_store'] = count($is_sign_store);
@@ -109,7 +111,7 @@ class bulletin_helper
         $partner_order_list = array();
         $partner_order_list['partner_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 1);
         //新增订单
-        $partner_order_list['partner_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15) , 1, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00'));
+        $partner_order_list['partner_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15) , 1, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00', 'add_time <=' => date('Y-m-d', $time).' 23:59:59'));
         // 待收款
         $partner_order_list['partner_prepare_pay_order_num']      = order_helper::get_order_num_by_progress(1 , 1, array( 'is_enable' => 1, 'status' => 1));
         // 待配送
@@ -129,7 +131,7 @@ class bulletin_helper
         $manager_order_list = array();
         $manager_order_list['manager_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 5);
         //新增订单
-        $manager_order_list['manager_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15) , 5, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00'));
+        $manager_order_list['manager_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15) , 5, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00', 'add_time <=' => date('Y-m-d', $time).' 23:59:59'));
         // 撤销订单
         $manager_order_list['manager_dealer_cancel_order_num']    = order_helper::get_order_num_by_progress(15 , 5, array('is_enable' => 1, 'status' => 1));
 

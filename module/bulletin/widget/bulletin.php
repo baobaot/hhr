@@ -94,12 +94,12 @@ class bulletin_widget
             foreach($store_list as $ke => $va){
                 $ever_stock = store_helper::get_store_stock_num($va['id'], 10);
                 if ($ever_stock) {
-                    $stock_num[] =$ever_stock['is_ever_stock'].'箱';
+                    $stock_num[] =$ever_stock.'箱';
                     $is_ever_stock[] = '是';
                 }
                 $ever_sell = store_helper::get_store_sell_num($va['id'], 10);
                 if ($ever_sell) {
-                    $sell_num[] = $ever_sell['is_ever_stock'].'箱';
+                    $sell_num[] = $ever_sell.'箱';
                 }
             }
 

@@ -18,15 +18,16 @@
 {include_core file="admin/lib/pager.html"}
 <table class="list-table">
     <thead>
-        <th colspan="5">合伙人端</th>
+        <th colspan="6">合伙人端</th>
         <th colspan="4">掌柜端</th>
         <th style="min-width:60px;">日期</th>
     </thead>
     <tbody>
     <tr>
         <td style="min-width:60px;">合伙人总数</td>
-        <td style="min-width:60px;">未下单人数</td>
+        <td style="min-width:60px;">今日下单人数</td>
         <td style="min-width:60px;">已下单人数</td>
+        <td style="min-width:60px;">未下单人数</td>
         <td style="min-width:60px;">已签门店人数</td>
         <td style="min-width:60px;">员工总数</td>
         <td style="min-width:60px;">掌柜数量</td>
@@ -38,6 +39,7 @@
     {foreach $relation_info as $k=>$v}
     <tr>
         <td>{$v.partner_dealer_data.partner_num}</td>
+        <td>{$v.partner_dealer_data.today_order_partner_num}</td>
         <td>{$v.partner_dealer_data.place_an_order}</td>
         <td>{$v.partner_dealer_data.un_place_an_order}</td>
         <td>{$v.partner_dealer_data.is_sign_store}</td>
