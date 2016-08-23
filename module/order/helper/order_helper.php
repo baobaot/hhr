@@ -388,6 +388,27 @@ class order_helper
     }
 
     /**
+     * 根据订单状态和类型统计订单列表
+     * @param number $progress
+     * @param number $type
+     * @return number
+     */
+    public static function get_order_list_by_progress($progress = array(), $type = 1, $filter = array()) {
+        if (!$progress) {
+            return 0;
+        }
+        $filter['progress'] = $progress;
+        $filter['type'] = $type;
+        $filter['status'] = 1;
+        if (!isset($filter['is_enable'])) {
+            $filter['is_enable'] = 1;
+        }
+        $filter['status'] = 1;
+        $device_by = ' ORDER BY `agency_id` DESC ';
+        return _model('order')->getList($filter, $device_by);
+    }
+
+    /**
      * 根据订单状态和类型还有时间统计订单详细
      * @param number $progress
      * @param number $type
