@@ -1,0 +1,38 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="任务专题添加/编辑"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">任务专题添加/编辑</h2>
+    <a href='{AnUrl("topic/admin/job")}' class="btn btn-default btn-sm right">&lt;&nbsp;返回列表</a>
+</div>
+<div class="add-form">
+    <form class="js_creatForm" action="{AnUrl('topic/admin/job/save')}" method="post" enctype="multipart/form-data">
+        <table class="table" cellpadding="0" cellspacing="0">
+            <tr>
+                <th><label class="add-f-label">任务名称：</label></th>
+                <td>
+                    <input autofocus="1" class="add-f-ipt1" name="data[name]" value="{$info.name}"/>
+                    <input type="hidden" name="data[id]" value="{$info.id}"/>
+                    <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请填写名称
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th><label class="add-f-label">状态：</label></th>
+                <td>
+                    {foreach topic_config::$STATUS as $k => $v}
+                    <input id="status_{$k}" type="radio" name="data[status]" value="{$k}"{if $info.status == $k} checked="checked"{/if}/><label for="status_{$k}">{$v}</label>
+                    {/foreach}
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th>&nbsp;</th>
+                <td class="noborder">
+                    <button type="submit" class="btn btn-success js_submit">
+                        &nbsp;&nbsp;&nbsp;保存&nbsp;&nbsp;&nbsp;</button>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+{include_core file="admin/lib/footer.html"}

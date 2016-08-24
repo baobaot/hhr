@@ -1,0 +1,91 @@
+<?php
+
+class action
+{
+
+    private $per_page = 30;
+
+    public function index() {
+
+        $page_no = an_request('page_no', 1);
+
+        $filter = array(1 => 1);
+        $job_count = _model('topic_job')->getTotal(enable_filter($filter));
+        if ($job_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($job_count)) {
+                Response::assign('pager', $pager);
+            }
+
+            $job_list = get_data_list('topic_job', enable_filter($filter), null, $pager->getLimit($page_no));
+        }
+
+        Response::assign('job_list', $job_list);
+        Response::display('admin/job_list.html');
+    }
+
+    public function add() {
+        $this->edit();
+    }
+
+    public function edit() {
+        $id = an_request('id', 0);
+
+        $info = array();
+        if ($id > 0) {
+            $filter = array('id' => $id);
+            $info = _model('topic_job')->read($filter);
+        }
+
+        Response::assign('info', $info);
+        Response::display('admin/job_edit.html');
+    }
+
+    public function save() {
+        $param = an_request('data', array());
+
+        if ($param['name'] == '') {
+            return '请填写任务名称';
+        }
+
+        $data = array();
+        $data['name'] = $param['name'];
+        $data['status'] = $param['status'];
+
+        $info = _uri('topic_job', $param['id']);
+
+        if ($info) {
+            $data['update_time'] = datetime();
+            $ret = _model('topic_job')->update($info['id'], $data);
+        } else {
+            $data['add_time'] = datetime();
+            $ret = _model('topic_job')->create($data);
+        }
+
+        if ($ret) {
+            return array('保存成功', 'success', AnUrl('topic/admin/job'));
+        } else {
+            return '保存失败';
+        }
+    }
+
+    public function delete() {
+        $id = an_request('id', array());
+
+        if ($id > 0) {
+            $info = _uri('topic_job', $id);
+            if ($info) {
+                $topic_job_total = _model('topic_job_comply')->getTotal(array('job_id' => $info['id']));
+                if ($topic_job_total > 0) {
+                    return '删除失败, 任务已经开始执行';
+                }
+                $ret = _model('topic_job')->delete($info['id']);
+                if ($ret) {
+                    return array('删除成功', 'success', AnUrl('topic/admin/job'));
+                }
+            }
+        }
+
+        return '删除失败';
+    }
+}
