@@ -14,6 +14,12 @@ class topic_config
         '1' => '进行中',
         '2' => '结束',
     );
+
+    public static $COMPLY_STATUS = array(
+        '0' => '未审核',
+        '1' => '已通过',
+        '2' => '已驳回',
+    );
 }
 
 ?>
