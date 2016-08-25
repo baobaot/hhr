@@ -178,19 +178,25 @@ class goods_helper
     }
 
     /**
-     * 获取skulist
+     * 获取sku列表明细
+     *
+     * @param int $goods_id
+     * @param string $addon_price 统一加价(合伙人进货硬性加价)
+     * @return array|bool
+     * @throws AnException
      */
     public static function get_sku_list($goods_id = 0, $addon_price = '0.00') {
         if (!$goods_id) {
             return false;
         }
 
-        $list = array();
         $list = _model('sku')->getList(array('goods_id' => $goods_id));
 
         foreach ($list as $k => $v) {
             $list[$k]['sku_id'] = $v['id'];
             $list[$k]['price'] = num_keep_two_round($v['price'] + $addon_price);
+            // TODO bbcoin 向上取整, 浮动加价如果含小数位, 同样向上取整
+            $list[$k]['bbcoin'] = ceil($v['bbcoin']) + ceil($addon_price);
             $list[$k]['property'] = self::get_property_value_by_sku_id($v['id']);
         }
 
@@ -340,18 +346,48 @@ class goods_helper
      * @param string $type TODO 暂时无用
      * @return string 商品价格区间
      */
-    public static function get_bbcoin_by_id($id, $type = '') {
+    public static function get_bbcoin_by_goods_id($goods_id, $type = '') {
+        if (!$goods_id) {
+            return false;
+        }
+
+        $sku_bbcoin_prices = _uri('sku', array('goods_id' => (int)$goods_id), 'bbcoin');
+
+        return $sku_bbcoin_prices ? intval($sku_bbcoin_prices) : 0;
+    }
+
+    /**
+     * 通过商品的id  查询商品的抱抱币兑差价
+     * @param string $type TODO 暂时无用
+     * @return string 商品价格区间
+     */
+    public static function get_diff_bbcoin_by_goods_id($goods_id, $type = '') {
+        if (!$goods_id) {
+            return false;
+        }
+
+        $sku_diff_bbcoin_prices = _uri('sku', array('goods_id' => (int)$goods_id), 'diff_bbcoin');
+
+        return $sku_diff_bbcoin_prices ? intval($sku_diff_bbcoin_prices) : 0;
+    }
+
+    /**
+     * 通过SKU id  查询商品的抱抱币兑差价
+     * @param string $type TODO 暂时无用
+     * @return string 商品价格区间
+     */
+    public static function get_diff_bbcoin_by_id($id, $type = '') {
         if (!$id) {
             return false;
         }
 
-        $sku_bbcoin_prices = _uri('sku', array('goods_id' => (int)$id), 'bbcoin');
+        $sku_diff_bbcoin_prices = _uri('sku', array('id' => (int)$id), 'diff_bbcoin');
 
-        return $sku_bbcoin_prices ? $sku_bbcoin_prices : 0;
+        return $sku_diff_bbcoin_prices ? intval($sku_diff_bbcoin_prices) : 0;
     }
 
     /**
-     *通过商品的id  查询经销商商品的价格区间
+     * 通过商品的id  查询经销商商品的价格区间
      * @param string $type 最大值或最小值 或区间
      * @return string 商品价格区间
      */
@@ -398,11 +434,29 @@ class goods_helper
     }
 
     /**
-     * 获取当前商品sku的 商品差价
-     * @params $sku_id
-     * @return int 商品的总库存
+     * 获取当前商品sku明细
+     * @params $goods_id
+     * @return array
      */
     public static function get_sku_info_by_goods_id($goods_id) {
+        if (!$goods_id) {
+            return false;
+        }
+
+        $sku_info = _model('sku')->read(array('goods_id' => (int)$goods_id));
+        if ($sku_info) {
+            return $sku_info;
+        }
+
+        return false;
+    }
+
+    /**
+     * 获取当前商品sku的 商品差价
+     * @params $goods_id
+     * @return int 商品的总库存
+     */
+    public static function get_diff_price_by_goods_id($goods_id) {
         if (!$goods_id) {
             return false;
         }
@@ -993,13 +1047,14 @@ class goods_helper
     }
 
     /**
+     * TODO 废弃
      * 获取商品的sku列表(价格是历史订单的价格),经销商进货订单详情使用,预计要废弃掉，2016-04-23,改用 get_old_store_sku_list_user_order_detail
      */
     public static function discard_get_old_store_sku_list_user_order_detail($store_id, $goods_id, $order_id, $addon_price = 0.00) {
         if (!$store_id || !$goods_id) {
             return array();
         }
-        $sku_list = goods_helper::get_sku_list($goods_id);
+        $sku_list = goods_helper::get_sku_list($goods_id, $addon_price);
         if ($sku_list) {
             foreach ($sku_list as $k => $v) {
                 $order_relation_info = order_helper::get_order_relation_by_order_id($order_id, '', array('goods_id' => $goods_id));
@@ -1011,6 +1066,7 @@ class goods_helper
     }
 
     /**
+     * TODO 废弃
      * 获取商品的sku列表(价格是历史订单的价格),门店订单使用
      */
     public static function get_old_store_sku_list($store_id, $goods_id, $order_id, $addon_price = 0.00) {
@@ -1072,11 +1128,11 @@ class goods_helper
             $list[$k]['market_price'] = num_keep_two_round($v['market_price']);
 
             // 获取官方抱抱币定价 shiante 2016-08-01
-            $list[$k]['bbcoin'] = (string)intval(self::get_bbcoin_by_id($v['goods_id']));
+            $list[$k]['bbcoin'] = (string)intval(self::get_bbcoin_by_goods_id($v['goods_id']));
 
             $list[$k]['property'] = self::get_property_value_by_sku_id($v['sku_id']);
         }
-        
+
         return $list;
     }
 

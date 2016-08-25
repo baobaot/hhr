@@ -273,7 +273,7 @@ class Action
             'all_store_goods_category_num' => $all_store_goods_category_num,  //库存商品种类总数量(包括库存是0的)
             'sale_money_all' => (string)$sale_money_all,  // 总的销售额
             'sale_num_all' => $sale_num_all,
-            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num(),
+            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
 
             // 未付总额
             'unpayed_sum' => $unpayed_sum,  //xdq add
@@ -502,7 +502,7 @@ class Action
             'user_money' => _uri('user', $store['user_id'], 'user_money'),
             //$this->user_info['user_money'] . '元', //用户余额
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id),
-            'goods_baobaob_num' => bbcoin_helper::get_goods_baobaob_num(),
+            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
             'is_allow_credit' => $store['is_allow_credit']  //xdq add 2017-07-12
         );
 

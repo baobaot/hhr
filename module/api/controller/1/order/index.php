@@ -570,47 +570,62 @@ class Action
         $order_exchange_num = 0;
         $order_exchange_bbcoin_sum = 0;
         if (!empty($order_bbcoin_exchange_list)) {
+
             $exange_list = json_decode($order_bbcoin_exchange_list, 1);
 
-            foreach ($exange_list as $item) {
-                $goods_info = goods_helper::get_goods_info($item['goods_id']);
-                if (!$goods_info || !$goods_info['status']) {
-                    api_helper::return_data(1, '兑换的商品不存在');
-                }
-                if (!$goods_info['is_sale']) {
-                    api_helper::return_data(1, '兑换的商品中存在还未上架商品');
-                }
-                $sku_info = goods_helper::get_sku_info($item['sku_id'], $item['goods_id']);
-                if ($sku_info) {
-                    if (!$sku_info['status']) {
-                        api_helper::return_data(1, '兑换的商品中包含不存的商品或者商品已经下架');
+            if (!empty($exange_list)) {
+
+                foreach ($exange_list as $item) {
+
+                    // $goods_info = goods_helper::get_goods_info($item['goods_id']);
+
+                    $filter = array(
+                        'sku_id' => $item['sku_id'],
+                        'goods_id' => $item['goods_id'],
+                    );
+
+                    $filter['store_id'] = $user_store_info['id'];
+
+                    // 获取总店的SKU定价
+                    $store_goods_sku_info = _uri('store_goods_sku', $filter);
+
+                    if (!$store_goods_sku_info) {
+                        // 获取合伙人的SKU定价
+                        $agency_user_store_info = _uri('user_store', array('user_id' => $agency_store_info['user_id']));
+                        $filter['store_id'] = $agency_user_store_info['id'];
+                        $store_goods_sku_info = _uri('store_goods_sku', $filter);
                     }
-                    // 算出单件商品的总价抱抱币
-                    $tmp_price = intval($sku_info['bbcoin']) * $item['goods_num'];
-                } else {
-                    api_helper::return_data(1, '兑换的商品中包含有误的商品信息');
+
+                    // TODO bbcoin 向上取整
+                    $store_goods_sku_bbcoin = ceil($store_goods_sku_info['price']);
+
+                    // 算出单件商品的总价格
+                    if ($store_goods_sku_info) {
+                        $tmp_price = $store_goods_sku_bbcoin * $item['goods_num'];
+                    } else {
+                        api_helper::return_data(1, '兑换的商品中包含有误的商品信息');
+                    }
+
+                    // 计算兑换商品总数
+                    $order_exchange_num += $item['goods_num'];
+                    // 总抱抱币累计
+                    $order_exchange_bbcoin_sum += $tmp_price;
+
+                    // 构建order_exchange_info 数据结构
+                    $order_exchange_data[] = array(
+                        'user_id' => $this->user_id,
+                        'goods_id' => $item['goods_id'],
+                        'sku_id' => $item['sku_id'],
+                        'goods_num' => $item['goods_num'],
+                        'goods_price' => $store_goods_sku_bbcoin,
+                        'real_price' => $store_goods_sku_bbcoin * $item['goods_num'],
+                        'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin'
+                    );
                 }
-
-                // 计算兑换商品总数
-                $order_exchange_num += $item['goods_num'];
-                // 总抱抱币累计
-                $order_exchange_bbcoin_sum += $tmp_price;
-
-                // 构建order_exchange_info 数据结构
-                $order_exchange_data[] = array(
-                    'user_id' => $this->user_id,
-                    'goods_id' => $item['goods_id'],
-                    'sku_id' => $item['sku_id'],
-                    'goods_num' => $item['goods_num'],
-                    'goods_price' => $sku_info['bbcoin'],
-                    'real_price' => $sku_info['bbcoin'] * $item['goods_num'],
-                    'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin'
-                );
             }
         }
 
         if (intval($order_exchange_bbcoin_sum) != intval($bbcoin_price)) {
-            api_helper::write_log(array($bbcoin_price, $order_exchange_bbcoin_sum));
             api_helper::return_data(1, '兑换总价格不正确');
         }
 

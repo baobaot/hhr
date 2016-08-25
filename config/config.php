@@ -91,7 +91,7 @@ if (ANPOWER && Request::Get("cache", 1) == 0) {
 
 define("REMEMBER_ME", 1);
 
-define('PROJECT_NS', 'baobaotang20160715'); // 定义项目自有的namespace（已用于MC）
+define('PROJECT_NS', 'baobaotang20160818'); // 定义项目自有的namespace（已用于MC）
 
 define('ADMIN_EMAIL', 'ninghx@alltosun.com'); // 定义管理员邮箱
 

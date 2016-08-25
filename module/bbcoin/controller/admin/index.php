@@ -64,7 +64,7 @@ class Action
         $data = array();
         $data['user_id'] = $param['user_id'];
         $data['admin_id'] = user_helper::get_user_id();
-        $data['bbcoin'] = intval($param['bbcoin']); // TODO bbcoin 取整
+        $data['bbcoin'] = intval($param['bbcoin']); // TODO bbcoin 取整, 后台为忽略取整
         $data['res_id'] = $param['res_id'];
         $data['extra'] = $param['extra'];
 
@@ -87,13 +87,14 @@ class Action
      * 抱抱币记录列表
      */
     public function index() {
-        $page_no = $status = $search_filter = $res_id = null;
+        $page_no = $status = $search_filter = $res_id = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
             'status' => 1,
             'search_filter' => array(),
             'res_id' => '0',
+            'is_excel' => '0',
         )));
 
         //过滤条件
@@ -128,7 +129,24 @@ class Action
         }
 
         $table_name = 'bbcoin_record';
-        $bbcoin_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page_no, $this->per_page);
+
+        if ($is_excel == 1) { // 导出
+            if (empty($search_filter['start_date']) && empty($search_filter['end_date'])) {
+                return '请选择需要导出的时间范围';
+            } elseif (empty($search_filter['start_date'])) {
+                $filter['add_time >='] = date('Y-m-d', strtotime($search_filter['end_date']) - (364 * 86400)) .
+                                         ' 00:00:00';
+            } elseif (empty($search_filter['end_date'])) {
+                $filter['add_time <='] = date('Y-m-d') . ' 23:59:59';
+            }
+            if (abs(strtotime($filter['add_time >=']) - strtotime($filter['add_time <='])) > 365 * 86400) {
+                return '时间跨度过大, 请选择范围一年以内';
+            }
+            $bbcoin_list = get_data_list_all($table_name, $filter);
+        } else {
+            $bbcoin_list = get_data_list($table_name, $filter, ' ORDER BY `id` DESC ', $page_no, $this->per_page);
+        }
+
         if ($bbcoin_list) {
 
             // $bbcoin_list = bbcoin_helper::bbcoin_record_format($bbcoin_list);
@@ -154,6 +172,42 @@ class Action
                     $bbcoin_list[$k]['admin_name'] = '系统';
                 }
             }
+        }
+
+        // 导出二次处理
+        if ($is_excel == 1) {
+            $export = array();
+            $export[] = array('用户名', '', '抱抱币', '操作人', '时间', '备注');
+            $send = 0;
+            $back = 0;
+            foreach ($bbcoin_list as $k => $v) {
+                if ($v['bbcoin'] > 0) {
+                    $send += $v['bbcoin'];
+                } elseif ($v['bbcoin'] < 0) {
+                    $back += $v['bbcoin'];
+                }
+                $export[] = array(
+                    $v['user_name'],
+                    $v['realname'],
+                    intval($v['bbcoin']),
+                    $v['admin_name'],
+                    $v['add_time'],
+                    $v['extra'],
+                );
+            }
+            array_unshift($export, array(
+                '发放总计',
+                intval($send),
+                '回收总计',
+                intval(-1 * $back),
+            ), array());
+
+            $file = $table_name .
+                    (!empty($search_filter['user_name']) ? '_' . $search_filter['user_name'] : '') .
+                    (!empty($search_filter['admin_name']) ? '_' . $search_filter['admin_name'] : '') .
+                    (!empty($search_filter['start_date']) ? '_' . $search_filter['start_date'] : '_~') .
+                    (!empty($search_filter['end_date']) ? '_' . $search_filter['end_date'] : '_~');
+            _widget('tools.csv')->export($file, $export);
         }
 
         $bbcoin_type = _model('bbcoin_type')->getList(array(1 => 1));

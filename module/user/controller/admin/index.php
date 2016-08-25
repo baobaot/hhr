@@ -21,16 +21,16 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $is_advenced = $search_filter = null;
+        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $role_type = $is_advenced = $search_filter = $is_bbcoin_enable = null;
 
         extract(URLTracker::init(array(
             'page' => 1,
             'status' => 1,
-            'only_dealer' => 0,
-            'dealer_level' => 0,
+            'role_type' => -1,
             'assistant_user_id' => 0,
             // 'role_id' => 0,
             'is_advenced' => 0,
+            'is_bbcoin_enable' => -1,
             'search_filter' => array()
         )));
 
@@ -101,20 +101,41 @@ class Action
 
         $filter['is_enable'] = 1;
 
-        // 合伙人过滤
-        if ($only_dealer) {
+        // 强制合伙人
+        if ($is_bbcoin_enable > -1) {
             $filter['dealer_level > '] = 0;
-            if ($dealer_level) {
-                if ($dealer_level == -1) {
-                    $filter['dealer_level > '] = 0;
-                } else {
-                    $filter['dealer_level'] = $dealer_level;
-                }
-            } else {
-                $filter['dealer_level >= '] = 0;
+            $filter['is_bbcoin_enable'] = $is_bbcoin_enable == 1 ? 1 : 0;
+            if (!in_array($role_type, array(0, 1, 2))) {
+                $role_type = 0;
+                URLTracker::set('role_type', 0, true);
             }
-        } else {
-            $filter['dealer_level >= '] = 0;
+        }
+
+        switch ($role_type) {
+            case -1:
+                // 全部
+                break;
+            case 0:
+                // 只看合伙人
+                $filter['dealer_level > '] = 0;
+                break;
+            case 1:
+                // 一级合伙人
+                $filter['dealer_level'] = 1;
+                break;
+            case 2:
+                // 二级合伙人
+                $filter['dealer_level'] = 2;
+                break;
+            case 3:
+                // 门店
+                $filter['store_parent_id > '] = 0;
+                break;
+            case 5:
+                // 其他
+                $filter['dealer_level'] = 0;
+                $filter['store_parent_id'] = 0;
+                break;
         }
 
         // 获取此助理的所有合伙人
@@ -148,6 +169,7 @@ class Action
                 $role_arr = user_config::$role_arr;
                 $user_list[$k]['role_id'] = $role_id;
                 $role_info = user_helper::get_user_role_info($role_id);
+                $user_list[$k]['role_id'] = $role_id;
                 $user_list[$k]['role_type'] = @$role_info['title'];
 
                 if ($role_id == user_config::MARKETING) {
@@ -155,6 +177,7 @@ class Action
                     $dealer_info = user_helper::get_user_info($user_marketing_info['agency_id']);
                     $user_list[$k]['dealer_info'] = $dealer_info;
                 }
+
             }
         }
 
@@ -247,8 +270,7 @@ class Action
     /**
      * 添加管理员
      */
-    public function add_admin()
-    {
+    public function add_admin() {
         Response::assign('role', user_config::$role_arr[user_config::ADMIN]);
         Response::assign('role_id', user_config::ADMIN);
         Response::display('admin/add_user.html');
@@ -266,8 +288,7 @@ class Action
     /**
      * 添加财务管理
      */
-    public function add_financial_management()
-    {
+    public function add_financial_management() {
         Response::assign('role', user_config::$role_arr[user_config::FINANCIAL_MANAGEMENT]);
         Response::assign('role_id', user_config::FINANCIAL_MANAGEMENT);
         Response::display('admin/add_user.html');
@@ -276,8 +297,7 @@ class Action
     /**
      * 添加助理
      */
-    public function add_assistant()
-    {
+    public function add_assistant() {
         Response::assign('role', user_config::$role_arr[user_config::ASSISTANT]);
         Response::assign('role_id', user_config::ASSISTANT);
         Response::display('admin/add_user.html');
@@ -997,7 +1017,7 @@ class Action
             if (trim($info['mobile']) == '') {
                 return array('手机号不能为空！', 'error', AnUrl('user/admin'));
             }
-            if(!$info['user_name']){
+            if (!$info['user_name']) {
                 $info['user_name'] = $info['mobile'];
             }
         }
@@ -1153,18 +1173,18 @@ class Action
 
         if ($user_info['mobile'] != $info['mobile']) {
 
-//            $info['user_name'] = $info['mobile'];
-//             if ($role_user_info['role_id'] == user_config::STORE_MANAGER) {
-//                 // 如果是第一家分店则更新总店
-//                 $store_info = store_helper::get_store_info_by_user_id($user_info['id']);
-//                 if ($store_info['store_order'] == 1) {
-//                     $owner_info = user_helper::get_user_info($store_info['owner_id']);
-//                     _model('user')->update($owner_info['id'], array('user_name'=>$info['mobile'], 'mobile'=>$info['mobile']));
-//                 }
-//             } elseif ($role_user_info['role_id'] == user_config::STORE_OWNER) {
-//                 // 更新第一家分店
-//                 _model('user')->update(array('user_name'=>$user_info['user_name'].'01', 'mobile'=>$user_info['mobile']), array('user_name'=>$info['mobile'].'01', 'mobile'=>$info['mobile']));
-//             }
+            //            $info['user_name'] = $info['mobile'];
+            //             if ($role_user_info['role_id'] == user_config::STORE_MANAGER) {
+            //                 // 如果是第一家分店则更新总店
+            //                 $store_info = store_helper::get_store_info_by_user_id($user_info['id']);
+            //                 if ($store_info['store_order'] == 1) {
+            //                     $owner_info = user_helper::get_user_info($store_info['owner_id']);
+            //                     _model('user')->update($owner_info['id'], array('user_name'=>$info['mobile'], 'mobile'=>$info['mobile']));
+            //                 }
+            //             } elseif ($role_user_info['role_id'] == user_config::STORE_OWNER) {
+            //                 // 更新第一家分店
+            //                 _model('user')->update(array('user_name'=>$user_info['user_name'].'01', 'mobile'=>$user_info['mobile']), array('user_name'=>$info['mobile'].'01', 'mobile'=>$info['mobile']));
+            //             }
         }
 
         // 判断如果是合伙人,判断合伙人等级

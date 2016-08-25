@@ -156,10 +156,6 @@ class order_widget
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
         if ($affected) {
-
-            // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
-            order_helper::confirm_order_send_to_dealer($order_info['id']);
-
             // 更新分支表
             $order_branch_info = array(
                 'receiver_type' => $receiver_type,
@@ -509,10 +505,10 @@ class order_widget
             $person_info['other_assigned_name'] = $order_info['other_assigned_name'];
         }
         // 更新订单时间
-        order_helper::update_order_time($order_id, 'receiver_time');
+        order_helper::update_order_time($order_info['id'], 'receiver_time');
 
-        // 确认到货增加抱抱币
-        bbcoin_helper::add_bbcoin($order_info['id']);
+        // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
+        order_helper::confirm_order_send_addition($order_info['id']);
 
         _widget('order.message')->confirm_finished_message($user_info, $store_info, $marketing_user_info, $agency_user_info, $person_info, $order_id);
     }
@@ -622,7 +618,6 @@ class order_widget
             return array();
         }
 
-        $order_relation_list = array();
         $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_info['id'], 'status' => 1));
         if ($order_relation_list) {
             foreach ($order_relation_list as $key => $value) {
@@ -632,11 +627,11 @@ class order_widget
                     $goods_info['cover'] = _image($cover_path, 'list');
                 }
                 $order_relation_list[$key]['goods_info'] = $goods_info;
-                if ($order_info['type'] == 5) {
-                    $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::get_old_store_sku_list($store_id, $goods_info['id'], $order_info['id']);
-                } else {
-                    $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::discard_get_old_store_sku_list_user_order_detail($store_id, $goods_info['id'], $order_info['id']);
-                }
+                //                if ($order_info['type'] == 5) {
+                //                    $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::get_old_store_sku_list($store_id, $goods_info['id'], $order_info['id']);
+                //                } else {
+                //                    $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::discard_get_old_store_sku_list_user_order_detail($store_id, $goods_info['id'], $order_info['id']);
+                //                }
             }
         }
 
@@ -650,16 +645,22 @@ class order_widget
         $order_info['order_cup_list'] = $order_cup_list;
 
         // 兑换数据 shinate 2016-08-02
-        $order_exchange_list = _model('order_exchange_relation')->getList(array('order_id' => $order_info['id']));
-        foreach ($order_exchange_list as $key => $value) {
-            $goods_info = _uri('goods', $value['goods_id']);
-            if ($goods_info['cover']) {
-                $cover_path = _uri('attachment', $goods_info['cover'], 'path');
-                $goods_info['cover'] = _image($cover_path, 'list');
+        $order_exchange_list = _model('order_exchange_relation')->getList(array(
+            'order_id' => $order_info['id'],
+            'status' => 1
+        ));
+        if ($order_exchange_list) {
+            foreach ($order_exchange_list as $key => $value) {
+                $goods_info = _uri('goods', $value['goods_id']);
+                if ($goods_info['cover']) {
+                    $cover_path = _uri('attachment', $goods_info['cover'], 'path');
+                    $goods_info['cover'] = _image($cover_path, 'list');
+                }
+                $order_exchange_list[$key]['goods_info'] = $goods_info;
+                //$order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::get_store_sku_list($store_id, $goods_info['id']);
             }
-            $order_exchange_list[$key]['goods_info'] = $goods_info;
-            $order_exchange_list[$key]['goods_info']['sku_list'] = goods_helper::get_store_sku_list($store_id, $goods_info['id']);
         }
+
         $order_info['order_exchange_list'] = $order_exchange_list;
 
         //订单的积分

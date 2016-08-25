@@ -856,6 +856,8 @@ class Action
                 }
 
                 $goods_list[$k]['category_name'] = _uri('category', $v['category_id'], 'title');
+
+                // 已包含浮动加价
                 $goods_list[$k]['sku_list'] = goods_helper::get_sku_list($v['id'], $user_store_info['addon_price']);
 
                 foreach ($goods_list[$k]['sku_list'] as $key => $value) {
@@ -878,12 +880,21 @@ class Action
                     }
 
                     $goods_list[$k]['sku_list'][$key]['stock'] = $stock;
-                    // 二级合伙人加价，允许的情况下
 
-                    // 合伙人价格等级
-                    $dealers_diff_price = dealers_helper::get_dealers_goods_diff_price($this->user_id, $value['sku_id']);
-                    $goods_list[$k]['sku_list'][$key]['diff2_price'] = $dealers_diff_price;
-                    $goods_list[$k]['sku_list'][$key]['price'] = (string)($v['price'] + $dealers_diff_price);
+                    // 二级合伙人加价，允许的情况下
+                    if ($this->user_info['is_diff_price'] && dealers_helper::get_dealers_level($this->user_id) == 2) {
+                        $dealers_diff_price = $value['diff_price'];
+                        // TODO bbcoin 向上取整
+                        $dealers_diff_bbcoin = ceil($value['diff_bbcoin']);
+                    } else {
+                        $dealers_diff_price = 0;
+                        $dealers_diff_bbcoin = 0;
+                    }
+
+                    // $goods_list[$k]['sku_list'][$key]['diff2_price'] = $dealers_diff_price;
+                    $goods_list[$k]['sku_list'][$key]['price'] = num_keep_two_round($v['price'] + $dealers_diff_price);
+                    // $goods_list[$k]['sku_list'][$key]['diff2_bbcoin'] = $dealers_diff_bbcoin;
+                    $goods_list[$k]['sku_list'][$key]['bbcoin'] = (string)(ceil($v['bbcoin']) + $dealers_diff_bbcoin);
                 }
             }
         }
@@ -1060,97 +1071,97 @@ class Action
 
     //下架商品
     // 此接口暂停试用 zhangyh
-    public function shelves_goods() {
-        api_helper::return_data(1, '此接口暂停试用');
-        $goods_id = an_request('goods_id');
-        $sku_id = an_request('sku_id');
-
-        //加密参数
-        $sign_param = array(
-            'goods_list' => $goods_list,
-            'sku_id' => $sku_id
-        );
-        //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-
-        if (!$goods_id) {
-            api_helper::return_data(1, '商品ID无效');
-        }
-
-        if (!$sku_id) {
-            api_helper::return_data(1, '商品ID的SKU无效');
-        }
-
-        // $store_info = _uri('store', array('user_id' => $this->user_id));
-        $store_info = $this->store_info;
-        if (!$store_info) {
-            api_helper::return_data(1, '合伙人信息错误');
-        }
-
-        $filter = array(
-            'goods_id' => $goods_id,
-            'sku_id' => $sku_id,
-            'store_id' => $store_info['id']
-        );
-        $store_goods_sku_info = _uri('store_goods_sku', $filter);
-        if (!$store_goods_sku_info) {
-            api_helper::return_data(1, '合伙人没有此商品信息');
-        }
-
-        $affected = _model('store_goods_sku')->update($filter, array('status' => 0));
-
-        if ($affected) {
-            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
-        } else {
-            api_helper::return_data(1, '网络问题，请重新提交');
-        }
-    }
+    //    public function shelves_goods() {
+    //        api_helper::return_data(1, '此接口暂停试用');
+    //        $goods_id = an_request('goods_id');
+    //        $sku_id = an_request('sku_id');
+    //
+    //        //加密参数
+    //        $sign_param = array(
+    //            'goods_list' => $goods_list,
+    //            'sku_id' => $sku_id
+    //        );
+    //        //验证密钥
+    //        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+    //
+    //        if (!$goods_id) {
+    //            api_helper::return_data(1, '商品ID无效');
+    //        }
+    //
+    //        if (!$sku_id) {
+    //            api_helper::return_data(1, '商品ID的SKU无效');
+    //        }
+    //
+    //        // $store_info = _uri('store', array('user_id' => $this->user_id));
+    //        $store_info = $this->store_info;
+    //        if (!$store_info) {
+    //            api_helper::return_data(1, '合伙人信息错误');
+    //        }
+    //
+    //        $filter = array(
+    //            'goods_id' => $goods_id,
+    //            'sku_id' => $sku_id,
+    //            'store_id' => $store_info['id']
+    //        );
+    //        $store_goods_sku_info = _uri('store_goods_sku', $filter);
+    //        if (!$store_goods_sku_info) {
+    //            api_helper::return_data(1, '合伙人没有此商品信息');
+    //        }
+    //
+    //        $affected = _model('store_goods_sku')->update($filter, array('status' => 0));
+    //
+    //        if ($affected) {
+    //            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+    //        } else {
+    //            api_helper::return_data(1, '网络问题，请重新提交');
+    //        }
+    //    }
 
     // 调整总店浮动价格接口
     // 此接口暂停试用 zhangyh
-    public function edit_addon_price() {
-        api_helper::return_data(1, '此接口暂停试用');
-        $owner_id = an_request('owner_id');
-        $edit_addon_price = an_request('edit_addon_price');
-
-        //加密参数
-        $sign_param = array(
-            'owner_id' => $owner_id,
-            'edit_addon_price' => $edit_addon_price
-        );
-        //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-
-        if (!$owner_id) {
-            api_helper::return_data(1, '总店ID无效');
-        }
-
-        if (!is_numeric($edit_addon_price)) {
-            api_helper::return_data(1, '商品浮动的价格格式不正确');
-        }
-        $store_info = $this->store_info;
-        // $store_info = _uri('store', array('user_id' => $this->user_id));
-        if (!$store_info) {
-            api_helper::return_data(1, '合伙人信息错误');
-        }
-
-        if ($owner_id == $this->user_id) {
-            api_helper::return_data(1, '合伙人不可以修改自己');
-        }
-
-        $user_store_info = _uri('user_store', array('user_id' => $owner_id, 'agency_id' => $this->user_id));
-        if (!$user_store_info) {
-            api_helper::return_data(1, '总店信息错误');
-        }
-
-        $affected = _model('user_store')->update($user_store_info['id'], array('addon_price' => $edit_addon_price));
-        if ($affected) {
-            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
-        } else {
-            api_helper::return_data(1, '网络问题，请重新提交');
-        }
-
-    }
+    //    public function edit_addon_price() {
+    //        api_helper::return_data(1, '此接口暂停试用');
+    //        $owner_id = an_request('owner_id');
+    //        $edit_addon_price = an_request('edit_addon_price');
+    //
+    //        //加密参数
+    //        $sign_param = array(
+    //            'owner_id' => $owner_id,
+    //            'edit_addon_price' => $edit_addon_price
+    //        );
+    //        //验证密钥
+    //        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+    //
+    //        if (!$owner_id) {
+    //            api_helper::return_data(1, '总店ID无效');
+    //        }
+    //
+    //        if (!is_numeric($edit_addon_price)) {
+    //            api_helper::return_data(1, '商品浮动的价格格式不正确');
+    //        }
+    //        $store_info = $this->store_info;
+    //        // $store_info = _uri('store', array('user_id' => $this->user_id));
+    //        if (!$store_info) {
+    //            api_helper::return_data(1, '合伙人信息错误');
+    //        }
+    //
+    //        if ($owner_id == $this->user_id) {
+    //            api_helper::return_data(1, '合伙人不可以修改自己');
+    //        }
+    //
+    //        $user_store_info = _uri('user_store', array('user_id' => $owner_id, 'agency_id' => $this->user_id));
+    //        if (!$user_store_info) {
+    //            api_helper::return_data(1, '总店信息错误');
+    //        }
+    //
+    //        $affected = _model('user_store')->update($user_store_info['id'], array('addon_price' => $edit_addon_price));
+    //        if ($affected) {
+    //            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+    //        } else {
+    //            api_helper::return_data(1, '网络问题，请重新提交');
+    //        }
+    //
+    //    }
 
     /**
      * 待处理的订单列表  xdq add
@@ -1702,14 +1713,16 @@ class Action
 
         $order_price_sum = 0.00;
         $order_goods_num = 0;
-        $diff_sum_price = 0;
 
         // 散装商品数量
         $order_bulk_goods_num = 0;
 
-        // 二级合伙人差价，注意下面保存用到了这个变量
+        // TODO FUCK!! 二级合伙人差价，注意下面保存用到了这个变量
+        $is_diff_price = 0;
+        if (dealers_helper::get_dealers_level($this->user_id) == 2) {
+            $is_diff_price = 1;
+        }
 
-        $diff_price = 0;
         $diff_sum_price = 0;
 
         // 下单商品列表
@@ -1727,25 +1740,26 @@ class Action
                 api_helper::return_data(1, '包含商品还未上架');
             }
 
+            $diff_price = 0;
             $store_goods_sku_info = goods_helper::get_sku_info($v['sku_id'], $v['goods_id']);
             if ($store_goods_sku_info) {
-
                 if (!$store_goods_sku_info['status']) {
                     api_helper::return_data(1, '包含商品不存在或者已经下架');
                 }
-
                 // 算出单件商品的总价格
+                $sku_goods_price = $store_goods_sku_info['price'];
+
+                // 二级合伙人的价格
                 $diff_price = dealers_helper::get_dealers_goods_diff_price($this->user_id, $v['sku_id']);
-                $diff_sum_price = $diff_sum_price + ($diff_price * $v['goods_num']);
-                $sku_price = ($store_goods_sku_info['price'] + $user_store_info['addon_price']) + $diff_price;
-                $tmp_price = $sku_price * $v['goods_num'];
+                $sku_goods_price += $diff_price;
+
+                $diff_sum_price += $diff_price * $v['goods_num'];
+                $tmp_price = ($sku_goods_price + $user_store_info['addon_price']) * $v['goods_num'];
             } else {
                 api_helper::return_data(1, '包含商品信息有误');
             }
 
             $order_price_sum = $order_price_sum + $tmp_price;
-            // 二级合伙人的价格
-            $sku_goods_price = $store_goods_sku_info['price'] + $diff_price;
             // 构建order_relation_info 数据结构
             $order_data[] = array(
                 'user_id' => $this->user_id,
@@ -1816,6 +1830,7 @@ class Action
         $order_exchange_data = array();
         $order_exchange_num = 0;
         $order_exchange_bbcoin_sum = 0;
+        $order_exchange_diff_bbcoin_sum = 0;
         if (!empty($order_bbcoin_exchange_list)) {
             $exange_list = json_decode($order_bbcoin_exchange_list, 1);
 
@@ -1827,13 +1842,22 @@ class Action
                 if (!$goods_info['is_sale']) {
                     api_helper::return_data(1, '兑换的商品中存在还未上架商品');
                 }
+
+                $diff_bbcoin = 0;
                 $sku_info = goods_helper::get_sku_info($item['sku_id'], $item['goods_id']);
                 if ($sku_info) {
                     if (!$sku_info['status']) {
                         api_helper::return_data(1, '兑换的商品中包含不存的商品或者商品已经下架');
                     }
+                    $sku_bbcoin = ceil($sku_info['bbcoin']);
+
                     // 算出单件商品的总价抱抱币
-                    $tmp_price = $sku_info['bbcoin'] * $item['goods_num'];
+                    // 二级合伙人兑换抱抱币的加值
+                    $diff_bbcoin = dealers_helper::get_dealers_goods_diff_bbcoin($this->user_id, $item['sku_id']);
+                    $sku_bbcoin += $diff_bbcoin;
+
+                    $order_exchange_diff_bbcoin_sum += $diff_bbcoin * $item['goods_num'];
+                    $tmp_bbcoin = ($sku_bbcoin + $user_store_info['addon_price']) * $item['goods_num'];
                 } else {
                     api_helper::return_data(1, '兑换的商品中包含有误的商品信息');
                 }
@@ -1841,7 +1865,7 @@ class Action
                 // 计算兑换商品总数
                 $order_exchange_num += $item['goods_num'];
                 // 总抱抱币累计
-                $order_exchange_bbcoin_sum += $tmp_price;
+                $order_exchange_bbcoin_sum += $tmp_bbcoin;
 
                 // 构建order_exchange_info 数据结构
                 $order_exchange_data[] = array(
@@ -1849,11 +1873,19 @@ class Action
                     'goods_id' => $item['goods_id'],
                     'sku_id' => $item['sku_id'],
                     'goods_num' => $item['goods_num'],
-                    'goods_price' => $sku_info['bbcoin'],
-                    'real_price' => $sku_info['bbcoin'] * $item['goods_num'],
-                    'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin'
+                    'addon_price' => $user_store_info['addon_price'],
+                    'goods_price' => $sku_bbcoin,
+                    'exchange_type' => isset($item['exchange_type']) ? $item['exchange_type'] : 'bbcoin',
+                    // 单品总币和
+                    'real_price' => ($sku_bbcoin + $user_store_info['addon_price']) * $item['goods_num'],
+                    // 二级合伙人加币
+                    'diff_sum_price' => ($diff_bbcoin + $user_store_info['addon_price']) * $item['goods_num'],
                 );
             }
+        }
+
+        if (intval($order_exchange_bbcoin_sum) != intval($bbcoin_price)) {
+            api_helper::return_data(1, '兑换总价格不正确');
         }
 
         // 处理散装商品杯型
@@ -1924,11 +1956,12 @@ class Action
             $info['score'] = $return_score_data['score'];
         }
 
-        // 二级合伙人存在订单差价
-        $info['diff_price'] = $diff_price;
-
+        // 差价标记
+        $info['is_diff_price'] = $is_diff_price;
         // 差价总额
         $info['diff_sum_price'] = $diff_sum_price;
+        // 差币总额
+        $info['diff_sum_bbcoin'] = $order_exchange_diff_bbcoin_sum;
 
         // 测试账号标记
         if (user_helper::is_test_dealers_user($this->user_id)) {

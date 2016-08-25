@@ -6,6 +6,7 @@ class topic_config
         'fengshen',
         'weicheng',
         'olympic',
+        'dahuaxiyou'
     );
 }
 
