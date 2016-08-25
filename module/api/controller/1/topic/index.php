@@ -22,13 +22,13 @@ class action
      * @throws AnException
      */
     public function get_job_list() {
-
-        $job_list = _model('topic_job')->getList(array('status' => 1));
-        if (empty($job_list)) {
-            $job_list = array();
+        $actived_list = topic_helper::get_actived_job_list();
+        if (!empty($actived_list)) {
+            foreach ($actived_list as $k => $job) {
+                $actived_list[$k]['remaining'] = ceil((strtotime($job['end_date']) - time()) / 86400);
+            }
         }
-
-        api_helper::return_data(0, 'success', array('job_list' => $job_list));
+        api_helper::return_data(0, 'success', array('job_list' => $actived_list));
     }
 
     /**

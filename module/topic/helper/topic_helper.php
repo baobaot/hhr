@@ -14,4 +14,19 @@ class topic_helper
             return 0;
         }
     }
+
+    public static function get_actived_job_list() {
+        $today = date('Y-m-d');
+        $filter = array();
+
+        $filter['start_date <= '] = $today;
+        $filter['end_date >= '] = $today;
+
+        $list = _model('topic_job')->getList($filter);
+        if (!empty($list)) {
+            return $list;
+        } else {
+            return array();
+        }
+    }
 }

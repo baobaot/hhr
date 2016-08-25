@@ -13,15 +13,13 @@ use Httpful\Request;
  * $Date: 2015-12-9 上午10:44:35 $
  * $Id$
  */
-
 class Action
 {
     private $token = '';
     private $user_id = 0;
     private $user_info = array();
 
-    public function __construct()
-    {
+    public function __construct() {
         $this->token = an_request('token');
 
         if ($this->token) {
@@ -37,12 +35,12 @@ class Action
      * 公用保存图片api
      * @return json
      */
-    public function upload_img()
-    {
-        $data    = an_request('data', '', 'post', 0);
+    public function upload_img() {
+        
+        $data = an_request('data', '', 'post', 0);
 
         // 验证接口
-        $api_stat_id = api_helper::check_sign(array('data'=>$data));
+        $api_stat_id = api_helper::check_sign(array('data' => $data));
 
         $data = str_replace(' ', '+', $data);
         $data = base64_decode($data);
@@ -53,16 +51,17 @@ class Action
         }
 
         if (!ONDEV) {
-            $result = aliysso_helper::sso_upload_file($check_result['tmp_file'], '/tmp/'.$check_result['tmp_file']);
+            $result = aliysso_helper::sso_upload_file($check_result['tmp_file'], '/tmp/' . $check_result['tmp_file']);
         } else {
             $result = move_image($check_result['tmp_file']);
         }
 
         if ($result) {
-            api_helper::return_data(0, 'success', array('img'=>$result, 'path'=>_image($result)));
+            api_helper::return_data(0, 'success', array('img' => $result, 'path' => _image($result)));
         } else {
             api_helper::return_data(1, '保存图片失败!');
         }
     }
 }
+
 ?>

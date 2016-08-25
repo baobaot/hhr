@@ -51,6 +51,8 @@ class action
         $data = array();
         $data['name'] = $param['name'];
         $data['status'] = $param['status'];
+        $data['start_date'] = $param['start_date'];
+        $data['end_date'] = $param['end_date'];
 
         $info = _uri('topic_job', $param['id']);
 

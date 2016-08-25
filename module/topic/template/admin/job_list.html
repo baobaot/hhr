@@ -12,6 +12,7 @@
     <tr>
         <th style="width:30px">编号</th>
         <th>名称</th>
+        <th>活动日期</th>
         <th>状态</th>
         <th>添加时间</th>
         <th style="width:100px">操作</th>
@@ -22,6 +23,7 @@
     <tr>
         <td>{$v.id}</td>
         <td>{$v.name}</td>
+        <td>{$v.start_date} ~ {$v.end_date}</td>
         <td>{topic_config::$STATUS[$v.status]}</td>
         <td>{$v.add_time}</td>
         <td>
