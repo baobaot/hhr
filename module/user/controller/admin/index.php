@@ -410,28 +410,30 @@ class Action
 
         /**
          * 获取助理列表
+         * 去掉助理关联 by pjan
          */
         // 助理id是21
-        $user_ids = array();
-        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
-        if ($user_ids) {
-            foreach ($user_ids as $k => $v) {
-                $user_ids[$k] = user_helper::get_user_info($v);
-            }
-        }
+//        $user_ids = array();
+//        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
+//        if ($user_ids) {
+//            foreach ($user_ids as $k => $v) {
+//                $user_ids[$k] = user_helper::get_user_info($v);
+//            }
+//        }
 
         /*
          * 获取大区经理列表
+         * 去掉大区经理关联 by pjan
          * */
-        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
-        if ($area_managers) {
-            foreach ($area_managers as $k => $v) {
-                $area_managers[$k] = user_helper::get_user_info($v);
-            }
-        }
+//        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+//        if ($area_managers) {
+//            foreach ($area_managers as $k => $v) {
+//                $area_managers[$k] = user_helper::get_user_info($v);
+//            }
+//        }
 
-        Response::assign('assistant_list', $user_ids);
-        Response::assign('area_manager_list', $area_managers);
+//        Response::assign('assistant_list', $user_ids);
+//        Response::assign('area_manager_list', $area_managers);
         Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
         Response::assign('status', $status);
