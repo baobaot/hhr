@@ -300,7 +300,7 @@ class Action
     public function shipping() {
 
         // 助理,超级管理员允许发货
-        $allow_role = array(user_config::ADMIN, user_config::ASSISTANT);
+        $allow_role = array(user_config::ADMIN, user_config::ASSISTANT, user_config::MULTIPLE_DIVISION);
         if (!user_helper::is_allow_action($allow_role)) {
             return '没有此操作权限';
         }
