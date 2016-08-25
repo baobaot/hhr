@@ -16,6 +16,11 @@ class action
         }
     }
 
+    /**
+     * 获取任务列表
+     *
+     * @throws AnException
+     */
     public function get_job_list() {
 
         $job_list = _model('topic_job')->getList(array('status' => 1));
@@ -26,26 +31,58 @@ class action
         api_helper::return_data(0, 'success', array('job_list' => $job_list));
     }
 
+    /**
+     * 获取门店列表
+     *
+     * @throws AnException
+     */
     public function get_store_list() {
+
+        if ($this->user_id == 0) {
+            api_helper::return_data(1, '身份错误');
+        }
+
+        //api_helper::check_sign(array());
 
         $role_id = user_helper::get_user_role_id($this->user_id);
 
         switch ($role_id) {
             case user_config::AGENCY:
+                $user_store_list = _model('user_store')->getList(array('agency_id' => $this->user_id));
                 $store_list = _model('store')->getList(array('agency_id' => $this->user_id));
                 break;
             case user_config::MARKETING:
+                $user_store_list = _model('user_store')->getList(array('marketing_id' => $this->user_id));
                 $store_list = _model('store')->getList(array('marketing_id' => $this->user_id));
                 break;
         }
 
-        $user_info = user_helper::get_user_info($this->user_id);
-
-        $S = array();
-        foreach ($store_list as $item) {
-            $S[] = array('id' => $item['id'], 'title' => $item['title'] . '-' . $item['title_branch']);
+        $sl_index = array();
+        foreach ($store_list as $store) {
+            $sl_index[$store['owner_id']][] = parse_param(array(
+                'id' => '',
+                'title' => '',
+                'title_branch' => '',
+            ), $store);
         }
 
-        api_helper::return_data(0, 'success', array('store_list' => $S));
+        $S = array();
+        foreach ($user_store_list as $user_store) {
+            if (isset($sl_index[$user_store['user_id']])) {
+                $S[] = parse_param(array(
+                    'id' => '',
+                    'title' => '',
+                    'store_num' => '',
+                    'store_list' => '',
+                ), $user_store, array(
+                    'store_num' => count($sl_index[$user_store['user_id']]),
+                    'store_list' => $sl_index[$user_store['user_id']],
+                ));
+            }
+        }
+
+        //        $user_info = user_helper::get_user_info($this->user_id);
+
+        api_helper::return_data(0, 'success', array('user_store_list' => $S));
     }
 }

@@ -2251,6 +2251,7 @@ function parse_param() {
                     for ($i = count($params) - 1; $i >= 0; $i--) {
                         if (isset($params[$i][$k])) {
                             $source[$k] = $params[$i][$k];
+                            break;
                         }
                     }
                 }
