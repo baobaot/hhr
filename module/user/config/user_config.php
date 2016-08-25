@@ -51,7 +51,7 @@ class user_config
     const ASSISTANT = 21;
 
     /**
-     * 综合事业部
+     * 综合业务部
      * 以地区为维度管理合伙人,终端,合伙人订单,终端订单
      */
     const MULTIPLE_DIVISION = 24;
@@ -73,22 +73,10 @@ class user_config
     const AREA_MANAGER = 33;
 
     /**
-     * 影院助理，影院专员
+     * 影院销售
      * @var unknown_type
      */
     const CINEMA_ASSISTANT = 34;
-
-    /**
-     * 院线管理员
-     * @var unknown_type
-     */
-    const CINEMA_MANAGER = 35;
-
-    /**
-     * 影投管理员
-     * @var unknown_type
-     */
-    const CINEMA_INVESTMENT_MANAGER = 36;
 
     /**
      * 散装事业部
@@ -113,18 +101,18 @@ class user_config
     public static $role_arr = array(
                                 '1'   => '管理员',
                                 '5'   => '合伙人',
-                                '7'   => '财务管理',
+                                '7'   => '财务',
                                 '10'  => '市场人员',
                                 '15'  => '终端总店用户',
                                 '20'  => '终端分店用户',
-                                '21'  => '助理',
+//                                '21'  => '助理',
                                 '22'  => '运营人员',
-                                '24'  => '综合事业部',
+                                '24'  => '综合业务部',
                                 '32'  => '总监',
                                 '33'  => '大区经理',
-                                '34'  => '影院专员',
-                                '35'  => '院线管理员',
-                                '36'  => '影投管理员',
+                                '34'  => '影院销售',
+//                                '35'  => '院线管理员',
+//                                '36'  => '影投管理员',
                                 );
 
     // 银行类型
