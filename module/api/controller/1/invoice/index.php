@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * alltosun.com  订单方面接口
+ * ============================================================================
+ * 版权所有 (C) 2009-2015 北京互动阳光科技有限公司，并保留所有权利。
+ * 网站地址: http://www.alltosun.com
+ * ----------------------------------------------------------------------------
+ * 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
+ * ============================================================================
+ * $Author: 张元昊 (zhangyh@alltosun.com) $
+ * $Date: 2015-11-30 17:24:44 $
+ * $Id$
+ */
+class Action
+{
+
+    private $per_page = 50;
+
+    private $token = '';
+    private $user_id = 0;
+    private $user_info = array();
+    private $api_stat_id = 0;
+
+    public function __construct() {
+        $this->token = an_request('token');
+
+        if ($this->token) {
+            $user_info = user_helper::get_user_info_by_token($this->token);
+            if ($user_info && $user_info['status'] == 1) {
+                $this->user_id = $user_info['id'];
+                $this->user_info = $user_info;
+            }
+        }
+    }
+
+    /**
+     * 给订单开具发票
+     * @author xiaolin
+     * @date   2016-08-25
+     * @return json
+     */
+    public function make_invoice() {
+        $order_list = an_request('order_list', '', 'request', 0);
+
+        //加密参数
+        $sign_param = array(
+            'order_list' => $order_list, // 要开具发票的订单列表
+        );
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        if (!$order_list) {
+            api_helper::return_data(1, '请选择您要开具发票的订单');
+        }
+
+        $order_list = json_decode($order_list, true);
+
+        //其他验证
+        //TO DO
+        
+        // 事务开始
+        ts_helper::begin();
+        try {
+            //修改订单状态
+            foreach ($order_list as $item) {
+                $update_order_data = array(
+                    'make_invoice_status' = > 1,
+                    'make_invoice_time' => date('Y-m-d H:i:s', time())
+                );
+                _model('order')->update($item['id'], $update_order_data);
+            }
+
+            ts_helper::commit();
+            api_helper::return_data(0, '开票成功');
+        } catch (Exception $e) {
+            ts_helper::trace_log($e);
+            ts_helper::rollback();
+            api_helper::return_data(1, '开票失败');
+        }
+    }
+}
