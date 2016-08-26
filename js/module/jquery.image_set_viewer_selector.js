@@ -38,10 +38,10 @@
 
     displayed.on('click', function () {
         var el = $(this);
+        platform.find('.js-switcher').removeClass('selected');
         if (el.hasClass('selected')) {
             el.removeClass('selected');
             SELECTED = null;
-            platform.find('.js-switcher').removeClass('selected');
         } else {
             el.addClass('selected');
             SELECTED = 1 * el.data('index');
