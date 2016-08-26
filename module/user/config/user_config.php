@@ -77,6 +77,11 @@ class user_config
      * @var unknown_type
      */
     const CINEMA_ASSISTANT = 34;
+    /**
+     * 影院销售
+     * @var unknown_type
+     */
+    const CINEMA_MANAGER = 35;
 
     /**
      * 散装事业部
@@ -111,7 +116,7 @@ class user_config
                                 '32'  => '总监',
                                 '33'  => '大区经理',
                                 '34'  => '影院销售',
-//                                '35'  => '院线管理员',
+                                '35'  => '院线管理员',
 //                                '36'  => '影投管理员',
                                 );
 

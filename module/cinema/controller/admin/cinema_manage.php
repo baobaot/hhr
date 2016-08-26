@@ -202,13 +202,13 @@ class Action
                         $store_list[$k]['cinema_manager_mobile'] = $dealer_info['mobile'];
                     }
                 }
-                if ($v['cinema_investment_manager_id']) {
-                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
-                    if ($dealer_info) {
-                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
-                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
-                    }
-                }
+//                if ($v['cinema_investment_manager_id']) {
+//                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
+//                    if ($dealer_info) {
+//                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
+//                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
+//                    }
+//                }
                 $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
                 if ($cinema_info) {
                     $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
@@ -312,14 +312,14 @@ class Action
         }
 
 
-        //        获取影院专员列表
+        //        获取影院销售列表
         $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT, 'ORDER BY `id` DESC');
         $cinema_assistant_info = array();
         if ($cinema_assistant_list) {
             $cinema_assistant_info = _model('user')->getList(array('id' => $cinema_assistant_list));
         }
 
-        // 获取影院管理员列表
+        // 获取院线管理员列表
         $cinema_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_MANAGER, 'ORDER BY `id` DESC');
         $cinema_manager_info = array();
         if ($cinema_manager_list) {
@@ -327,11 +327,11 @@ class Action
         }
 
         //获取影投账号列表
-        $cinema_investment_manager_info = array();
-        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER, 'ORDER BY `id` DESC');
-        if ($cinema_investment_manager_list) {
-            $cinema_investment_manager_info = _model('user')->getList(array('id' => $cinema_investment_manager_list));
-        }
+//        $cinema_investment_manager_info = array();
+//        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER, 'ORDER BY `id` DESC');
+//        if ($cinema_investment_manager_list) {
+//            $cinema_investment_manager_info = _model('user')->getList(array('id' => $cinema_investment_manager_list));
+//        }
 
 
         if ($store_info['district_id']) {
@@ -361,7 +361,7 @@ class Action
         Response::assign('store_info', $store_info);
         Response::assign('agency_info', $agency_info);
         Response::assign('cinema_manager_info', $cinema_manager_info);
-        Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
+//        Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
         Response::assign('cinema_assistant_info', $cinema_assistant_info);
         Response::display('admin/edit.html');
     }
