@@ -1075,4 +1075,35 @@ class store_helper
         return _model('store')->getFields('id', $sql);
     }
 
+
+    public static function get_store_ids_by_admin_user($store_type){
+        //获取当前用户可看的区域
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $admin_id = user_helper::get_admin_id();
+            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+
+            if ($province_codes) {
+                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
+                if ($address_dealer_ids) {
+                    $store_ids = _model('store')->getFields('id', enable_filter(array(
+                        'is_enable' => 1,
+                        'is_delete' => 1,
+                        'agency_id' => $address_dealer_ids,
+                        'type' => $store_type,
+                    )));
+                } else {
+                    return array();
+                }
+            }
+        } else {
+            $store_ids = _model('store')->getFields('id', enable_filter(array(
+                'is_enable' => 1,
+                'is_delete' => 1,
+                'type' => $store_type,
+            )));
+        }
+
+        return $store_ids;
+    }
 }

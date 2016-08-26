@@ -20,18 +20,12 @@ class Action
         $progress = Request::getParam('progress', '-1');
         $search_filter = Request::getParam('search_filter', array());
         $is_delete = Request::getParam('is_delete', 1);
-        $test = Request::getParam('test', 0);
         $type = Request::getParam('type', -1);
         $movie_type = Request::getParam('movie_type', -1);
         $cinema_type = Request::getParam('cinema_type', -1);
         $no_long_lati = Request::getParam('no_long_lati', 0);
-        $no_cert_company = Request::getParam('no_cert_company', 0);
-        $no_id_card = Request::getParam('no_id_card', 0);
-        $is_multiple = Request::getParam('is_multiple', 0);// 是否要查看综合事业部旗下的门店
-        $multiple_id = Request::getParam('multiple_id', 0);// 综合事业部用户ID
 
         // 拼装搜索条件
-        $is_empty = 0;
         $filter = array();
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
@@ -51,15 +45,11 @@ class Action
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
-
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
         if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
             $dealer_ids = user_helper::get_user_ids_by_realname($search_filter['dealer_name']);
-            if (!$dealer_ids) {
-                $dealer_ids = user_helper::get_user_ids_by_nickname($search_filter['dealer_name']);
-            }
             if ($dealer_ids) {
                 $filter['agency_id'] = $dealer_ids;
             }
@@ -67,9 +57,6 @@ class Action
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
             $store_user_ids = user_helper::get_user_ids_by_realname($search_filter['realname']);
-            if (!$store_user_ids) {
-                $store_user_ids = user_helper::get_user_ids_by_nickname($search_filter['realname']);
-            }
             if ($store_user_ids) {
                 $filter['user_id'] = $store_user_ids;
             }
@@ -100,27 +87,18 @@ class Action
             Response::assign('area', $area);
         }
 
-        // 查看综合事业部旗下的门店
-        if ($is_multiple) {
-            $multiple_user_info = user_helper::get_user_info($multiple_id);
+        // 查看账号旗下的门店
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
 
-            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array(
-                'user_id' => $multiple_id,
-                'status' => 1
-            ));
-            if (!isset($filter['province_id'])) {
-                if ($multiple_province_codes) {
-                    $filter['province_id'] = $multiple_province_codes;
-                } else {
-                    $filter['province_id'] = 0;
-                }
-            } else {
-                if (!in_array($filter['province_id'], $multiple_province_codes)) {
-                    $filter['province_id'] = 0;
-                }
+            $admin_id = user_helper::get_admin_id();
+            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+
+            if ($province_codes) {
+                $filter['province_id'] = $province_codes;
+            }else{
+                $filter['province_id'] = 0;
             }
-            Response::assign('is_multiple', $is_multiple);
-            Response::assign('multiple_user_info', $multiple_user_info);
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
@@ -149,16 +127,6 @@ class Action
             $filter[') and `id` > '] = 0;
         }
 
-        /**
-         * 过滤掉指定的经销商对应的门店
-         */
-        //         $test_dealer_ids = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-        //         if ($test_dealer_ids) {
-        //             foreach ($test_dealer_ids as $k => $v) {
-        //                 array_push($agency_id_filter, $v['id']);
-        //             }
-        //             $filter['`agency_id` NOT '] = $agency_id_filter;
-        //         }
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
@@ -304,7 +272,7 @@ class Action
         $store_info['mobile'] = $user_info['mobile'];
 
 
-        //        获取合伙人列表
+        // 获取合伙人列表
         $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
         $agency_info = array();
         if ($agency_list) {
@@ -312,7 +280,7 @@ class Action
         }
 
 
-        //        获取影院销售列表
+        // 获取影院销售列表
         $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT, 'ORDER BY `id` DESC');
         $cinema_assistant_info = array();
         if ($cinema_assistant_list) {
@@ -325,13 +293,6 @@ class Action
         if ($cinema_manager_list) {
             $cinema_manager_info = _model('user')->getList(array('id' => $cinema_manager_list));
         }
-
-        //获取影投账号列表
-//        $cinema_investment_manager_info = array();
-//        $cinema_investment_manager_list = user_helper::get_role_user_ids(user_config::CINEMA_INVESTMENT_MANAGER, 'ORDER BY `id` DESC');
-//        if ($cinema_investment_manager_list) {
-//            $cinema_investment_manager_info = _model('user')->getList(array('id' => $cinema_investment_manager_list));
-//        }
 
 
         if ($store_info['district_id']) {

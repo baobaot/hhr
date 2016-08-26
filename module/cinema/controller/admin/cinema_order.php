@@ -28,25 +28,9 @@ class Action
         $filter['store_id'] = array();
 
         //获取当前用户可看的区域
-        $role_id = user_helper::get_admin_role_id();
-        if (!user_helper::is_all_can_show($role_id)) {
-            $admin_id = user_helper::get_admin_id();
-            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+        $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
 
-            if ($province_codes) {
-                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
-                if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', enable_filter(array(
-                        'is_enable' => 1,
-                        'is_delete' => 1,
-                        'agency_id' => $address_dealer_ids
-                    )));
-                    $filter['store_id'] = $store_ids;
-                } else {
-                    $filter['store_id'] = 0;
-                }
-            }
-        }
+        $role_id = user_helper::get_admin_role_id();
 
 
         if ($search_attach_filter) {
@@ -54,52 +38,29 @@ class Action
             if ($search_attach_filter['cinema_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_name($search_attach_filter['cinema_name']);
                 if ($ids) {
-                    if($filter['store_id']){
-                        $filter['store_id'] = array_intersect($ids, $filter['store_id']);
-                    } else {
-                        $filter['store_id'] = $ids;
-                    }
+                    $filter['store_id'] = array_intersect($ids, $filter['store_id']);
                 }
             }
             //筛选合伙人
             if ($search_attach_filter['agency_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_agency_name($search_attach_filter['agency_name']);
-                if ($filter['store_id']) {
-                    $filter['store_id'] = array_intersect($filter['store_id'], $ids);
-                } else {
-                    $filter['store_id'] = $ids;
-                }
+                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
             }
             //影院销售
             if ($search_attach_filter['cinema_assistant_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_cinema_assistant($search_attach_filter['cinema_assistant_name']);
-                if ($filter['store_id']) {
-                    $filter['store_id'] = array_intersect($filter['store_id'], $ids);
-                } else {
-                    $filter['store_id'] = $ids;
-                }
+                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
             }
 
             //获取省市
             if ($search_attach_filter['province_id']) {
                 $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
-                if ($filter['store_id']) {
-                    $filter['store_id'] = array_intersect($filter['store_id'], $ids);
-                } else {
-                    $filter['store_id'] = $ids;
-                }
+                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
             }
+        }
 
-            if (!$filter['store_id']) {
-                if ($search_attach_filter['cinema_assistant_name'] or
-                    $search_attach_filter['agency_name'] or
-                    $search_attach_filter['province_id'] or
-                    $search_attach_filter['cinema_name']
-                ) {
-                    $filter['store_id'] = 0;
-                }
-            }
-
+        if(!$filter['store_id']){
+            $filter['store_id'] = 0;
         }
 
         if (isset($search_filter['id']) && $search_filter['id']) {
