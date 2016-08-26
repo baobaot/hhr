@@ -46,6 +46,15 @@ class action
 
         $role_id = user_helper::get_user_role_id($this->user_id);
 
+        if ($role_id == user_config::MARKETING) {
+            $agency_id = dealers_helper::get_dealer_id_by_marketing_id($this->user_id);
+        } else {
+            $agency_id = $this->user_id;
+        }
+
+        // TODO 检测是否符合人员白名单
+
+        // 市场人员或者合伙人对应的自己的门店
         switch ($role_id) {
             case user_config::AGENCY:
                 $user_store_list = _model('user_store')->getList(array('agency_id' => $this->user_id));
@@ -56,6 +65,9 @@ class action
                 $store_list = _model('store')->getList(array('marketing_id' => $this->user_id));
                 break;
         }
+        // 市场人员对应的合伙人旗下所有门店
+        //        $user_store_list = _model('user_store')->getList(array('agency_id' => $agency_id));
+        //        $store_list = _model('store')->getList(array('agency_id' => $agency_id));
 
         $sl_index = array();
         foreach ($store_list as $store) {
@@ -91,7 +103,6 @@ class action
 
     /**
      * 获取当前任务完成状态
-     *
      * @throws AnException
      */
     public function get_job_comply_info() {
@@ -108,41 +119,58 @@ class action
 
         api_helper::check_sign($sign);
 
-        $role_id = user_helper::get_user_role_id($this->user_id);
+        $uploader_id = $this->user_id;
+        $role_id = user_helper::get_user_role_id($uploader_id);
+
+        if ($role_id == user_config::MARKETING) {
+            $agency_id = dealers_helper::get_dealer_id_by_marketing_id($uploader_id);
+            $store_ids = store_helper::get_store_ids_by_marketing_id($uploader_id);
+        } else {
+            $agency_id = $this->user_id;
+            $store_ids = store_helper::get_store_ids_by_agency_id($uploader_id);
+        }
 
         // 总数
-        $list = _model('topic_job_comply')->getList(array(
+        $total = _model('topic_job_comply')->getTotal(array(
             'job_id' => $job_id,
-            'parent_id' => $this->user_id
+            'parent_id' => $agency_id
+        ));
+
+        $passed = _model('topic_job_comply')->getTotal(array(
+            'job_id' => $job_id,
+            'parent_id' => $agency_id,
+            'status' => 1,
         ));
 
         $ret = array(
-            'total' => 0,
-            'passed' => 0,
+            'total' => $total,
+            'passed' => $passed,
             'store_comply_list' => array(),
         );
 
-        if (!empty($list)) {
+        if ($total) {
 
             $job_list = topic_helper::get_job_list();
 
-            $store_ids = array_keys(api_helper::array_to_filelds_assoc('store_id', $list));
+            // 任务列表
+            $store_comply_list = _model('topic_job_comply')->getList(array(
+                'job_id' => $job_id,
+                'parent_id' => $agency_id,
+                'store_id' => $store_ids,
+            ));
 
+            //门店列表
             $store_list = api_helper::array_to_filelds_assoc('id', _model('store')->getList(array('id' => $store_ids)));
 
-            // 总数
-            $ret['total'] = count($list);
-            foreach ($list as $key => $item) {
-                if ($item['status'] == 1) {
-                    $ret['passed'] += 1;
+            if (!empty($store_comply_list)) {
+                foreach ($store_comply_list as $key => $item) {
+                    $store_info = $store_list[$item['store_id']];
+                    $list[$key]['title'] = $store_info['title'];
+                    $list[$key]['title_branch'] = $store_info['title_branch'];
+                    $list[$key]['job_name'] = $job_list[$item['job_id']]['name'];
                 }
-                $list[$key]['src'] = json_decode($list[$key]['src'], 1);
-                $list[$key]['title'] = $store_list[$item['store_id']]['title'];
-                $list[$key]['title_branch'] = $store_list[$item['store_id']]['title_branch'];
-                $list[$key]['job_name'] = $job_list[$item['job_id']]['name'];
-
+                $ret['store_comply_list'] = $list;
             }
-            $ret['store_comply_list'] = $list;
         }
 
         api_helper::return_data(0, 'success', $ret);
@@ -153,5 +181,89 @@ class action
      */
     public function submit_job_comply() {
 
+        if ($this->user_id == 0) {
+            api_helper::return_data(1, '身份错误');
+        }
+
+        $job_id = an_request('job_id', 0);
+        $store_id = an_request('store_id', 0);
+        $pics = an_request('pics', '', 'request', 0);
+        $extra = an_request('extra', '');
+
+        $data = array(
+            'job_id' => $job_id,
+            'store_id' => $store_id,
+            'pics' => $pics,
+            'extra' => $extra,
+            'upload_time' => datetime(),
+        );
+
+        $sign = parse_param(array(
+            'job_id' => 0,
+            'store_id' => 0,
+            'pics' => '',
+            'extra' => '',
+        ), $data);
+
+        api_helper::check_sign($sign);
+
+        if ($job_id == 0) {
+            api_helper::return_data(1, '请选择任务');
+        }
+
+        if ($store_id == 0) {
+            api_helper::return_data(1, '请选择门店');
+        }
+
+        $pic_list = json_decode($pics, 1);
+
+        if (empty($pic_list)) {
+            api_helper::return_data(1, '至少上传一张图片');
+        }
+
+        // 处理图片
+        foreach ($pic_list as $p => $pic) {
+            $pic_list[$p] = $pic['img'];
+        }
+        $data['pics'] = json_encode($pic_list);
+
+        $uploader_id = $this->user_id;
+        $role_id = user_helper::get_user_role_id($uploader_id);
+
+        $filter = parse_param(array(
+            'job_id' => '',
+            'store_id' => '',
+        ), $data);
+        $job_info = _model('topic_job_comply')->read($filter);
+        if (!empty($job_info)) {
+            if ($job_info['status'] == 2) { // 驳回的重新上传
+                // 如果这张图片是上传者传的
+                // TODO 合伙人覆盖
+                if ($job_info['uploader_id'] === $uploader_id || $role_id === user_config::AGENCY) {
+                    // 状态重置为未审核
+                    $data['status'] = 0;
+                    $data['uploader_id'] = $uploader_id;
+                    $ret = _model('topic_job_comply')->update(array('id' => $job_info['id']), $data);
+                }
+            } else {
+                api_helper::return_data(1, '此门店已经已经上传过图片');
+            }
+        } else {
+            if ($role_id == user_config::MARKETING) {
+                $agency_id = dealers_helper::get_dealer_id_by_marketing_id($uploader_id);
+            } else {
+                $agency_id = $uploader_id;
+            }
+            $data['uploader_id'] = $uploader_id;
+            $data['parent_id'] = $agency_id;
+            // 创建
+            $ret = _model('topic_job_comply')->create($data);
+        }
+
+        if ($ret) {
+            api_helper::return_data(0, '上传成功');
+        }
+
+        api_helper::return_data(1, '上传失败');
     }
 }

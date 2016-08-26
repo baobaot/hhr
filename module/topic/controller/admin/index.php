@@ -2,6 +2,9 @@
 
 class action
 {
+
+    private $per_page = 100;
+
     public function index() {
 
         $search_filter = $page_no = $status = null;
@@ -16,7 +19,6 @@ class action
 
         //地域筛选
         if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-
             $store_filter['district_id'] = $search_filter['district_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
             Response::assign('area', $area);
@@ -65,6 +67,25 @@ class action
                 Response::assign('pager', $pager);
             }
             $job_comply_list = get_data_list('topic_job_comply', enable_filter($filter), null, $pager->getLimit($page_no));
+            foreach ($job_comply_list as $key => $item) {
+                $store_info = store_helper::get_store_info($item['store_id']);
+                $store_info['cover'] = store_helper::cover($store_info['cover']);
+
+                $job_comply_list[$key]['store_info'] = $store_info;
+
+                $job_comply_list[$key]['dealer_info'] = user_helper::get_user_info($item['parent_id']);
+                if ($item['parent_id'] == $item['uploader_id']) {
+                    $job_comply_list[$key]['uploader_info'] = $job_comply_list[$key]['dealer_info'];
+                } else {
+                    $job_comply_list[$key]['uploader_info'] = user_helper::get_user_info($item['uploader_id']);
+                }
+
+                $pics = json_decode($item['pics'], 1);
+                foreach ($pics as $p => $pic) {
+                    $pics[$p] = _image($pic);
+                }
+                $job_comply_list[$key]['pics'] = $pics;
+            }
         }
 
         Response::assign('search_filter', $search_filter);
