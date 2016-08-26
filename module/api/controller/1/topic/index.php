@@ -42,7 +42,7 @@ class action
             api_helper::return_data(1, '身份错误');
         }
 
-        //api_helper::check_sign(array());
+        api_helper::check_sign(array());
 
         $role_id = user_helper::get_user_role_id($this->user_id);
 
@@ -80,9 +80,78 @@ class action
                 ));
             }
         }
+        $ret = array();
+
+        $ret['user_store_list'] = $S;
 
         //        $user_info = user_helper::get_user_info($this->user_id);
 
-        api_helper::return_data(0, 'success', array('user_store_list' => $S));
+        api_helper::return_data(0, 'success', $ret);
+    }
+
+    /**
+     * 获取当前任务完成状态
+     *
+     * @throws AnException
+     */
+    public function get_job_comply_info() {
+
+        if ($this->user_id == 0) {
+            api_helper::return_data(1, '身份错误');
+        }
+
+        $job_id = an_request('job_id', 0);
+
+        $sign = array(
+            'job_id' => $job_id,
+        );
+
+        api_helper::check_sign($sign);
+
+        $role_id = user_helper::get_user_role_id($this->user_id);
+
+        // 总数
+        $list = _model('topic_job_comply')->getList(array(
+            'job_id' => $job_id,
+            'parent_id' => $this->user_id
+        ));
+
+        $ret = array(
+            'total' => 0,
+            'passed' => 0,
+            'store_comply_list' => array(),
+        );
+
+        if (!empty($list)) {
+
+            $job_list = topic_helper::get_job_list();
+
+            $store_ids = array_keys(api_helper::array_to_filelds_assoc('store_id', $list));
+
+            $store_list = api_helper::array_to_filelds_assoc('id', _model('store')->getList(array('id' => $store_ids)));
+
+            // 总数
+            $ret['total'] = count($list);
+            foreach ($list as $key => $item) {
+                if ($item['status'] == 1) {
+                    $ret['passed'] += 1;
+                }
+                $list[$key]['src'] = json_decode($list[$key]['src'], 1);
+                $list[$key]['title'] = $store_list[$item['store_id']]['title'];
+                $list[$key]['title_branch'] = $store_list[$item['store_id']]['title_branch'];
+                $list[$key]['job_name'] = $job_list[$item['job_id']]['name'];
+
+            }
+            $ret['store_comply_list'] = $list;
+        }
+
+        api_helper::return_data(0, 'success', $ret);
+    }
+
+    /**
+     * 提交任务图片
+     */
+    public function submit_job_comply() {
+
     }
 }

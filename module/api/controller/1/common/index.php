@@ -36,8 +36,11 @@ class Action
      * @return json
      */
     public function upload_img() {
-        
+
         $data = an_request('data', '', 'post', 0);
+
+        // 非必传, 不加密
+        $id = an_request('id', '');
 
         // 验证接口
         $api_stat_id = api_helper::check_sign(array('data' => $data));
@@ -57,7 +60,12 @@ class Action
         }
 
         if ($result) {
-            api_helper::return_data(0, 'success', array('img' => $result, 'path' => _image($result)));
+            $ret = array('img' => $result, 'path' => _image($result));
+            // 如果设置了id, 原样返回, 用于异步上传
+            if ($id !== '') {
+                $ret['id'] = $id;
+            }
+            api_helper::return_data(0, 'success', $ret);
         } else {
             api_helper::return_data(1, '保存图片失败!');
         }

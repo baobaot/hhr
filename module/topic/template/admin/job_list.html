@@ -24,7 +24,15 @@
         <td>{$v.id}</td>
         <td>{$v.name}</td>
         <td>{$v.start_date} ~ {$v.end_date}</td>
-        <td>{topic_config::$STATUS[$v.status]}</td>
+        <td>
+            {if $v.status==0}
+                <span class="label label-default">{topic_config::$STATUS[$v.status]}</span>
+            {elseif $v.status==1}
+                <span class="label label-info">{topic_config::$STATUS[$v.status]}</span>
+            {elseif $v.status==2}
+                <span class="label label-success">{topic_config::$STATUS[$v.status]}</span>
+            {/if}
+        </td>
         <td>{$v.add_time}</td>
         <td>
             <a href='{AnUrl("topic/admin/job/edit?id={$v.id}")}' class="btn btn-success btn-xs js_edit"><i

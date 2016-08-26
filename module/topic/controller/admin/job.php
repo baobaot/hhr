@@ -18,6 +18,21 @@ class action
             }
 
             $job_list = get_data_list('topic_job', enable_filter($filter), null, $pager->getLimit($page_no));
+
+            $now = time();
+
+            foreach ($job_list as $key => $item) {
+                $start_date = strtotime($item['start_date'] . ' 00:00:00');
+                $end_date = strtotime($item['end_date'] . ' 23:59:59');
+                if ($now < $start_date) {
+                    $status = 0;
+                } elseif ($now > $end_date) {
+                    $status = 2;
+                } else {
+                    $status = 1;
+                }
+                $job_list[$key]['status'] = $status;
+            }
         }
 
         Response::assign('job_list', $job_list);
@@ -50,7 +65,6 @@ class action
 
         $data = array();
         $data['name'] = $param['name'];
-        $data['status'] = $param['status'];
         $data['start_date'] = $param['start_date'];
         $data['end_date'] = $param['end_date'];
 

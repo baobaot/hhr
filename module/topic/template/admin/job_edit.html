@@ -29,15 +29,6 @@
                 </td>
             </tr>
             <tr>
-                <th><label class="add-f-label">状态：</label></th>
-                <td>
-                    {foreach topic_config::$STATUS as $k => $v}
-                    <input id="status_{$k}" type="radio" name="data[status]" value="{$k}" {if $info.status== $k}
-                           checked="checked" {/if}/><label for="status_{$k}">{$v}</label>
-                    {/foreach}
-                </td>
-            </tr>
-            <tr>
                 <th>&nbsp;</th>
                 <td class="noborder">
                     <button type="submit" class="btn btn-success js_submit">
