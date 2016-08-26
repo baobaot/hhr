@@ -74,7 +74,7 @@
         </a>
         {/if}
     </td>
-    <td>
+    <td class="js-verify-pics">
         {foreach $v.pics as $pic}
         <a href="{$pic}" target="_blank">
             <img width="100" height="80" src="{$pic}" />
@@ -109,19 +109,8 @@
     {/foreach}
     </tbody>
 </table>
-<script>
-    (function ($) {
-        $('.list-table').on('click', '.js_delete', function (e) {
-            e.preventDefault();
-            var el = $(this);
-            showConfirm('删除这个活动?', 1, function () {
-                window.location = el.attr('href');
-            });
-        });
-    })(jQuery);
-</script>
+{include_core file="admin/lib/pager.html"}
 <script type="text/javascript">
-
     //初始化省份列表
     $.ajax({
         url : 'area/admin/ajax_get_provinces',
@@ -300,6 +289,15 @@
 
     });
 </script>
-{include_core file="admin/lib/pager.html"}
+{include_core file="module/image_set_viewer_selector.html"}
+<script>
+    $('.js-verify-pics img').on('click', function (e) {
+        var _h = $(this).closest('td').image_set_viewer_selector();
+        if( _h ){
+            _h.show();
+            return false;
+        }
+    });
+</script>
 <!--end:列表-->
 {include_core file="admin/lib/footer.html"}

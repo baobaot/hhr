@@ -66,7 +66,7 @@ class action
             if ($pager->generate($job_count)) {
                 Response::assign('pager', $pager);
             }
-            $job_comply_list = get_data_list('topic_job_comply', enable_filter($filter), null, $pager->getLimit($page_no));
+            $job_comply_list = get_data_list('topic_job_comply', enable_filter($filter), ' ORDER BY `upload_time` DESC', $pager->getLimit($page_no));
             foreach ($job_comply_list as $key => $item) {
                 $store_info = store_helper::get_store_info($item['store_id']);
                 $store_info['cover'] = store_helper::cover($store_info['cover']);

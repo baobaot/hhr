@@ -1,0 +1,114 @@
+<!-- 图片选择层 -->
+<style>
+    .js-image-set-viewer-selector {
+        position: fixed;
+        top: 80px;
+        width: 76%;
+        left: 12%;
+        bottom: 80px;
+        background-color: #ffffff;
+        margin: 0;
+        z-index: 19999;
+    }
+
+    .js-image-set-viewer-selector .line {
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #e6e6e6;
+    }
+
+    .js-image-set-viewer-selector .js-close,
+    .js-image-set-viewer-selector .js-reject,
+    .js-image-set-viewer-selector .js-accept {
+        position: absolute;
+        left: 100%;
+        margin-left: -30px;
+    }
+
+    .js-image-set-viewer-selector .js-close {
+        top: 50px;
+    }
+
+    .js-image-set-viewer-selector .js-reject {
+        top: 100px
+    }
+
+    .js-image-set-viewer-selector .js-accept {
+        top: 150px;
+    }
+
+    .js-image-set-viewer-selector .float-confirm-con {
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    .js-image-set-viewer-selector .js-display {
+        height: 100%;
+        padding-top: 45px;
+        padding-bottom: 80px;
+        box-sizing: border-box;
+        margin-top: -45px;
+        margin-bottom: -60px;
+    }
+
+    .js-image-set-viewer-selector .js-display .js-displayed {
+        height: 100%;
+        width: 100%;
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+        background-size: contain;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .js-image-set-viewer-selector .js-display .js-displayed.selected:after {
+        content: '';
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        height: 96px;
+        width: 96px;
+        margin: -48px 0 0 -48px;
+        background: #55d25a;
+    }
+
+    .js-image-set-viewer-selector .js-platform {
+        text-align: center;
+    }
+
+    .js-image-set-viewer-selector .js-platform .js-switcher {
+        position: relative;
+    }
+
+    .js-image-set-viewer-selector .js-platform .js-switcher.selected:after {
+        content: '';
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        height: 32px;
+        width: 32px;
+        margin: -16px 0 0 -16px;
+        background: #55d25a;
+    }
+
+    .js-image-set-viewer-selector .js-platform .js-switcher img {
+        width: 80px;
+        height: 60px;
+    }
+</style>
+<div class="float-confirm js-image-set-viewer-selector" style="display: none">
+    <div class="float-confirm-con">
+        <h2 class="fs22 blue2 line">图片审批</h2>
+        <div class="js-display">
+            <div class="js-displayed"></div>
+        </div>
+        <div class="js-platform"></div>
+        <a class="btn btn-default btn-lg js-close" href="javascript:void(0);">关闭</a>
+        <a class="btn btn-danger btn-lg js-reject" href="javascript:void(0);">驳回</a>
+        <a class="btn btn-success btn-lg js-accept" href="javascript:void(0);">通过</a>
+    </div>
+</div>
+{load_js file='module/jquery.image_set_viewer_selector.js'}
+<!-- /图片选择层 -->
