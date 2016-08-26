@@ -1054,4 +1054,25 @@ class store_helper
         return _uri('dealer_address', array('user_id' => $user_id, 'is_default' => 1, 'status' => 1));
     }
 
+    /**
+     * 根据区域获取下面的店
+     */
+    public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array())
+    {
+        $sql = array();
+        if($province_id){
+            $sql['province_id'] = $province_id;
+        }
+        if($city_id){
+            $sql['city_id'] = $city_id;
+        }
+        if($district_id){
+            $sql['district_id'] = $district_id;
+        }
+        if($types){
+            $sql['type'] = $types;
+        }
+        return _model('store')->getFields('id', $sql);
+    }
+
 }

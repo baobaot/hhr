@@ -2697,6 +2697,11 @@ END;
         return $date;
     }
 
+    //检查角色是否有权限查看全部
+    public static function is_all_can_show($role_id){
+        $list = array(1, 22); //管理员, 运营人员
+        return in_array($role_id, $list);
+    }
 }
 
 

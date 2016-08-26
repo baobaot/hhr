@@ -10,7 +10,8 @@ class Action
     /**
      * 显示订单列表
      */
-    public function index() {
+    public function index()
+    {
         $page = Request::Get('page_no', 1);
         $status = Request::getParam('status', 1);
         $progress = Request::getParam('progress', '-1');
@@ -24,14 +25,40 @@ class Action
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
+        $filter['store_id'] = array();
+
+        //获取当前用户可看的区域
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $admin_id = user_helper::get_admin_id();
+            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+
+            if ($province_codes) {
+                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
+                if ($address_dealer_ids) {
+                    $store_ids = _model('store')->getFields('id', enable_filter(array(
+                        'is_enable' => 1,
+                        'is_delete' => 1,
+                        'agency_id' => $address_dealer_ids
+                    )));
+                    $filter['store_id'] = $store_ids;
+                } else {
+                    $filter['store_id'] = 0;
+                }
+            }
+        }
+
 
         if ($search_attach_filter) {
-            $filter['store_id'] = array();
             //筛选影院名称
             if ($search_attach_filter['cinema_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_name($search_attach_filter['cinema_name']);
                 if ($ids) {
-                    $filter['store_id'] = $ids;
+                    if($filter['store_id']){
+                        $filter['store_id'] = array_intersect($ids, $filter['store_id']);
+                    } else {
+                        $filter['store_id'] = $ids;
+                    }
                 }
             }
             //筛选合伙人
@@ -43,7 +70,7 @@ class Action
                     $filter['store_id'] = $ids;
                 }
             }
-            //影院专员
+            //影院销售
             if ($search_attach_filter['cinema_assistant_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_cinema_assistant($search_attach_filter['cinema_assistant_name']);
                 if ($filter['store_id']) {
@@ -55,7 +82,7 @@ class Action
 
             //获取省市
             if ($search_attach_filter['province_id']) {
-                $ids = cinema_helper::get_cinema_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id']);
+                $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
                 if ($filter['store_id']) {
                     $filter['store_id'] = array_intersect($filter['store_id'], $ids);
                 } else {
@@ -66,12 +93,13 @@ class Action
             if (!$filter['store_id']) {
                 if ($search_attach_filter['cinema_assistant_name'] or
                     $search_attach_filter['agency_name'] or
-                    $search_attach_filter['cinema_assistant_name'] or
-                    $search_attach_filter['province_id']
+                    $search_attach_filter['province_id'] or
+                    $search_attach_filter['cinema_name']
                 ) {
-                    $filter['store_id'] = array();
+                    $filter['store_id'] = 0;
                 }
             }
+
         }
 
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -92,50 +120,9 @@ class Action
                 $filter['id'] = $decoded_id;
             }
         }
-        // 获取当前登录人的角色
-        $role_id = user_helper::get_admin_role_id();
-        $cur_admin_id = user_helper::get_admin_id();
-        if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有经销商的订单
-            $dealer_ids = user_helper::get_assistant_dealer_ids();
-            if ($dealer_ids && is_array($dealer_ids)) {
-                $filter['agency_id'] = $dealer_ids;
-            }
-        } elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-            $province_codes = _model('multiple_area')->getFields('province_code', array(
-                'user_id' => $cur_admin_id,
-                'status' => 1
-            ));
-            if ($province_codes) {
-                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
-                if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', enable_filter(array(
-                        'is_enable' => 1,
-                        'is_delete' => 1,
-                        'agency_id' => $address_dealer_ids
-                    )));
-                    $filter['store_id'] = $store_ids;
-                } else {
-                    $filter['store_id'] = 0;
-                }
-
-            } else {
-                $filter['store_id'] = 0;
-            }
-        }
 
         // 有效的
         $filter['is_enable'] = 1;
-
-        //        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-        //            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
-        //            $filter['user_id'] = $user_ids;
-        //        }
-
-        //        if (isset($search_filter['cinema_name']) && $search_filter['cinema_name']) {
-        //            $cinema_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
-        //            $filter['user_id'] = $user_ids;
-        //        }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
@@ -224,7 +211,8 @@ class Action
     /**
      * 用户订单表
      */
-    public function export_excel($list = array()) {
+    public function export_excel($list = array())
+    {
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -400,23 +388,23 @@ class Action
                 }
                 if ($col_content == 'province') {
                     $province_info = area_helper::get_area_info($store_info['province_id']);
-                    if($province_info){
+                    if ($province_info) {
                         $value = $province_info['area'];
-                    }else {
+                    } else {
                         $value = "";
                     }
                 }
                 if ($col_content == 'city') {
                     $city_info = area_helper::get_area_info($store_info['city_id']);
-                    if($city_info){
+                    if ($city_info) {
                         $value = $city_info['area'];
-                    }else{
+                    } else {
                         $value = "";
                     }
                 }
                 if ($col_content == 'country') {
                     $county_info = area_helper::get_area_info($store_info['district_id']);
-                    if($county_info){
+                    if ($county_info) {
                         $value = $county_info['area'];
                     } else {
                         $value = "";
@@ -438,13 +426,13 @@ class Action
                 );
                 foreach ($attach_row as $kt => $vt) {
 
-                    if(is_array($goods_detail[$one_goods_id][$kt])){
+                    if (is_array($goods_detail[$one_goods_id][$kt])) {
                         $row_id = $goods_detail[$one_goods_id][$kt][0];
-                    }else {
+                    } else {
                         $row_id = $goods_detail[$one_goods_id][$kt];
                     }
 
-                    $objActSheet->setCellValue($row_id.$key, $one_goods_price[$kt]);
+                    $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
                 }
             }
 
