@@ -11,8 +11,9 @@ class Action
     public function add()
     {
         $id = Request::Get('id', 0);
-        if ($id) {
 
+        $user_area_list = array();
+        if ($id) {
             $user_info          = _uri('user', $id);
             $director_user_info = _model('user_cinema_assistant')->read(array('user_id'=>$id));
 
@@ -20,11 +21,15 @@ class Action
                 $user_info['director_id'] = $director_user_info['director_id'];
             }
 
+            $user_area = _model('multiple_area')->getList(array('user_id' => $id));
+            foreach($user_area as $v){
+                $user_area_list[] = $v['province_code'];
+            }
+
             Response::assign('info', $user_info);
         }
 
-        Response::assign('role', user_config::$role_arr[user_config::CINEMA_ASSISTANT]);
-        Response::assign('role_id', user_config::CINEMA_ASSISTANT);
+        $area = _model('area')->getList(array('depth' => 1, 'status' => 1));
 
         $director_list = user_helper::get_director_list();
         if ($director_list) {
@@ -32,6 +37,10 @@ class Action
             Response::assign('director_list', $director_list);
         }
 
+        Response::assign('area', $area);
+        Response::assign('user_area', $user_area_list);
+        Response::assign('role', user_config::$role_arr[user_config::CINEMA_ASSISTANT]);
+        Response::assign('role_id', user_config::CINEMA_ASSISTANT);
         Response::display('admin/add_cinema_assistant.html');
     }
 
@@ -43,6 +52,7 @@ class Action
         $id          = Request::getParam('id', 0);
         $info        = Request::getParam('info', array());
         $hash        = user_helper::random_hash(6);
+        $area        = Request::getParam('area', array());
 
         $role_id     = $info['role_id'];
         $password    = $info['password'];
@@ -64,6 +74,8 @@ class Action
             } else {
                 return $result;
             }
+            _model('multiple_area')->delete(array('user_id' => $id));
+            $user_id = $id;
         } else {
 
             $result = user_helper::common_create_user_info($info, $password, $role_id, $hash, $director_id);
@@ -74,6 +86,11 @@ class Action
                 return $result;
             }
         }
+
+        foreach($area as $item){
+            _model('multiple_area')->create(array('user_id' => $user_id, 'province_code' => $item, 'add_time' => datetime(), 'status' => 1));
+        }
+
         Response::redirect(AnUrl('user/admin'));
     }
 }
