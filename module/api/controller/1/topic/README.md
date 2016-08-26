@@ -19,23 +19,23 @@ Request
 Response
 
 ```json
-    {
-      "flag": 0,
-      "message": "success",
-      "response": {
-        "job_list": [
-          {
-            id: "8", //任务ID
-            name: "大话西游", //任务名称
-            status: "1", //状态
-            add_time: "2016-08-24 15:49:41", //添加时间
-            update_time: "2016-08-25 13:50:08" //最后更新时间
-          },
-          
-          ...
-        ]
-      }
-    }
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "job_list": [
+      {
+        id: "8", //任务ID
+        name: "大话西游", //任务名称
+        status: "1", //状态
+        add_time: "2016-08-24 15:49:41", //添加时间
+        update_time: "2016-08-25 13:50:08" //最后更新时间
+      },
+      
+      ...
+    ]
+  }
+}
 ```
 
 ### 获取门店列表
@@ -57,30 +57,30 @@ Request
 Response
 
 ```json
-    {
-      "flag": 0,
-      "message": "success",
-      "response": {
-        "user_store_list": [ //总店列表
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "user_store_list": [ //总店列表
+      {
+        "id": "25", //总店ID
+        "title": "二发店", //总店名称
+        "store_num": "10", //旗下门店数量
+        "store_list": [ //旗下门店列表
           {
-            "id": "25", //总店ID
-            "title": "二发店", //总店名称
-            "store_num": "10", //旗下门店数量
-            "store_list": [ //旗下门店列表
-              {
-                "id": "27", //门店ID
-                "title": "二发店", //门店名称
-                "title_branch": "沙河口区" //门店后缀
-              }
-              
-              ...  
-            ]
-          },
+            "id": "27", //门店ID
+            "title": "二发店", //门店名称
+            "title_branch": "沙河口区" //门店后缀
+          }
           
-          ...
+          ...  
         ]
-      }
-    }
+      },
+      
+      ...
+    ]
+  }
+}
 ```
 
 
@@ -104,15 +104,15 @@ Request
 Response
 
 ```json
-    {
-      "flag": 0,
-      "message": "success",
-      "response": {
-        "total": "0", //总数
-        "passed": "0", //通过数
-        "bbcoin": 0  //奖励抱抱币
-      }
-    }
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "total": "0", //总数
+    "passed": "0", //通过数
+    "bbcoin": 0  //奖励抱抱币
+  }
+}
 ```
 
 ### 提交任务图片
