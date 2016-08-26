@@ -4,7 +4,9 @@
 
 API
 
-```api/1/topic/get_job_list```
+```
+api/1/topic/get_job_list
+```
 
 Method
 
@@ -40,7 +42,9 @@ Response
 
 API
 
-```api/1/topic/get_store_list```
+```
+api/1/topic/get_store_list
+```
 
 Method
 
@@ -84,7 +88,9 @@ Response
 
 API
 
-```api/1/topic/get_job_comply_info```
+```
+api/1/topic/get_job_comply_info
+```
 
 Method
 
@@ -113,7 +119,9 @@ Response
 
 API
 
-```api/1/topic/submit_job_comply```
+```
+api/1/topic/submit_job_comply
+```
 
 Method
 
