@@ -217,7 +217,6 @@
                                   <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
                                 {/if}
                             {/if}
-                            {*<a class="btn btn-xs btn-primary js_addGoods">添加商品</a>*}
                             {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if !$v.is_payoff}
                                   <a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认凭证</a>

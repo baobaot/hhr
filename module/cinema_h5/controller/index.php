@@ -13,8 +13,9 @@ class Action
 
     public function index() {
 
-        $module_path = '/module/cinema_h5';
+        exit(':p');
 
+        $module_path = '/module/cinema_h5';
 
         Response::assign('module_path', $module_path);
         if (isset($_SESSION['user_id']) && isset($_SESSION['user_name']) ) {
