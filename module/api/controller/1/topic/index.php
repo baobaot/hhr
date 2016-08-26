@@ -261,7 +261,7 @@ class action
         }
 
         if ($ret) {
-            api_helper::return_data(0, '上传成功');
+            api_helper::return_data(0, 'success');
         }
 
         api_helper::return_data(1, '上传失败');
