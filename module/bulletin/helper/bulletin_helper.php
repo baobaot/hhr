@@ -173,7 +173,7 @@ class bulletin_helper
                 $os_machine_num[] = $v;
             }
         }
-        print_r($fx_machine_num);exit;
+
         $device_data = array();
         $device_data['zx_machine_num'] = count($zx_machine_num);
         $device_data['mx_machine_num'] = count($mx_machine_num);
