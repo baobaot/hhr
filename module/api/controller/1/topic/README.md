@@ -137,8 +137,8 @@ Request
 Response
 
 ```json
-    {
-      "flag": 0,
-      "message": "success"
-    }
+{
+  "flag": 0,
+  "message": "success"
+}
 ```
