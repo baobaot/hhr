@@ -1,30 +1,12 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}掌柜门店展示"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $is_multiple}综合事业部{$multiple_user_info.realname}所属地区{/if}{if $is_delete==0}回收{/if}掌柜门店管理<span>在这里对{if $is_delete==0}回收{/if}掌柜门店进行管理</span></h2>
-    {if $is_delete}
-     {* <a href="{AnUrl('store/admin?is_delete=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a> *}
-    {else}
+    <h2 class="left">终端门店管理<span>终端门店进行管理</span></h2>
     <a href="{AnUrl('store/admin?is_delete=1')}" class="btn btn-default btn-sm right">&lt; 返回掌柜门店列表</a>
-    {/if}
-    {if $is_multiple}
-        <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt; 返回用户列表</a>
-    {/if}
       {if $search_filter.start_date || $search_filter.end_date }
       <a href="{get_url()}?&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
-        {/if}
+      {/if}
   </div>
-
-  <!-- <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
-    <form action="store/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="is_delete" value="{$is_delete}">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="text" class="left" name="search_filter[title]" value="{$search_filter.title}" placeholder="{if $is_delete==0}回收{/if}掌柜门店名称">
-      <button type="submit" class="btn btn-success btn-sm left">搜索</button>
-      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
-    </form>
-  </div> -->
 
   <div class="search-form js_advancedForm">
     <form action="{AnUrl("store/admin")}" method="get" class="js_focusSearchForm">
@@ -97,15 +79,15 @@
         <a href='{AnUrl("store/admin?{URLTracker::set("type", $k)}")}' {if URLTracker::val('type') == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
     </p>
-    {if URLTracker::val('type') == '100'}
-    <p>
-        <span class="label label-info">按影院</span>
-        <a href='{AnUrl("store/admin?{URLTracker::set("movie_type", -1)}")}' {if URLTracker::val('movie_type') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 1)}")}' {if URLTracker::val('movie_type') == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>
-        <a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 2)}")}' {if URLTracker::val('movie_type') == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>
-        <a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 3)}")}' {if URLTracker::val('movie_type') == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>
-    </p>
-    {/if}
+    <!--{if URLTracker::val('type') == '100'}-->
+    <!--<p>-->
+        <!--<span class="label label-info">按影院</span>-->
+        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", -1)}")}' {if URLTracker::val('movie_type') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
+        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 1)}")}' {if URLTracker::val('movie_type') == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>-->
+        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 2)}")}' {if URLTracker::val('movie_type') == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>-->
+        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 3)}")}' {if URLTracker::val('movie_type') == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>-->
+    <!--</p>-->
+    <!--{/if}-->
 </div>
 {include_core file="admin/lib/pager.html"}
   <table class="list-table">

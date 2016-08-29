@@ -27,6 +27,16 @@ class Action
 
         // 拼装搜索条件
         $filter = array();
+
+        //获取当前用户可看的区域
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $filter['id'] = store_helper::get_store_ids_by_admin_user();
+            if(!$filter['id']){
+                $filter['id'] = -1;
+            }
+        }
+
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
         }
@@ -85,20 +95,6 @@ class Action
             $filter['province_id'] = $search_filter['province_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
             Response::assign('area', $area);
-        }
-
-        // 查看账号旗下的门店
-        $role_id = user_helper::get_admin_role_id();
-        if (!user_helper::is_all_can_show($role_id)) {
-
-            $admin_id = user_helper::get_admin_id();
-            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
-
-            if ($province_codes) {
-                $filter['province_id'] = $province_codes;
-            }else{
-                $filter['province_id'] = 0;
-            }
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {

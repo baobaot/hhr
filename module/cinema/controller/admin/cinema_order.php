@@ -31,6 +31,9 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
+            if(!$filter['store_id']){
+                $filter['store_id'] = -1;
+            }
         }
 
         if ($search_attach_filter) {

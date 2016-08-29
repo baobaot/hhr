@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 50;
 
     public function __construct() {
 
@@ -46,16 +46,22 @@ class Action
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
+
+        //获取当前用户可看的区域
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $filter['id'] = store_helper::get_store_ids_by_admin_user();
+            if(!$filter['id']){
+                $filter['id'] = -1;
+            }
+        }
+
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
         }
 
         if ($type != -1) {
             $filter['type'] = $type;
-        }
-
-        if ($movie_type != -1) {
-            $filter['movie_type'] = $movie_type;
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
@@ -111,40 +117,11 @@ class Action
             Response::assign('area', $area);
         }
 
-        // 查看综合事业部旗下的门店
-        if ($is_multiple) {
-            $multiple_user_info = user_helper::get_user_info($multiple_id);
-
-            $multiple_province_codes = _model('multiple_area')->getFields('province_code', array(
-                'user_id' => $multiple_id,
-                'status' => 1
-            ));
-            if (!isset($filter['province_id'])) {
-                if ($multiple_province_codes) {
-                    $filter['province_id'] = $multiple_province_codes;
-                } else {
-                    $filter['province_id'] = 0;
-                }
-            } else {
-                if (!in_array($filter['province_id'], $multiple_province_codes)) {
-                    $filter['province_id'] = 0;
-                }
-            }
-            Response::assign('is_multiple', $is_multiple);
-            Response::assign('multiple_user_info', $multiple_user_info);
-        }
-
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
-        }
-
-        if ($progress != '-1' || $status == 0) {
-            $filter['status'] = $status;
-        } else {
-            $filter['1'] = 1;
         }
 
         if ('-1' != $status) {
@@ -160,25 +137,14 @@ class Action
             $filter[') and `id` > '] = 0;
         }
 
-        $agency_id_filter = array(0);
-        /**
-         * 过滤掉指定的经销商对应的门店
-         */
-        //         $test_dealer_ids = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-        //         if ($test_dealer_ids) {
-        //             foreach ($test_dealer_ids as $k => $v) {
-        //                 array_push($agency_id_filter, $v['id']);
-        //             }
-        //             $filter['`agency_id` NOT '] = $agency_id_filter;
-        //         }
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
         }
 
         $filter['is_enable'] = 1;
-
         $filter['`agency_id` !='] = 0;
+
         if($is_excel != 1){
             $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
         }else{

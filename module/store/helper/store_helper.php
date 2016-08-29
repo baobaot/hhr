@@ -1077,7 +1077,7 @@ class store_helper
     }
 
 
-    public static function get_store_ids_by_admin_user($store_type = 0){
+    public static function get_store_ids_by_admin_user($store_type = array()){
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
@@ -1090,23 +1090,20 @@ class store_helper
                     $filter = array(
                         'is_enable' => 1,
                         'is_delete' => 1,
-                        'agency_id' => $address_dealer_ids);
-                    if($store_type){
-                        $filter['type'] = $store_type;
-                    }
+                        'agency_id' => $address_dealer_ids,
+                        'type' => $store_type);
 
                     $store_ids = _model('store')->getFields('id', enable_filter($filter));
                 } else {
-                    return -1;
+                    return false;
                 }
             }
         } else {
             $filter = array(
                 'is_enable' => 1,
-                'is_delete' => 1);
-            if($store_type){
-                $filter['type'] = $store_type;
-            }
+                'is_delete' => 1,
+                'type' => $store_type);
+
             $store_ids = _model('store')->getFields('id', enable_filter($filter));
         }
 

@@ -50,32 +50,33 @@
     </form>
 </div>
 
+<div class="list-table-filters">
+    <p>
+        <span class="label label-info">按状态</span>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=-1")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach store_config::$status_arr as $k => $v}
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$k")}' {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
+    </p>
+    <p>
+        <span class="label label-info">按类型</span>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=0")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach store_config::$type_arr as $k=>$v}
+        {if in_array($k, $type_list)}
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/if}
+        {/foreach}
+    </p>
+    <p><span class="label label-info">按院线</span>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach store_config::$cinema_type as $k=>$v}
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$k")}' {if $cinema_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
+    </p>
+</div>
   <!--start:列表-->
+{include_core file="admin/lib/pager.html"}
   <table class="list-table">
-    <caption style="height:auto;line-height:auto;">
-        <p>按状态：
-      <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("cinema/admin/cinema_manage?status=-1&is_delete=$is_delete")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=1&is_delete=$is_delete")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=2&is_delete=$is_delete")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=3&is_delete=$is_delete")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>撤店</a>
-        </p>
-        <p>
-            按类型：
-            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=0")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            {foreach store_config::$type_arr as $k=>$v}
-            {if in_array($k, $type_list)}
-            <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-            {/if}
-            {/foreach}
-        </p>
-        <p>按院线：
-      <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach store_config::$cinema_type as $k=>$v}
-        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&is_delete=$is_delete&type=$type&cinema_type=$k")}' {if $cinema_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-          </p>
-        <!-- <a href='{AnUrl("store/admin?status=$status&is_delete=0")}' {if $is_delete == 0} class="label label-primary" {else} class="label label-default" {/if}>回收站</a> -->
-    </caption>
     <thead><tr>
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
