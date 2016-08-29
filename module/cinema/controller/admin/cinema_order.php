@@ -28,10 +28,10 @@ class Action
         $filter['store_id'] = array();
 
         //获取当前用户可看的区域
-        $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
-
         $role_id = user_helper::get_admin_role_id();
-
+        if (!user_helper::is_all_can_show($role_id)) {
+            $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
+        }
 
         if ($search_attach_filter) {
             //筛选影院名称

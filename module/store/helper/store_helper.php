@@ -1056,6 +1056,7 @@ class store_helper
 
     /**
      * 根据区域获取下面的店
+     * 有问题,废弃
      */
     public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array())
     {
@@ -1076,7 +1077,7 @@ class store_helper
     }
 
 
-    public static function get_store_ids_by_admin_user($store_type){
+    public static function get_store_ids_by_admin_user($store_type = 0){
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
@@ -1086,22 +1087,27 @@ class store_helper
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
                 if ($address_dealer_ids) {
-                    $store_ids = _model('store')->getFields('id', enable_filter(array(
+                    $filter = array(
                         'is_enable' => 1,
                         'is_delete' => 1,
-                        'agency_id' => $address_dealer_ids,
-                        'type' => $store_type,
-                    )));
+                        'agency_id' => $address_dealer_ids);
+                    if($store_type){
+                        $filter['type'] = $store_type;
+                    }
+
+                    $store_ids = _model('store')->getFields('id', enable_filter($filter));
                 } else {
-                    return array();
+                    return -1;
                 }
             }
         } else {
-            $store_ids = _model('store')->getFields('id', enable_filter(array(
+            $filter = array(
                 'is_enable' => 1,
-                'is_delete' => 1,
-                'type' => $store_type,
-            )));
+                'is_delete' => 1);
+            if($store_type){
+                $filter['type'] = $store_type;
+            }
+            $store_ids = _model('store')->getFields('id', enable_filter($filter));
         }
 
         return $store_ids;

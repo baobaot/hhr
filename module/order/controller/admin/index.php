@@ -62,31 +62,19 @@ class Action
 
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
-        if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有合伙人的订单
-            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $dealer_ids = user_helper::get_dealer_ids_by_areas();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
-                $filter['agency_id'] = 0;
             }
         }
-        //        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-        //            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
-        //            if ($province_ids && is_array($province_ids)) {
-        //                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
-        //                $filter['store_id'] = $stores;
-        //            } else {
-        //                $filter['store_id'] = '-1';
-        //            }
-        //        }
+
+
 
         if ($status != -1) {
             $filter['status'] = $status;
         }
 
-        //         if ($status == 1) {
-        //             $filter['progress <'] = 15;
-        //         }
         if ($progress == 15) {
             $filter['progress'] = 15;
         }elseif($progress == 24){
