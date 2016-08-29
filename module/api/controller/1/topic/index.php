@@ -35,7 +35,6 @@ class action
                 // 白名单限制
                 if ($job['term']) {
                     $term = json_decode($job['term'], true);
-                    api_helper::_p($agency_id, $term);
                     if (!in_array((string)$agency_id, $term)) {
                         continue;
                     }
@@ -185,13 +184,31 @@ class action
             $store_list = api_helper::array_to_filelds_assoc('id', _model('store')->getList(array('id' => $store_ids)));
 
             if (!empty($store_comply_list)) {
+
+                $agency_info = user_helper::get_user_info($agency_id);
+
                 foreach ($store_comply_list as $key => $item) {
+
+                    $store_comply_list[$key]['agency_name'] = $agency_info['realname'];
+
+                    $uploader_info = user_helper::get_user_info($item['uploader_id']);
+                    $store_comply_list[$key]['uploader_name'] = $uploader_info['realname'];
+
                     $store_info = $store_list[$item['store_id']];
-                    $list[$key]['title'] = $store_info['title'];
-                    $list[$key]['title_branch'] = $store_info['title_branch'];
-                    $list[$key]['job_name'] = $job_list[$item['job_id']]['name'];
+                    $store_comply_list[$key]['title'] = $store_info['title'];
+                    $store_comply_list[$key]['title_branch'] = $store_info['title_branch'];
+                    $job_info = $job_list[$item['job_id']];
+                    $store_comply_list[$key]['job_name'] = $job_info['name'];
+
+                    // 处理图片
+                    $pics = json_decode($item['pics'], true);
+                    $store_comply_list[$key]['pic_num'] = count($pics);
+                    foreach ($pics as $k => $path) {
+                        $pics[$k] = _image($path);
+                    }
+                    $store_comply_list[$key]['pics'] = $pics;
                 }
-                $ret['store_comply_list'] = $list;
+                $ret['store_comply_list'] = $store_comply_list;
             }
         }
 

@@ -113,10 +113,24 @@ Response
     "passed": "0", //审核通过数
     "store_comply_list": [ //门店上传列表
       {
-        "title": "二发店", //门店名称
+        "id": "5", //id
+        "job_id": "9", //任务id
+        "parent_id": "45123", //合伙人id
+        "parent_name": "哦孙舟子", //合伙人姓名
+        "uploader_id": "45123", //上传者id
+        "uploader_name": "哦孙舟子", //上传者姓名
+        "store_id": "35", //门店id
+        "pics": [ //图片列表
+          "http://dev.app.baobaot.com/static/upload/2016/08/26/1472205366496.png"
+        ],
+        "upload_time": "2016-08-26 17:56:06", //上传时间
+        "status": "0", //状态, 0:待审核, 1:已通过, 2:驳回
+        "extra": "", //上传备注
+        "reject_reason": "", //驳回原因
+        "title": "二发店", //门店标题
         "title_branch": "A", //门店后缀
-        "job_id": 10, //任务ID
-        "job_name": "随便贴海报" //任务名称
+        "job_name": "随便贴海报", //任务名称
+        "pic_num": 1 //图片数量
       },
       
       ...
