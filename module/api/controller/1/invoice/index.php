@@ -81,6 +81,9 @@ class Action
                 _model('order')->update($id, $update_order_data);
             }
 
+            //其他表操作
+            //TO DO
+
             ts_helper::commit();
             api_helper::return_data(0, '开票成功');
         } catch (Exception $e) {
