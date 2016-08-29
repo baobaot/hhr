@@ -121,7 +121,8 @@ Response
         "uploader_name": "哦孙舟子", //上传者姓名
         "store_id": "35", //门店id
         "pics": [ //图片列表
-          "http://dev.app.baobaot.com/static/upload/2016/08/26/1472205366496.png"
+          "http://dev.app.baobaot.com/static/upload/2016/08/26/1472205366496.png", //图片地址, 可直接显示
+          ...
         ],
         "upload_time": "2016-08-26 17:56:06", //上传时间
         "status": "0", //状态, 0:待审核, 1:已通过, 2:驳回
