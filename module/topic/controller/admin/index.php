@@ -28,7 +28,6 @@ class action
             $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
             Response::assign('area', $area);
         } elseif (isset($search_filter['province_id']) && $search_filter['province_id']) {
-
             $store_filter['province_id'] = $search_filter['province_id'];
             $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
             Response::assign('area', $area);
@@ -55,9 +54,10 @@ class action
 
         if (!isset($search_filter['job_id']) || !$search_filter['job_id']) {
             $job_id = topic_helper::get_default_job_id();
-            $filter['job_id'] = $job_id;
             $search_filter['job_id'] = $job_id;
         }
+
+        $filter['job_id'] = $search_filter['job_id'];
 
         $job_comply_count = _model('topic_job_comply')->getTotal(enable_filter($filter));
         $job_comply_list = array();
@@ -92,5 +92,49 @@ class action
         Response::assign('job_list', topic_helper::get_job_list());
         Response::assign('job_comply_list', $job_comply_list);
         Response::display('admin/job_comply_list.html');
+    }
+
+    public function verify() {
+        $action = an_request('action', '');
+        $id = an_request('id', 0);
+
+        if (!$action || $id == 0) {
+            return_data(1, '无效的操作');
+        }
+
+        $data = array();
+
+        switch ($action) {
+            case 'accept':
+                $selected = intval(an_request('selected', -1));
+                if ($selected < 0) {
+                    return_data(1, '未选择任何图片');
+                }
+                $info = _uri('topic_job_comply', $id);
+                if (empty($info)) {
+                    return_data(1, '数据错误');
+                }
+                $pics = json_decode($info['pics'], true);
+                $pics = array_slice($pics, $selected, 1);
+                $data['pics'] = json_encode($pics);
+                $data['status'] = 1;
+                break;
+            case 'reject':
+                $reject_reason = trim(an_request('reject_reason', ''));
+                if (empty($reject_reason)) {
+                    return_data(1, '请填写驳回理由');
+                }
+                $data['status'] = 2;
+                $data['reject_reason'] = $reject_reason;
+                break;
+        }
+
+        $ret = _model('topic_job_comply')->update(array('id' => $id), $data);
+
+        if ($ret) {
+            return_data(0, '审批成功', _uri('topic_job_comply', $id));
+        }
+
+        return_data(1, '审批失败, 请稍后重试');
     }
 }

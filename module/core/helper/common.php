@@ -2278,7 +2278,7 @@ function enable_filter($filter) {
 /**
  * 返回ajax数据
  */
-function return_data($flag, $message, $info, $info = array(), $do_des = 1) {
+function return_data($flag, $message, $info = array(), $do_des = 1) {
     header('Content-type: application/json; charset=utf-8');
 
     $return_data = array(
@@ -2293,12 +2293,8 @@ function return_data($flag, $message, $info, $info = array(), $do_des = 1) {
     if ($do_des) {
         // 转成json数据
         $return_data = json_encode($return_data, JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
-        // 加密
-        //$des = new DesComponent('12345678');
-        //$return_data = $des->encrypt($return_data);
     }
 
     exit($return_data);
-    exit();
 }
 ?>

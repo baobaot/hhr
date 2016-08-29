@@ -64,7 +64,7 @@
     </thead>
     <tbody>
     {foreach $job_comply_list as $k => $v}
-    <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+    <tr id="dataList_{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}" data-status="{$v.status}">
     <td>{$v.id}</td>
     <td>{$v.store_info.title}{$v.store_info.title_branch}</td>
     <td>
@@ -90,17 +90,19 @@
     {elseif $v.status == 1}
         <span class="label label-success">已通过</span>
     {elseif $v.status == 2}
-        <span class="label label-danger">已驳回</span>
+        <span class="label label-danger">已驳回</span><br/>
+        <p>驳回理由: </p>
+        <p>{$v.reject_reason}</p>
     {/if}
     </td>
-    <td>
+    <td class="js-confirm">
         {if $v.status == 0}
-        <a href="{AnUrl("topic/admin/change_status?id={$v.id}&status=2")}" class="btn btn-danger btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>驳回</a><br/>
-        <a href="{AnUrl("topic/admin/change_status?id={$v.id}&status=1")}" class="btn btn-success btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>通过</a>
+        <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>驳回</a><br/>
+        <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>通过</a>
         {elseif $v.status == 1}
-        <a href="{AnUrl("topic/admin/change_status?id={$v.id}&status=2")}" class="btn btn-danger btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>驳回</a>
+        <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>驳回</a>
         {elseif $v.status == 2}
-        <a href="{AnUrl("topic/admin/change_status?id={$v.id}&status=1")}" class="btn btn-success btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>通过</a>
+        <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>通过</a>
         {/if}
     </td>
     </tr>
@@ -219,9 +221,6 @@
 
         });
 
-
-
-
         //导出
         $('#export').click(function(){
 
@@ -257,26 +256,6 @@
             }
         });
 
-
-        $(".js_changeStatus").live('click',function(e){
-            e.preventDefault();
-            e.stopPropagation();
-
-            var notice = '确定执行此操作吗?';
-            var clickObj = $(this);
-            var url = clickObj.attr("href");
-
-            showConfirm(notice, 1, function(){
-                $.post(url, {}, function(json){
-                    if (json.info != 'ok') {
-                        alert(json.info);
-                    }
-                }, 'json');
-            });
-            return false;
-        });
-
-
         // 搜索
         $('.js_searchBtn').click(function(e){
             e.preventDefault();
@@ -291,12 +270,34 @@
 </script>
 {include_core file="module/image_set_viewer_selector.html"}
 <script>
-    $('.js-verify-pics img').on('click', function (e) {
-        var _h = $(this).closest('td').image_set_viewer_selector();
-        if( _h ){
-            _h.show();
-            return false;
+    $('.js-verify-pics img, .js-confirm a[data-action="reject"], .js-confirm a[data-action="accept"]').on('click', function (e) {
+        var el = $(this);
+        var initStatus = 0;
+
+        if(el.data('action') === 'reject') {
+            initStatus = 2;
         }
+
+        var wrap = $(this).closest('tr');
+        //if(wrap.data('status') == 0){
+            var _h = wrap.find('.js-verify-pics').image_set_viewer_selector({
+                id: wrap.data('id'),
+                acceptUrl: '{AnUrl("topic/admin/verify?action=accept")}',
+                acceptCallback: function () {
+
+                },
+                rejectUrl: '{AnUrl("topic/admin/verify?action=reject")}',
+                rejectCallback: function () {
+
+                },
+                initStatus: initStatus,
+                status: wrap.data('status')
+            });
+            if(_h){
+                _h.show();
+                return false;
+            }
+        //}
     });
 </script>
 <!--end:列表-->

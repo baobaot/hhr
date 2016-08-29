@@ -11,6 +11,18 @@
         z-index: 19999;
     }
 
+    .js-image-set-viewer-selector .js-status {
+        margin-left: 1em;
+    }
+
+    .js-image-set-viewer-selector .js-status.accept {
+        color: #43a300;
+    }
+
+    .js-image-set-viewer-selector .js-status.reject {
+        color: #f92427;
+    }
+
     .js-image-set-viewer-selector .line {
         padding-bottom: 5px;
         margin-bottom: 10px;
@@ -37,7 +49,8 @@
         top: 150px;
     }
 
-    .js-image-set-viewer-selector .float-confirm-con {
+    .js-image-set-viewer-selector .float-verify-con,
+    .js-image-set-viewer-selector .float-reject-con {
         height: 100%;
         box-sizing: border-box;
     }
@@ -70,7 +83,8 @@
         height: 96px;
         width: 96px;
         margin: -48px 0 0 -48px;
-        background: #55d25a;
+        background: transparent url("/images/admin/selected.png") no-repeat 50% 50%;
+        background-size: 96px;
     }
 
     .js-image-set-viewer-selector .js-platform {
@@ -78,7 +92,15 @@
     }
 
     .js-image-set-viewer-selector .js-platform .js-switcher {
+        display: inline-block;
         position: relative;
+        z-index: 0;
+    }
+
+    .js-image-set-viewer-selector .js-platform .js-switcher.focus {
+        border: 3px solid #ff8e1f;
+        margin: -3px;
+        z-index: 1;
     }
 
     .js-image-set-viewer-selector .js-platform .js-switcher.selected:after {
@@ -90,17 +112,48 @@
         height: 32px;
         width: 32px;
         margin: -16px 0 0 -16px;
-        background: #55d25a;
+        background: transparent url("/images/admin/selected.png") no-repeat 50% 50%;
+        background-size: 32px;
     }
 
     .js-image-set-viewer-selector .js-platform .js-switcher img {
         width: 80px;
         height: 60px;
     }
+
+    .js-image-set-viewer-selector.reject {
+        top: 50%;
+        left: 50%;
+        width: 360px;
+        height: 300px;
+        bottom: auto;
+        margin: -150px 0 0 -160px;
+    }
+
+    .js-image-set-viewer-selector .float-confirm-btns {
+        text-align: right;
+        padding: 0;
+    }
+
+    .js-image-set-viewer-selector .js-reject-inputbox {
+        height: 100%;
+        padding-top: 45px;
+        padding-bottom: 60px;
+        box-sizing: border-box;
+        margin-top: -45px;
+        margin-bottom: -40px;
+    }
+
+    .js-image-set-viewer-selector .js-reject-inputbox .js-reject-reason {
+        height: 100%;
+        width: 100%;
+        box-sizing: border-box;
+        resize: none;
+    }
 </style>
 <div class="float-confirm js-image-set-viewer-selector" style="display: none">
-    <div class="float-confirm-con">
-        <h2 class="fs22 blue2 line">图片审批</h2>
+    <div class="float-confirm-con float-verify-con" style="display: none">
+        <h2 class="fs22 blue2 line">图片审批<span class="js-status"></span></h2>
         <div class="js-display">
             <div class="js-displayed"></div>
         </div>
@@ -108,6 +161,17 @@
         <a class="btn btn-default btn-lg js-close" href="javascript:void(0);">关闭</a>
         <a class="btn btn-danger btn-lg js-reject" href="javascript:void(0);">驳回</a>
         <a class="btn btn-success btn-lg js-accept" href="javascript:void(0);">通过</a>
+    </div>
+    <div class="float-confirm-con float-reject-con" style="display: none">
+        <h2 class="fs22 blue2 line">驳回</h2>
+        <div class="js-reject-inputbox">
+            <textarea class="add-f-area js-reject-reason"></textarea>
+        </div>
+        <div class="float-confirm-btns">
+            <a class="btn btn-danger js-reject-confirm" href="javascript:void(0);">驳回</a>
+            <a class="btn btn-default js-reject-cancel" href="javascript:void(0);" style="display:none">取消</a>
+            <a class="btn btn-default js-reject-close" href="javascript:void(0);" style="display:none">关闭</a>
+        </div>
     </div>
 </div>
 {load_js file='module/jquery.image_set_viewer_selector.js'}
