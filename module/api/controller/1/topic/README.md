@@ -109,9 +109,18 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
-    "total": "0", //总数
-    "passed": "0", //通过数
-    "bbcoin": 0  //奖励抱抱币
+    "total": "4", //总数
+    "passed": "0", //审核通过数
+    "store_comply_list": [ //门店上传列表
+      {
+        "title": "二发店", //门店名称
+        "title_branch": "A", //门店后缀
+        "job_id": 10, //任务ID
+        "job_name": "随便贴海报" //任务名称
+      },
+      
+      ...
+    ]
   }
 }
 ```
