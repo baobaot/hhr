@@ -10,11 +10,11 @@ api/1/topic/get_job_list
 
 Method
 
-- GET
+- POST
 
 Request
 
-- -
+- token [(必)(密)]
 
 Response
 
@@ -29,7 +29,8 @@ Response
         name: "大话西游", //任务名称
         status: "1", //状态
         add_time: "2016-08-24 15:49:41", //添加时间
-        update_time: "2016-08-25 13:50:08" //最后更新时间
+        update_time: "2016-08-25 13:50:08", //最后更新时间
+        info: "这是个图片上传任务" //任务简介
       },
       
       ...
