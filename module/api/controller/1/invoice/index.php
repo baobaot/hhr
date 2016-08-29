@@ -35,41 +35,6 @@ class Action
     }
 
     /**
-     * 根据订单的开票状态查询订单列表
-     * @author xiaolin
-     * @date   2016-08-26
-     * @return json
-     */
-    public function make_invoice_order_list() {
-        $make_invoice_status = an_request('make_invoice_status', 0);
-        $page_no = an_request('page_no');
-
-        //加密参数
-        $sign_param = array(
-            'page_no' => $page_no,
-            'make_invoice_status' => $make_invoice_status,
-        );
-
-        // 验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-
-        $filter['make_invoice_status'] = $make_invoice_status;
-
-        $pager = new Pager($this->per_page);
-        $curr_order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
-
-        if ($curr_order_list) {
-            foreach ($curr_order_list as $key => $value) {
-                //循环处理
-                //TO DO
-            }
-            api_helper::return_data(0, 'success', array('order_list' => $curr_order_list), $this->api_stat_id);
-        } else {
-            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
-        }
-    }
-
-    /**
      * 给订单开具发票
      * @author xiaolin
      * @date   2016-08-25
@@ -77,10 +42,13 @@ class Action
      */
     public function make_invoice() {
         $order_ids = an_request('order_ids', '', 'request', 0);
+        //其他参数
+        //TO DO
 
         //加密参数
         $sign_param = array(
             'order_ids' => $order_ids, // 要开具发票的订单ID列表
+            //TO OD
         );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
@@ -88,13 +56,12 @@ class Action
         if (!$order_ids) {
             api_helper::return_data(1, '请选择您要开具发票的订单');
         }
-
         $order_ids = json_decode($order_ids, true);
 
         //其他验证
         //TO DO
         
-        //验证是否全有已开票的订单
+        //验证是否有已开票的订单
         $filter['id'] = $order_ids;
         $filter['make_invoice_status'] = 1;
         $current_order_count = _model('order')->getTotal($filter);
@@ -108,7 +75,7 @@ class Action
             //批量修改订单开票状态
             foreach ($order_ids as $id) {
                 $update_order_data = array(
-                    'make_invoice_status' = > 1,
+                    'make_invoice_status' => 1,
                     'make_invoice_time' => date('Y-m-d H:i:s', time())
                 );
                 _model('order')->update($id, $update_order_data);

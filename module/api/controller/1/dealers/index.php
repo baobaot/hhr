@@ -2191,5 +2191,44 @@ class Action
 
     }
 
+    /**
+     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单和已开发票的订单
+     * @author xiaolin
+     * @date   2016-08-29
+     * @return json
+     */
+    public function make_invoice_order_list() {
+        //加密参数
+        $sign_param = array();
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month'));//获取上月1号日期
+
+        $filter['status'] = 1;
+        $filter['type'] = 5; //掌柜下的订单
+        $filter['agency_id'] = $this->user_id; //自己店铺里面的订单
+        $filter['progress'] = array(5, 10);
+        $filter['deliver_time >='] = $last_month_date;
+        $filter['deliver_time <='] = date('Y-m-d H:i:s');
+
+        $order_list = _model('order')->getList($filter);
+        if (count($order_list)) {
+            $temp = array();
+            foreach ($order_list as $key => $value) {
+                //对已开票和未开票的订单分组
+                if ($value['make_invoice_status'] == 1) {
+                    $temp['invoiced'][] = $value;
+                } else {
+                    $temp['not_invoice'][] = $value;
+                }
+            }
+            $order_list = $temp;
+            api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
+        } else {
+            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
+        }
+    }
 
 }
