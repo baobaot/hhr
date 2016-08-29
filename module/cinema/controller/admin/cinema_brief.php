@@ -241,7 +241,7 @@ class Action
         $id = Request::getParam('id', 0);
 
         if(!$id){
-            api_helper::return_data(0, '商铺信息有误');
+            return_data(0, '商铺信息有误');
         }
 
         $returnArray = [];
@@ -303,7 +303,7 @@ class Action
             $returnArray['cinema_assistant'] = $cinema_assistant['realname'].' / '.$cinema_assistant['mobile'];
         }
 
-        api_helper::return_data(1, $returnArray);
+        return_data(1, $returnArray);
     }
 
     public function july(){
