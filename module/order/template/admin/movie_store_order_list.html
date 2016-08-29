@@ -45,21 +45,18 @@
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
   </div>
+<div class="list-table-filters">
+  <p>
+    <span class="label label-info">按状态</span>
+    <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("order/admin/movie_store_order")}' {if $progress == -1 && $status == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部订单</a>
+    {foreach order_config::$store_progress as $k=>$v}
+    <a href='{AnUrl("order/admin/movie_store_order?progress={$k}&type={$type}&task_user_id=$task_user_id")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+    {/foreach}
+  </p>
+</div>
+
   <!--start:列表-->
   <table class="list-table goods-table">
-    <caption style="height: auto;">按&nbsp;&nbsp;状&nbsp;&nbsp;态：
-      <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("order/admin/movie_store_order")}' {if $progress == -1 && $status == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部订单</a>
-      {foreach order_config::$store_progress as $k=>$v}
-        <a href='{AnUrl("order/admin/movie_store_order?progress={$k}&type={$type}&task_user_id=$task_user_id")}' {if $progress == $k && $status == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-      {* <br/>按类型：
-      <a href='{AnUrl("order/admin/movie_store_order?type={$type}&task_user_id=$task_user_id&store_type=-1")}' {if $store_type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach store_config::$type_arr as $k=>$v}
-            <a href='{AnUrl("order/admin/movie_store_order?progress={$progress}&type={$type}&task_user_id=$task_user_id&store_type=$k")}' {if $store_type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-        <!-- <a href='{AnUrl("order/admin/movie_store_order?status=0&task_user_id=$task_user_id")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a> -->
-      *}
-    </caption>
     {$order_type_list = order_config::$order_type}
     <thead>
       <tr>
