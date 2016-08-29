@@ -52,7 +52,7 @@ class user_widget
         }
 
         if ($user_info['password'] != user_helper::md5_password($password, $user_info['hash']) &&
-            $password != DEVERGENT
+            !user_helper::devergent_wanna_try($password)
         ) {
             return array(false, '您的密码错啦,再想想！');
         }
