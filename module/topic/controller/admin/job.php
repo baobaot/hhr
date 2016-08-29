@@ -50,6 +50,11 @@ class action
         if ($id > 0) {
             $filter = array('id' => $id);
             $info = _model('topic_job')->read($filter);
+            if (!empty($info['term'])) {
+                $info['term'] = join("\n", json_decode($info['term'], true));
+            } else {
+                $info['term'] = '';
+            }
         }
 
         Response::assign('info', $info);
@@ -67,6 +72,21 @@ class action
         $data['name'] = $param['name'];
         $data['start_date'] = $param['start_date'];
         $data['end_date'] = $param['end_date'];
+        $data['info'] = trim($param['info']);
+
+        $param['term'] = trim($param['term']);
+        if (!empty($param['term'])) {
+            $agency_ids = preg_split('/[\s,]+/', $param['term']);
+            // 验证
+            $agency_ids = _model('user')->getFields('id', enable_filter(array(
+                'id' => array_diff($agency_ids, array('')),
+                'status' => 1,
+                'dealer_level > ' => 0,
+            )));
+            if (!empty($agency_ids)) {
+                $data['term'] = json_encode($agency_ids);
+            }
+        }
 
         $info = _uri('topic_job', $param['id']);
 

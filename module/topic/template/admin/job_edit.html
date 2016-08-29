@@ -19,12 +19,28 @@
             <tr>
                 <th><label class="add-f-label">任务起止时间：</label></th>
                 <td>
-                    <input type="text" class="search-f-ipt1 search-f-ipt2" name="data[start_date]"
+                    <input readonly="readonly" type="text" class="search-f-ipt1 search-f-ipt2" name="data[start_date]"
                            value="{$info.start_date}" id="startDateUl">
                     <span class="search-f-line"></span>
-                    <input type="text" class="search-f-ipt1 search-f-ipt2" name="data[end_date]"
+                    <input readonly="readonly" type="text" class="search-f-ipt1 search-f-ipt2" name="data[end_date]"
                            value="{$info.end_date}" id="endDateUl">
                     <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>任务起止日期
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th><label class="add-f-label">任务说明：</label></th>
+                <td>
+                    <textarea style="height:10em;width:30em;" name="data[info]">{$info.info}</textarea>
+                    <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>任务说明
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th><label class="add-f-label">作用范围：</label></th>
+                <td>
+                    <textarea style="height:5em;width:20em;" name="data[term]">{$info.term}</textarea>
+                    <div class="tips">合伙人ID列表, 逗号分隔(或一行一个, 可混用)
                     </div>
                 </td>
             </tr>
