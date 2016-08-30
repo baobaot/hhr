@@ -146,8 +146,11 @@ class Action
                     $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
                 }
 
-                if ($is_excel) {
+                if ($is_excel == 1) {
                     $this->export_excel($order_list);
+                }
+                if($is_excel == 2){
+                    $this->export_excel2($order_list);
                 }
                 Response::assign('count', $order_count);
             }
@@ -390,10 +393,12 @@ class Action
                 );
                 foreach ($attach_row as $kt => $vt) {
 
-                    if (is_array($goods_detail[$one_goods_id][$kt])) {
-                        $row_id = $goods_detail[$one_goods_id][$kt][0];
-                    } else {
-                        $row_id = $goods_detail[$one_goods_id][$kt];
+                    if (isset($goods_detail[$one_goods_id][$kt])){
+                        if (is_array($goods_detail[$one_goods_id][$kt])) {
+                            $row_id = $goods_detail[$one_goods_id][$kt][0];
+                        } else {
+                            $row_id = $goods_detail[$one_goods_id][$kt];
+                        }
                     }
 
                     $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
@@ -420,6 +425,186 @@ class Action
             $title = rawurlencode($title);
         }
         header("Content-Disposition: attachment; filename=" . $title);
+        header("Content-Transfer-Encoding: binary");
+        //最后修改时间
+        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
+        //不使用缓存
+        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
+        header('Cache-Control: public');
+        header("Expires: 0");
+        header("Pragma: public");
+        $objWriter->save('php://output');
+        exit;
+    }
+
+    public function export_excel2($list = array())
+    {
+        //初始化excel对象
+        $objPHPExcel = new PHPExcel();
+        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
+        //设置当前的sheet索引，用于后续的内容操纵
+        $objPHPExcel->setActiveSheetIndex(0);
+        $objActSheet = $objPHPExcel->getActiveSheet();
+        // 哪几列
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T');
+        // 第一排的标题
+        $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '省', '市', '区', '合伙人', '合伙人手机');
+        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'province', 'city', 'country', 'agency', 'agency_mobile');
+        // 设置文档属性
+        foreach ($col_arr as $k => $v) {
+            //设置4个列的宽度
+            if(in_array($v, array('A'))) {
+                $objActSheet->getColumnDimension($v)->setWidth(8);
+            } else {
+                $objActSheet->getColumnDimension($v)->setWidth(20);
+            }
+            //设置单位格内容A1,B1,C1,D1
+            $objActSheet->setCellValue($v."1", $col_title_arr[$k]);
+            //格式化数字为字符串，避免导致数字默认右对齐单元格
+            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+            //设置自动换行
+            $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
+        }
+
+        // 填充单元格
+        $key = 2;
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T');
+        foreach ($list as $k=>$v) {
+            $mergeCells = count($v['order_relation']);
+            if ($mergeCells > 1) {
+                $objActSheet->mergeCells('A'.$key.':A'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('B'.$key.':B'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('G'.$key.':G'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('H'.$key.':H'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('I'.$key.':I'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('J'.$key.':J'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('K'.$key.':K'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('L'.$key.':L'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('M'.$key.':M'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('N'.$key.':N'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('O'.$key.':O'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('P'.$key.':P'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('Q'.$key.':Q'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('R'.$key.':R'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('S'.$key.':S'.($key+$mergeCells-1));
+                $objActSheet->mergeCells('T'.$key.':T'.($key+$mergeCells-1));
+            }
+
+            $order_type_list = order_config::$order_type;
+            $cup_name_list = cup_config::$cup_type;
+            $pay_type_list = order_config::$pay_type;
+            $order_progress = order_config::$progress;
+            $store_info = store_helper::get_store($v['store_id']);
+            // 先将合并的信息填入excl
+            foreach ($col_arr as $k2=>$v2) {
+                $place = $v2.$key;
+                $col_content = $col_content_arr[$k2];
+                if (!in_array($v2, $mergeArr)) {
+                    continue;
+                }
+
+                $value = '';
+                if ($col_content == 'order_id') {
+                    $value = ' '.order_helper::order_id_encode($v['id']);
+                } elseif ($col_content == 'price') {
+                    $value = ' '.$v['price'];
+                } elseif ($col_content == 'pay_type') {
+                    $value = $pay_type_list[$v['pay_type']];
+                } elseif ($col_content == 'sum') {
+                    //订单总商品数
+                    $value = ' '.$v['goods_num'];
+                } elseif ($col_content == 'store_info') {
+                    // 商家信息
+                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = "收货人：".$user_info['realname']."\r手机号码：".$user_info['mobile'];
+                } elseif ($col_content == 'cup_info') {
+                    // 杯型信息
+                    $cup_list_info = cup_helper::get_order_cup_data($v['id']);
+                    if(!$cup_list_info) {
+                        $value = '没有散装商品';
+                    } else {
+                        $value = '';
+                        foreach ($cup_list_info as $cup_k => $cup_v) {
+                            $value .= $cup_name_list[$cup_v['cup_type']].'：'.$cup_v['true_cup_num']."\r";
+                        }
+                    }
+                } elseif ($col_content == 'order_type') {
+                    $value = $order_type_list[$v['type']];
+                } elseif ($col_content == 'progress') {
+                    $value = $order_progress[$v['progress']];
+                } elseif ($col_content == 'number') {
+                    $value = $k+1;
+                } elseif ($col_content == 'cinema_name'){
+                    $user_role_id = user_helper::get_user_role_id($v['user_id']);
+                    if($user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER){
+                        $store_info = store_helper::get_store($v['store_id']);
+                        $value = $store_info['title'];
+                    }
+                } elseif ($col_content == 'agency'){
+                    $user_info = user_helper::get_user_info($v['agency_id']);
+                    $value = $user_info['realname'];
+                }elseif ($col_content == 'agency_mobile'){
+                    $user_info = user_helper::get_user_info($v['agency_id']);
+                    $value = $user_info['mobile'];
+                } elseif ($col_content == 'cinema_id'){
+                    $value = $v['store_id'];
+                } elseif ($col_content == 'province'){
+                    $province_info = area_helper::get_area_info($store_info['province_id']);
+                    if($province_info){
+                        $value = $province_info['area'];
+                    }
+                } elseif ($col_content == 'city'){
+                    $city_info = area_helper::get_area_info($store_info['city_id']);
+                    if($city_info){
+                        $value = $city_info['area'];
+                    }
+                } elseif ($col_content == 'country'){
+                    $county_info = area_helper::get_area_info($store_info['district_id']);
+                    if($county_info){
+                        $value = $county_info['area'];
+                    }
+                }
+
+
+
+                $objActSheet->setCellValue($place, $value);
+            }
+            foreach ($v['order_relation'] as $r_k => $order_relation_info) {
+                $num = $key+$r_k;
+                $goods_info = goods_helper::get_goods_info($order_relation_info['goods_id']);
+                $goods_title   = $goods_info['title'];
+                $goods_price   = $order_relation_info['goods_price'];
+                $goods_num     = $order_relation_info['goods_num'];
+                $real_price     = $order_relation_info['real_price'];
+                $objActSheet->setCellValue('C'.$num, $goods_title);
+                $objActSheet->setCellValue('D'.$num, ' '.$goods_price);
+                $objActSheet->setCellValue('E'.$num, $real_price);
+                $objActSheet->setCellValue('F'.$num, $goods_num);
+            }
+
+            if ($mergeCells > 1) {
+                $key += $mergeCells;
+            } else {
+                $key++;
+            }
+
+            usleep(1000);
+        }
+
+        //设置页面类型
+        header("Content-Type: application/vnd.ms-excel");
+        //用于下载的文件头
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/download");
+        header("Content-Type: application/octet-stream");
+
+        //$title = trim($catebirthday_gift_recordry_name."表").".xls";
+        $title = date('Y-m-d')."影院订单汇总.xls";
+        // ff正常，ie不正常，下面是从网站找到的解决方案
+        if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
+            $title = rawurlencode($title);
+        }
+        header("Content-Disposition: attachment; filename=".$title);
         header("Content-Transfer-Encoding: binary");
         //最后修改时间
         header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");

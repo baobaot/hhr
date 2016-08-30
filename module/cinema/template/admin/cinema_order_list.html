@@ -15,13 +15,9 @@
   /*}*/
 </style>
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $status == 0}回收{/if}影院订单管理<span>在这里对{if $status == 0}回收{/if}影院订单进行管理</span></h2>
-    {if $status == 1}
-      {* <a href="{AnUrl('cinema/admin/cinema_order?status=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a> *}
-    {else}
-    <a href="{AnUrl('cinema/admin/cinema_order?status=1')}" class="btn btn-default btn-sm right">&lt; 返回影院订单列表</a>
-    {/if}
-    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
+    <h2 class="left">影院订单管理<span>影院订单管理</span></h2>
+    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出订单明细EXCEL</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=2" class="btn btn-xs btn-primary js_downList">导出汇总EXCEL</a>
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('cinema/admin/cinema_order')}" method="get" class="js_orderSearchForm">
