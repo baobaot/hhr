@@ -2206,8 +2206,8 @@ class Action
 
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
 
-        $filter['status'] = 1;
-        $filter['is_enable'] = 1;
+        $filter['status'] = 1; //未删除订单
+        $filter['is_enable'] = 1; //有效的订单
         $filter['type'] = 5; //掌柜下的订单
         $filter['agency_id'] = $this->user_id; //自己店铺里面的订单
         $filter['progress'] = array(5, 10);
