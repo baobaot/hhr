@@ -38,7 +38,7 @@ class Action
             Response::assign('info', $user_info);
         }
 
-        $area = _model('area')->getList(array('depth' => 1, 'status' => 1));
+        $area = _model('region')->getList(array('depth' => 1, 'status' => 1));
 
         $director_list = user_helper::get_director_list();
         if ($director_list) {

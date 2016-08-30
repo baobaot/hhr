@@ -143,7 +143,7 @@ class Action
 //        $filter['is_enable'] = 1;
 
         //获取省市
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('region')->getList(array('status' => 1));
         $areaList = array();
         foreach($area as $k => $v){
             $areaList[$v['area_code']] = $v['area'];

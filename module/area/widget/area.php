@@ -26,7 +26,7 @@ class area_widget
         $pro_filter['status'] = 1;
         $pro_filter['depth'] = 1;
 
-        $province_list = _model('area')->getList($pro_filter);
+        $province_list = _model('region')->getList($pro_filter);
 
         foreach ($province_list as $k => $province) {
             $area_list[$k]['pro_id']    = $province['id'];
@@ -39,7 +39,7 @@ class area_widget
             $city_filter['depth']    = 2;
             $city_filter['parent_id'] = $province['id'];
 
-            $city_list = _model('area')->getList($city_filter);
+            $city_list = _model('region')->getList($city_filter);
 
             foreach ($city_list as $key => $city) {
                 $area_list[$k]['city_list'][$key]['city_id']     = $city['id'];
@@ -52,7 +52,7 @@ class area_widget
                 $county_filter['depth']    = 3;
                 $county_filter['parent_id'] = $city['id'];
 
-                $county_list = _model('area')->getList($county_filter);
+                $county_list = _model('region')->getList($county_filter);
 
                 foreach ($county_list as $kk => $county) {
                     $area_list[$k]['city_list'][$key]['county_list'][$kk]['county_id'] = $county['id'];
@@ -71,7 +71,7 @@ class area_widget
     public function get_area_info_by_area_id($area_id)
     {
         //获取这个地区id的信息
-        $area_info = _uri('area', $area_id);
+        $area_info = _uri('region', $area_id);
         
         $area_tree = array();
         //判断这个地区是省市区
@@ -89,7 +89,7 @@ class area_widget
             $area_tree['city_info']['area_code'] = $area_info['area_code'];
             
             //获取省份信息
-            $province_info = _uri('area', $area_info['parent_id']);
+            $province_info = _uri('region', $area_info['parent_id']);
             $area_tree['province_info'] = array();
         	$area_tree['province_info']['province_id'] = $province_info['id'];
         	$area_tree['province_info']['province'] = $province_info['area'];
@@ -104,14 +104,14 @@ class area_widget
             $area_tree['county_info']['area_code'] = $area_info['area_code'];
             
             //获取城市信息
-            $city_info = _uri('area', $area_info['parent_id']);
+            $city_info = _uri('region', $area_info['parent_id']);
             $area_tree['city_info'] = array();
             $area_tree['city_info']['city_id'] = $city_info['id'];
             $area_tree['city_info']['city'] = $city_info['area'];
             $area_tree['city_info']['area_code'] = $city_info['area_code'];
             
             //获取省份信息
-            $province_info = _uri('area', $city_info['parent_id']);
+            $province_info = _uri('region', $city_info['parent_id']);
             $area_tree['province_info'] = array();
             $area_tree['province_info']['province_id'] = $province_info['id'];
             $area_tree['province_info']['province'] = $province_info['area'];
@@ -129,7 +129,7 @@ class area_widget
      */
     public static function get_province_list()
     {
-        return _model('area')->fields('id,area,area_code')->getList(array('depth'=>1, 'status'=>1));
+        return _model('region')->fields('id,area,area_code')->getList(array('depth'=>1, 'status'=>1));
     }
     
     /**
@@ -138,10 +138,10 @@ class area_widget
      */
     public static function get_city_list($province_code)
     {
-        $province_info = _model('area')->read(array('area_code'=>$province_code));
+        $province_info = _model('region')->read(array('area_code'=>$province_code));
         
         if ($province_info) {
-        	return _model('area')->fields('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['id']));
+        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['id']));
         } else {
             return false;
         }
@@ -154,10 +154,10 @@ class area_widget
      */
     public static function get_county_list($city_code)
     {
-        $city_info = _model('area')->read(array('area_code'=>$city_code));
+        $city_info = _model('region')->read(array('area_code'=>$city_code));
         
         if ($city_info) {
-        	return _model('area')->fields('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['id']));
+        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['id']));
         } else {
             return false;
         }
@@ -175,7 +175,7 @@ class area_widget
         	return false;
         }
         
-        $area_info = _model('area')->read(array('area_code'=>$area_code));
+        $area_info = _model('region')->read(array('area_code'=>$area_code));
     
         $area_tree = array();
         if (!$area_info) {
@@ -196,7 +196,7 @@ class area_widget
             $area_tree['city_info']['area_code'] = $area_info['area_code'];
     
             //获取省份信息
-            $province_info = _uri('area', $area_info['parent_id']);
+            $province_info = _uri('region', $area_info['parent_id']);
             $area_tree['province_info'] = array();
             $area_tree['province_info']['province_id'] = $province_info['id'];
             $area_tree['province_info']['area'] = $province_info['area'];
@@ -211,14 +211,14 @@ class area_widget
             $area_tree['county_info']['area_code'] = $area_info['area_code'];
     
             //获取城市信息
-            $city_info = _uri('area', $area_info['parent_id']);
+            $city_info = _uri('region', $area_info['parent_id']);
             $area_tree['city_info'] = array();
             $area_tree['city_info']['city_id'] = $city_info['id'];
             $area_tree['city_info']['area'] = $city_info['area'];
             $area_tree['city_info']['area_code'] = $city_info['area_code'];
     
             //获取省份信息
-            $province_info = _uri('area', $city_info['parent_id']);
+            $province_info = _uri('region', $city_info['parent_id']);
             $area_tree['province_info'] = array();
             $area_tree['province_info']['province_id'] = $province_info['id'];
             $area_tree['province_info']['area'] = $province_info['area'];

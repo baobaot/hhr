@@ -24,14 +24,14 @@ class area_helper
             return false;
         }
 
-        $area_info = _uri('area', $area_id);
+        $area_info = _uri('region', $area_id);
 
         $filter = array();
         $fitler['status'] = 1;
         $fitler['`lft` >= '] = $area_info['lft'];
         $filter['`rgt` <= '] = $area_info['rgt'];
 
-        $area_list = _model('area')->getList($filter, 'ORDER BY `depth`');
+        $area_list = _model('region')->getList($filter, 'ORDER BY `depth`');
 
         return $area_list;
     }
@@ -45,7 +45,7 @@ class area_helper
             return array();
         }
         
-        return _uri('area', array('area_code'=>$area_code));
+        return _uri('region', array('area_code'=>$area_code));
     }
 
     
@@ -60,7 +60,7 @@ class area_helper
         $filter['`area` LIKE '] = '%'.$area.'%';
         $filter['depth'] = $depth;
         
-        $area_info = _uri('area', $filter);
+        $area_info = _uri('region', $filter);
         if ($area_info) {
             return $area_info['area_code'];
         } else {
