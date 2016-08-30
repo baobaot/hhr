@@ -77,11 +77,11 @@ class Action
 
         if ($progress == 15) {
             $filter['progress'] = 15;
-        }elseif($progress == 24){
-            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-86400);
-            $filter['pay_time >= '] = date("Y-m-d H:i:s",time()-172400);
-        }elseif($progress == 48){
-            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-172400);
+        } elseif ($progress == 24) {
+            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
+            $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
+        } elseif ($progress == 48) {
+            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
         } else {
             $filter['progress <'] = 15;
         }
@@ -105,11 +105,11 @@ class Action
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
-            if($progress == 24){
+            if ($progress == 24) {
                 $filter['progress'] = 3;
-            }elseif($progress == 48){
+            } elseif ($progress == 48) {
                 $filter['progress'] = 3;
-            }else{
+            } else {
                 $filter['progress'] = intval($progress);
             }
 
@@ -162,15 +162,20 @@ class Action
                 foreach ($order_list as $k => $v) {
                     // 获取订单分支表信息
                     $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
-                    $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
-                    if (1 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '合伙人确认到货';
-                    } elseif (3 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
-                    } elseif (2 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                    if (!empty($order_branch_info)) {
+                        $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
+                        if (1 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = '合伙人确认到货';
+                        } elseif (3 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
+                        } elseif (2 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                        } else {
+                            $order_list[$k]['receiver_extra'] = '';
+                        }
                     } else {
-                        $order_list[$k]['receiver_extra'] = '';
+                        $order_list[$k]['receiver_type'] = 0;
+                        $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
                     }
 
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
