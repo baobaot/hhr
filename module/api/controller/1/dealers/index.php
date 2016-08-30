@@ -2192,7 +2192,7 @@ class Action
     }
 
     /**
-     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单和已开发票的订单
+     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单
      * @author xiaolin
      * @date   2016-08-29
      * @return json
@@ -2204,29 +2204,27 @@ class Action
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
+        //查询条件:
+        //1,掌柜向该合伙人下的单,type为5
+        //2,可赊账,is_allow_credit为1
+        //3,的影院(包括私人影院),type(门店类型)为100,105
+        //4,上个月1号到现在的订单
+        //5,订单状态为配送中和配送完成的
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
-
-        $filter['status'] = 1; //未删除订单
-        $filter['is_enable'] = 1; //有效的订单
-        $filter['type'] = 5; //掌柜下的订单
-        $filter['agency_id'] = $this->user_id; //自己店铺里面的订单
-        $filter['progress'] = array(5, 10);
-        $filter['deliver_time >='] = $last_month_date;
-        $filter['deliver_time <='] = date('Y-m-d H:i:s');
-
-        $order_list = _model('order')->getList($filter);
+        $sql = 'select o.id, o.deliver_time, o.price, s.title from order o left join store s on o.store_id = s.id ' .
+                ' where o.status = 1 and o.is_enable = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
+                ' and o.progress in (5, 10) and deliver_time >= "' . $last_month_date . '"' .
+                ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ' .
+                ' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1';
+        $order_list = _model('order')->getAll($sql);
         if (count($order_list)) {
-            $temp = array();
+            //转化订单号
             foreach ($order_list as $key => $value) {
-                //对已开票和未开票的订单分组
-                if ($value['make_invoice_status'] == 1) {
-                    $temp['invoiced'][] = $value;
-                } else {
-                    $temp['not_invoice'][] = $value;
-                }
+                $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
             }
-            $order_list = $temp;
-            api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
+            $data['list'] = $order_list;
+            $data['date'] = date('m', strtotime('-1 month')) . '月1日';
+            api_helper::return_data(0, 'success', array('order_list' => $data), $this->api_stat_id);
         } else {
             api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
         }

@@ -35,6 +35,36 @@ class Action
     }
 
     /**
+     * 发票列表
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
+    public function invoice_list() {
+
+    }
+
+    /**
+     * 发票详情
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
+    public function invoice_detail() {
+
+    }
+
+    /**
+     * 根据发票的ID查询该发票下的所有订单
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
+    public function invoice_order_list() {
+
+    }
+
+    /**
      * 给订单开具发票
      * @author xiaolin
      * @date   2016-08-25
