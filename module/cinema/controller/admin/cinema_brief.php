@@ -200,9 +200,16 @@ class Action
                 }
             }
 
-            $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
-            $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
-            $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            if($cinema['province_id']){
+                $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
+            }
+            if($cinema['city_id']){
+                $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
+            }
+            if($cinema['district_id']){
+                $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            }
+
 
             $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
             $cinema_month_report[$ck]['type_name'] = $cinema['type'];
