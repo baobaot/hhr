@@ -552,10 +552,8 @@ class Action
     {
         $province_code = Request::getParam('province_code');
 
-        $pro_info = _model('region')->read(array('area_code' => $province_code));
-
         $filter = array();
-        $filter['parent_id'] = $pro_info['area_code'];
+        $filter['parent_id'] = $province_code;
         $filter['depth'] = 2;
         $filter['status'] = 1;
 
@@ -569,7 +567,6 @@ class Action
      */
     public function ajax_get_countys()
     {
-//        $province_code = Request::getParam('province_code', '');
         $city_code = Request::getParam('city_code', '');
 
         $county_filter = array();

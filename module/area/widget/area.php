@@ -1,18 +1,4 @@
 <?php
-
-/**
-* alltosun.com 分类静态方法 index.php
-* ============================================================================
-* 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
-* 网站地址: http://www.alltosun.com
-* ----------------------------------------------------------------------------
-* 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
-* ============================================================================
-* $Author: 高昂 (gaoa@alltosun.com) $
-* $Date: 2014-8-8 下午12:36:18 $
-* $Id$
-*/
-
 class area_widget
 {
     /**
@@ -29,7 +15,7 @@ class area_widget
         $province_list = _model('region')->getList($pro_filter);
 
         foreach ($province_list as $k => $province) {
-            $area_list[$k]['pro_id']    = $province['id'];
+            $area_list[$k]['pro_id']    = $province['area_code'];
             $area_list[$k]['province']  = $province['area'];
             $area_list[$k]['city_list'] = array();
 
@@ -37,12 +23,12 @@ class area_widget
             $city_filter = array();
             $city_filter['status']   = 1;
             $city_filter['depth']    = 2;
-            $city_filter['parent_id'] = $province['id'];
+            $city_filter['parent_id'] = $province['area_code'];
 
             $city_list = _model('region')->getList($city_filter);
 
             foreach ($city_list as $key => $city) {
-                $area_list[$k]['city_list'][$key]['city_id']     = $city['id'];
+                $area_list[$k]['city_list'][$key]['city_id']     = $city['area_code'];
                 $area_list[$k]['city_list'][$key]['city']        = $city['area'];
                 $area_list[$k]['city_list'][$key]['county_list'] = array();
 
@@ -50,12 +36,12 @@ class area_widget
                 $county_filter = array();
                 $county_filter['status']   = 1;
                 $county_filter['depth']    = 3;
-                $county_filter['parent_id'] = $city['id'];
+                $county_filter['parent_id'] = $city['area_code'];
 
                 $county_list = _model('region')->getList($county_filter);
 
                 foreach ($county_list as $kk => $county) {
-                    $area_list[$k]['city_list'][$key]['county_list'][$kk]['county_id'] = $county['id'];
+                    $area_list[$k]['city_list'][$key]['county_list'][$kk]['county_id'] = $county['area_code'];
                     $area_list[$k]['city_list'][$key]['county_list'][$kk]['county'] = $county['area'];
                 }
             }
@@ -109,7 +95,7 @@ class area_widget
             $area_tree['city_info']['city_id'] = $city_info['id'];
             $area_tree['city_info']['city'] = $city_info['area'];
             $area_tree['city_info']['area_code'] = $city_info['area_code'];
-            
+
             //获取省份信息
             $province_info = _uri('region', $city_info['parent_id']);
             $area_tree['province_info'] = array();
@@ -141,7 +127,7 @@ class area_widget
         $province_info = _model('region')->read(array('area_code'=>$province_code));
         
         if ($province_info) {
-        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['id']));
+        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['area_code']));
         } else {
             return false;
         }
@@ -157,7 +143,7 @@ class area_widget
         $city_info = _model('region')->read(array('area_code'=>$city_code));
         
         if ($city_info) {
-        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['id']));
+        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['area_code']));
         } else {
             return false;
         }
