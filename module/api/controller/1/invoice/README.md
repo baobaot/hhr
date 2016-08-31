@@ -39,7 +39,7 @@ Method
 - post
 
 Request
-- invoice_id \[\(必\)\]
+- invoice_id \[\(必\)\] **发票ID**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -77,7 +77,7 @@ Method
 - post
 
 Request
-- invoice_id \[\(必\)\]
+- invoice_id \[\(必\)\] **发票ID**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -117,14 +117,14 @@ Method
 - post
 
 Request
-- order_ids \[\(必\)\]
-- company_name \[\(必\)\]
-- price_sum \[\(必\)\]
-- type \[\(必\)\]
-- recipient_name \[\(必\)\]
-- recipient_phone \[\(必\)\]
-- recipient_area \[\(必\)\]
-- recipient_address \[\(必\)\]
+- order_ids \[\(必\)\] **订单ID集合,JSON格式: [1,2,3]**
+- company_name \[\(必\)\] **公司抬头**
+- price_sum \[\(必\)\] **发票金额**
+- type \[\(必\)\] **发票类型**
+- recipient_name \[\(必\)\] **收件人**
+- recipient_phone \[\(必\)\] **收件人手机号**
+- recipient_area \[\(必\)\] **收件人地区**
+- recipient_address \[\(必\)\] **邮寄地址**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
