@@ -32,13 +32,14 @@ class action
         $job_list = array();
         if (!empty($actived_list)) {
             foreach ($actived_list as $k => $job) {
+
+                $term = json_decode($job['term'], true);
                 // 白名单限制
-                if ($job['term']) {
-                    $term = json_decode($job['term'], true);
-                    if (!in_array((string)$agency_id, $term)) {
-                        continue;
-                    }
+                if (!empty($term['agency_ids']) && !in_array((string)$agency_id, $term['agency_ids'])) {
+                    continue;
                 }
+                // TODO 未来其他白名单
+
                 $job_list[] = parse_param(array(
                     'id' => '',
                     'name' => '',

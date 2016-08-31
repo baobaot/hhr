@@ -50,10 +50,9 @@ class action
         if ($id > 0) {
             $filter = array('id' => $id);
             $info = _model('topic_job')->read($filter);
-            if (!empty($info['term'])) {
-                $info['term'] = join("\n", json_decode($info['term'], true));
-            } else {
-                $info['term'] = '';
+            $info['term'] = json_decode($info['term'], true);
+            if (!empty($info['term']['agency_ids'])) {
+                $info['term']['agency_ids'] = join("\n", $info['term']['agency_ids']);
             }
         }
 
@@ -74,22 +73,26 @@ class action
         $data['end_date'] = $param['end_date'];
         $data['info'] = trim($param['info']);
 
-        $param['term'] = trim($param['term']);
-        if (!empty($param['term'])) {
-            $agency_ids = preg_split('/[\s,]+/', $param['term']);
+        $param['term_agency_ids'] = trim($param['term_agency_ids']);
+        if (!empty($param['term_agency_ids'])) {
+            $term_agency_ids = preg_split('/[\s,]+/', $param['term_agency_ids']);
             // 验证
-            $agency_ids = _model('user')->getFields('id', enable_filter(array(
-                'id' => array_diff($agency_ids, array('')),
+            $term_agency_ids = _model('user')->getFields('id', enable_filter(array(
+                'id' => array_diff($term_agency_ids, array('')),
                 'status' => 1,
                 'dealer_level > ' => 0,
             )));
-            if (!empty($agency_ids)) {
-                $data['term'] = json_encode($agency_ids);
-            }
         }
 
-        $info = _uri('topic_job', $param['id']);
+        // 规则
+        $term = array('agency_ids' => array());
+        if (!empty($term_agency_ids)) {
+            $term['agency_ids'] = $term_agency_ids;
+        }
 
+        $data['term'] = json_encode($term);
+
+        $info = _uri('topic_job', $param['id']);
         if ($info) {
             $data['update_time'] = datetime();
             $ret = _model('topic_job')->update($info['id'], $data);

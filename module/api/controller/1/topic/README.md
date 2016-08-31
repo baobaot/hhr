@@ -158,6 +158,8 @@ Request
 - store_id {string} [(必)(密)] 门店ID
 - job_id {string} [(必)(密)] 任务ID
 - pics {string} [(必)(密)] 图片列表 JSON
+    - 示例: [{"img":"\/2016\/08\/31\/14726307147966.png","path":"http:\/\/1.dev.app.baobaot.com\/static\/upload\ ...
+- extra {string} [(必)(密)] 图片列表 JSON
 
 Response
 
