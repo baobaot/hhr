@@ -2211,23 +2211,23 @@ class Action
         //4,上个月1号到现在的订单
         //5,订单状态为配送中和配送完成的
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
-        $sql = 'select o.id, o.deliver_time, o.price, s.title from order o left join store s on o.store_id = s.id ' .
+        $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
                 ' where o.status = 1 and o.is_enable = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
                 ' and o.progress in (5, 10) and deliver_time >= "' . $last_month_date . '"' .
                 ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ' .
                 ' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1';
         $order_list = _model('order')->getAll($sql);
+
+        $data['list'] = array();
+        $data['date'] = date('m', strtotime('-1 month')) . '月1日';
         if (count($order_list)) {
             //转化订单号
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
             }
             $data['list'] = $order_list;
-            $data['date'] = date('m', strtotime('-1 month')) . '月1日';
-            api_helper::return_data(0, 'success', array('order_list' => $data), $this->api_stat_id);
-        } else {
-            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
         }
+        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
 
 }
