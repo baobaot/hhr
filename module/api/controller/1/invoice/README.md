@@ -1,0 +1,146 @@
+# 已开发票列表
+API
+```
+api/1/invoice/invoice_list
+```
+Method
+- post
+
+Request
+- page_no
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "invoice_list": [
+      {
+        "id": "1",
+        "price_sum": "10000.00",
+        "add_time": "2016-08-30 07:16:17",
+        "status": "1"
+      }
+    ]
+  }
+}
+```
+# 发票详情
+API
+```
+api/1/invoice/invoice_detail
+```
+Method
+- post
+
+Request
+- invoice_id \[\(必\)\]
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "invoice": {
+      "id": "2",
+      "company_name": "抱抱堂",
+      "price_sum": "10000.00",
+      "type": "0",
+      "recipient_name": "小林",
+      "recipient_phone": "15010473118",
+      "recipient_area": "北京朝阳",
+      "recipient_address": "三里屯",
+      "add_time": "2016-08-30 07:16:17",
+      "status": "1",
+      "is_enable": "1",
+      "total": "2"
+    }
+  }
+}
+```
+# 根据发票的ID查询该发票下的所有订单的详情
+API
+```
+api/1/invoice/invoice_order_list
+```
+Method
+- post
+
+Request
+- invoice_id \[\(必\)\]
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "order_list": [
+      {
+        "id": "178",
+        "deliver_time": "0000-00-00 00:00:00",
+        "price": "240.00",
+        "title": "噶哈",
+        "order_no": "201602241178"
+      },
+      {
+        "id": "179",
+        "deliver_time": "0000-00-00 00:00:00",
+        "price": "240.00",
+        "title": "噶哈",
+        "order_no": "201602241179"
+      }
+    ]
+  }
+}
+```
+# 给订单开具发票
+API
+```
+api/1/invoice/make_invoice
+```
+Method
+- post
+
+Request
+- order_ids \[\(必\)\]
+- company_name \[\(必\)\]
+- price_sum \[\(必\)\]
+- type \[\(必\)\]
+- recipient_name \[\(必\)\]
+- recipient_phone \[\(必\)\]
+- recipient_area \[\(必\)\]
+- recipient_address \[\(必\)\]
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "开票成功"
+}
+
+or
+
+{
+  "flag": 1,
+  "message": "开票失败"
+}
+```

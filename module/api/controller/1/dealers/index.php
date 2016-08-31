@@ -2214,8 +2214,8 @@ class Action
         $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
                 ' where o.status = 1 and o.is_enable = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
                 ' and o.progress in (5, 10) and deliver_time >= "' . $last_month_date . '"' .
-                ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ' .
-                ' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1';
+                ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ';
+                /*' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1'*/;
         $order_list = _model('order')->getAll($sql);
 
         $data['list'] = array();
