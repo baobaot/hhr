@@ -7,12 +7,13 @@ class action
 
     public function index() {
 
-        $search_filter = $page_no = $status = null;
+        $search_filter = $page_no = $status = $job_id = null;
 
         extract(URLTracker::init(array(
             'search_filter' => array(),
             'page_no' => 1,
             'status' => '-1',
+            'job_id' => 0,
         )));
 
         $filter = array();
@@ -52,12 +53,19 @@ class action
             $filter['status >='] = '0';
         }
 
-        if (!isset($search_filter['job_id']) || !$search_filter['job_id']) {
+        //        if (!isset($search_filter['job_id']) || !$search_filter['job_id']) {
+        //            $job_id = topic_helper::get_default_job_id();
+        //            $search_filter['job_id'] = $job_id;
+        //        }
+        //
+        //        $filter['job_id'] = $search_filter['job_id'];
+
+        if ($job_id == 0) {
             $job_id = topic_helper::get_default_job_id();
-            $search_filter['job_id'] = $job_id;
+            URLTracker::set('job_id', $job_id, 1);
         }
 
-        $filter['job_id'] = $search_filter['job_id'];
+        $filter['job_id'] = $job_id;
 
         $job_comply_count = _model('topic_job_comply')->getTotal(enable_filter($filter));
         $job_comply_list = array();
@@ -85,6 +93,14 @@ class action
                     $pics[$p] = _image($pic);
                 }
                 $job_comply_list[$key]['pics'] = $pics;
+
+                if (!empty($item['extra'])) {
+                    $job_comply_list[$key]['extra'] = nl2br($item['extra']);
+                }
+
+                if (!empty($item['reject_reason'])) {
+                    $job_comply_list[$key]['reject_reason'] = nl2br($item['reject_reason']);
+                }
             }
         }
 

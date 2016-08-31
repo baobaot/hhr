@@ -6,7 +6,7 @@ module.exports = function (gulp, PLUGIN, CONF) {
                 CONF.src + 'module/api/controller/1/**/*.md',
                 CONF.src + 'module/api/controller/1/**/*.markdown'
             ])
-            .pipe(PLUGIN.concat('README.md'))
-            .pipe(gulp.dest(CONF.dist));
+            .pipe(PLUGIN.concat('APP接口文档.md', {newLine: '\r\n\r\n'}))
+            .pipe(gulp.dest(CONF.dist + '../APP_CENTER_WIKI/'));
     });
 };

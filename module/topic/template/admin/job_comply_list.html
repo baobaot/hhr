@@ -3,9 +3,9 @@
 <div class="page-header border-bottom clearfix">
     <h2 class="left">任务执行列表</h2>
 </div>
+{*
 <div class="search-form js_advancedForm">
     <form action="{AnUrl("topic/admin")}" method="get" class="js_focusSearchForm">
-    {*
     <p>
         <label for="" class="search-f-label" >合伙人名称：</label>
         <input type="text" class="search-f-ipt1" style="height:20px" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}" id="dealer_name">
@@ -35,15 +35,15 @@
             <option value="0">请选择区(县)</option>
         </select>
     </p>
-    *}
     <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">进入</button></p>
     </form>
 </div>
+*}
 <div class="list-table-filters">
     <p>
         <span class="label label-info">按状态</span>
         {foreach $job_list as $k => $v}
-        <a href='{AnUrl("topic/admin?{URLTracker::set("jobid", $v.id)}")}' {if URLTracker::val("jobid") == $v.id} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("topic/admin?{URLTracker::set("job_id", $v.id)}")}' {if URLTracker::val("job_id") == $v.id} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
     <p>
@@ -66,6 +66,7 @@
         <th style="min-width:70px;">上传时间</th>
         <th>合伙人</th>
         <th>上传者</th>
+        <th>上传备注</th>
         <th>状态</th>
         <th style="min-width:60px;">操作</th>
     </tr>
@@ -92,6 +93,7 @@
     <td>{$v.upload_time}</td>
     <td>{$v.dealer_info.realname}</td>
     <td>{$v.uploader_info.realname}</td>
+    <td>{$v.extra}</td>
     <td>
     {if $v.status == 0}
         <span class="label label-default">未审核</span>

@@ -225,8 +225,8 @@ class action
             api_helper::return_data(1, '身份错误');
         }
 
-        $job_id = an_request('job_id', 0);
-        $store_id = an_request('store_id', 0);
+        $job_id = an_request('job_id', '0');
+        $store_id = an_request('store_id', '0');
         $pics = an_request('pics', '', 'request', 0);
         $extra = an_request('extra', '');
 
@@ -239,12 +239,12 @@ class action
         );
 
         $sign = parse_param(array(
-            'job_id' => 0,
-            'store_id' => 0,
+            'job_id' => '0',
+            'store_id' => '0',
             'pics' => '',
             'extra' => '',
         ), $data);
-
+        
         api_helper::check_sign($sign);
 
         if ($job_id == 0) {
