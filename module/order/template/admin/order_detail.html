@@ -2,9 +2,11 @@
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
-    <a href="{AnUrl("order/admin/print_detail?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印订单</a>
-    <a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>
-    <a href="{AnUrl("order/admin")}" class="btn btn-success btn-sm right">&lt;&nbsp;返回订单列表</a>
+    <a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>
+    <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印仓库联</a>
+    <a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>
+    <!--<a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>-->
+    <a href="{AnUrl("order/admin")}" class="btn btn-link btn-sm right">&lt;&nbsp;返回订单列表</a>
     {if $status == 0}
         <a href="{AnUrl("order/admin?status=0")}" class="btn btn-default btn-sm right">&lt;&nbsp;返回回收站列表</a>
     {/if}
@@ -18,19 +20,19 @@
     </thead>
     <tbody class="js_cup_list">
     <tr>
-      <td>{if $status == 0}回收{/if}订单号</td>
+      <td>订单号{if $status == 0}<span style="color: #f00;">废弃</span>{/if}</td>
       <td>{order_helper::order_id_encode($order_info['id'])}</td>
     </tr>
     <tr>
-      <td>{if $status == 0}回收{/if}订单类型</td>
+      <td>订单类型</td>
       <td>{order_config::$order_type[$order_info['type']]}</td>
     </tr>
     <tr>
-      <td>{if $status == 0}回收{/if}订单状态</td>
+      <td>订单状态</td>
       <td>{order_config::$progress[$order_info.progress]}</td>
     </tr>
     <tr>
-      <td>{if $status == 0}回收{/if}订单总金额/元</td>
+      <td>订单总金额/元</td>
       <td>{$order_info['price']}</td>
     </tr>
     <tr>
@@ -76,26 +78,26 @@
       </tr>
     {/foreach}
     <tr>
-      <td>{if $status == 0}回收{/if}订单备注</td>
+      <td>订单备注</td>
       <td>{$order_info['note']}</td>
     </tr>
     {if $order_info['progress'] == 15}
     <tr>
-      <td>{if $status == 0}回收{/if}订单取消理由</td>
+      <td>订单取消理由</td>
       <td>{$order_info['reason']}</td>
     </tr>
     {/if}
     {if $order_info['progress'] >= 3}
      <tr>
-      <td>{if $status == 0}回收{/if}订单收款人</td>
+      <td>订单收款人</td>
       <td>{$order_info['confirm_money_name']}</td>
     </tr>
     <tr>
-      <td>{if $status == 0}回收{/if}订单收款时间</td>
+      <td>订单收款时间</td>
       <td>{$order_info['confirm_money_time']}</td>
     </tr>
     <tr>
-      <td>{if $status == 0}回收{/if}订单收款备注</td>
+      <td>订单收款备注</td>
       <td>{$order_info['confirm_money_note']}</td>
     </tr>
     {/if}
@@ -113,7 +115,7 @@
     {/if}
     {if $order_info['progress'] >= 5 && $order_info['progress'] != 15}
     <tr>
-      <td>{if $status == 0}回收{/if}订单物流信息</td>
+      <td>订单物流信息</td>
       <td>
         <p>物流公司：{$order_info['express_name']}</p>
         <p>物流编号：{$order_info['express_no']}</p>

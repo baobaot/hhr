@@ -263,6 +263,7 @@ class Action
     public function print_detail() {
         $id = an_request('id', 0);
         $status = Request::getParam('status', 1);
+        $print_type = Request::getParam('print_type', 1);
 
         if (!$id) {
             return '访问链接有误，请确认重试';
@@ -282,8 +283,15 @@ class Action
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
-        Response::display('admin/print_detail.html');
+        if($print_type == 2){ //仓库联
+            Response::display('admin/print_storehouse.html');
+        } elseif ($print_type == 3){//财务联
+            Response::display('admin/print_detail.html');
+        } else { //发货联
+            Response::display('admin/print_delivery.html');
+        }
     }
 
     /**
