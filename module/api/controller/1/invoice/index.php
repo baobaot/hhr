@@ -91,8 +91,7 @@ class Action
 
         //获取该发票对应的订单的ID
         $order_ids = _model('invoice_relation')->getFields('order_id', array(
-            'invoice_id' => $invoice_id,
-            'status' => 1
+            'invoice_id' => $invoice_id
         ));
 
         if (!$order_ids) {
