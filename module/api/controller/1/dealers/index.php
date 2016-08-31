@@ -2212,11 +2212,11 @@ class Action
         //2,可赊账,is_allow_credit为1
         //3,的影院(包括私人影院),type(门店类型)为100,105
         //4,上个月1号到现在的订单
-        //5,订单状态为配送中和配送完成的
+        //5,订单状态为配送完成(确认到货)的
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
         $sql = 'select o.id, o.deliver_time, o.price, s.id as store_id, s.title from `order` o left join store s on o.store_id = s.id ' .
                 ' where o.status = 1 and o.is_enable = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
-                ' and o.progress in (5, 10) and deliver_time >= "' . $last_month_date . '"' .
+                ' and o.progress = 10 and deliver_time >= "' . $last_month_date . '"' .
                 ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ';
                 /*' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1'*/;
         $order_list = _model('order')->getAll($sql);
