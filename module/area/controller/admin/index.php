@@ -1,28 +1,14 @@
 <?php
-
-/**
-* alltosun.com 地区控制器 index.php
-* ============================================================================
-* 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
-* 网站地址: http://www.alltosun.com
-* ----------------------------------------------------------------------------
-* 许可声明: 这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
-* ============================================================================
-* $Author: 高昂 (gaoa@alltosun.com) $
-* $Date: 2014-8-8 下午12:36:18 $
-* $Id$
-*/
-
-REQUIRE_ONCE MODULE_PATH.'/area/config/area_config.php';
+//REQUIRE_ONCE MODULE_PATH.'/area/config/area_config.php';
 
 class Action
 {
-    private $per_page = 20;
-    private $province;
-    private $city;
-    private $county;
-    
-    
+    private $per_page = 100;
+
+    public function __construct() {
+//        echo '123';
+    }
+
     /**
      * 测试获取地区列表
      */
@@ -65,7 +51,7 @@ class Action
         
         $area_list = array();
         
-        $area_list = get_data_list('region', $filter, ' ORDER BY `area_code` ASC ', $page, 20);
+        $area_list = get_data_list('region', $filter, ' ORDER BY `area_code` ASC ', $page, $this->per_page);
         
         Response::assign('area_list', $area_list);
         Response::assign('status', $status);
@@ -73,8 +59,6 @@ class Action
         Response::assign('is_advenced', $is_advenced);
         
         Response::display('admin/area_list.html');
-        
-        
     }
     
 
@@ -394,7 +378,5 @@ class Action
 //        Response::assign('status', 1);
         Response::redirect('area/admin');
     }
-
-
 }
 ?>

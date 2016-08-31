@@ -197,14 +197,14 @@ class area_widget
             $area_tree['county_info']['area_code'] = $area_info['area_code'];
     
             //获取城市信息
-            $city_info = _uri('region', $area_info['parent_id']);
+            $city_info = _uri('region', array('area_code' => $area_info['parent_id']));
             $area_tree['city_info'] = array();
             $area_tree['city_info']['city_id'] = $city_info['id'];
             $area_tree['city_info']['area'] = $city_info['area'];
             $area_tree['city_info']['area_code'] = $city_info['area_code'];
     
             //获取省份信息
-            $province_info = _uri('region', $city_info['parent_id']);
+            $province_info = _uri('region', array('area_code' => $city_info['parent_id']));
             $area_tree['province_info'] = array();
             $area_tree['province_info']['province_id'] = $province_info['id'];
             $area_tree['province_info']['area'] = $province_info['area'];
