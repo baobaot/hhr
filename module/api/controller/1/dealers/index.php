@@ -2192,14 +2192,17 @@ class Action
     }
 
     /**
-     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单
+     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单,两个维度:按订单,按门店
      * @author xiaolin
      * @date   2016-08-29
      * @return json
      */
     public function make_invoice_order_list() {
+        $classification = an_request('classification', 1);//分类方式:1,按订单,2按门店
         //加密参数
-        $sign_param = array();
+        $sign_param = array(
+            'classification' => $classification
+        );
 
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
@@ -2211,7 +2214,7 @@ class Action
         //4,上个月1号到现在的订单
         //5,订单状态为配送中和配送完成的
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
-        $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
+        $sql = 'select o.id, o.deliver_time, o.price, s.id as store_id, s.title from `order` o left join store s on o.store_id = s.id ' .
                 ' where o.status = 1 and o.is_enable = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
                 ' and o.progress in (5, 10) and deliver_time >= "' . $last_month_date . '"' .
                 ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ';
@@ -2225,7 +2228,18 @@ class Action
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
             }
-            $data['list'] = $order_list;
+
+            //按门店分类
+            if ($classification == 2) {
+                $temp = array();
+                foreach ($order_list as $key => $value) {
+                    $temp[$value['store_id']]['list'][] = $value;
+                    $temp[$value['store_id']]['title'] = $value['title'];
+                }
+                $data['list'] = $temp;
+            } else {
+                $data['list'] = $order_list;
+            }
         }
         api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
