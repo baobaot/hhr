@@ -52,6 +52,7 @@
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if} -->
+      <th>序号</th>
       <th>后台id</th>
       <th>专资编码</th>
       <th style="min-width: 100px;">影院名称</th>
@@ -74,6 +75,7 @@
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
+          <td>{$k+1}</td>
           <td>{$v.id}</td>
           <td>{$v.zzb_id}</td>
           <td>{$v.cinema_name}</td>
