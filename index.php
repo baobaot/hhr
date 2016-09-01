@@ -16,7 +16,7 @@
 /**
  * 定义是否在开发服务器上
  */
-define('ONDEV', 0 === stripos($_SERVER['HTTP_HOST'], 'dev.'));
+define('ONDEV', 1 === preg_match('/^(\d+\.)?dev\./', $_SERVER['HTTP_HOST']));
 
 /**
  * 网站根目录

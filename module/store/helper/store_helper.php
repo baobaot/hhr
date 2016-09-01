@@ -176,6 +176,30 @@ class store_helper
     }
 
     /**
+     * 通过合伙人id获取门店id列表
+     * @param unknown $agency_id
+     * @param unknown $filter
+     * @return Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
+     */
+    public static function get_store_ids_by_agency_id($agency_id, $filter = array()) {
+        $filter['agency_id'] = $agency_id;
+        $filter['is_delete'] = 1;
+        return _model('store')->getFields('id', $filter);
+    }
+
+    /**
+     * 通过市场人员id获取门店id列表
+     * @param unknown $marketing_id
+     * @param unknown $filter
+     * @return Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
+     */
+    public static function get_store_ids_by_marketing_id($marketing_id, $filter = array()) {
+        $filter['marketing_id'] = $marketing_id;
+        $filter['is_delete'] = 1;
+        return _model('store')->getFields('id', $filter);
+    }
+
+    /**
      * 通过总店获取门店列表
      * @param unknown $owner_id
      */
@@ -908,9 +932,8 @@ class store_helper
      * 统计指定的经销商(们)下所有的门店列表
      * @wangdk 如果总店被删除，注意分店
      */
-    public static function get_store_agency_ids_by_update_time($filter = array())
-    {
-        $filter['status'] = array(1,2,3);
+    public static function get_store_agency_ids_by_update_time($filter = array()) {
+        $filter['status'] = array(1, 2, 3);
         $filter['is_delete'] = 1;
         $half_sql = " GROUP BY `agency_id`  ";
         return _model('store')->getFields('agency_id', $filter, $half_sql);

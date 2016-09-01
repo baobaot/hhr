@@ -115,13 +115,13 @@ class Action
 
         // 验证手机号
         if (!(user_helper::is_mobile($username))) {
-            api_helper::return_data(1, 'failed');
+            return_data(1, 'failed');
         }
 
          //通过手机号查询到密码
         $user_info1 = _model('user')->getList(array('mobile' => $username));
         if (empty($user_info1)) {
-            api_helper::return_data(1, '此手机号没查到密码');
+            return_data(1, '此手机号没查到密码');
             return 0;
         }
         else{
@@ -142,21 +142,21 @@ class Action
                 3 =>$user_info1['hash'],
                 4 =>$user_info1['password'],
             );
-            api_helper::return_data(1,$fail_info);
+            return_data(1,$fail_info);
         }
 
         //判断影院市场专员
         $userinfo = user_helper::get_user_info( $user_info1['id']);
 
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            api_helper::return_data(3, 'failed');
+            return_data(3, 'failed');
         }
 
 
         //没有用_url缓存的，_model现查的
         $_SESSION['user_id'] = $user_info1['id'];
         $_SESSION['user_name'] = $user_info1['realname'];
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
 
     }
 

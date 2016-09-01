@@ -46,6 +46,9 @@ class Action
         if (isset($search_filter['device_no']) && $search_filter['device_no']) {
             $type = device_helper::get_device_type_by_code($search_filter['device_no']);
             $table = device_config::$TYPES[$type]['table'];
+            if($type === 'MX' || $type === 'FX'){
+                $res_name = 'machine';
+            }
             $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
             if ($type === 'ZX') {
                 $field = 'machine_no';
