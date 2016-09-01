@@ -5,7 +5,7 @@
  */
 class Action
 {
-    private $per_page = 50;
+    private $per_page = 500;
 
     public function __construct() {
 
