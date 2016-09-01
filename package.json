@@ -1,0 +1,22 @@
+{
+  "name": "app_center",
+  "version": "1.0.0",
+  "description": "- /images/data 导出的数据, 需要进行增量恢复 - /data/log 日志目录",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://git.baobaot.com/BBT/APP_CENTER.git"
+  },
+  "author": "shiante",
+  "license": "MIT",
+  "devDependencies": {
+    "gulp": "^3.9.1",
+    "gulp-concat": "^2.6.0",
+    "gulp-load-plugins": "^1.2.4",
+    "json-config-reader": "^2.0.1",
+    "require-dir": "^0.3.0"
+  }
+}

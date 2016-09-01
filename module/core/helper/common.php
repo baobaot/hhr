@@ -2251,6 +2251,7 @@ function parse_param() {
                     for ($i = count($params) - 1; $i >= 0; $i--) {
                         if (isset($params[$i][$k])) {
                             $source[$k] = $params[$i][$k];
+                            break;
                         }
                     }
                 }
@@ -2274,4 +2275,26 @@ function enable_filter($filter) {
     return $filter;
 }
 
+/**
+ * 返回ajax数据
+ */
+function return_data($flag, $message, $info = array(), $do_des = 1) {
+    header('Content-type: application/json; charset=utf-8');
+
+    $return_data = array(
+        'flag' => $flag,
+        'message' => $message,
+    );
+
+    if ($info) {
+        $return_data['response'] = $info;
+    }
+
+    if ($do_des) {
+        // 转成json数据
+        $return_data = json_encode($return_data, JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
+    }
+
+    exit($return_data);
+}
 ?>

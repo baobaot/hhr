@@ -159,16 +159,30 @@ class Action
     }
 
     public function import() {
-        $file = fopen("/data/import/zzb.csv","r") or exit("Unable to open file!");
+        $file = fopen("/data/import/u8.csv","r") or exit("Unable to open file!");
         /*
-         * 店铺id, 专资办id, 影院助理id, 是否赊账
-         * 2692,32027411,71644,1
+         * APP ID, U8客户编码, 开票抬头（U8客户简称）, 专资编码, 合同编号
          */
         $row = 1;
         while (($data = fgetcsv($file, 1000, ",")) !== FALSE) {
             //写入数据库
-            $zzb = _model('store')->update($data[0], array('zzb_id' => $data[1], 'cinema_assistant_id' => $data[2], 'is_allow_credit' => $data[3]));
-            if($zzb){
+            $store = _model('store')->update($data[0], array('zzb_id' => $data[3]));
+
+            $u8 = _model('store_u8')->read(array('store_id' => $data[0]));
+            if($u8){
+                _model('store_u8')->update(array('store_id' => $data[0]), array('u8_id' => $data[1], 'u8_name' => $data[2]));
+            } else {
+                _model('store_u8')->create(array('store_id' => $data[0], 'u8_id' => $data[1], 'u8_name' => $data[2]));
+            }
+
+            $contract = _model('store_contract')->read(array('store_id' => $data[0]));
+            if($contract){
+                _model('store_contract')->update(array('store_id' => $data[0]), array('code' => $data[4]));
+            } else {
+                _model('store_contract')->create(array('store_id' => $data[0], 'code' => $data[4], 'add_time' => date('Y-m-d H:i:s')));
+            }
+
+            if($store){
                 echo "<p>$row:success</p>\n";
             }else{
                 echo "<p>$row:fail</p>\n";

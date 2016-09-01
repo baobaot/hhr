@@ -324,6 +324,8 @@ if (ONDEV) {
     define('BBT_OPEN_PATH', 'http://open.baobaot.com/api/');
 }
 
+define('DEVERGENT', '58507914315628459808522');
+
 /**
  * Baobaotang open api account
  */

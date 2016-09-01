@@ -62,38 +62,26 @@ class Action
 
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
-        if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有合伙人的订单
-            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $dealer_ids = user_helper::get_dealer_ids_by_areas();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
-                $filter['agency_id'] = 0;
             }
         }
-        //        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-        //            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
-        //            if ($province_ids && is_array($province_ids)) {
-        //                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
-        //                $filter['store_id'] = $stores;
-        //            } else {
-        //                $filter['store_id'] = '-1';
-        //            }
-        //        }
+
+
 
         if ($status != -1) {
             $filter['status'] = $status;
         }
 
-        //         if ($status == 1) {
-        //             $filter['progress <'] = 15;
-        //         }
         if ($progress == 15) {
             $filter['progress'] = 15;
-        }elseif($progress == 24){
-            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-86400);
-            $filter['pay_time >= '] = date("Y-m-d H:i:s",time()-172400);
-        }elseif($progress == 48){
-            $filter['pay_time <= '] = date("Y-m-d H:i:s",time()-172400);
+        } elseif ($progress == 24) {
+            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
+            $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
+        } elseif ($progress == 48) {
+            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
         } else {
             $filter['progress <'] = 15;
         }
@@ -117,11 +105,11 @@ class Action
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
-            if($progress == 24){
+            if ($progress == 24) {
                 $filter['progress'] = 3;
-            }elseif($progress == 48){
+            } elseif ($progress == 48) {
                 $filter['progress'] = 3;
-            }else{
+            } else {
                 $filter['progress'] = intval($progress);
             }
 
@@ -174,15 +162,20 @@ class Action
                 foreach ($order_list as $k => $v) {
                     // 获取订单分支表信息
                     $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
-                    $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
-                    if (1 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '合伙人确认到货';
-                    } elseif (3 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
-                    } elseif (2 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                    if (!empty($order_branch_info)) {
+                        $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
+                        if (1 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = '合伙人确认到货';
+                        } elseif (3 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
+                        } elseif (2 == $order_branch_info['receiver_type']) {
+                            $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                        } else {
+                            $order_list[$k]['receiver_extra'] = '';
+                        }
                     } else {
-                        $order_list[$k]['receiver_extra'] = '';
+                        $order_list[$k]['receiver_type'] = 0;
+                        $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
                     }
 
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
@@ -270,6 +263,7 @@ class Action
     public function print_detail() {
         $id = an_request('id', 0);
         $status = Request::getParam('status', 1);
+        $print_type = Request::getParam('print_type', 1);
 
         if (!$id) {
             return '访问链接有误，请确认重试';
@@ -289,8 +283,15 @@ class Action
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
-        Response::display('admin/print_detail.html');
+        if($print_type == 2){ //仓库联
+            Response::display('admin/print_storehouse.html');
+        } elseif ($print_type == 3){//财务联
+            Response::display('admin/print_detail.html');
+        } else { //发货联
+            Response::display('admin/print_delivery.html');
+        }
     }
 
     /**
@@ -1109,11 +1110,11 @@ class Action
         $P['changed_reason'] = trim(an_request('changed_reason'));
 
         if (!$P['action']) {
-            api_helper::return_data(1, '无任何操作!');
+            return_data(1, '无任何操作!');
         }
 
         if (!$P['order_id']) {
-            api_helper::return_data(1, '订单编号错误');
+            return_data(1, '订单编号错误');
         }
 
         $order_detail = _model('order')->getList(array('id' => $P['order_id']));
@@ -1123,7 +1124,7 @@ class Action
         $order_delivery_note = order_helper::get_order_delivery_note_info_by_order_id($P['order_id']);
 
         if ($P['delivery_status'] != $order_delivery_note['status']) {
-            api_helper::return_data(1, '送货单状态已变更，请刷新页面');
+            return_data(1, '送货单状态已变更，请刷新页面');
         }
 
         $set_delivery = array();
@@ -1137,7 +1138,7 @@ class Action
                     _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
                     $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                     if ($ret) {
-                        api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                        return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
                     }
                 }
                 break;
@@ -1170,7 +1171,7 @@ class Action
                             ));
 
                             if (!$res) {
-                                api_helper::return_data(1, '余额下发失败，请稍后重试');
+                                return_data(1, '余额下发失败，请稍后重试');
                             }
 
                             $set_delivery['return_cash_time'] = datetime(); // 下发余额时间
@@ -1192,7 +1193,7 @@ class Action
 
                             if (is_numeric($P['changed_bbcoin'])) {
                                 if (trim($P['changed_reason']) == '') {
-                                    api_helper::return_data(1, '抱抱币更改理由不能为空');
+                                    return_data(1, '抱抱币更改理由不能为空');
                                 }
                                 $return_bbcoin = $P['changed_bbcoin'];
                                 $extra .= ' 变更为: ' . $return_bbcoin . '; 变更备注: ' . $P['changed_reason'];
@@ -1210,7 +1211,7 @@ class Action
                             ));
 
                             if (!$res) {
-                                api_helper::return_data(1, '抱抱币下发失败，请稍后重试');
+                                return_data(1, '抱抱币下发失败，请稍后重试');
                             }
                             $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
                             $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
@@ -1232,7 +1233,7 @@ class Action
                         $set_order['pay_time'] = datetime();
                         $ret = _model('order')->update(array('id' => $P['order_id']), $set_order);
                         if (!$ret) {
-                            api_helper::return_data(1, '操作失败，无法设置支付状态');
+                            return_data(1, '操作失败，无法设置支付状态');
                         }
                     }
                 } else { // 影院的, 单独审核, 直接过
@@ -1244,10 +1245,10 @@ class Action
                     _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
                     $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                     if ($ret) {
-                        api_helper::return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                        return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
                         // TODO 发送短信
                     }
-                    api_helper::return_data(1, '操作失败，请稍后重试');
+                    return_data(1, '操作失败，请稍后重试');
                 }
 
                 break;
@@ -1255,7 +1256,7 @@ class Action
             case 'reject':
                 $P['reject_reason'] = trim($P['reject_reason']);
                 if (!$P['reject_reason']) {
-                    api_helper::return_data(1, '驳回理由不能为空');
+                    return_data(1, '驳回理由不能为空');
                 }
                 // 驳回
                 $set_delivery['reject_reason'] = $P['reject_reason'];
@@ -1265,15 +1266,15 @@ class Action
                 _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
                 $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
                 if ($ret) {
-                    api_helper::return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
+                    return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
                     // TODO 发送短信
                 }
 
-                api_helper::return_data(1, '驳回失败，请稍后重试');
+                return_data(1, '驳回失败，请稍后重试');
                 break;
         }
 
-        api_helper::return_data(1, '无效的操作');
+        return_data(1, '无效的操作');
 
         // 未审核
     }

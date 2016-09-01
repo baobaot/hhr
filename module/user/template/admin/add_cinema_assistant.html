@@ -19,6 +19,16 @@
           </select>
         </td>
       </tr>
+      <tr>
+        <th><label for="" class="add-f-label">管理区域：</label></th>
+        <td>
+          {foreach $area as $k => $v}
+          {if ((($k+1) % 5) == 1)}<p style="line-height: 30px;">{/if}
+          <label><input type="checkbox" value="{$v['area_code']}" name="area[]" {if in_array($v['area_code'] ,$user_area)}checked="checked"{/if}> {$v['area']}</label> &nbsp;&nbsp;
+          {if ((($k+1) % 5) == 0)}</p>{/if}
+          {/foreach}
+        </td>
+      </tr>
       {include file="admin/add_common_field.html"}
     </table>
   </form>

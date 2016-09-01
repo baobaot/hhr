@@ -53,29 +53,29 @@ class Action
 
         // 验证手机号
         if (!(user_helper::is_mobile($username))) {
-            api_helper::return_data(1, 'failed');
+            return_data(1, 'failed');
         }
 
         // 验证用户名密码
         $user_id = user_helper::get_user_id_by_password($username, $password);
         if (empty($user_id)) {
-            api_helper::return_data(1, 'failed');
+            return_data(1, 'failed');
         }
         $userinfo = user_helper::get_user_info($user_id);
 
         //判断是否为合伙人或市场人员
         if (!(user_config::AGENCY == $userinfo['role_type'] || user_config::MARKETING == $userinfo['role_type'])) {
-            api_helper::return_data(1, 'failed');
+            return_data(1, 'failed');
         }
         //
         //        //验证密码
         //        if ($userinfo['password'] !== user_helper::md5_password($password, $userinfo['hash'])) {
-        //            api_helper::return_data(1, 'failed');
+        //            return_data(1, 'failed');
         //        }
 
         $_SESSION['user_role_id'] = intval($userinfo['role_type']);
         $_SESSION['user_id'] = $userinfo['id'];
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
 
     }
 
@@ -116,7 +116,7 @@ class Action
 
             //        $check_result = check_size($file_name, $image);
             //        if (!$check_result['result']) {
-            //            api_helper::return_data(1, '图片超过2M');
+            //            return_data(1, '图片超过2M');
             //        }
 
             if (!ONDEV) {

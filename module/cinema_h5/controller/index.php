@@ -115,13 +115,13 @@ class Action
 
         // 验证手机号
         if (!(user_helper::is_mobile($username))) {
-            api_helper::return_data(1, 'failed');
+            return_data(1, 'failed');
         }
 
          //通过手机号查询到密码
         $user_info1 = _model('user')->getList(array('mobile' => $username));
         if (empty($user_info1)) {
-            api_helper::return_data(1, '此手机号没查到密码');
+            return_data(1, '此手机号没查到密码');
             return 0;
         }
         else{
@@ -142,21 +142,21 @@ class Action
                 3 =>$user_info1['hash'],
                 4 =>$user_info1['password'],
             );
-            api_helper::return_data(1,$fail_info);
+            return_data(1,$fail_info);
         }
 
         //判断影院市场专员
         $userinfo = user_helper::get_user_info( $user_info1['id']);
 
         if (!(user_config::CINEMA_ASSISTANT == $userinfo['role_type'])) {
-            api_helper::return_data(3, 'failed');
+            return_data(3, 'failed');
         }
 
 
         //没有用_url缓存的，_model现查的
         $_SESSION['user_id'] = $user_info1['id'];
         $_SESSION['user_name'] = $user_info1['realname'];
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
 
     }
 
@@ -540,7 +540,7 @@ class Action
         $filter = array();
         $filter['status'] = 1;
         $filter['depth'] = 1;
-        $province_list = _model('area')->getList($filter);
+        $province_list = _model('region')->getList($filter);
 
         echo json_encode($province_list);
     }
@@ -552,14 +552,12 @@ class Action
     {
         $province_code = Request::getParam('province_code');
 
-        $pro_info = _model('area')->read(array('area_code' => $province_code));
-
         $filter = array();
-        $filter['parent_id'] = $pro_info['id'];
+        $filter['parent_id'] = $province_code;
         $filter['depth'] = 2;
         $filter['status'] = 1;
 
-        $city_list = _model('area')->getList($filter);
+        $city_list = _model('region')->getList($filter);
 
         echo json_encode($city_list);
     }
@@ -569,26 +567,14 @@ class Action
      */
     public function ajax_get_countys()
     {
-        $province_code = Request::getParam('province_code', '');
         $city_code = Request::getParam('city_code', '');
-
-        $pro_info = _model('area')->read(array('area_code' => $province_code));
-
-        $city_filter = array();
-        $city_filter['depth'] = 2;
-        $city_filter['status'] = 1;
-        $filter['parent_id'] = $pro_info['id'];
-        $city_filter['area_code'] = $city_code;
-
-        $city_info = _model('area')->read($city_filter);
-
 
         $county_filter = array();
         $county_filter['depth'] = 3;
         $county_filter['status'] = 1;
-        $county_filter['parent_id'] = $city_info['id'];
+        $county_filter['parent_id'] = $city_code;
 
-        $county_list = _model('area')->getList($county_filter);
+        $county_list = _model('region')->getList($county_filter);
 
         echo json_encode($county_list);
     }
