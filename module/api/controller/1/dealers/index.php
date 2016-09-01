@@ -2198,7 +2198,7 @@ class Action
      * @return json
      */
     public function make_invoice_order_list() {
-        $classification = an_request('classification', 1);//分类方式:1,按订单,2按门店
+        $classification = an_request('classification', 1); //分类方式:1,按订单,2按门店
         //加密参数
         $sign_param = array(
             'classification' => $classification
@@ -2227,6 +2227,7 @@ class Action
             //转化订单号
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
+                $order_list[$key]['is_select'] = '0'; //应董书成(iOS)要求添加
             }
 
             //按门店分类

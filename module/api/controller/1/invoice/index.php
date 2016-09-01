@@ -26,6 +26,22 @@ class Action
     }
 
     /**
+     * 查询用户的可开票额度
+     * @author xiaolin
+     * @date   2016-09-01
+     * @return json
+     */
+    public function invoice_amount() {
+        //加密参数
+        $sign_param = array();
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $amount = invoice_helper::get_user_invoice_amount($this->user_id);
+        api_helper::return_data(0, 'success', array('amount' => $amount), $this->api_stat_id);
+    }
+
+    /**
      * 已开发票列表
      * @author xiaolin
      * @date   2016-08-30
@@ -60,6 +76,8 @@ class Action
      */
     public function invoice_detail() {
         $invoice_id = an_request('invoice_id');
+        $this->invoice_id_validation($invoice_id);
+
         //加密参数
         $sign_param = array(
             'invoice_id' => $invoice_id
@@ -81,6 +99,8 @@ class Action
      */
     public function invoice_order_list() {
         $invoice_id = an_request('invoice_id');
+        $this->invoice_id_validation($invoice_id);
+
         //加密参数
         $sign_param = array(
             'invoice_id' => $invoice_id
@@ -146,7 +166,9 @@ class Action
         //$this->api_stat_id = api_helper::check_sign($sign_param, 1);
         $this->api_stat_id = 0;
         //验证开票金额是否大于可开票额度
-        //TO DO
+        if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id)) {
+            api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
+        }
 
         $order_ids = json_decode($order_ids, true);
         //验证是否有已开票的订单
@@ -192,7 +214,7 @@ class Action
             }
 
             //开具成功之后,合伙人可开发票额度减少
-            //TO DO
+            invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, 2);
 
             ts_helper::commit();
             api_helper::return_data(0, '开票成功');
@@ -200,6 +222,13 @@ class Action
             ts_helper::trace_log($e);
             ts_helper::rollback();
             api_helper::return_data(1, '开票失败');
+        }
+    }
+
+    //验证ID是否为空
+    private function invoice_id_validation($id) {
+        if (!$id) {
+            api_helper::return_data(1, '发票ID不能为空');
         }
     }
 

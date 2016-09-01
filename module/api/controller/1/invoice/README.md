@@ -1,6 +1,31 @@
 # 已开发票列表
 API
 ```
+api/1/invoice/invoice_amount
+```
+Method
+- post
+
+Request
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "amount": 20000
+  }
+}
+```
+
+# 已开发票列表
+API
+```
 api/1/invoice/invoice_list
 ```
 Method
