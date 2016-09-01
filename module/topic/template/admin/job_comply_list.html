@@ -1,56 +1,53 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="任务执行列表"}
+{include_core file="admin/lib/header.html" title="任务执行列表 - {$job_name}"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">任务执行列表</h2>
+    <h2 class="left">任务执行列表 - {$job_name}</h2>
+    <a href='{AnUrl("topic/admin/export?{URLTracker::set("export", "1")}")}' class="btn btn-success btn-sm
+    right">导出EXCEL</a>
+    <a href='{AnUrl("topic/admin/download?{URLTracker::parse("download=1&status=-1")}")}' class="btn btn-success btn-sm
+    right">图片打包下载</a>
 </div>
-{*
 <div class="search-form js_advancedForm">
-    <form action="{AnUrl("topic/admin")}" method="get" class="js_focusSearchForm">
-    <p>
-        <label for="" class="search-f-label" >合伙人名称：</label>
-        <input type="text" class="search-f-ipt1" style="height:20px" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}" id="dealer_name">
-    </p>
-    <p>
-        <label for="" class="search-f-label">店铺名称：</label>
-        <input type="text" class="search-f-ipt1"  style="height:20px" name="search_filter[store_name]" value="{$search_filter.store_name}" id="store_name">
-    </p>
-    <p>
-        <label for="" class="search-f-label">任务筛选：</label>
-        <select name="search_filter[job_id]" style="width:120px;">
-            <option value="0"{if $search_filter.job_id == '0'} selected="selected"{/if}>请选择专题</option>
-            {foreach $job_list as $k => $v}
-            <option value="{$v.id}"{if $search_filter.job_id == $v.id} selected="selected"{/if}>{$v.name}</option>
-            {/foreach}
-        </select>
-    </p>
-    <p>
-        <label for="" class="search-f-label">地区筛选：</label>
-        <select name="search_filter[province_id]"  class="js_provinceList" style="width:120px;">
-            <option value="0" selected="selected">请选择省份</option>
-        </select>
-        <select name="search_filter[city_id]"  class="js_cityList" style="width:120px;{if !$search_filter['city_id'] || $search_filter['city_id'] == '000000'}display:none;{/if}">
-            <option value="0">请选择城市</option>
-        </select>
-        <select name="search_filter[district_id]" class="js_countyList" style="width:120px;{if !$search_filter['district_id'] || $search_filter['district_id'] == '000000'}display:none;{/if}">
-            <option value="0">请选择区(县)</option>
-        </select>
-    </p>
-    <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">进入</button></p>
+    <form action='{AnUrl("topic/admin")}' method="get" class="js_focusSearchForm">
+        <p>
+            <label for="dealer_name" class="search-f-label">合伙人姓名：</label>
+            <input type="text" class="search-f-ipt1" style="height:20px" name="search_filter[dealer_name]"
+                   value="{$search_filter.dealer_name}" id="dealer_name">
+        </p>
+        <p>
+            <label for="dealer_mobile" class="search-f-label">合伙人手机号：</label>
+            <input type="text" class="search-f-ipt1" style="height:20px" name="search_filter[dealer_mobile]"
+                   value="{$search_filter.dealer_mobile}" id="dealer_mobile">
+        </p>
+        <p>
+            <label class="search-f-label">上传时间：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]"
+                   value="{$search_filter.start_date}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]"
+                   value="{$search_filter.end_date}" id="stopDate">
+        </p>
+        <p>
+            <label class="search-f-label"></label>
+            <button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button>
+        </p>
     </form>
 </div>
-*}
 <div class="list-table-filters">
     <p>
         <span class="label label-info">按状态</span>
         {foreach $job_list as $k => $v}
-        <a href='{AnUrl("topic/admin?{URLTracker::set("job_id", $v.id)}")}' {if URLTracker::val("job_id") == $v.id} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("topic/admin?{URLTracker::set("job_id", $v.id)}")}' {if URLTracker::val("job_id") == $v.id}
+        class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
     <p>
         <span class="label label-info">按状态</span>
-        <a href='{AnUrl("topic/admin?{URLTracker::set("status", "-1")}")}' {if URLTracker::val("status") == "-1"} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{AnUrl("topic/admin?{URLTracker::set("status", "-1")}")}' {if URLTracker::val("status") == "-1"}
+        class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach topic_config::$COMPLY_STATUS as $k => $v}
-        <a href='{AnUrl("topic/admin?{URLTracker::set("status", $k)}")}' {if URLTracker::val("status") == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        <a href='{AnUrl("topic/admin?{URLTracker::set("status", $k)}")}' {if URLTracker::val("status") == $k}
+        class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
     </p>
 </div>
@@ -73,240 +70,101 @@
     </thead>
     <tbody>
     {foreach $job_comply_list as $k => $v}
-    <tr id="dataList_{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}" data-status="{$v.status}">
-    <td>{$v.id}</td>
-    <td>{$v.store_info.title}{$v.store_info.title_branch}</td>
-    <td>
-        {if $v.store_info.cover}
-        <a href="{$v.store_info.cover}" target="_blank">
-            <img width="100" height="80" src="{$v.store_info.cover}" />
-        </a>
-        {/if}
-    </td>
-    <td class="js-verify-pics">
-        {foreach $v.pics as $pic}
-        <a href="{$pic}" target="_blank">
-            <img width="100" height="80" src="{$pic}" />
-        </a>
-        {/foreach}
-    </td>
-    <td>{$v.upload_time}</td>
-    <td>{$v.dealer_info.realname}</td>
-    <td>{$v.uploader_info.realname}</td>
-    <td>{$v.extra}</td>
-    <td>
-    {if $v.status == 0}
-        <span class="label label-default">未审核</span>
-    {elseif $v.status == 1}
-        <span class="label label-success">已通过</span>
-    {elseif $v.status == 2}
-        <span class="label label-danger">已驳回</span><br/>
-        <p>驳回理由: </p>
-        <p>{$v.reject_reason}</p>
-    {/if}
-    </td>
-    <td class="js-confirm">
-        {if $v.status == 0}
-        <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>驳回</a><br/>
-        <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>通过</a>
-        {elseif $v.status == 1}
-        <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>驳回</a>
-        {elseif $v.status == 2}
-        <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>通过</a>
-        {/if}
-    </td>
+    <tr id="dataList_{$v.id}" data-id="{$v.id}" data-status="{$v.status}">
+        <td>{$v.id}</td>
+        <td>
+            {$v.store_info.title}
+            {if $v.store_info.title_branch}
+            - {$v.store_info.title_branch}
+            {/if}
+        </td>
+        <td>
+            {if $v.store_info.cover}
+            <a href="{$v.store_info.cover}" target="_blank">
+                <img width="100" height="80" src="{$v.store_info.cover}"/>
+            </a>
+            {/if}
+        </td>
+        <td class="js-verify-pics">
+            {foreach $v.pics as $pic}
+            <a href="{$pic}" target="_blank">
+                <img width="100" height="80" src="{$pic}"/>
+            </a>
+            {/foreach}
+        </td>
+        <td>{$v.upload_time}</td>
+        <td>
+            {$v.dealer_info.realname}<br/>
+            {$v.dealer_info.mobile}
+        </td>
+        <td>
+            {$v.uploader_info.realname}<br/>
+            {$v.uploader_info.mobile}
+        </td>
+        <td>{$v.extra}</td>
+        <td>
+            {if $v.status == 0}
+            <span class="label label-default">未审核</span>
+            {elseif $v.status == 1}
+            <span class="label label-success">已通过</span>
+            {elseif $v.status == 2}
+            <span class="label label-danger">已驳回</span><br/>
+            <p>驳回理由: </p>
+            <p>{$v.reject_reason}</p>
+            {/if}
+        </td>
+        <td class="js-confirm">
+            {if $v.status == 0}
+            <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i
+                    class="icon-trash icon-white"></i>驳回</a><br/>
+            <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i
+                    class="icon-trash icon-white"></i>通过</a>
+            {elseif $v.status == 1}
+            <a data-action="reject" href="javascript:void(0)" class="btn btn-danger btn-xs"><i
+                    class="icon-trash icon-white"></i>驳回</a>
+            {elseif $v.status == 2}
+            <a data-action="accept" href="javascript:void(0)" class="btn btn-success btn-xs"><i
+                    class="icon-trash icon-white"></i>通过</a>
+            {/if}
+        </td>
     </tr>
     {foreachelse}
-    <tr><td class="txtleft" colspan="11">暂无数据</td></tr>
+    <tr>
+        <td class="txtleft" colspan="11">暂无数据</td>
+    </tr>
     {/foreach}
     </tbody>
 </table>
 {include_core file="admin/lib/pager.html"}
-<script type="text/javascript">
-    //初始化省份列表
-    $.ajax({
-        url : 'area/admin/ajax_get_provinces',
-        type : 'get',
-        dataType : 'json',
-        success : function(province_list){
-            for (var i in province_list) {
-                var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
-                $('.js_provinceList').append(opt);
-            }
-
-            {if $area['province_info']}
-            $('.js_provinceList').val("{$area['province_info']['area_code']}");
-            //触发请求
-            $('.js_provinceList').change();
-            {/if}
-
-            {if $area['city_info']}
-            $('.js_provinceList').val("{$area.province_info.area_code}");
-            $('.js_cityList').val("{$area.city_info.area_code}");
-            $('.js_cityList').change();
-            $('.js_countyList').val("{$area['county_info']['area_code']}");
-            {/if}
-        }
-    });
-
-    $(function(){
-        $('.js_provinceList').change(function(){
-            //获取值
-            if($(this).val() !== '0'){
-                var province = $(this).val();
-                $('.js_cityList').slideDown();
-                $('.js_cityList').val('0');
-                $('.js_countyList').slideUp();
-                $('.js_countyList').val('0');
-            }else{
-                $('.js_cityList').slideUp();
-                $('.js_countyList').slideUp();
-                $('.js_countyList').val('0');
-                $('.js_cityList').val('0');
-                return false;
-            }
-            $('.js_cityList').empty();
-            $('.js_cityList').append('<option value="0">请选择城市</option>');
-            $('.js_countyList').empty();
-            $('.js_countyList').append('<option value="0">请选择区(县)</option>');
-
-            //发送ajax
-            $.ajax({
-                url : 'area/admin/ajax_get_citys?province_code='+province,
-                success : function(city_list){
-                    for (var i in city_list) {
-                        var opt = $('<option value="'+city_list[i]['area_code']+'">'+city_list[i]['area']+'</option>');
-                        $('.js_cityList').append(opt);
-                    }
-
-                    {if $area.city_info}
-                    $('.js_cityList').val("{$area.city_info.area_code}");
-                    {/if}
-                },
-                type : 'get',
-                dataType : 'json',
-                async : false,
-            });
-
-
-        });
-        //城市
-        $('.js_cityList').change(function(){
-            if ( $('.js_provinceList').val() === '0' || $('.js_cityList').val() === '0') {
-                $('.js_countyList').slideUp();
-                $('.js_countyList').val('0');
-                return false;
-            } else {
-                $('.js_countyList').slideDown();
-                $('.js_countyList').val('0');
-            }
-
-            $('.js_countyList').empty();
-            $('.js_countyList').append('<option value="0">请选择区(县)</option>');
-
-            //获取省份的key和值
-            var province_code = $('.js_provinceList').val();
-            var pro_text = $('.js_provinceList').text();
-
-            //获取城市的值
-            var city_code = $(this).val();
-
-            //发送ajax
-            $.ajax({
-                url : 'area/admin/ajax_get_countys?province_code='+province_code+'&city_code='+city_code,
-                type : 'get',
-                dataType : 'json',
-                success : function(county_list){
-                    for (var i in county_list) {
-                        var opt = $('<option value="'+county_list[i]['area_code']+'">'+county_list[i]['area']+'</option>');
-                        $('.js_countyList').append(opt);
-                    }
-
-                    {if $area['county_info']}
-                    $('.js_countyList').slideDown();
-                    $('.js_countyList').val("{$area['county_info']['area_code']}");
-                    {/if}
-                }
-            });
-
-        });
-
-        //导出
-        $('#export').click(function(){
-
-            var export_date =  $('#export_date').val();
-            //发送ajax
-            $.ajax({
-                url : 'fengshen/admin/export?export_date='+ export_date,
-                success : function(){
-                },
-                type : 'get',
-                dataType : 'json',
-                async : false,
-            });
-        });
-    });
-
-    $(function(){
-        // 高级搜索
-        $('.js_advanced').click(function(e){
-            e.preventDefault();
-            var thisObj = $(this);
-            var outBox  = thisObj.closest('form');
-            if (thisObj.hasClass('js_isOpen')) {
-                thisObj.removeClass('js_isOpen open');
-                outBox.find('input').show();
-                outBox.find('button').show();
-                $('.js_advancedForm').hide();
-            } else {
-                thisObj.addClass('js_isOpen open');
-                outBox.find('input').hide();
-                outBox.find('button').hide();
-                $('.js_advancedForm').show();
-            }
-        });
-
-        // 搜索
-        $('.js_searchBtn').click(function(e){
-            e.preventDefault();
-            var thisObj   = $(this);
-            var dealer_name = $.trim($('#dealer_name').val());
-            var store_name  = $.trim($('#store_name').val());
-
-            thisObj.closest('form').submit();
-        });
-
-    });
-</script>
 {include_core file="module/image_set_viewer_selector.html"}
 <script>
     $('.js-verify-pics img, .js-confirm a[data-action="reject"], .js-confirm a[data-action="accept"]').on('click', function (e) {
         var el = $(this);
         var initStatus = 0;
 
-        if(el.data('action') === 'reject') {
+        if (el.data('action') === 'reject') {
             initStatus = 2;
         }
 
         var wrap = $(this).closest('tr');
         //if(wrap.data('status') == 0){
-            var _h = wrap.find('.js-verify-pics').image_set_viewer_selector({
-                id: wrap.data('id'),
-                acceptUrl: '{AnUrl("topic/admin/verify?action=accept")}',
-                acceptCallback: function () {
+        var _h = wrap.find('.js-verify-pics').image_set_viewer_selector({
+            id: wrap.data('id'),
+            acceptUrl: '{AnUrl("topic/admin/verify?action=accept")}',
+            acceptCallback: function () {
 
-                },
-                rejectUrl: '{AnUrl("topic/admin/verify?action=reject")}',
-                rejectCallback: function () {
+            },
+            rejectUrl: '{AnUrl("topic/admin/verify?action=reject")}',
+            rejectCallback: function () {
 
-                },
-                initStatus: initStatus,
-                status: wrap.data('status')
-            });
-            if(_h){
-                _h.show();
-                return false;
-            }
+            },
+            initStatus: initStatus,
+            status: wrap.data('status')
+        });
+        if (_h) {
+            _h.show();
+            return false;
+        }
         //}
     });
 </script>

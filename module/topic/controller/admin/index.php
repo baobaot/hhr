@@ -3,7 +3,6 @@
 /**
  * 任务执行管理
  */
-
 class action
 {
 
@@ -27,51 +26,40 @@ class action
 
         $filter = array();
 
-        //地域筛选
-        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-            $store_filter['district_id'] = $search_filter['district_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
-            Response::assign('area', $area);
-        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
-
-            $store_filter['city_id'] = $search_filter['city_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
-            Response::assign('area', $area);
-        } elseif (isset($search_filter['province_id']) && $search_filter['province_id']) {
-            $store_filter['province_id'] = $search_filter['province_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
-            Response::assign('area', $area);
-        }
-
-        $store_filter = array();
-        if (isset($search_filter['store_name']) && $search_filter['store_name']) {
-            $store_filter['title'] = $search_filter['store_name'];
-        }
-        if ($store_filter) {
-            $store_list = _model('store')->getFields('id', $store_filter);
-            if (!empty($store_list)) {
-                $filter['`store_id`'] = $store_list;
-            } else {
-                $filter['`store_id`'] = '-1';//所输条件没有查到店铺
-            }
-        }
-
         if ('-1' != $status) {
             $filter['status'] = $status;
         } else {
             $filter['status >='] = '0';
         }
 
-        //        if (!isset($search_filter['job_id']) || !$search_filter['job_id']) {
-        //            $job_id = topic_helper::get_default_job_id();
-        //            $search_filter['job_id'] = $job_id;
-        //        }
-        //
-        //        $filter['job_id'] = $search_filter['job_id'];
-
         if ($job_id == 0) {
             $job_id = topic_helper::get_default_job_id();
             URLTracker::set('job_id', $job_id, 1);
+        }
+
+        $job_list = topic_helper::get_job_list();
+        $job_name = $job_list[$job_id]['name'];
+
+        // 合伙人筛选
+        if (isset($search_filter['dealer_name']) && $search_filter['dealer_name']) {
+            $user_info = user_helper::get_user_info_by_relname(trim($search_filter['dealer_name']));
+            if (!empty($user_info)) {
+                $filter['parent_id'] = $user_info['id'];
+            }
+        }
+        if (isset($search_filter['dealer_mobile']) && $search_filter['dealer_mobile']) {
+            $user_info = user_helper::get_user_info_by_username(trim($search_filter['dealer_mobile']));
+            if (!empty($user_info)) {
+                $filter['parent_id'] = $user_info['id'];
+            }
+        }
+
+        // 时间筛选
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['upload_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['upload_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
         $filter['job_id'] = $job_id;
@@ -113,14 +101,15 @@ class action
             }
         }
 
+        Response::assign('job_name', $job_name);
         Response::assign('search_filter', $search_filter);
-        Response::assign('job_list', topic_helper::get_job_list());
+        Response::assign('job_list', $job_list);
         Response::assign('job_comply_list', $job_comply_list);
         Response::display('admin/job_comply_list.html');
     }
 
     /**
-     * 审批
+     * AJAX 审批
      *
      * @throws AnException
      */
@@ -166,5 +155,74 @@ class action
         }
 
         return_data(1, '审批失败, 请稍后重试');
+    }
+
+    public function export($filter = array(), $filename = '') {
+
+        $search_filter = $status = $job_id = null;
+
+        extract(URLTracker::init(array(
+            'search_filter' => array(),
+            'status' => '-1',
+            'job_id' => 0,
+        )));
+
+        $filename = '';
+        $filter = array();
+
+        $filter['job_id'] = $job_id;
+
+        $job_list = topic_helper::get_job_list();
+        $job_name = $job_list[$job_id]['name'];
+
+        $filename .= $job_name;
+
+        // 时间筛选
+        $filename .= '_';
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['upload_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filename .= $search_filter['start_date'];
+        } else {
+            $filename .= '-';
+        }
+        $filename .= '~';
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['upload_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filename .= $search_filter['end_date'];
+        } else {
+            $filename .= '-';
+        }
+
+        $job_comply_list = _model('topic_job_comply')->getList(enable_filter($filter), ' ORDER BY `upload_time` DESC');
+
+        $row = array(
+            array('序号', '合伙人', '上传者', '门店ID', '门店名称', '门店后缀', '上传时间', '上传备注', '状态', '驳回理由')
+        );
+        if ($job_comply_list) {
+            foreach ($job_comply_list as $k => $v) {
+                $store_info = store_helper::get_store($v['store_id']);
+                $dealer_info = user_helper::get_user_info($v['parent_id']);
+                $uploader_info = user_helper::get_user_info($v['uploader_id']);
+
+                $row[] = array(
+                    $v['id'],
+                    $dealer_info['realname'],
+                    $uploader_info['realname'],
+                    $v['store_id'],
+                    str_replace(array("\n", "\t", "\r"), '', $store_info['title']),
+                    str_replace(array("\n", "\t", "\r"), '', $store_info['title_branch']),
+                    $v['upload_time'],
+                    $v['extra'],
+                    topic_config::$COMPLY_STATUS[intval($v['status'])],
+                    ($v['status'] == 2 ? $v['reject_reason'] : '')
+                );
+            }
+        }
+
+        _widget('tools.csv')->export($filename . '_' . time(), $row);
+    }
+
+    public function download() {
+
     }
 }

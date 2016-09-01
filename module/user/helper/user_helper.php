@@ -1813,7 +1813,7 @@ END;
      * @return int
      */
     public static function get_user_id_by_name($name) {
-        $company_id = company_helper::get_company_id();
+        //$company_id = company_helper::get_company_id();
         //$user_info = _uri('user', array('company_id'=> $company_id, 'user_name'=>$name));
         $user_info = _uri('user', array('real_name' => $name));
         if (empty($user_info)) {

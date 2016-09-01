@@ -5,8 +5,8 @@ class csv_widget
     private $_CONTENT = '';
     private $_DATA = array();
     private $_file;
-    private $_export_dir = '';
-    private $_export = false;
+    private $_save_file_dir = '';
+    private $_save_file = false;
 
     private function set_data() {
         $this->_CONTENT = iconv('UTF-8', 'GBK//IGNORE', join("\n", array_map(array(
@@ -17,8 +17,8 @@ class csv_widget
 
     private function exec_export() {
         $title = $this->_file;
-        if ($this->_export) {
-            file_put_contents($this->_export_dir . $title, $this->_CONTENT);
+        if ($this->_save_file) {
+            file_put_contents($this->_save_file_dir . $title, $this->_CONTENT);
         } else {
             header("Content-type:text/csv");
             header("Content-Disposition:attachment;filename=" . $title . '.csv');
@@ -47,13 +47,13 @@ class csv_widget
         return $column;
     }
 
-    public function export($file_name, $data, $export = false) {
+    public function export($file_name, $data, $save_file = false) {
         if (empty($data) || empty($file_name)) {
             return false;
         }
 
         $this->_file = $file_name;
-        $this->_export = !!$export;
+        $this->_save_file = !!$save_file;
 
         $this->_DATA = $data;
         $this->set_data();
