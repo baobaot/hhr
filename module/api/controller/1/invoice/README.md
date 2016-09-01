@@ -1,4 +1,4 @@
-# 已开发票列表
+# 查询可开票额度
 API
 ```
 api/1/invoice/invoice_amount
