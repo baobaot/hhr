@@ -1241,9 +1241,9 @@ AAA;
                 $dealer_address = _uri('dealer_address', $dealer_address_filter);
                 if ($dealer_address) {
                     // 获取地区编码对应的地区名称
-                    $province_info = _uri('area', array('area_code'=>$dealer_address['province_code']));
-                    $city_info     = _uri('area', array('area_code'=>$dealer_address['city_code']));
-                    $county_info   = _uri('area', array('area_code'=>$dealer_address['county_code']));
+                    $province_info = _uri('region', array('area_code'=>$dealer_address['province_code']));
+                    $city_info     = _uri('region', array('area_code'=>$dealer_address['city_code']));
+                    $county_info   = _uri('region', array('area_code'=>$dealer_address['county_code']));
                     if ($province_info) {
                         $dealer['province'] = $province_info['area'];
                     } else {

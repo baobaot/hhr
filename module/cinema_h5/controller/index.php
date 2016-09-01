@@ -540,7 +540,7 @@ class Action
         $filter = array();
         $filter['status'] = 1;
         $filter['depth'] = 1;
-        $province_list = _model('area')->getList($filter);
+        $province_list = _model('region')->getList($filter);
 
         echo json_encode($province_list);
     }
@@ -552,14 +552,12 @@ class Action
     {
         $province_code = Request::getParam('province_code');
 
-        $pro_info = _model('area')->read(array('area_code' => $province_code));
-
         $filter = array();
-        $filter['parent_id'] = $pro_info['id'];
+        $filter['parent_id'] = $province_code;
         $filter['depth'] = 2;
         $filter['status'] = 1;
 
-        $city_list = _model('area')->getList($filter);
+        $city_list = _model('region')->getList($filter);
 
         echo json_encode($city_list);
     }
@@ -569,26 +567,14 @@ class Action
      */
     public function ajax_get_countys()
     {
-        $province_code = Request::getParam('province_code', '');
         $city_code = Request::getParam('city_code', '');
-
-        $pro_info = _model('area')->read(array('area_code' => $province_code));
-
-        $city_filter = array();
-        $city_filter['depth'] = 2;
-        $city_filter['status'] = 1;
-        $filter['parent_id'] = $pro_info['id'];
-        $city_filter['area_code'] = $city_code;
-
-        $city_info = _model('area')->read($city_filter);
-
 
         $county_filter = array();
         $county_filter['depth'] = 3;
         $county_filter['status'] = 1;
-        $county_filter['parent_id'] = $city_info['id'];
+        $county_filter['parent_id'] = $city_code;
 
-        $county_list = _model('area')->getList($county_filter);
+        $county_list = _model('region')->getList($county_filter);
 
         echo json_encode($county_list);
     }

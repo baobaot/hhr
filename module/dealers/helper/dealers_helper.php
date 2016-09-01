@@ -420,7 +420,7 @@ class dealers_helper
                     $province_name = '';
                 }
 
-                $city_info = _uri('area', array('area_code' => $v['city_code']));
+                $city_info = _uri('region', array('area_code' => $v['city_code']));
 
                 if ($city_info) {
                     $city_name = $city_info['area'];

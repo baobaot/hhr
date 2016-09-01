@@ -57,12 +57,12 @@
             <th colspan="4">公司信息</th>
         </tr>
         </thead>
-      <!--<tr>-->
-        <!--<td style="font-weight:bold">营业执照</td>-->
-        <!--<td>{if $user_store_info['cert_company']}<a href="{_image($user_store_info['cert_company'])}" target="_blank"><img alt="营业执照" src="{_image($user_store_info['cert_company'], 'store-small')}"></a>{else}暂无营业执照{/if}</td>-->
-        <!--<td style="font-weight:bold">身份证</td>-->
-        <!--<td>{if $user_store_info['cert_idcard_front']}<a href="{_image($user_store_info['cert_idcard_front'])}" target="_blank"><img alt="身份证正面照" src="{_image($user_store_info['cert_idcard_front'], 'store-small')}"></a>{else}暂无身份证正面照{/if}&nbsp;&nbsp;&nbsp;&nbsp;{if $user_store_info['cert_idcard_back']}<a href="{_image($user_store_info['cert_idcard_back'])}" target="_blank"><img alt="身份证背面照" src="{_image($user_store_info['cert_idcard_back'], 'store-small')}"></a>{else}暂无身份证背面照{/if}</td>-->
-      <!--</tr>-->
+      {* <tr>
+        <td style="font-weight:bold">营业执照</td>
+        <td>{if $user_store_info['cert_company']}<a href="{_image($user_store_info['cert_company'])}" target="_blank"><img alt="营业执照" src="{_image($user_store_info['cert_company'], 'store-small')}"></a>{else}暂无营业执照{/if}</td>
+        <td style="font-weight:bold">身份证</td>
+        <td>{if $user_store_info['cert_idcard_front']}<a href="{_image($user_store_info['cert_idcard_front'])}" target="_blank"><img alt="身份证正面照" src="{_image($user_store_info['cert_idcard_front'], 'store-small')}"></a>{else}暂无身份证正面照{/if}&nbsp;&nbsp;&nbsp;&nbsp;{if $user_store_info['cert_idcard_back']}<a href="{_image($user_store_info['cert_idcard_back'])}" target="_blank"><img alt="身份证背面照" src="{_image($user_store_info['cert_idcard_back'], 'store-small')}"></a>{else}暂无身份证背面照{/if}</td>
+      </tr> *}
       <tr>
         <td  style="font-weight:bold">所属合伙人</td>
         <td>{$store_info['agency_info']['realname']}</td>
@@ -70,9 +70,9 @@
         <td>{$store_info['agency_info']['mobile']}</td>
       </tr>
       <tr>
-        <td  style="font-weight:bold">所属影院专员</td>
+        <td  style="font-weight:bold">所属影院销售</td>
         <td>{$store_info['cinema_assistant_info']['realname']}</td>
-        <td  style="font-weight:bold">所属影院专员手机号</td>
+        <td  style="font-weight:bold">所属影院销售手机号</td>
         <td>{$store_info['cinema_assistant_info']['mobile']}</td>
       </tr>
       <tr>
@@ -81,12 +81,12 @@
         <td  style="font-weight:bold">所属院线账号手机</td>
         <td>{$store_info['cinema_manager_info']['mobile']}</td>
       </tr>
-      <tr>
+      {* <tr>
         <td  style="font-weight:bold">所属影投账号</td>
         <td>{$store_info['cinema_investment_manager_info']['realname']}</td>
         <td  style="font-weight:bold">所属影投账号手机</td>
         <td>{$store_info['cinema_investment_manager_info']['mobile']}</td>
-      </tr>
+      </tr> *}
       <tr>
         <td style="font-weight:bold">签约时间</td>
         <td>{$store_info['sign_time']}</td>

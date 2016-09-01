@@ -62,31 +62,19 @@ class Action
 
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
-        if (user_config::ASSISTANT == $role_id) {
-            // 获取此助理的所有合伙人的订单
-            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $dealer_ids = user_helper::get_dealer_ids_by_areas();
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
-                $filter['agency_id'] = 0;
             }
         }
-        //        elseif (user_config::MULTIPLE_DIVISION == $role_id) {
-        //            $province_ids = _model('multiple_area')->getFields('province_code', array('user_id' => user_helper::get_admin_id()));
-        //            if ($province_ids && is_array($province_ids)) {
-        //                $stores = _model('store')->getFields('id', array('province_id' => $province_ids));
-        //                $filter['store_id'] = $stores;
-        //            } else {
-        //                $filter['store_id'] = '-1';
-        //            }
-        //        }
+
+
 
         if ($status != -1) {
             $filter['status'] = $status;
         }
 
-        //         if ($status == 1) {
-        //             $filter['progress <'] = 15;
-        //         }
         if ($progress == 15) {
             $filter['progress'] = 15;
         } elseif ($progress == 24) {
@@ -275,6 +263,7 @@ class Action
     public function print_detail() {
         $id = an_request('id', 0);
         $status = Request::getParam('status', 1);
+        $print_type = Request::getParam('print_type', 1);
 
         if (!$id) {
             return '访问链接有误，请确认重试';
@@ -294,8 +283,15 @@ class Action
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
-        Response::display('admin/print_detail.html');
+        if($print_type == 2){ //仓库联
+            Response::display('admin/print_storehouse.html');
+        } elseif ($print_type == 3){//财务联
+            Response::display('admin/print_detail.html');
+        } else { //发货联
+            Response::display('admin/print_delivery.html');
+        }
     }
 
     /**
