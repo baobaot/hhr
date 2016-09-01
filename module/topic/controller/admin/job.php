@@ -1,10 +1,18 @@
 <?php
 
+/**
+ * 任务管理
+ */
 class action
 {
 
     private $per_page = 30;
 
+    /**
+     * 任务列表
+     *
+     * @throws AnException
+     */
     public function index() {
 
         $page_no = an_request('page_no', 1);
@@ -39,10 +47,20 @@ class action
         Response::display('admin/job_list.html');
     }
 
+    /**
+     * 添加新任务
+     *
+     * @alias $this->edit
+     */
     public function add() {
         $this->edit();
     }
 
+    /**
+     * 编辑任务
+     *
+     * @throws AnException
+     */
     public function edit() {
         $id = an_request('id', 0);
 
@@ -60,6 +78,12 @@ class action
         Response::display('admin/job_edit.html');
     }
 
+    /**
+     * 保存任务
+     *
+     * @return array|string
+     * @throws AnException
+     */
     public function save() {
         $param = an_request('data', array());
 
@@ -108,6 +132,12 @@ class action
         }
     }
 
+    /**
+     * 删除任务
+     *
+     * @return array|string
+     * @throws AnException
+     */
     public function delete() {
         $id = an_request('id', array());
 

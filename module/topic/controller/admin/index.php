@@ -1,10 +1,19 @@
 <?php
 
+/**
+ * 任务执行管理
+ */
+
 class action
 {
 
     private $per_page = 100;
 
+    /**
+     * 任务执行列表
+     *
+     * @throws AnException
+     */
     public function index() {
 
         $search_filter = $page_no = $status = $job_id = null;
@@ -110,6 +119,11 @@ class action
         Response::display('admin/job_comply_list.html');
     }
 
+    /**
+     * 审批
+     *
+     * @throws AnException
+     */
     public function verify() {
         $action = an_request('action', '');
         $id = an_request('id', 0);
