@@ -31,7 +31,7 @@ class Action
         $search_filter['status'] = 1;
         $search_filter['is_enable'] = 1;
 
-        $area_list = _model('area')->getList(array('area_code >' => 0));
+        $area_list = _model('region')->getList(array('area_code >' => 0));
         $area_list_new = array();
         foreach($area_list as $item){
             $area_list_new[$item['area_code']] = $item['area'];

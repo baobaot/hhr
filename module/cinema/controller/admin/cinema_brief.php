@@ -129,21 +129,8 @@ class Action
             $search_filter['month'] = end($mlist);
         }
 
-        /**
-         * 过滤掉指定的经销商对应的门店
-         */
-        //         $test_dealer_ids = user_helper::get_user_list_by_mobile(user_config::$test_user_mobile);
-        //         if ($test_dealer_ids) {
-        //             foreach ($test_dealer_ids as $k => $v) {
-        //                 array_push($agency_id_filter, $v['id']);
-        //             }
-        //             $filter['`agency_id` NOT '] = $agency_id_filter;
-        //         }
-        // 传-1的时候查看所有的信息
-//        $filter['is_enable'] = 1;
-
         //获取省市
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('region')->getList(array('status' => 1));
         $areaList = array();
         foreach($area as $k => $v){
             $areaList[$v['area_code']] = $v['area'];
@@ -178,8 +165,8 @@ class Action
         //获取相关月份的数据
         $sectionMonth = $this->getTheMonth(date($search_filter['month'].'-01'));
         $last_month = array(
-            'month >=' => $sectionMonth[0],
-            'month <=' => $sectionMonth[1],
+            'month >= ' => $sectionMonth[0],
+            'month <= ' => $sectionMonth[1],
             'store_id' => $store_list,
         );
 
@@ -200,34 +187,18 @@ class Action
                 }
             }
 
-            $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
-            $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
-            $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            if($cinema['province_id']){
+                $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
+            }
+            if($cinema['city_id']){
+                $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
+            }
+            if($cinema['district_id']){
+                $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            }
 
             $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
             $cinema_month_report[$ck]['type_name'] = $cinema['type'];
-
-//            $last_order_time = _model('order')->read(array('store_id' =>$cv['store_id'], 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
-//            if($last_order_time){
-//                $cinema_month_report[$ck]['last_order_time'] = $last_order_time['add_time'];
-//            }
-//
-//
-//            $new_month = array(
-//                'add_time >=' => $this->getTheMonth(time()),
-//                'status' => 1,
-//                'is_enable' => 1);
-//
-//            //本月进货
-//            $new_month['store_id'] = $cv['store_id'];
-//            $new_month_cinema_order = _model('order')->getList($new_month);
-//            $new_month_cinema_order_money = 0;
-//            foreach ($new_month_cinema_order as $kn=>$vn){
-//                $new_month_cinema_order_money = $new_month_cinema_order_money + (float)$vn['price'];;
-//            }
-//
-//            $cinema_month_report[$ck]['payoff_money_new'] = $new_month_cinema_order_money;
-
         }
 
         Response::assign('store_list', $cinema_month_report);

@@ -410,28 +410,30 @@ class Action
 
         /**
          * 获取助理列表
+         * 去掉助理关联 by pjan
          */
         // 助理id是21
-        $user_ids = array();
-        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
-        if ($user_ids) {
-            foreach ($user_ids as $k => $v) {
-                $user_ids[$k] = user_helper::get_user_info($v);
-            }
-        }
+//        $user_ids = array();
+//        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
+//        if ($user_ids) {
+//            foreach ($user_ids as $k => $v) {
+//                $user_ids[$k] = user_helper::get_user_info($v);
+//            }
+//        }
 
         /*
          * 获取大区经理列表
+         * 去掉大区经理关联 by pjan
          * */
-        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
-        if ($area_managers) {
-            foreach ($area_managers as $k => $v) {
-                $area_managers[$k] = user_helper::get_user_info($v);
-            }
-        }
+//        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+//        if ($area_managers) {
+//            foreach ($area_managers as $k => $v) {
+//                $area_managers[$k] = user_helper::get_user_info($v);
+//            }
+//        }
 
-        Response::assign('assistant_list', $user_ids);
-        Response::assign('area_manager_list', $area_managers);
+//        Response::assign('assistant_list', $user_ids);
+//        Response::assign('area_manager_list', $area_managers);
         Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
         Response::assign('status', $status);
@@ -464,16 +466,16 @@ class Action
 
         $area = array();
         // 获取省市区的名称
-        $province_info = _uri('area', array('area_code' => $dealer_area_info['province_code']));
+        $province_info = _uri('region', array('area_code' => $dealer_area_info['province_code']));
         $area['province']['area_code'] = $province_info['area_code'];
         $area['province']['area'] = $province_info['area'];
         if ($dealer_area_info['city_code'] != '000000') {
-            $city_info = _uri('area', array('area_code' => $dealer_area_info['city_code']));
+            $city_info = _uri('region', array('area_code' => $dealer_area_info['city_code']));
 
             if ($city_info) {
                 $area['city']['area_code'] = $city_info['area_code'];
                 $area['city']['area'] = $city_info['area'];
-                $county_info = _uri('area', array('area_code' => $dealer_area_info['county_code']));
+                $county_info = _uri('region', array('area_code' => $dealer_area_info['county_code']));
                 if ($county_info) {
                     $area['county']['area_code'] = $county_info['area_code'];
                     $area['county']['area'] = $county_info['area'];
@@ -519,7 +521,7 @@ class Action
 
         $area = array();
         // 获取省市区的名称
-        $province_info = _uri('area', array('area_code' => $dealer_address_info['province_code']));
+        $province_info = _uri('region', array('area_code' => $dealer_address_info['province_code']));
         if ($province_info) {
             $area['province']['area_code'] = $province_info['area_code'];
             $area['province']['area'] = $province_info['area'];
@@ -529,12 +531,12 @@ class Action
         }
 
         if ($dealer_address_info['city_code'] != '000000') {
-            $city_info = _uri('area', array('area_code' => $dealer_address_info['city_code']));
+            $city_info = _uri('region', array('area_code' => $dealer_address_info['city_code']));
 
             if ($city_info) {
                 $area['city']['area_code'] = $city_info['area_code'];
                 $area['city']['area'] = $city_info['area'];
-                $county_info = _uri('area', array('area_code' => $dealer_address_info['county_code']));
+                $county_info = _uri('region', array('area_code' => $dealer_address_info['county_code']));
                 if ($county_info) {
                     $area['county']['area_code'] = $county_info['area_code'];
                     $area['county']['area'] = $county_info['area'];
@@ -794,13 +796,13 @@ class Action
         if ($area_list) {
             foreach ($area_list as $k => $v) {
                 // 通过地区代码获取地区名称
-                $province_info = _uri('area', array('area_code' => $v['province_code']));
+                $province_info = _uri('region', array('area_code' => $v['province_code']));
                 $province_name = $province_info['area'];
-                $city_info = _uri('area', array('area_code' => $v['city_code']));
+                $city_info = _uri('region', array('area_code' => $v['city_code']));
                 if ($city_info) {
                     $city_name = $city_info['area'];
                     $area_list[$k]['city_name'] = $city_name;
-                    $county_info = _uri('area', array('area_code' => $v['county_code']));
+                    $county_info = _uri('region', array('area_code' => $v['county_code']));
                     if ($county_info) {
                         $county_name = $county_info['area'];
                         $area_list[$k]['county_name'] = $county_name;

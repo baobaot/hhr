@@ -1,7 +1,7 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="用户展示"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">用户管理<span>添加{$role}</span></h2>
+  <h2 class="left">用户管理<span>添加合伙人</span></h2>
   <a href="{AnUrl('user/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回用户列表</a>
 </div>
 <!--start:用户新增-->
@@ -129,7 +129,7 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入银行卡号</div>
         </td>
       </tr>
-      <tr>
+      {* <tr>
         <th><label for="" class="add-f-label">选择默认助理：</label></th>
         <td>
           <select class="add-f-slt1" name="info[assistant_user_id]" style="width:200px;">
@@ -152,7 +152,7 @@
           </select>
           <div class="tips">选择大区经理</div>
         </td>
-      </tr>
+      </tr> *}
       <tr class="js_aboutDealer">
         <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
         <td class="perUpOuter">
@@ -220,7 +220,7 @@
         <th><label for="" class="add-f-label">用户状态：</label></th>
         <td>{$info.status}
           <input type="radio" value="1" name="info[status]" checked="checked" />正常 &nbsp;&nbsp;
-          <input type="radio" value="0" name="info[status]" />已锁定
+          <input type="radio" value="0" name="info[status]" />锁定
         </td>
       </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>
