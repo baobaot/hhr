@@ -164,8 +164,7 @@ class Action
         //数据格式及必填校验
         $this->make_invoice_validation($sign_param);
         // 验证接口
-        //$this->api_stat_id = api_helper::check_sign($sign_param, 1);
-        $this->api_stat_id = 0;
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
         //验证开票金额是否大于可开票额度
         if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id)) {
             api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
@@ -195,6 +194,7 @@ class Action
 
             //添加一条发票记录
             $invoice_id = _model('invoice')->create(array(
+                'user_id' => $this->user_id,
                 'company_name' => $company_name,
                 'price_sum' => $price_sum,
                 'type' => $type,
