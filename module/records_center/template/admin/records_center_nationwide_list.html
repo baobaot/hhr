@@ -1,0 +1,109 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="全国数据"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">全国数据总计<span>搜索查看对应时间段全国相关信息</span></h2>
+    {if {$search_filter.start_date}}
+    <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
+    {/if}
+</div>
+<div class="search-form js_advancedForm">
+    <form action="records_center/admin/records_center" method="get" class="js_focusSearchForm">
+        <p>
+            <label for="" class="search-f-label">日期：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        </p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+</div>
+
+<table class="list-table">
+    <thead>
+    <tr>
+        <th style="min-width:60px;">行号</th>
+        <th style="min-width:60px;">单位名称</th>
+        <th style="min-width:120px;">总件数</th>
+        <th style="min-width:60px;">总金额</th>
+        <th style="min-width:60px;">散装爆米花</th>
+        <th style="min-width:60px;">罐装爆米花</th>
+        <th style="min-width:60px;">散装薯条</th>
+        <th style="min-width:60px;">原料</th>
+        <th style="min-width:60px;">纸杯</th>
+        <th style="min-width:60px;">设备</th>
+        <th style="min-width:60px;">其他物料</th>
+        <th style="min-width:60px;">新品</th>
+    </tr>
+    </thead>
+    <tbody>
+    {foreach $nationwide as $k=>$v}
+    <tr>
+        <td>{$v.number}</td>
+        <td><a href="records_center/admin/records_center_province?&search_filter[scope]=province" >全国</a></td>
+        <td>{$v.total_cartons}</td>
+        <td>{$v.aggregate_amount}</td>
+        <td>
+            箱数：{$v.in_bulk_popcorn_goods_num}<br>
+            金额：{$v.in_bulk_popcorn_real_price}
+        </td>
+        <td>
+            箱数：{$v.canning_popcorn_goods_num}<br>
+            金额：{$v.canning_popcorn_real_price}
+        </td>
+        <td>
+            箱数：{$v.chips_goods_num}<br>
+            金额：{$v.chips_real_price}
+        </td>
+        <td>
+            箱数：{$v.raw_material_goods_num}<br>
+            金额：{$v.raw_material_real_price}
+        </td>
+        <td>
+            箱数：{$v.cups_goods_num}<br>
+            金额：{$v.cups_real_price}
+        </td>
+        <td>
+            箱数：{$v.device_goods_num}<br>
+            金额：{$v.device_real_price}
+        </td>
+        <td>
+            箱数：{$v.unclassified_stores_goods_num}<br>
+            金额：{$v.unclassified_stores_real_price}
+        </td>
+        <td>
+            箱数：{$v.new_product_goods_num}<br>
+            金额：{$v.new_product_real_price}
+        </td>
+    </tr>
+    {foreachelse}
+    <tr><td class="txtleft" colspan="12">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
+
+<script type="text/javascript">
+    $(function(){
+        // 高级搜索
+        $('.js_advanced').click(function(e){
+            e.preventDefault();
+            var thisObj = $(this);
+            var outBox  = thisObj.closest('form');
+            if (thisObj.hasClass('js_isOpen')) {
+                thisObj.removeClass('js_isOpen open');
+                outBox.find('input').show();
+                outBox.find('button').show();
+                $('.js_advancedForm').hide();
+            } else {
+                thisObj.addClass('js_isOpen open');
+                outBox.find('input').hide();
+                outBox.find('button').hide();
+                $('.js_advancedForm').show();
+            }
+        });
+
+    });
+</script>
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+{include_core file="admin/lib/footer.html"}
