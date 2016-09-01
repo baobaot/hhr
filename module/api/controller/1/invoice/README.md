@@ -88,7 +88,7 @@ Response
       "add_time": "2016-08-30 07:16:17",
       "status": "1",
       "is_enable": "1",
-      "total": "2"
+      "order_total": "2"
     }
   }
 }

@@ -16,8 +16,7 @@ class invoice_helper
      */
     public static function get_order_total_by_invoiceId($invoice_id) {
         return _model('invoice_relation')->getTotal(array(
-            'invoice_id' => $invoice_id,
-            'status' => 1
+            'invoice_id' => $invoice_id
         ));
     }
 
@@ -30,7 +29,7 @@ class invoice_helper
     public static function get_user_invoice_amount($user_id) {
         $amount = _model('user_invoice_amount')->getFields('amount', array(
             'user_id' => $user_id,
-            'month' => array('"' . date('Y-m', strtotime('-1 month')) . '"', '"' . date('Y-m') . '"')
+            'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
         ));
         return array_sum($amount);
     }

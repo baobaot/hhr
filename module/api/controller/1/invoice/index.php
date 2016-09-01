@@ -59,8 +59,9 @@ class Action
         $pager = new Pager($this->per_page);
         $filter['status !='] = 0;
         $filter['is_enable'] = 1;
+        $filter['user_id'] = $this->user_id;
+
         $invoice_list = _model('invoice')
-            ->field('id', 'price_sum', 'add_time', 'status')
             ->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
         if (!$invoice_list) {
             api_helper::return_data(0, 'success', array('invoice_list' => array()), $this->api_stat_id);
@@ -86,7 +87,7 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $invoice = _uri('invoice', $invoice_id);
-        $invoice['total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
+        $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
 
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }

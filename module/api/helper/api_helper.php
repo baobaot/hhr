@@ -87,6 +87,7 @@ class api_helper
         ksort($params, SORT_STRING);
         $params_str = join('', $params);
         $real_sign = md5($params_str);
+        echo $real_sign;
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
                 // do nothing
