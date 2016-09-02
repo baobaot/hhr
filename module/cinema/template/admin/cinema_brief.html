@@ -72,14 +72,14 @@
     </tr></thead>
     <tbody>
       {foreach $store_list as $k=>$v}
-        <tr {if $k%2 == 1} class="bg-gray"{/if} data_id="{$v.id}">
+        <tr {if $k%2 == 1} class="bg-gray"{/if}>
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
           <td>{$k+1}</td>
           <td>{$v.id}</td>
           <td>{$v.zzb_id}</td>
-          <td>{$v.cinema_name}</td>
+          <td data_id="{$v.id}">{$v.cinema_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>{if $v.type_name == 100}电影院{else}私人影吧{/if}</td>
           <td>{$v.province}<br>{$v.city}<br>{$v.county}</td>
@@ -276,7 +276,7 @@
         $(document.body).on('mouseover', function(e){
             var tar = e.target;
             while (true){
-                if (tar.nodeName == 'TR') {
+                if (tar.nodeName == 'TD' && $(tar).attr('data_id')) {
                     break;
                 }
                 if (tar.nodeName == "BODY"){
