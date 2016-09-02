@@ -7,7 +7,7 @@
     {/if}
 </div>
 <div class="search-form js_advancedForm">
-    <form action="records_center/admin/records_center" method="get" class="js_focusSearchForm">
+    <form action="records_center/admin/records_center_province" method="get" class="js_focusSearchForm">
         <p>
             <label for="" class="search-f-label">日期：</label>
             <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
@@ -40,7 +40,7 @@
     {foreach $province as $k=>$v}
     <tr>
         <td>{$v.number}</td>
-        <td> <a href="records_center/admin/records_center/provice?&scope_id={$v.province_id}" >{$v.provice}</a></td>
+        <td> <a href="records_center/admin/records_center/records_center_city?&search_filter[start_date]={$search_filter.start_date}&search_filter[end_date]={$search_filter.end_date}&search_filter[scope]=city&search_filter[provice_id]={$v.province_id}" >{$v.provice}</a></td>
         <td>
             {foreach $v.regional_manager as $ke=>$va}
             {$va.0}<br>

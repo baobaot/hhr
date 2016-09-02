@@ -15,13 +15,7 @@ class Action
         $order_filter['status'] = 1;
         $order_filter['progress != '] = 15;
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $order_filter['add_time >='] = $search_filter['start_date']." 00:00:00";
-        }
 
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $order_filter['add_time <='] = $search_filter['end_date']." 23:59:59";
-        }
         $province = array();
         if (isset($search_filter['scope']) && $search_filter['scope']) {
             if($search_filter['scope'] == 'province'){
@@ -34,6 +28,7 @@ class Action
                     $store_filter = array();
                     $store_filter['is_enable'] = 1;
                     $store_filter['province_id'] = $v['area_code'];
+                    $province[$k]['province_id'] = $v['area_code'];
                     $multiple_area_filter = array();
                     $multiple_area_filter['province_code'] = $v['area_code'];
                     $regional_manager = _model('multiple_area')->getFields("user_id", $multiple_area_filter);
@@ -56,6 +51,13 @@ class Action
                         $order_filter['is_enable'] = 1;
                         $order_filter['status'] = 1;
                         $order_filter['progress != '] = 15;
+                        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+                            $order_filter['add_time >='] = $search_filter['start_date']." 00:00:00";
+                        }
+
+                        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+                            $order_filter['add_time <='] = $search_filter['end_date']." 23:59:59";
+                        }
                         $order_id_list[] = _model('order')->getFields('id', $order_filter);
                     }
                     $order_ids = $this->array_merge_rec($order_id_list);
