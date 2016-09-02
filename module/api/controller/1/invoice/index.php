@@ -149,6 +149,13 @@ class Action
         $recipient_phone = an_request('recipient_phone', '', 'post');
         $recipient_area = an_request('recipient_area', '', 'post');
         $recipient_address = an_request('recipient_address', '', 'post');
+        $taxpayer_number = an_request('taxpayer_number', '', 'post');
+        $billing_address = an_request('billing_address', '', 'post');
+        $billing_phone = an_request('billing_phone', '', 'post');
+        $bank_name = an_request('bank_name', '', 'post');
+        $bank_number = an_request('bank_number', '', 'post');
+        $is_urgen = an_request('is_urgen', 0, 'post');
+        $remark = an_request('remark', '', 'post');
 
         //加密参数
         $sign_param = array(
@@ -159,7 +166,14 @@ class Action
             'recipient_name' => $recipient_name,
             'recipient_phone' => $recipient_phone,
             'recipient_area' => $recipient_area,
-            'recipient_address' => $recipient_address
+            'recipient_address' => $recipient_address,
+            'taxpayer_number' => $taxpayer_number,
+            'billing_address' => $billing_address,
+            'billing_phone' => $billing_phone,
+            'bank_name' => $bank_name,
+            'bank_number' => $bank_number,
+            'is_urgen' => $is_urgen,
+            'remark' => $remark
         );
 
         //数据格式及必填校验
@@ -205,6 +219,13 @@ class Action
                 'recipient_phone' => $recipient_phone,
                 'recipient_area' => $recipient_area,
                 'recipient_address' => $recipient_address,
+                'taxpayer_number' => $taxpayer_number,
+                'billing_address' => $billing_address,
+                'billing_phone' => $billing_phone,
+                'bank_name' => $bank_name,
+                'bank_number' => $bank_number,
+                'is_urgen' => $is_urgen,
+                'remark' => $remark,
                 'add_time' => date('Y-m-d H:i:s'),
                 'update_time' => date('Y-m-d H:i:s')
             );
@@ -271,5 +292,26 @@ class Action
         if (!$params['recipient_address']) {
             api_helper::return_data(1, '邮寄地址必填');
         }
+        if ($params['type'] == 1) {
+            if (!$params['taxpayer_number']) {
+                api_helper::return_data(1, '纳税人识别号必填');
+            }
+            if (!is_numeric($params['taxpayer_number'])) {
+                api_helper::return_data(1, '纳税人识别号类型不正确');
+            }
+            if (!$params['billing_address']) {
+                api_helper::return_data(1, '开票地址必填');
+            }
+            if (!$params['billing_phone']) {
+                api_helper::return_data(1, '开票电话必填');
+            }
+            if (!$params['bank_name']) {
+                api_helper::return_data(1, '开户银行必填');
+            }
+            if (!$params['bank_number']) {
+                api_helper::return_data(1, '银行账号必填');
+            }
+        }
+
     }
 }
