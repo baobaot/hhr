@@ -38,7 +38,7 @@ class invoice_helper
      * 增加或减少可开发票额度
      * @author xiaolin
      * @date   2016-08-31
-     * @return int
+     * @return array
      */
     public static function change_user_invoice_amount($user_id, $price, $type = '') {
         //增加
@@ -49,19 +49,22 @@ class invoice_helper
             ));
             //不存在先添加一条记录
             if (!$data) {
-                return _model('user_invoice_amount')->create(array(
+                $flag = _model('user_invoice_amount')->create(array(
                     'user_id' => $user_id,
                     'month' => date('Y-m'),
                     'amount' => $price,
-                    'add_time' => date('Y-m-d H:i:s')
+                    'add_time' => date('Y-m-d H:i:s'),
+                    'update_time' => date('Y-m-d H:i:s')
                 ));
+                return array('flag' => $flag, 'data' => array());
             }
             //存在则修改记录
             $data['amount'] += $price;
-            return _model('user_invoice_amount')->update($data[id], array(
+            $flag = _model('user_invoice_amount')->update($data[id], array(
                 'amount' => $data['amount'],
                 'update_time' => date('Y-m-d H:i:s')
             ));
+            return array('flag' => $flag, 'data' => array());
         }
 
         //减少
@@ -72,7 +75,7 @@ class invoice_helper
             ));
             //没有记录说明这两个月没进货,额度为0,不能操作减少
             if (!$data) {
-                return false;
+                return array('flag' => 1, 'data' => array());
             }
 
             if ($price > $data[0]['amount']) {
@@ -85,13 +88,22 @@ class invoice_helper
                     'amount' => $data[0]['amount'] + $data[1]['amount'] - $price,
                     'update_time' => date('Y-m-d H:i:s')
                 ));
-                return true;
+
+                $log = json_encode(array(
+                    date('Y-m', strtotime('-1 month')) => $data[0]['amount'],
+                    date('Y-m') => $price - $data[0]['amount']
+                ));
+
+                return array('flag' => 0, 'data' => $log);
             } else {
                 //如果开票金额小于前一个月的额度,那么直接用前一个月的额度减去开票金额即可
-                return _model('user_invoice_amount')->update($data[0]['id'], array(
+                $flag = _model('user_invoice_amount')->update($data[0]['id'], array(
                     'amount' => $data[0]['amount'] - $price,
                     'update_time' => date('Y-m-d H:i:s')
                 ));
+
+                $log = json_encode(array(date('Y-m', strtotime('-1 month')) => $price));
+                return array('flag' => $flag, 'data' => $log);
             }
         }
     }

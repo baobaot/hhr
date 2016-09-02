@@ -57,10 +57,11 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $pager = new Pager($this->per_page);
-        $filter['status !='] = 0;
+        //$filter['status >'] = 0;
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
-
+        
+        //查询所有状态的发票(待开票、已开票、驳回)
         $invoice_list = _model('invoice')
             ->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
         if (!$invoice_list) {
@@ -192,8 +193,10 @@ class Action
                 _model('order')->update($id, $update_order_data);
             }
 
-            //添加一条发票记录
-            $invoice_id = _model('invoice')->create(array(
+            //合伙人可开发票额度减少
+            $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, 2);
+
+            $invoice_create_data = array(
                 'user_id' => $this->user_id,
                 'company_name' => $company_name,
                 'price_sum' => $price_sum,
@@ -202,20 +205,26 @@ class Action
                 'recipient_phone' => $recipient_phone,
                 'recipient_area' => $recipient_area,
                 'recipient_address' => $recipient_address,
-                'add_time' => date('Y-m-d H:i:s')
-            ));
+                'add_time' => date('Y-m-d H:i:s'),
+                'update_time' => date('Y-m-d H:i:s')
+            );
+            //如果额度减少成功,则增加改变记录
+            if ($change_res['flag'] === 0 && !empty($change_res['data'])) {
+                $invoice_create_data['change_amount_log'] = "'" . $change_res['data'] . "'";
+            }
+
+            //添加一条发票记录
+            $invoice_id = _model('invoice')->create($invoice_create_data);
 
             //循环添加发票和订单关联
             foreach ($order_ids as $id) {
                 _model('invoice_relation')->create(array(
                     'invoice_id' => $invoice_id,
                     'order_id' => $id,
-                    'add_time' => date('Y-m-d H:i:s')
+                    'add_time' => date('Y-m-d H:i:s'),
+                    'update_time' => date('Y-m-d H:i:s')
                 ));
             }
-
-            //开具成功之后,合伙人可开发票额度减少
-            invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, 2);
 
             ts_helper::commit();
             api_helper::return_data(0, '开票成功');
