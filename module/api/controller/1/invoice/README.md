@@ -150,6 +150,13 @@ Request
 - recipient_phone \[\(必\)\] **收件人手机号**
 - recipient_area \[\(必\)\] **收件人地区**
 - recipient_address \[\(必\)\] **邮寄地址**
+- taxpayer_number \[\(必\)\] **纳税人识别号**
+- billing_address \[\(必\)\] **开票地址**
+- billing_phone \[\(必\)\] **开票电话**
+- bank_name \[\(必\)\] **开户银行**
+- bank_number \[\(必\)\] **银行账号**
+- is_urgen \[\(必\)\] **邮寄地址**
+- remark \[\(必\)\] **邮寄地址**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
