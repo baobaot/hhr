@@ -47,10 +47,16 @@ class invoice_helper
                 'user_id' => $user_id,
                 'month' => date('Y-m')
             ));
+            //不存在先添加一条记录
             if (!$data) {
-                return false;
+                return _model('user_invoice_amount')->create(array(
+                    'user_id' => $user_id,
+                    'month' => date('Y-m'),
+                    'amount' => $price,
+                    'add_time' => date('Y-m-d H:i:s')
+                ));
             }
-
+            //存在则修改记录
             $data['amount'] += $price;
             return _model('user_invoice_amount')->update($data[id], array(
                 'amount' => $data['amount'],
@@ -64,6 +70,7 @@ class invoice_helper
                 'user_id' => $user_id,
                 'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
             ));
+            //没有记录说明这两个月没进货,额度为0,不能操作减少
             if (!$data) {
                 return false;
             }
@@ -80,7 +87,7 @@ class invoice_helper
                 ));
                 return true;
             } else {
-                //如果开票金额小雨前一个月的额度,那么直接用前一个月的额度减去开票金额即可
+                //如果开票金额小于前一个月的额度,那么直接用前一个月的额度减去开票金额即可
                 return _model('user_invoice_amount')->update($data[0]['id'], array(
                     'amount' => $data[0]['amount'] - $price,
                     'update_time' => date('Y-m-d H:i:s')
