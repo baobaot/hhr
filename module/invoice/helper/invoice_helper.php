@@ -31,7 +31,7 @@ class invoice_helper
             'user_id' => $user_id,
             'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
         ));
-        return array_sum($amount);
+        return format_money(array_sum($amount));
     }
 
     /**
@@ -41,6 +41,7 @@ class invoice_helper
      * @return array
      */
     public static function change_user_invoice_amount($user_id, $price, $type = '') {
+        $price = format_money($price);
         //增加
         if ($type == 1) {
             $data = _model('user_invoice_amount')->field('id', 'amount')->read(array(
@@ -58,6 +59,7 @@ class invoice_helper
                 ));
                 return array('flag' => $flag, 'data' => array());
             }
+            $data['amount'] = format_money($data['amount']);
             //存在则修改记录
             $data['amount'] += $price;
             $flag = _model('user_invoice_amount')->update($data[id], array(
@@ -73,6 +75,8 @@ class invoice_helper
                 'user_id' => $user_id,
                 'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
             ));
+            $data = format_money($data, 'amount');
+
             //没有记录说明这两个月没进货,额度为0,不能操作减少
             if (!$data) {
                 return array('flag' => 1, 'data' => array());

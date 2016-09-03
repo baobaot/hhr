@@ -2225,10 +2225,11 @@ class Action
         $data['list'] = array();
         $data['date'] = date('m', strtotime('-1 month')) . '月1日';
         if (count($order_list)) {
-            //转化订单号
+            //转化订单号，及其他字段格式处理
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
                 $order_list[$key]['is_select'] = '0'; //应董书长(iOS)要求添加
+                $order_list[$key]['price'] = format_money($value['price']); //格式化金钱
             }
 
             //按门店分类

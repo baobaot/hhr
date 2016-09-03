@@ -67,6 +67,7 @@ class Action
         if (!$invoice_list) {
             api_helper::return_data(0, 'success', array('invoice_list' => array()), $this->api_stat_id);
         }
+        $invoice_list = format_money($invoice_list, 'price_sum');
         api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list), $this->api_stat_id);
     }
 
@@ -88,6 +89,7 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $invoice = _uri('invoice', $invoice_id);
+        $invoice['price_sum']= format_money($invoice['price_sum']);
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
 
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
@@ -129,6 +131,7 @@ class Action
             //转化订单号
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
+                $order_list[$key]['price']= format_money($value['price']);
             }
         }
         api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
@@ -180,6 +183,7 @@ class Action
         $this->make_invoice_validation($sign_param);
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        $price_sum = format_money($price_sum);
         //验证开票金额是否大于可开票额度
         if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id)) {
             api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
