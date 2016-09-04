@@ -1,0 +1,136 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="发票列表"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">发票管理<span>在这里对发票进行管理</span></h2>
+</div>
+
+<!--search-->
+<div class="search-form js_advancedForm" >
+    <form action="invoice/admin" method="get" class="js_focusSearchForm">
+        <p>
+            <label for="" class="search-f-label">公司抬头：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[company_name]" value="{$search_filter.company_name}">
+        </p>
+        <p>
+            <label for="" class="search-f-label">纳税人识别号：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[taxpayer_number]" value="{$search_filter.taxpayer_number}">
+        </p>
+        <p>
+            <label for="" class="search-f-label">合伙人姓名：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
+        </p>
+        <p>
+            <label for="" class="search-f-label">申请时间：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        </p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+</div>
+
+<!--按状态检索-->
+<div class="list-table-filters">
+    <p>
+        <span class="label label-info">按发票类型</span>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", -1)}")}" {if $type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 1)}")}" {if $type == 0} class="label label-primary" {else} class="label label-default" {/if}>普通</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 2)}")}" {if $type == 2} class="label label-primary" {else} class="label label-default" {/if}>专用</a>
+    </p>
+    <p>
+        <span class="label label-info">按是否加急</span>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", -1)}")}" {if $is_urgen == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 1)}")}" {if $is_urgen == 0} class="label label-primary" {else} class="label label-default" {/if}>不加急</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 0)}")}" {if $is_urgen == 1} class="label label-primary" {else} class="label label-default" {/if}>加急</a>
+    </p>
+    <p>
+        <span class="label label-info">按状态</span>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", -1)}")}" {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 1)}")}" {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>待开票</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 2)}")}" {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>已开票</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 3)}")}" {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>已回款</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 4)}")}" {if $status == 4} class="label label-primary" {else} class="label label-default" {/if}>已邮寄</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>驳回</a>
+    </p>
+</div>
+
+{include_core file="admin/lib/pager.html"}
+
+<table class="list-table">
+    <thead>
+        <tr>
+            <th style="width:60px;">发票ID</th>
+            <th>公司抬头</th>
+            <th>发票金额</th>
+            <th>发票类型</th>
+            <th>纳税人识别号</th>
+            <th>开票地址</th>
+            <th>开票电话</th>
+            <th>开票银行名称</th>
+            <th>银行账号</th>
+            <th>合伙人姓名</th>
+            <th>合伙人电话</th>
+            <th>是否加急</th>
+            <th>发票备注</th>
+            <th>驳回备注</th>
+            <th>开票状态</th>
+            <th>申请时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {foreach $invoice_list as $k => $v}
+        <tr>
+            <td>{$v.id}</td>
+            <td>{$v.company_name}</td>
+            <td>{$v.price_sum}</td>
+            <td>
+                {if $v.type == 1}
+                <span class="label label-primary">增值税普通发票</span>
+                {else}
+                <span class="label label-warning">增值税专用发票</span>
+                {/if}</td>
+            <td>{$v.taxpayer_number}</td>
+            <td>{$v.billing_address}</td>
+            <td>{$v.billing_phone}</td>
+            <td>{$v.bank_name}</td>
+            <td>{$v.bank_number}</td>
+            <td>{$v.realname}</td>
+            <td>{$v.mobile}</td>
+            <td>
+                {if $v.is_urgen == 1}
+                <span class="label label-danger">加急</span>
+                {else}
+                <span class="label label-success">不加急</span>
+                {/if}</td>
+            <td>{$v.remark}</td>
+            <td>{$v.reject_remark}</td>
+            <td>
+                {if $v.status == 1}
+                <span class="label label-warning">待开票</span>
+                {elseif $v.status == 2}
+                <span class="label label-success">已开票</span>
+                {elseif $v.status == 3}
+                <span class="label label-info">已回款</span>
+                {elseif $v.status == 4}
+                <span class="label label-primary">已邮寄</span>
+                {else}
+                <span class="label label-danger">驳回</span>
+                {/if}</td>
+            <td>{$v.add_time}</td>
+            <td>
+                <a href="javascript:;" class="btn btn-warning btn-xs"><i class="icon-edit icon-white"></i>确认开票</a>
+                <a href="javascript:;" class="btn btn-success  btn-xs"><i class="icon-edit icon-white"></i>确认收款</a>
+                <a href="javascript:;" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>快递信息</a>
+                <a href="javascript:;" class="btn btn-danger btn-xs"><i class="icon-edit icon-white"></i>驳回</a>
+                <a href="javascript:;" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
+                <a href="javascript:;" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>详情</a>
+            </td>
+        </tr>
+        {/foreach}
+    </tbody>
+</table>
+
+{include_core file="admin/lib/pager.html"}
+<!--end:列表-->
+{include_core file="admin/lib/footer.html"}
