@@ -1,0 +1,36 @@
+<!-- 派单 -->
+<div class="float-confirm js-order-send-to-agency-confirm" style="display: none;">
+    <div class="float-confirm-con">
+        <h2 style="font-size:18px;color:#23a18b;">输入收款备注</h2>
+
+        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+        <div class="float-confirm-btns" style="padding-bottom:30px;">
+            <a class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
+            <a class="btn btn-default btn-sm left" href="javascript:void(0);">取消</a>
+        </div>
+    </div>
+</div>
+{load_css file='js/jquery/jquery-editable-select.min.css'}
+{load_js file='jquery/jquery-editable-select.js'}
+<script>
+    (function ($) {
+        var __AGENCY_LIST;
+        if (__AGENCY_LIST == null) {
+
+        }
+
+        function getAgencyList() {
+            $.get('/user/')
+        }
+
+        function createSelect() {
+
+        }
+
+        function renderSuggestion() {
+
+        }
+
+    })(jQuery);
+</script>
+<!-- /派单 -->

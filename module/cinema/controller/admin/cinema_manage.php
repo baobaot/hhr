@@ -345,13 +345,11 @@ class Action
         }
 
         // 门店图片
-        if (ONDEV) {
-            $store_info['cover'] = ltrim($store_info['cover'], '/');
-        }
+        $store_info['cover'] = _image($store_info['cover']);
 
         //合同编号
         $contract = _model('store_contract')->read(array('store_id' => $id));
-        if($contract){
+        if ($contract) {
             $store_info['contract'] = $contract['code'];
         }
 
@@ -386,9 +384,9 @@ class Action
         $affected = _model('store')->update($store_id, $info);
 
         //更新合同
-        if($contract_id){
+        if ($contract_id) {
             $contract = _model('store_contract')->read(array('code' => $contract_id));
-            if($contract){
+            if ($contract) {
                 _model('store_contract')->update(array('code' => $contract_id), array('store_id' => $store_id));
             } else {
                 _model('store_contract')->create(array('code' => $contract_id, 'store_id' => $store_id));

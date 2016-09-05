@@ -1423,6 +1423,10 @@ class order_helper
         return true;
     }
 
+    public static function send_order_to_service_agency($agency_id) {
+
+    }
+
     /**
      * 订单数据模型
      *

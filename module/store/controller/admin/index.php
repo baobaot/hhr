@@ -179,9 +179,9 @@ class Action
         $filter['is_enable'] = 1;
 
         $filter['`agency_id` !='] = 0;
-        if($is_excel != 1){
+        if ($is_excel != 1) {
             $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
-        }else{
+        } else {
             $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, 1000);
         }
 
@@ -405,14 +405,20 @@ class Action
         }
 
         // 门店图片
-        if (ONDEV) {
-            $store_info['cover'] = ltrim($store_info['cover'], '/');
+        $store_info['cover'] = _image($store_info['cover']);
+
+        //        获取合伙人列表
+        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
+        $agency_info = array();
+        if ($agency_list) {
+            $agency_info = _model('user')->getList(array('id' => $agency_list));
         }
 
         Response::assign('id', $id);
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
         Response::assign('store_info', $store_info);
+        Response::assign('agency_info', $agency_info);
         Response::display('admin/edit.html');
     }
 
@@ -646,16 +652,16 @@ class Action
     public function export_excel($list = array()) {
         $lines = array();
         foreach ($list as $k => $v) {
-            if($v['status'] == 1){
+            if ($v['status'] == 1) {
                 $v['store_status'] = "未审核";
-            }elseif($v['status'] == 2){
+            } elseif ($v['status'] == 2) {
                 $v['store_status'] = "正常";
-            }else{
+            } else {
                 $v['store_status'] = "撤店";
             }
             array_push($lines, array(
                 $v['id'],
-                $v['title'].'('.$v['title_branch'].')',
+                $v['title'] . '(' . $v['title_branch'] . ')',
                 $v['mobile'],
                 $v['dealer_name'],
                 $v['dealer_mobile'],
@@ -712,7 +718,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date("Y-m-d")."门店统计信息统计.xls";
+        $title = date("Y-m-d") . "门店统计信息统计.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
