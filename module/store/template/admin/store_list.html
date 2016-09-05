@@ -174,8 +174,11 @@
             {if $v.is_delete == 0}
               <a href="{AnUrl("store/admin/undelete_store?id={$v.id}&is_delete=$is_delete")}" class="btn btn-warning btn-xs changeStatus"><i class="icon-trash icon-white"></i>还原</a><br/>
             {else}
-              <a href="{AnUrl("store/admin/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a><br/>
-              <a href="{AnUrl("cinema/admin/cinema_manage/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a>
+              {if $v.type == store_config::TYPE_CINEMA}
+                <a href="{AnUrl("cinema/admin/cinema_manage/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a>
+              {else}
+                <a href="{AnUrl("store/admin/edit?id={$v.id}&is_delete=$is_delete")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>编辑</a><br/>
+              {/if}
             {/if}
           </td>
         </tr>
