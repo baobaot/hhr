@@ -1,10 +1,7 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="全国省级数据"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">全国省级数据统计<span>搜索查看对应时间段全国所有省相关信息</span></h2>
-    {if {$search_filter.start_date}}
-    <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
-    {/if}
+    <h2 class="left">全国省级数据统计<span>搜索查看对应时间段该省相关信息</span></h2>
 </div>
 <div class="search-form js_advancedForm">
     <form action="records_center/admin/records_center_province" method="get" class="js_focusSearchForm">
@@ -23,6 +20,9 @@
     <tr>
         <th style="min-width:60px;">行号</th>
         <th style="min-width:80px;">省份</th>
+        <th style="min-width:80px;">城市</th>
+        <th style="min-width:80px;">合伙人</th>
+        <th style="min-width:80px;">合伙人ID</th>
         <th style="min-width:60px;">大区经理</th>
         <th style="min-width:120px;">总件数</th>
         <th style="min-width:60px;">总金额</th>
@@ -37,10 +37,21 @@
     </tr>
     </thead>
     <tbody>
-    {foreach $province as $k=>$v}
+    {foreach $city as $k=>$v}
     <tr>
         <td>{$v.number}</td>
-        <td> <a href="records_center/admin/records_center/records_center_city?&search_filter[start_date]={$search_filter.start_date}&search_filter[end_date]={$search_filter.end_date}&search_filter[scope]=city&search_filter[provice_id]={$v.province_id}" >{$v.provice}</a></td>
+        <td>{$v.province}</td>
+        <td>{$v.city}</td>
+        <td>
+            {foreach $v.agency_realname as $ke=>$va}
+            <a href="order/admin/index?&search_filter[start_date]={$search_filter.start_date}&search_filter[end_date]={$search_filter.end_date}&status=1&type=1&search_filter[order_code]=&search_filter[user_name]=&search_filter[realname]={$va.0}&search_filter[progress]=-1" >{$va.0}</a><br>
+            {/foreach}
+        </td>
+        <td>
+            {foreach $v.agency_id as $ke=>$va}
+            {$va}<br>
+            {/foreach}
+        </td>
         <td>
             {foreach $v.regional_manager as $ke=>$va}
             {$va.0}<br>

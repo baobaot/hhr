@@ -2,9 +2,6 @@
 {include_core file="admin/lib/header.html" title="全国数据"}
 <div class="page-header border-bottom clearfix">
     <h2 class="left">全国数据总计<span>搜索查看对应时间段全国相关信息</span></h2>
-    {if {$search_filter.start_date}}
-    <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
-    {/if}
 </div>
 <div class="search-form js_advancedForm">
     <form action="records_center/admin/records_center" method="get" class="js_focusSearchForm">
