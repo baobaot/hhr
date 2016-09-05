@@ -38,23 +38,30 @@ class URLTracker extends Request
     /**
      * parse query args and return query string
      *
-     * @param array $values
+     * @param array $params
      * @param bool $update
      * @return string
      */
-    public static function parse($values = array(), $update = false) {
-        if (is_string($values)) {
-            parse_str($values, $_Q);
-            $values = $_Q;
+    public static function parse($params = null, $update = false) {
+
+        $C = self::$CURRENT;
+
+        if (!empty($params)) {
+            // parse query_string to array
+            if (is_string($params)) {
+                parse_str($params, $_Q);
+                $params = $_Q;
+            }
+            $C = parse_param($C, $params);
+            foreach ($C as $k => $v) {
+                $C[$k] = self::reflex($v, self::$RULE[$k]);
+            }
+            if ($update) {
+                self::$CURRENT = $C;
+            }
         }
-        $C = parse_param(self::$CURRENT, $values);
-        foreach ($C as $k => $v) {
-            $C[$k] = self::reflex($v, self::$RULE[$k]);
-        }
-        if ($update) {
-            self::$CURRENT = $C;
-        }
-        return http_build_query(self::diff($C, self::$RULE));
+
+        return self::build_query($C);
     }
 
     /**
@@ -72,12 +79,19 @@ class URLTracker extends Request
     /**
      * drop query args and return query string
      */
-    public static function drop($key) {
+    public static function drop() {
+        $keys = func_get_args();
         $C = self::$CURRENT;
-        if (isset(self::$CURRENT[$key])) {
-            $C[$key] = self::$RULE[$key];
+
+        if (count($keys) > 0) {
+            foreach ($keys as $param) {
+                if (array_key_exists($param, $C) && array_key_exists($param, self::$RULE)) {
+                    $C[$param] = self::$RULE[$param];
+                }
+            }
         }
-        return http_build_query(self::diff($C, self::$RULE));
+
+        return self::build_query($C);
     }
 
     /**
@@ -147,5 +161,12 @@ class URLTracker extends Request
         }
 
         return $value;
+    }
+
+    public static function build_query($params = array()) {
+        if (empty($params)) {
+            $params = self::$CURRENT;
+        }
+        return http_build_query(self::diff($params, self::$RULE));
     }
 }

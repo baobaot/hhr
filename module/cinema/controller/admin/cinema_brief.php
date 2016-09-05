@@ -54,7 +54,7 @@ class Action
         }
 
         //获取省市
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('region')->getList(array('status' => 1));
         $areaList = array();
         foreach($area as $k => $v){
             $areaList[$v['area_code']] = $v['area'];
@@ -89,8 +89,8 @@ class Action
         //获取相关月份的数据
         $sectionMonth = $this->getTheMonth(date($search_filter['month'].'-01'));
         $last_month = array(
-            'month >=' => $sectionMonth[0],
-            'month <=' => $sectionMonth[1],
+            'month >= ' => $sectionMonth[0],
+            'month <= ' => $sectionMonth[1],
             'store_id' => $store_list,
         );
 
@@ -115,9 +115,15 @@ class Action
                 }
             }
 
-            $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
-            $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
-            $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            if($cinema['province_id']){
+                $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
+            }
+            if($cinema['city_id']){
+                $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
+            }
+            if($cinema['district_id']){
+                $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            }
 
             $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
             $cinema_month_report[$ck]['type_name'] = $cinema['type'];

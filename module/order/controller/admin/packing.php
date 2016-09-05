@@ -29,7 +29,7 @@ class Action
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
-        var_dump(TCPDFBarcode::getBarcodePNG);
+//        var_dump(TCPDFBarcode::getBarcodePNG);
 
         Response::assign('status', $status);
         Response::assign('order_id', $id);

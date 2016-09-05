@@ -1,24 +1,9 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}掌柜门店展示"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $is_delete==0}回收{/if}掌柜门店管理<span>在这里对{if $is_delete==0}回收{/if}掌柜门店进行管理</span></h2>
-    {if $is_delete}
-     {* <a href="{AnUrl('store/admin/movie_store?is_delete=0')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>回收站</a> *}
-    {else}
+    <h2 class="left">影院管理<span>影院门店管理</span></h2>
     <a href="{AnUrl('store/admin/movie_store?is_delete=1')}" class="btn btn-default btn-sm right">&lt; 返回掌柜门店列表</a>
-    {/if}
   </div>
-
-  <!-- <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
-    <form action="store/admin/movie_store" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="is_delete" value="{$is_delete}">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="text" class="left" name="search_filter[title]" value="{$search_filter.title}" placeholder="{if $is_delete==0}回收{/if}掌柜门店名称">
-      <button type="submit" class="btn btn-success btn-sm left">搜索</button>
-      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
-    </form>
-  </div> -->
 
   <div class="search-form js_advancedForm">
     <form action="store/admin/movie_store" method="get" class="js_focusSearchForm">
@@ -67,31 +52,33 @@
     </form>
   </div>
 
-  <!--start:列表-->
+<!--start:列表-->
+<div class="list-table-filters">
+    <p>
+        <span class="label label-info">按状态</span>
+        <a href='{AnUrl("store/admin?{URLTracker::set("status", -1)}")}' {if URLTracker::val('status') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach store_config::$status_arr as $k => $v}
+        <a href='{AnUrl("store/admin?{URLTracker::set("status", $k)}")}' {if URLTracker::val('status') == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
+    </p>
+    <p>
+        <span class="label label-info">按类型</span>
+        <a href='{AnUrl("store/admin/movie_store?{URLTracker::set("type", "100")}")}' {if URLTracker::val('type') == 100} class="label label-primary" {else} class="label label-default" {/if}>影院</a>
+        <a href='{AnUrl("store/admin/movie_store?{URLTracker::set("type", "105")}")}' {if URLTracker::val('type') == 105} class="label label-primary" {else} class="label label-default" {/if}>私人影吧</a>
+    </p>
+    <!--{if URLTracker::val('type') == '100'}-->
+    <!--<p>-->
+    <!--<span class="label label-info">按影院</span>-->
+    <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", -1)}")}' {if URLTracker::val('movie_type') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
+    <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 1)}")}' {if URLTracker::val('movie_type') == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>-->
+    <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 2)}")}' {if URLTracker::val('movie_type') == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>-->
+    <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 3)}")}' {if URLTracker::val('movie_type') == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>-->
+    <!--</p>-->
+    <!--{/if}-->
+</div>
+{include_core file="admin/lib/pager.html"}
   <table class="list-table">
-    <caption style="{if $type != 100}height:45px;{else}height:80px;{/if}">按状态：
-      <a style="display:inline-block;margin-bottom:5px;" href='{AnUrl("store/admin/movie_store?status=-1&is_delete=$is_delete")}' {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("store/admin/movie_store?status=1&is_delete=$is_delete")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
-      <a href='{AnUrl("store/admin/movie_store?status=2&is_delete=$is_delete")}' {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
-      <a href='{AnUrl("store/admin/movie_store?status=3&is_delete=$is_delete")}' {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>撤店</a>
-      <br/>按类型：
-      <a href='{AnUrl("store/admin/movie_store?status=$status&is_delete=$is_delete&type=-1")}' {if $type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach store_config::$type_arr as $k=>$v}
-            <a href='{AnUrl("store/admin/movie_store?status=$status&is_delete=$is_delete&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
-      {if $type==100}
-       <br/>影院类型
-      <a style="display:inline-block;margin-top:5px;" href='{AnUrl("store/admin/movie_store?status=1&is_delete=$is_delete&type=$type&movie_type=-1")}' {if $movie_type == -1 || !$movie_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("store/admin/movie_store?status=1&is_delete=$is_delete&type=$type&movie_type=1")}' {if $movie_type == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>
-      <a href='{AnUrl("store/admin/movie_store?status=1&is_delete=$is_delete&type=$type&movie_type=2")}' {if $movie_type == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>
-      <a href='{AnUrl("store/admin/movie_store?status=1&is_delete=$is_delete&type=$type&movie_type=3")}' {if $movie_type == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>
-      {/if}
-      <!-- <a href='{AnUrl("store/admin/movie_store?status=$status&is_delete=0")}' {if $is_delete == 0} class="label label-primary" {else} class="label label-default" {/if}>回收站</a> -->
-    </caption>
     <thead><tr>
-      <!-- {if $status == 1}
-      <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
-      {/if} -->
       <th style="min-width:60px;">店铺id</th>
       <th style="min-width:60px;">店铺头图</th>
       <th style="min-width:200px;">店铺信息</th>
@@ -102,7 +89,6 @@
     </tr></thead>
     <tbody>
       {foreach $store_list as $k=>$v}
-        {if $v.agency_id != 0}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
@@ -151,7 +137,6 @@
            {/if}
           </td>
         </tr>
-        {/if}
       {foreachelse}
           <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
       {/foreach}

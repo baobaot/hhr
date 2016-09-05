@@ -1,15 +1,12 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
+  <h2 class="left">订单详情</h2>
   <a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>
   <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印仓库联</a>
   <a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>
   <!--<a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>-->
   <a href="{AnUrl("order/admin")}" class="btn btn-link btn-sm right">&lt;&nbsp;返回订单列表</a>
-  {if $status == 0}
-  <a href="{AnUrl("order/admin?status=0")}" class="btn btn-default btn-sm right">&lt;&nbsp;返回回收站列表</a>
-  {/if}
 </div>
 <table class="list-table" style="width:600px">
   <thead>
@@ -20,7 +17,7 @@
   </thead>
   <tbody class="js_cup_list">
   <tr>
-    <td>订单号{if $status == 0}<span style="color: #f00;">废弃</span>{/if}</td>
+    <td>订单号{if $status == 0}<span style="color: #f00;">已删除</span>{/if}</td>
     <td>{order_helper::order_id_encode($order_info['id'])}</td>
   </tr>
   <tr>
