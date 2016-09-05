@@ -2,6 +2,7 @@
 {include_core file="admin/lib/header.html" title="影院简报"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">影院简报</h2>
+      <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
   </div>
 
 <div class="search-form js_advancedForm">
@@ -52,6 +53,7 @@
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if} -->
+      <th>序号</th>
       <th>后台id</th>
       <th>专资编码</th>
       <th style="min-width: 100px;">影院名称</th>
@@ -66,13 +68,14 @@
     </tr></thead>
     <tbody>
       {foreach $store_list as $k=>$v}
-        <tr {if $k%2 == 1} class="bg-gray"{/if} data_id="{$v.id}">
+        <tr {if $k%2 == 1} class="bg-gray"{/if}>
           <!-- {if $status == 1}
             <td><input type="checkbox" class="listSelect"></td>
           {/if} -->
+          <td>{$k+1}</td>
           <td>{$v.id}</td>
           <td>{$v.zzb_id}</td>
-          <td>{$v.cinema_name}</td>
+          <td data_id="{$v.id}">{$v.cinema_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>{if $v.type_name == 100}电影院{else}私人影吧{/if}</td>
           <td>{$v.province}<br>{$v.city}<br>{$v.county}</td>
@@ -269,7 +272,7 @@
         $(document.body).on('mouseover', function(e){
             var tar = e.target;
             while (true){
-                if (tar.nodeName == 'TR') {
+                if (tar.nodeName == 'TD' && $(tar).attr('data_id')) {
                     break;
                 }
                 if (tar.nodeName == "BODY"){
