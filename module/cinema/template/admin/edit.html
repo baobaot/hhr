@@ -43,10 +43,10 @@
         <tr>
             <th><label for="" class="add-f-label">所属合伙人：</label></th>
             <td>
-                <select name="info[agency_id]">
-                    <option value="0">请选择所属合伙人</option>
-                {foreach $agency_info as $k=>$v}
-                    <option value="{$v.id}" {if $v.id == $store_info.agency_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
+                <select placeholder="请选择所属合伙人" class="add-f-ipt1" id="suggest_agency" name="info[agency_id]">
+                    <option value="0"{if $v.id == $store_info.agency_id} selected="selected"{/if}>请选择所属合伙人</option>
+                {foreach $agency_info as $k => $v}
+                    <option value="{$v.id}"{if $v.id == $store_info.agency_id} selected="selected"{/if}>{$v.realname}({$v.mobile})</option>
                 {/foreach}
                 </select>
             </td>
@@ -54,9 +54,9 @@
         <tr>
             <th><label for="" class="add-f-label">所属影院专员：</label></th>
             <td>
-                <select name="info[cinema_assistant_id]">
+                <select placeholder="请选择所属影院专员" class="add-f-ipt1" id="suggest_assistant" name="info[cinema_assistant_id]">
                     <option value="0">请选择所属影院专员</option>
-                    {foreach $cinema_assistant_info as $k=>$v}
+                    {foreach $cinema_assistant_info as $k => $v}
                     <option value="{$v.id}" {if $v.id == $store_info.cinema_assistant_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
                     {/foreach}
                 </select>
@@ -65,9 +65,9 @@
         <tr>
             <th><label for="" class="add-f-label">所属院线账号：</label></th>
             <td>
-                <select name="info[cinema_manager_id]">
+                <select placeholder="请选择所属院线账号" class="add-f-ipt1" id="suggest_cinema_manager" name="info[cinema_manager_id]">
                     <option value="0">请选择所属院线账号</option>
-                    {foreach $cinema_manager_info as $k=>$v}
+                    {foreach $cinema_manager_info as $k => $v}
                     <option value="{$v.id}" {if $v.id == $store_info.cinema_manager_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
                     {/foreach}
                 </select>
@@ -76,9 +76,9 @@
         <tr>
             <th><label for="" class="add-f-label">所属影投账号：</label></th>
             <td>
-                <select name="info[cinema_investment_manager_id]">
+                <select placeholder="请选择所属影投账号" class="add-f-ipt1" id="suggest_cinema_investment_manager" name="info[cinema_investment_manager_id]">
                     <option value="0">请选择所属影投账号</option>
-                    {foreach $cinema_investment_manager_info as $k=>$v}
+                    {foreach $cinema_investment_manager_info as $k => $v}
                     <option value="{$v.id}" {if $v.id == $store_info.cinema_investment_manager_id}selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
                     {/foreach}
                 </select>
@@ -183,7 +183,7 @@ $(function(){
         {/if}
       }
     });
-    
+
     $('.js_provinceList').change(function(){
         //获取值
         if($(this).val() !== ''){
@@ -260,24 +260,28 @@ $(function(){
             {/if}
           }
         });
-        
+
       });
-    
-    
+
+
   // 提交验证
   $('.js_submit').click(function(e){
     e.preventDefault();
-    
+
     $('.js_creatForm').submit();
   });
-  
+
 //上传图片预览
     $(".js_upFile").change(function(e){
       handleFileSelect($(this), 270);
     });
-  
-  
+
+
 });
 
 </script>
+{include_core file="module/suggest_agency.html"}
+{include_core file="module/suggest_assistant.html"}
+{include_core file="module/suggest_cinema_manager.html"}
+{include_core file="module/suggest_cinema_investment_manager.html"}
 {include_core file="admin/lib/footer.html"}
