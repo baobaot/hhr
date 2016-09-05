@@ -7,7 +7,7 @@
  */
 class Action
 {
-    private $per_page = 3;
+    private $per_page = 1;
 
     public function index() {
         $page = $type = $is_urgen = $status = $search_filter = null;
@@ -49,18 +49,21 @@ class Action
         if ($status != -1) {
             $where .= ' and i.status = ' . $status;
         }
-        
+
         $pager = new Pager($this->per_page);
+        /*
+        if ($pager->generate(3)) {
+            Response::assign('pager', $pager);
+        }*/
 
         $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page);
-echo $sql;
+
         $invoice_list = _model('invoice')->getAll($sql);
 
         Response::assign('type', $type);
-        print_r($type);
+
         Response::assign('is_urgen', $is_urgen);
         Response::assign('status', $status);
-        //Response::assign('pager', 3);
         Response::assign('search_filter', $search_filter);
         Response::assign('invoice_list', $invoice_list);
         Response::display('admin/invoice_list.html');
@@ -143,24 +146,24 @@ echo $sql;
         $res = _model('invoice_courier')->create($data);
 
         if (!$res) {
-            an_request(1, '操作失败');
+            api_helper::return_data(1, '操作失败');
         }
 
-        an_request(0, 'success');
+        $this->change_status($invoice_id, 4);
     }
     
     private function validation_courier($params) {
         if (!$params['invoice_id']) {
-            an_request(1, '请选择一个发票记录');
+            api_helper::return_data(1, '请选择一个发票记录');
         }
         if (!$params['courier_company_name']) {
-            an_request(1, '请填写快递公司名称');
+            api_helper::return_data(1, '请填写快递公司名称');
         }
         if (!$params['courier_number']) {
-            an_request(1, '请填写快递单号');
+            api_helper::return_data(1, '请填写快递单号');
         }
         if (!preg_match('/\d+/', $params['courier_number'])) {
-            an_request(1, '快递单号格式不正确');
+            api_helper::return_data(1, '快递单号格式不正确');
         }
     }
 

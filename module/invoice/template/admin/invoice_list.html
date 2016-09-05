@@ -1,5 +1,13 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="发票列表"}
+<style>
+    .ui-timepicker-div .ui-widget-header { margin-bottom: 8px; }
+    .ui-timepicker-div dl { text-align: left; }
+    .ui-timepicker-div dl dt { height: 25px; margin-bottom: -25px; }
+    .ui-timepicker-div dl dd { margin: 0px 10px 10px 65px; }
+    .ui-timepicker-div td { font-size: 90%; }
+    .ui-tpicker-grid-label { background: none; border: none; margin: 0; padding: 0; }
+</style>
 <div class="page-header border-bottom clearfix">
     <h2 class="left">发票管理<span>在这里对发票进行管理</span></h2>
 </div>
@@ -23,7 +31,7 @@
             <label for="" class="search-f-label">申请时间：</label>
             <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
             <span class="search-f-line"></span>
-            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate" readonly>
         </p>
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
@@ -163,7 +171,7 @@
                 <tr>
                     <td>&nbsp;邮寄时间：</td>
                     <td style="min-width:400px;">
-                        <p><input id="payoffDate" type="text" class="search-f-ipt1" name="mailed_time" value=""></p>
+                        <p><input id="mailed_time" type="text" class="search-f-ipt1" name="mailed_time" value="" readonly></p>
                     </td>
                 </tr>
                 <tr>
@@ -183,6 +191,16 @@
 </div>
 
 <script>
+    $('#mailed_time').datetimepicker({
+        dateFormat: 'yy-mm-dd',
+        timeFormat: 'hh:mm:00',
+        showButtonPanel: true,
+        yearRange: '1900:' + new Date().getFullYear(),
+        changeYear:true,
+        changeMonth:true,
+        maxDate: new Date(),
+        yearSuffix: ''
+    });
     function showConfirmDiv(obj, id) {
         var width = $(window).width();
         var height = $(window).height();
@@ -224,19 +242,10 @@
             return false;
         }
 
-        if (mailed_time) {
-            var reg = /^\d{4}-\d{2}-\d{2}( \d{2}(:\d{2}(:\d{2})?)?)?$/;
-            if (!reg.test(mailed_time)) {
-                showMsg('邮寄时间格式不正确');
-                return false;
-            }
-        }
-        if (!isNaN(courier_number)) {
+        if (isNaN(courier_number)) {
             showMsg('快递单号格式不正确');
             return false;
         }
-
-        showMask('正在提交中...', 1);
 
         $.ajax({
             url: "{AnUrl('invoice/admin/create_courier')}",
@@ -252,8 +261,9 @@
             async: false,
             success: function (data) {
                 if (data.flag == 1) {
-                    alert(data.message);
+                    showMsg(data.message);
                 } else {
+                    showMsg('添加成功');
                     $('.float-confirm').hide();
                 }
             }
