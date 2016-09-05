@@ -8,7 +8,7 @@ class Action
     private $per_page = 500;
 
     public function __construct() {
-
+//       _model('cinema')->get_cinema_box_office(5);
     }
 
     /**
