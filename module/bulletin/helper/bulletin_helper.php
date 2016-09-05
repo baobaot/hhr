@@ -140,7 +140,7 @@ class bulletin_helper
 
     //合伙人设备简报
     public static function get_device_data_list($time){
-        $relation['res_name'] = array('old_machine', 'machine', 'ibeacon');
+        $relation['res_name'] = array('old_machine', 'machine', 'ibeacon','device','warmer_IV');
         $relation['status'] = 2;
         $device_by = ' ORDER BY `id` DESC ';
         $relation_info = _model('store_device_relation')->getList($relation, $device_by);
