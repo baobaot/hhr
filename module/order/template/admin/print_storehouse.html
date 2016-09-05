@@ -8,12 +8,19 @@
             padding: 5px !important;
         }
         .order_head{
-            font-size: 20px;
+            font-size: 16px;
         }
         .order_head div{
             float:right;
             line-height: 60px;
             font-weight:bold;
+        }
+        .list-table tr td{
+            border: 1px solid #444444;
+        }
+        .list-table thead tr{
+            border: 1px solid #444444;
+            color: #444444;
         }
     </style>
 </head>
@@ -22,7 +29,7 @@
     <img src="/images/admin/baobaot_logo.png" style="height: 60px;"> <span style="color:#666;">出库联</span>
     <div>订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
 </div>
-<table style="width: 100%;font-size: 13px;line-height: 18px;margin: 5px 0">
+<table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
     {$user_info = user_helper::get_user_info($order_info['user_id'])}
     <tr>
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
@@ -41,11 +48,11 @@
     </tr>
 </table>
 <table class="list-table">
-    <thead>
-        <th>商品名称</th>
-        <th style="width: 10%">商品数量</th>
-        <th style="width: 30%">确认签字</th>
-    </thead>
+    <tr>
+        <td>商品名称</td>
+        <td style="width: 10%">商品数量</td>
+        <td style="width: 30%">确认签字</td>
+    </tr>
     {foreach $order_relation_list as $k => $order_relation_info}
     {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
     <tr>
