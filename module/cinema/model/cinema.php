@@ -22,31 +22,56 @@ class cinema_model extends ModelRes
      * @param string $limit SQL中的limit语句，可添加order by
      * @return array
      */
-    public function get_cinema_box_office($role_id, $limit = 'ORDER BY `id` DESC LIMIT 0, 30')
+    public function get_cinema_box_office($filter)
     {
-        $role_id = (int)$role_id;
-        if (!$role_id) {
-            return array();
-        }
         // 联表，关闭缓存
         $this->cache = 0;
 
 //        $cinema_table = $this->table;
-//        var_dump($cinema_table);
-//        exit();
 
-        $role_user_table = $this->table_pre.'role_user';
-        var_dump($role_user_table);
+        $cinema_month_report = $this->table_pre.'cinema_month_report';
+        $store = $this->table_pre.'store';
+        $cinema_zzb = $this->table_pre.'cinema_zzb';
+
+        var_dump($this->filter2string($filter));
         exit();
 
+        $sql = "select * from `{$cinema_month_report}` cmr
+                left JOIN `{$store}` str ON cmr.`store_id` = str.`id`
+                WHERE
+               ";
 
-        $sql = "SELECT * FROM `{$user_table}` u
-                LEFT JOIN `{$role_user_table}` ru
-                ON u.`id`=ru.`user_id`
-                WHERE ru.`role_id`='{$role_id}' AND u.`status`='1'
-                $limit";
 
         return $this->__call('getAll', array($sql));
+    }
+
+    private function filter2string($filter){
+        $sql = "";
+        $number = 0;
+        if($filter){
+            foreach($filter as $k => $v){
+//                if($number > 0){
+//                    var_dump($v);
+//                    $sql = ", ".$sql;
+//                }
+//                $number ++;
+
+                if(is_array($v)){
+                    $sql = $sql."`".$k."` in (".join(',',$v).")";
+                } else {
+                    if(strpos($k, ">") || strpos($k, "<") || strpos($k, "=")){
+                        $sql = $sql.$k." '".$v."'";
+                    }else {
+                        $sql = $sql.$k." = '".$v."'";
+                    }
+                }
+
+                $sql = ', '.$sql;
+            }
+            $sql = $sql." ";
+            return $sql;
+        }
+        return "";
     }
 
     /**
