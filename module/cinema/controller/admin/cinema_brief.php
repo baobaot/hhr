@@ -8,7 +8,7 @@ class Action
     private $per_page = 500;
 
     public function __construct() {
-
+//       _model('cinema')->get_cinema_box_office(5);
     }
 
     /**
@@ -99,6 +99,12 @@ class Action
         }
 
         $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = $order_string, $page_no = $page, $per_page = $this->per_page);
+
+//        _model('cinema')->get_cinema_box_office($last_month);
+
+
+
+
         foreach($cinema_month_report as $ck => $cv){
             $cinema = _model('store')->read(array('id' => $cv['store_id']));
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
@@ -336,6 +342,10 @@ class Action
         }
 
         $export = '序号,后台id,专资编码,影院名称,签约时间,类型,省市区,票房/元,,观影人次,进货金额,SPP';
+
+//        var_dump($data);
+//        exit();
+
         foreach($data as $k=>$v){
 //            var_dump(join(",", $v));
 //            $export = $export.join("\n", $v);

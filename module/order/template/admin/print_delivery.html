@@ -31,7 +31,7 @@
     <thead>
         <tr>
             <th>订单类型</th>
-            <th>订单总金额/元</th>
+            <!--<th>订单总金额/元</th>-->
             <th>商品总数量/箱</th>
             <th>收货人</th>
             <th>电话</th>
@@ -43,7 +43,7 @@
     {$user_info = user_helper::get_user_info($order_info['user_id'])}
     <tr>
         <td>{order_config::$order_type[$order_info['type']]}</td>
-        <td>{$order_info['price']}</td>
+        <!--<td>{$order_info['price']}</td>-->
         <td>{$order_info['goods_num']}</td>
         <td>{$user_info.realname}</td>
         <td>{$user_info.mobile}</td>
@@ -97,7 +97,7 @@
 <table class="list-table">
     <thead>
         <th>商品名称</th>
-        <th>支付总价</th>
+        <!--<th>支付总价</th>-->
         <th>商品数量</th>
     </thead>
     {$relation_count = count($order_relation_list)}
@@ -105,7 +105,7 @@
     {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
     <tr>
         <td>{$goods_info['title']}</td>
-        <td>{$order_relation_info.real_price}</td>
+        <!--<td>{$order_relation_info.real_price}</td>-->
         <td>{$order_relation_info.goods_num}</td>
     </tr>
     {/foreach}
