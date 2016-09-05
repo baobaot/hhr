@@ -247,6 +247,7 @@ class Action
         }
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
+        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id,'status' => 1));
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -256,6 +257,7 @@ class Action
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
         Response::assign('order_relation_list', $order_relation_list);
+        Response::assign('order_exchange_relation', $order_exchange_relation);
         Response::display('admin/order_detail.html');
     }
 
@@ -275,6 +277,7 @@ class Action
         }
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
+        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id,'status' => 1));
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -285,6 +288,7 @@ class Action
         Response::assign('order_info', $order_info);
         Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
+        Response::assign('order_exchange_relation', $order_exchange_relation);
         if($print_type == 2){ //仓库联
             Response::display('admin/print_storehouse.html');
         } elseif ($print_type == 3){//财务联
