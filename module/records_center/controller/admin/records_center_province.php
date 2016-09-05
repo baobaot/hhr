@@ -67,6 +67,8 @@ class Action
 
             }
         }
+
+        Response::assign('article_category', records_center_config::$article_category);
         Response::assign('province', $province);
         Response::assign('search_filter', $search_filter);
 

@@ -23,14 +23,11 @@
         <th style="min-width:60px;">大区经理</th>
         <th style="min-width:120px;">总件数</th>
         <th style="min-width:60px;">总金额</th>
-        <th style="min-width:90px;">散装爆米花</th>
-        <th style="min-width:90px;">罐装爆米花</th>
-        <th style="min-width:80px;">散装薯条</th>
-        <th style="min-width:80px;">原料</th>
-        <th style="min-width:80px;">纸杯</th>
-        <th style="min-width:80px;">设备</th>
-        <th style="min-width:80px;">其他物料</th>
-        <th style="min-width:80px;">新品</th>
+        {foreach $article_category as $k=>$v}
+        <th style="min-width:90px;">
+            <a href="sku_statistics/admin/sku_statistics?&search_filter[start_date]={$search_filter.start_date}&search_filter[end_date]={$search_filter.end_date}&search_filter[sku_name]={$k}">{$v}</a><br>
+        </th>
+        {/foreach}
     </tr>
     </thead>
     <tbody>

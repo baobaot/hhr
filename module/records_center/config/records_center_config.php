@@ -4,20 +4,14 @@ class records_center_config
 {
     //所有商品种类
     public static $article_category = array(
-        //散装
-        '1' => '散装',
-        //罐装
-        '2' => '硬罐',
-        //罐装
-        '4' => '软罐',
-        //原料
-        '19' => '影院专用',
-        //其他物料、薯条
-        '20' => '新品',
-        //罐装
-        '22' => '烘焙',
-        //设备
-        '24' => '设备',
+        'in_bulk_popcorn' => '散装爆米花',
+        'canning_popcorn' => '罐装爆米花',
+        'chips' => '散装薯条',
+        'raw_material ' => '原料',
+        'cups' => '纸杯',
+        'device' => '设备',
+        'unclassified_stores' => '其他物料',
+        'new_product' => '新品',
     );
 
     //散装爆米花

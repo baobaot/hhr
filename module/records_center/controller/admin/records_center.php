@@ -32,6 +32,8 @@ class Action
             $nationwide[$k]['number'] = $k + 1;
         }
 
+        Response::assign('article_category', records_center_config::$article_category);
+
         Response::assign('nationwide', $nationwide);
         Response::assign('search_filter', $search_filter);
 

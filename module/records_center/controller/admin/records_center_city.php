@@ -89,6 +89,8 @@ class Action
             }
         }
 
+        Response::assign('article_category', records_center_config::$article_category);
+
         Response::assign('city', $city);
         Response::assign('search_filter', $search_filter);
 

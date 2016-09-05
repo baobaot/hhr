@@ -1,0 +1,72 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="全国省级数据"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">全国省级数据统计<span>搜索查看对应时间段该省相关信息</span></h2>
+</div>
+<div class="search-form js_advancedForm">
+    <form action="records_center/admin/records_center_province" method="get" class="js_focusSearchForm">
+        <p>
+            <label for="" class="search-f-label">日期：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        </p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+</div>
+
+<table class="list-table">
+    <thead>
+    <tr>
+        <th style="min-width:60px;">行号</th>
+        <th style="min-width:80px;">省份</th>
+        <th style="min-width:80px;">城市</th>
+        <th style="min-width:80px;">合伙人</th>
+        <th style="min-width:80px;">合伙人ID</th>
+        <th style="min-width:60px;">大区经理</th>
+        <th style="min-width:120px;">总件数</th>
+    </tr>
+    </thead>
+    <tbody>
+    {foreach $city as $k=>$v}
+    <tr>
+        <td>{$v.message.total_cartons}</td>
+        <td>{$v.message.aggregate_amount}</td>
+        <td>{$v.message.total_cartons}</td>
+        <td>{$v.message.aggregate_amount}</td>
+        <td>{$v.message.total_cartons}</td>
+        <td>{$v.message.aggregate_amount}</td>
+        <td>{$v.message.total_cartons}</td>
+    </tr>
+    {foreachelse}
+    <tr><td class="txtleft" colspan="12">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
+
+<script type="text/javascript">
+    $(function(){
+        // 高级搜索
+        $('.js_advanced').click(function(e){
+            e.preventDefault();
+            var thisObj = $(this);
+            var outBox  = thisObj.closest('form');
+            if (thisObj.hasClass('js_isOpen')) {
+                thisObj.removeClass('js_isOpen open');
+                outBox.find('input').show();
+                outBox.find('button').show();
+                $('.js_advancedForm').hide();
+            } else {
+                thisObj.addClass('js_isOpen open');
+                outBox.find('input').hide();
+                outBox.find('button').hide();
+                $('.js_advancedForm').show();
+            }
+        });
+
+    });
+</script>
+<!--end:列表-->
+{load_js file='zclip/jquery.zclip.min.js'}
+{load_js file='zclip/ZeroClipboard.js'}
+{include_core file="admin/lib/footer.html"}
