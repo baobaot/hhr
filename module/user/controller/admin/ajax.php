@@ -17,8 +17,8 @@ class Action
     /**
      * 获取合伙人列表
      */
-    public function index() {
-        return_data();
+    public function get_all_dealers_info() {
+        return_data(0, 'success', user_helper::get_all_dealers_info());
     }
 }
 

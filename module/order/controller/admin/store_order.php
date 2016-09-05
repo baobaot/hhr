@@ -21,7 +21,7 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+        $service_dealer = $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
 
         extract(URLTracker::init(array(
             'page_no' => '1',
@@ -34,6 +34,7 @@ class Action
             'store_type' => '-1',
             'delivery_note_status' => -1,
             'exchange_type' => '',
+            'service_dealer' => 0,
         )));
 
         // 拼装搜索条件
@@ -73,11 +74,11 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $stype = 0;
-            if ($store_type != -1){
+            if ($store_type != -1) {
                 $stype = array($store_type);
             }
             $filter['store_id'] = store_helper::get_store_ids_by_admin_user($stype);
-            if(!$filter['store_id']){
+            if (!$filter['store_id']) {
                 $filter['store_id'] = -1;
             }
         }
@@ -132,6 +133,10 @@ class Action
         // added type filter by ninghx 用来区分总部订单、经销商订单还是影院订单
         if (isset($type) && $type) {
             $filter['type'] = $type;
+        }
+
+        if (isset($service_dealer) && $service_dealer != 0) {
+            $filter['original_agency_id > '] = 0;
         }
 
         if (empty($filter)) {
@@ -226,21 +231,21 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $stype = 0;
-            if ($store_type != -1){
+            if ($store_type != -1) {
                 $stype = array($store_type);
             }
             $filter['store_id'] = store_helper::get_store_ids_by_admin_user($stype);
-            if(!$filter['store_id']){
+            if (!$filter['store_id']) {
                 $filter['store_id'] = -1;
             }
         }
-//        if (user_config::ASSISTANT == $role_id) {
-//            // 获取此助理的所有经销商的订单
-//            $dealer_ids = user_helper::get_assistant_dealer_ids();
-//            if ($dealer_ids && is_array($dealer_ids)) {
-//                $filter['agency_id'] = $dealer_ids;
-//            }
-//        }
+        //        if (user_config::ASSISTANT == $role_id) {
+        //            // 获取此助理的所有经销商的订单
+        //            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        //            if ($dealer_ids && is_array($dealer_ids)) {
+        //                $filter['agency_id'] = $dealer_ids;
+        //            }
+        //        }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
             $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
@@ -348,22 +353,22 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $stype = 0;
-            if ($store_type != -1){
+            if ($store_type != -1) {
                 $stype = array($store_type);
             }
             $filter['store_id'] = store_helper::get_store_ids_by_admin_user($stype);
-            if(!$filter['store_id']){
+            if (!$filter['store_id']) {
                 $filter['store_id'] = -1;
             }
         }
-//        $role_id = user_helper::get_admin_role_id();
-//        if (user_config::ASSISTANT == $role_id) {
-//            // 获取此助理的所有经销商的订单
-//            $dealer_ids = user_helper::get_assistant_dealer_ids();
-//            if ($dealer_ids && is_array($dealer_ids)) {
-//                $filter['agency_id'] = $dealer_ids;
-//            }
-//        }
+        //        $role_id = user_helper::get_admin_role_id();
+        //        if (user_config::ASSISTANT == $role_id) {
+        //            // 获取此助理的所有经销商的订单
+        //            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        //            if ($dealer_ids && is_array($dealer_ids)) {
+        //                $filter['agency_id'] = $dealer_ids;
+        //            }
+        //        }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
             $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
@@ -471,22 +476,22 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $stype = 0;
-            if ($store_type != -1){
+            if ($store_type != -1) {
                 $stype = array($store_type);
             }
             $filter['store_id'] = store_helper::get_store_ids_by_admin_user($stype);
-            if(!$filter['store_id']){
+            if (!$filter['store_id']) {
                 $filter['store_id'] = -1;
             }
         }
-//        $role_id = user_helper::get_admin_role_id();
-//        if (user_config::ASSISTANT == $role_id) {
-//            // 获取此助理的所有经销商的订单
-//            $dealer_ids = user_helper::get_assistant_dealer_ids();
-//            if ($dealer_ids && is_array($dealer_ids)) {
-//                $filter['agency_id'] = $dealer_ids;
-//            }
-//        }
+        //        $role_id = user_helper::get_admin_role_id();
+        //        if (user_config::ASSISTANT == $role_id) {
+        //            // 获取此助理的所有经销商的订单
+        //            $dealer_ids = user_helper::get_assistant_dealer_ids();
+        //            if ($dealer_ids && is_array($dealer_ids)) {
+        //                $filter['agency_id'] = $dealer_ids;
+        //            }
+        //        }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
             $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
@@ -746,7 +751,43 @@ class Action
         exit;
     }
 
-}
+    /**
+     * AJAX 获取合伙人列表
+     */
+    public function ajax_get_service_dealers_list() {
+        $dealer_info = user_helper::get_all_dealers_info();
+        foreach ($dealer_info as $key => $item) {
+            $dealer_info[$key] = parse_param(array(
+                'id' => '',
+                'realname' => '',
+                'mobile' => '',
+            ), $item);
+        }
+        return_data(0, 'success', $dealer_info);
+    }
 
+    /**
+     * AJAX 获取合伙人列表
+     */
+    public function ajax_set_service_dealers() {
+        $order_id = an_request('order_id', 0);
+        $service_agency_id = an_request('service_agency_id', 0);
+
+        if ($order_id == 0) {
+            return_data(1, '未知的订单');
+        }
+
+        if ($service_agency_id == 0) {
+            return_data(1, '未指定合伙人');
+        }
+
+        $ret = order_helper::set_order_service_agency($order_id, $service_agency_id);
+        if ($ret === true) {
+            return_data(0, '操作成功');
+        }
+
+        return_data(1, '操作失败' . (string)$ret);
+    }
+}
 
 ?>

@@ -14,7 +14,7 @@
  */
 class order_config
 {
-    // 订单状态
+    // 合伙人订单状态
     public static $progress = array(
         '1' => '待收款',
         '3' => '等待配送',
@@ -23,7 +23,7 @@ class order_config
         '15' => '订单取消',
     );
 
-    // 订单状态
+    // 门店订单状态
     public static $store_progress = array(
         '1' => '未处理',
         '3' => '等待配送',

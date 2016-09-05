@@ -1423,8 +1423,70 @@ class order_helper
         return true;
     }
 
-    public static function send_order_to_service_agency($agency_id) {
+    /**
+     * 订单委派
+     *
+     * @param int $order_id
+     * @param int $service_agency_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function set_order_service_agency($order_id = 0, $service_agency_id = 0) {
 
+        if ($order_id == 0 || $service_agency_id == 0) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (empty($order_info)) {
+            // 订单不存在
+            return false;
+        }
+
+        if ($order_info['progress'] != 1) {
+            // 当前合伙人已经处理过, 无法委派
+            return false;
+        }
+
+        $agency_id = $order_info['agency_id'];
+
+        if ($service_agency_id == $agency_id) {
+            // 委派目标和原始值相同, 无需委派
+            return false;
+        }
+
+        $service_agency_info = _uri('user', $service_agency_id);
+
+        if (empty($service_agency_info)) {
+            // 委派目标不合法
+            return false;
+        }
+
+        $filter = array('id' => $order_id);
+
+        if ($order_info['original_agency_id'] > 0) {
+            // 已经委派过
+
+            if ($order_info['original_agency_id'] == $service_agency_id) {
+                // 又派回来了!
+                $data = array('agency_id' => $service_agency_id, 'original_agency_id' => 0);
+            } else {
+                // 只变更委派目标
+                $data = array('agency_id' => $service_agency_id);
+            }
+        } else {
+            // 没委派过, 原始合伙人保存并设置新合伙人
+            $data = array('agency_id' => $service_agency_id, 'original_agency_id' => $agency_id);
+        }
+
+        $ret = _model('order')->update($filter, $data);
+
+        if ($ret) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -1466,6 +1528,11 @@ class order_helper
 
             // 掌柜所属群组
             $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+
+            // 原始合伙人
+            if ($v['original_agency_id'] > 0) {
+                $order_list[$k]['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
+            }
         }
 
         return $order_list;
