@@ -2236,9 +2236,10 @@ class Action
             if ($classification == 2) {
                 $temp = array();
                 foreach ($order_list as $key => $value) {
-                    $temp[$value['store_id']]['list'][] = $value;
+                    $temp[$value['store_id']]['order_list'][] = $value;
                     $temp[$value['store_id']]['title'] = $value['title'];
                 }
+                $temp = array_values($temp); //只取value值
                 $data['list'] = $temp;
             } else {
                 $data['list'] = $order_list;
