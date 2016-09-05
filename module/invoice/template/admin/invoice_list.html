@@ -34,14 +34,14 @@
     <p>
         <span class="label label-info">按发票类型</span>
         <a href="{AnUrl("invoice/admin?{URLTracker::set("type", -1)}")}" {if $type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 1)}")}" {if $type == 0} class="label label-primary" {else} class="label label-default" {/if}>普通</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 2)}")}" {if $type == 2} class="label label-primary" {else} class="label label-default" {/if}>专用</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 0)}")}" {if $type == 0} class="label label-primary" {else} class="label label-default" {/if}>普通</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 1)}")}" {if $type == 1} class="label label-primary" {else} class="label label-default" {/if}>专用</a>
     </p>
     <p>
         <span class="label label-info">按是否加急</span>
         <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", -1)}")}" {if $is_urgen == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 1)}")}" {if $is_urgen == 0} class="label label-primary" {else} class="label label-default" {/if}>不加急</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 0)}")}" {if $is_urgen == 1} class="label label-primary" {else} class="label label-default" {/if}>加急</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 0)}")}" {if $is_urgen == 0} class="label label-primary" {else} class="label label-default" {/if}>不加急</a>
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("is_urgen", 1)}")}" {if $is_urgen == 1} class="label label-primary" {else} class="label label-default" {/if}>加急</a>
     </p>
     <p>
         <span class="label label-info">按状态</span>
@@ -63,11 +63,11 @@
             <th>公司抬头</th>
             <th>发票金额</th>
             <th>发票类型</th>
-            <th>纳税人识别号</th>
+            <th>纳税人识别号</th><!--
             <th>开票地址</th>
             <th>开票电话</th>
             <th>开票银行名称</th>
-            <th>银行账号</th>
+            <th>银行账号</th>-->
             <th>合伙人姓名</th>
             <th>合伙人电话</th>
             <th>是否加急</th>
@@ -80,21 +80,22 @@
     </thead>
     <tbody>
         {foreach $invoice_list as $k => $v}
-        <tr>
+        <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
             <td>{$v.id}</td>
             <td>{$v.company_name}</td>
             <td>{$v.price_sum}</td>
             <td>
                 {if $v.type == 1}
-                <span class="label label-primary">增值税普通发票</span>
+                <span class="label label-primary">增值税专用发票</span>
                 {else}
-                <span class="label label-warning">增值税专用发票</span>
-                {/if}</td>
-            <td>{$v.taxpayer_number}</td>
+                <span class="label label-warning">增值税普通发票</span>
+                {/if}
+            </td>
+            <td>{$v.taxpayer_number}</td><!--
             <td>{$v.billing_address}</td>
             <td>{$v.billing_phone}</td>
             <td>{$v.bank_name}</td>
-            <td>{$v.bank_number}</td>
+            <td>{$v.bank_number}</td>-->
             <td>{$v.realname}</td>
             <td>{$v.mobile}</td>
             <td>
@@ -102,7 +103,8 @@
                 <span class="label label-danger">加急</span>
                 {else}
                 <span class="label label-success">不加急</span>
-                {/if}</td>
+                {/if}
+            </td>
             <td>{$v.remark}</td>
             <td>{$v.reject_remark}</td>
             <td>
@@ -116,21 +118,148 @@
                 <span class="label label-primary">已邮寄</span>
                 {else}
                 <span class="label label-danger">驳回</span>
-                {/if}</td>
+                {/if}
+            </td>
             <td>{$v.add_time}</td>
             <td>
-                <a href="javascript:;" class="btn btn-warning btn-xs"><i class="icon-edit icon-white"></i>确认开票</a>
-                <a href="javascript:;" class="btn btn-success  btn-xs"><i class="icon-edit icon-white"></i>确认收款</a>
-                <a href="javascript:;" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>快递信息</a>
+                {if $v.status == 1}
+                <a href="{AnUrl("invoice/admin/confirm_invoice?status=2")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认开票</a>
+                {/if}
+                {if $v.status == 4}
+                <a href="{AnUrl("invoice/admin/confirm_receipt?status=3")}" class="btn btn-success  btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认收款</a>
+                {/if}
+                {if $v.status == 2}
+                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier"><i class="icon-edit icon-white"></i>快递信息</a>
+                {/if}
+                {if $v.status == 1}
                 <a href="javascript:;" class="btn btn-danger btn-xs"><i class="icon-edit icon-white"></i>驳回</a>
-                <a href="javascript:;" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>
-                <a href="javascript:;" class="btn btn-primary btn-xs"><i class="icon-edit icon-white"></i>详情</a>
+                {/if}
+                <a href="{AnUrl("invoice/admin/invoice_detail?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>详情</a>
             </td>
         </tr>
         {/foreach}
     </tbody>
 </table>
 
+<!--快递信息填写弹出层-->
+<div class="float-confirm js_confirm_courier_div" style="z-index: 20000; display: none; width:auto;">
+    <div class="float-confirm-con">
+        <p style="font-size:18px;color:#23a18b;">填写快递信息</p>
+        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+        <div style="width:500px;height:auto;margin-bottom:15px;">
+            <table style="line-height:50px;" class="js_payoffTable">
+                <tr>
+                    <td><span style="color:red;">*</span>快递公司：</td>
+                    <td style="min-width:400px;">
+                        <input type="text" class="search-f-ipt1" name="courier_company_name" value="">
+                    </td>
+                </tr>
+                <tr>
+                    <td><span style="color:red;">*</span>快递单号：</td>
+                    <td style="min-width:400px;">
+                        <input type="text" class="search-f-ipt1" name="courier_number" value="">
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;邮寄时间：</td>
+                    <td style="min-width:400px;">
+                        <p><input id="payoffDate" type="text" class="search-f-ipt1" name="mailed_time" value=""></p>
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;备注：</td>
+                    <td style="min-width:400px;">
+                        <textarea name="courier_remark" class="textarea_box addadd-f-area-f-area" style="width: 300px; height:100px;"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+        <div class="float-confirm-btns" style="padding-bottom:30px;">
+            <a id="js_confirm_courier_btn" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
+            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showConfirmDiv(obj, id) {
+        var width = $(window).width();
+        var height = $(window).height();
+        var divWidth = parseInt(obj.css('width'));
+        var divHeight = parseInt(obj.css('height'));
+        var leftWidth = (width - divWidth) / 2;
+        var topHeight = $(window).scrollTop()+(height - divHeight) / 2;
+        obj.css({ left:leftWidth+'px', top:topHeight+'px' }).attr('data-id', id).show();
+    }
+
+    //触发弹出快递信息填写页面
+    $('.js_confirm_courier').click(function() {
+        var invoice_id = $(this).closest('tr').data('id');
+
+        //清空旧数据
+        $('input[name="courier_company_name"]').val('');
+        $('input[name="courier_number"]').val('');
+        $('input[name="mailed_time"]').val('');
+        $('textarea[name="courier_remark"]').val('');
+
+        showConfirmDiv($('.js_confirm_courier_div'), invoice_id);
+    });
+
+    //关闭弹出层
+    $('.js_cancel').click(function() {
+        $('.float-confirm').hide();
+    });
+
+    //提交快递信息
+    $('#js_confirm_courier_btn').click(function(){
+        var invoice_id = $('.js_confirm_courier_div').data('id');
+        var courier_company_name = $.trim($('input[name="courier_company_name"]').val());
+        var courier_number = $.trim($('input[name="courier_number"]').val());
+        var mailed_time = $.trim($('input[name="mailed_time"]').val());
+        var courier_remark  = $.trim($('textarea[name="courier_remark"]').val());
+
+        if (!courier_company_name ||!courier_number) {
+            showMsg('快递信息不完整');
+            return false;
+        }
+
+        if (mailed_time) {
+            var reg = /^\d{4}-\d{2}-\d{2}( \d{2}(:\d{2}(:\d{2})?)?)?$/;
+            if (!reg.test(mailed_time)) {
+                showMsg('邮寄时间格式不正确');
+                return false;
+            }
+        }
+        if (!isNaN(courier_number)) {
+            showMsg('快递单号格式不正确');
+            return false;
+        }
+
+        showMask('正在提交中...', 1);
+
+        $.ajax({
+            url: "{AnUrl('invoice/admin/create_courier')}",
+            data: {
+                "invoice_id": invoice_id,
+                "courier_company_name": courier_company_name,
+                "courier_number": courier_number,
+                "mailed_time": mailed_time,
+                "courier_remark": courier_remark
+            },
+            type: 'post',
+            dataType: 'json',
+            async: false,
+            success: function (data) {
+                if (data.flag == 1) {
+                    alert(data.message);
+                } else {
+                    $('.float-confirm').hide();
+                }
+            }
+        });
+    });
+</script>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 {include_core file="admin/lib/footer.html"}

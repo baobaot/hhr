@@ -84,19 +84,22 @@ class invoice_helper
 
             if ($price > $data[0]['amount']) {
                 //如果开票金额大于前一个月的额度,那么先将前一个月额度清零,最后再减少当月的额度
-                _model('user_invoice_amount')->update($data[0]['id'], array(
-                    'amount' => 0,
-                    'update_time' => date('Y-m-d H:i:s')
-                ));
+                $log = array();
+                if ($data[0]['amount'] != 0.00) {
+                    _model('user_invoice_amount')->update($data[0]['id'], array(
+                        'amount' => 0,
+                        'update_time' => date('Y-m-d H:i:s')
+                    ));
+                    $log[date('Y-m', strtotime('-1 month'))] = $data[0]['amount'];
+                }
+
                 _model('user_invoice_amount')->update($data[1]['id'], array(
                     'amount' => $data[0]['amount'] + $data[1]['amount'] - $price,
                     'update_time' => date('Y-m-d H:i:s')
                 ));
 
-                $log = json_encode(array(
-                    date('Y-m', strtotime('-1 month')) => $data[0]['amount'],
-                    date('Y-m') => $price - $data[0]['amount']
-                ));
+                $log[date('Y-m')] = $price - $data[0]['amount'];
+                $log = json_encode($log);
 
                 return array('flag' => 0, 'data' => $log);
             } else {
