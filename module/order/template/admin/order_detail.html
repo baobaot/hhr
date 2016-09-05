@@ -2,9 +2,9 @@
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
 <div class="page-header border-bottom clearfix">
   <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
-  <a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>
-  <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印仓库联</a>
-  <a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>
+  <!--<a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>-->
+  <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印出库联</a>
+  <!--<a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>-->
   <!--<a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>-->
   <a href="{AnUrl("order/admin")}" class="btn btn-link btn-sm right">&lt;&nbsp;返回订单列表</a>
   {if $status == 0}
@@ -51,10 +51,26 @@
   {foreach $order_relation_list as $k => $order_relation_info}
   <tr>
     {if $k == 0}
-    <td rowspan="{$relation_count}">商品详情</td>
+    <td rowspan="{$relation_count}">购买商品详情</td>
     {/if}
     <td>
       {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+      <p>商品名称：{$goods_info['title']}</p>
+      <p>商品单价：{$order_relation_info.goods_price}</p>
+      <p>实际支付总价：{$order_relation_info.real_price}</p>
+      <p>商品数量：{$order_relation_info.goods_num}</p>
+    </td>
+  </tr>
+  {/foreach}
+
+  {$exchange_relation_count = count($order_exchange_relation)}
+  {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
+  <tr>
+    {if $k == 0}
+    <td rowspan="{$exchange_relation_count}">兑换商品详情</td>
+    {/if}
+    <td>
+      {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
       <p>商品名称：{$goods_info['title']}</p>
       <p>商品单价：{$order_relation_info.goods_price}</p>
       <p>实际支付总价：{$order_relation_info.real_price}</p>

@@ -7,10 +7,6 @@
         table.list-table th, table.list-table td{
             padding: 5px !important;
         }
-        h2{
-            font-size:14px;
-            margin: 15px 0 5px 0;
-        }
         .order_head{
             font-size: 20px;
         }
@@ -23,60 +19,33 @@
 </head>
 <body>
 <div class="order_head">
-    <img src="/images/admin/baobaot_logo.png" style="height: 60px;"> <span style="color:#666;">仓库联</span>
+    <img src="/images/admin/baobaot_logo.png" style="height: 60px;"> <span style="color:#666;">出库联</span>
     <div>订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
 </div>
-<h2>订单详情</h2>
-<table class="list-table">
-    <thead>
-        <tr>
-            <th>订单类型</th>
-            <!--<th>订单总金额/元</th>-->
-            <th>商品总数量/箱</th>
-            <th>收货人</th>
-            <th>电话</th>
-            <th>收货地址</th>
-            <th>备注</th>
-        </tr>
-    </thead>
-    <tbody>
+<table style="width: 100%;font-size: 13px;line-height: 18px;margin: 5px 0">
     {$user_info = user_helper::get_user_info($order_info['user_id'])}
     <tr>
-        <td>{order_config::$order_type[$order_info['type']]}</td>
-        <!--<td>{$order_info['price']}</td>-->
-        <td>{$order_info['goods_num']}</td>
-        <td>{$user_info.realname}</td>
-        <td>{$user_info.mobile}</td>
-        <td>{$user_info.address}</td>
-        <td>{$order_info['note']}</td>
+        <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
+        <!--<th>订单总金额/元</th>-->
+        <td>商品总数量/箱: {$order_info['goods_num']}</td>
+        <td>收货人: {$user_info.realname}</td>
+        <td>电话: {$user_info.mobile}</td>
     </tr>
-    </tbody>
-</table>
-<table class="list-table">
-    <thead>
-        <tr>
-            <th>物流公司</th>
-            <th>物流编号</th>
-            <th>备注</th>
-        </tr>
-    </thead>
-    <tbody>
     <tr>
-        <td style="height:3em;">{$order_info['express_name']}</td>
-        <td>{$order_info['express_no']}</td>
-        <td>{$order_info['confirm_money_note']}</td>
+        <td colspan="3">收货地址: {$order_info.dealer_address}</td>
+        <td>备注:{$order_info['note']}</td>
     </tr>
-    </tbody>
+    <tr>
+        <td>物流公司: {$order_info['express_name']}</td>
+        <td colspan="3">物流编号: {$order_info['express_no']}</td>
+    </tr>
 </table>
-<br>
-<h2>商品详情</h2>
 <table class="list-table">
     <thead>
         <th>商品名称</th>
-        <th>商品数量</th>
-        <th>完成签字</th>
+        <th style="width: 10%">商品数量</th>
+        <th style="width: 30%">确认签字</th>
     </thead>
-    {$relation_count = count($order_relation_list)}
     {foreach $order_relation_list as $k => $order_relation_info}
     {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
     <tr>
@@ -85,18 +54,16 @@
         <td></td>
     </tr>
     {/foreach}
-</table>
-
-
-{$cup_list_count = count($cup_list_info)}
-{$cup_name_list = cup_config::$cup_type}
-<h2>杯子详情</h2>
-<table class="list-table">
-    <thead>
-        <th>杯型</th>
-        <th>应发杯数</th>
-        <th>实发杯数</th>
-    </thead>
+    {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
+    {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+    <tr>
+        <td>{$goods_info['title']}</td>
+        <td>{$order_relation_info.goods_num}</td>
+        <td></td>
+    </tr>
+    {/foreach}
+    {$cup_list_count = count($cup_list_info)}
+    {$cup_name_list = cup_config::$cup_type}
     {foreach $cup_list_info as $k => $v}
     <tr>
         <td>{$cup_name_list[$v['cup_type']]}</td>
@@ -104,7 +71,6 @@
         <td></td>
     </tr>
     {/foreach}
-    </tbody>
 </table>
 <!--end:列表-->
 </body>
