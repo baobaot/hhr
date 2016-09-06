@@ -24,10 +24,10 @@
         <tr>
             <td>发票类型</td>
             <td>
-                {if $invoice.is_urgen == 1}
-                <span class="label label-danger">加急</span>
+                {if $invoice.type == 1}
+                <span class="label label-danger">增值税普通发票</span>
                 {else}
-                <span class="label label-success">不加急</span>
+                <span class="label label-success">增值税专用发票</span>
                 {/if}
             </td>
         </tr>
@@ -62,16 +62,6 @@
         <tr>
             <td>合伙人姓名</td>
             <td>{$invoice.mobile}</td>
-        </tr>
-        <tr>
-            <td>是否加急</td>
-            <td>
-                {if $invoice.is_urgen == 1}
-                <span class="label label-danger">加急</span>
-                {else}
-                <span class="label label-success">不加急</span>
-                {/if}
-            </td>
         </tr>
         <tr>
             <td>发票备注</td>

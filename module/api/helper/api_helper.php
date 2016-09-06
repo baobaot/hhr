@@ -84,6 +84,7 @@ class api_helper
             'key' => api_config::$source_key
         );
         $params = array_merge($params, $check_params);
+        self::_p(var_export($params, 1));
         ksort($params, SORT_STRING);
         $params_str = join('', $params);
         $real_sign = md5($params_str);

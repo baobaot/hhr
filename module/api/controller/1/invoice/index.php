@@ -32,11 +32,11 @@ class Action
      * @return json
      */
     public function invoice_amount() {
-        $object_type = an_request('object_type', 1, 'post');
+        $object_type = an_request('object_type', 1);
 
         //加密参数
         $sign_param = array(
-            'object_type' => $object_type
+            //'object_type' => $object_type
         );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
@@ -61,7 +61,7 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $pager = new Pager($this->per_page);
-        //$filter['status >'] = 0;
+
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
         
@@ -114,8 +114,7 @@ class Action
             'invoice_id' => $invoice_id
         );
         // 验证接口
-        //$this->api_stat_id = api_helper::check_sign($sign_param, 1);
-        $this->api_stat_id = 0;
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         //获取该发票对应的订单的ID
         $order_ids = _model('invoice_relation')->getFields('order_id', array(
@@ -148,24 +147,23 @@ class Action
      * @return json
      */
     public function make_invoice() {
-        $order_ids = an_request('order_ids', '', 'post');
+        $order_ids = an_request('order_ids', '', 'request', 0);
         
-        $object_type = an_request('object_type', 1, 'post'); //当前只有合伙人给掌柜开票,此参数目前不需要传
+        $object_type = an_request('object_type', 1); //当前只有合伙人给掌柜开票,此参数目前不需要传
         
-        $company_name = an_request('company_name', '', 'post');
-        $price_sum= an_request('price_sum', 0.00, 'post');
-        $type = an_request('type', 0, 'post');
-        $recipient_name = an_request('recipient_name', '', 'post');
-        $recipient_phone = an_request('recipient_phone', '', 'post');
-        $recipient_area = an_request('recipient_area', '', 'post');
-        $recipient_address = an_request('recipient_address', '', 'post');
-        $taxpayer_number = an_request('taxpayer_number', '', 'post');
-        $billing_address = an_request('billing_address', '', 'post');
-        $billing_phone = an_request('billing_phone', '', 'post');
-        $bank_name = an_request('bank_name', '', 'post');
-        $bank_number = an_request('bank_number', '', 'post');
-        $is_urgen = an_request('is_urgen', 0, 'post');
-        $remark = an_request('remark', '', 'post');
+        $company_name = an_request('company_name', '');
+        $price_sum= an_request('price_sum', '0.00');
+        $type = an_request('type', '0');
+        $recipient_name = an_request('recipient_name', '');
+        $recipient_phone = an_request('recipient_phone', '');
+        $recipient_area = an_request('recipient_area', '');
+        $recipient_address = an_request('recipient_address', '');
+        $taxpayer_number = an_request('taxpayer_number', '');
+        $billing_address = an_request('billing_address', '');
+        $billing_phone = an_request('billing_phone', '');
+        $bank_name = an_request('bank_name', '');
+        $bank_number = an_request('bank_number', '');
+        $remark = an_request('remark', '');
 
         //加密参数
         $sign_param = array(
@@ -181,28 +179,23 @@ class Action
             'billing_address' => $billing_address,
             'billing_phone' => $billing_phone,
             'bank_name' => $bank_name,
-            'bank_number' => $bank_number,
-            'is_urgen' => $is_urgen,
-            'remark' => $remark
+            'bank_number' => $bank_number
         );
 
         //数据格式及必填校验
         $this->make_invoice_validation($sign_param);
         // 验证接口
-        //$this->api_stat_id = api_helper::check_sign($sign_param, 1);
-        $this->api_stat_id = 0;
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        //$this->api_stat_id = 0;
         $price_sum = format_money($price_sum);
         //验证开票金额是否大于可开票额度
         if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id, $object_type)) {
             api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
         }
 
-        $order_ids = explode(',', $order_ids);
+        $order_ids = json_decode($order_ids, true);
         if (empty($order_ids)) {
             api_helper::return_data(1, '至少选择一个订单');
-        }
-        if (in_array('', $order_ids)) {
-            api_helper::return_data(1, '订单ID格式不正确');
         }
 api_helper::_p($order_ids);
         //验证是否有已开票的订单
@@ -244,7 +237,6 @@ api_helper::_p($order_ids);
                 'billing_phone' => $billing_phone,
                 'bank_name' => $bank_name,
                 'bank_number' => $bank_number,
-                'is_urgen' => $is_urgen,
                 'remark' => $remark,
                 'add_time' => date('Y-m-d H:i:s'),
                 'update_time' => date('Y-m-d H:i:s')

@@ -7,7 +7,7 @@ Method
 - post
 
 Request
-- object_type \[\(必\)\] **\[1: 合伙人给掌柜开票额度,2: 合伙人给自己开票额度\]**
+- object_type \[\(必\)\] **\[1: 合伙人给掌柜开票额度,2: 合伙人给自己开票额度,默认为1\]**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -94,7 +94,6 @@ Response
       "recipient_area": "北京市昌平区",
       "recipient_address": "天通西苑一区",
       "change_amount_log": "",
-      "is_urgen": "0",
       "remark": "",
       "reject_remark": "",
       "add_time": "2016-08-31 15:20:13",
@@ -155,10 +154,10 @@ Method
 - post
 
 Request
-- order_ids \[\(必\)\] **订单ID集合,JSON格式: [1,2,3]**
+- order_ids \[\(必\)\] **订单ID集合,: '1,2,3'**
 - company_name \[\(必\)\] **公司抬头**
 - price_sum \[\(必\)\] **发票金额**
-- type \[\(必\)\] **发票类型**
+- type \[\(必\)\] **发票类型\[0:普通(default),1:专用\]**
 - recipient_name \[\(必\)\] **收件人**
 - recipient_phone \[\(必\)\] **收件人手机号**
 - recipient_area \[\(必\)\] **收件人地区**
@@ -168,7 +167,6 @@ Request
 - billing_phone \[\(必\)\] **开票电话**
 - bank_name \[\(必\)\] **开户银行**
 - bank_number \[\(必\)\] **银行账号**
-- is_urgen \[\(必\)\] **是否加急[0:不加急(default),1:加急]**
 - remark \[\(必\)\] **发票备注**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]

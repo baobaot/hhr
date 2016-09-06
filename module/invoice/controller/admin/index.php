@@ -10,11 +10,11 @@ class Action
     private $per_page = 3;
 
     public function index() {
-        $page = $type = $is_urgen = $status = $search_filter = null;
+        $page_no = $type = $is_urgen = $status = $search_filter = null;
 
         //给变量初始化一个值,如果获取到了其get值则重新赋值
         extract(URLTracker::init(array(
-            'page' => 1,
+            'page_no' => 1,
             'type' => -1,
             'is_urgen' => -1,
             'status' => -1,
@@ -41,20 +41,24 @@ class Action
         if ($type != -1) {
             $where .= ' and i.type = ' . $type;
         }
+        /*
         if ($is_urgen != -1) {
             $where .= ' and i.is_urgen = ' . $is_urgen;
-        }
+        }*/
         if ($status != -1) {
             $where .= ' and i.status = ' . $status;
         }
 
-        $pager = new Pager($this->per_page);
-        /*
-        if ($pager->generate(3)) {
-            Response::assign('pager', $pager);
-        }*/
 
-        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page);
+        $pager = new Pager($this->per_page);
+        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where;
+        $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
+
+        if ($pager->generate($invoice_count)) {
+            Response::assign('pager', $pager);
+        }
+
+        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
 
         $invoice_list = _model('invoice')->getAll($sql);
 
@@ -100,23 +104,27 @@ class Action
 
     //驳回
     public function confirm_reject() {
-        $id = an_request('id');
+        $invoice_id = an_request('invoice_id');
         $reject_remark = an_request('reject_remark', '');
-        $status = 4;
+        $status = 0;
 
-        $this->change_status_validation($id, $status, 1);
+        if (!$reject_remark) {
+            api_helper::return_data(1, '请填写驳回原因');
+        }
+
+        $this->change_status_validation($invoice_id, $status, 1);
 
         //事务开始
         ts_helper::begin();
         try {
-            _model('invoice')->update($id, array(
+            _model('invoice')->update($invoice_id, array(
                 'status' => $status,
                 'reject_remark' => $reject_remark,
                 'update_time' => date('Y-m-d H:i:s')
             ));
 
-            $invoice = _model('invoice')->read($id);
-            $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $id, 'status' => 1));
+            $invoice = _model('invoice')->read($invoice_id);
+            $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $invoice_id, 'status' => 1));
 
             //回滚订单开票状态和开票时间
             _model('order')->update(array('id' => $order_ids), array(
@@ -125,24 +133,23 @@ class Action
             ));
 
             //设置发票订单关联表的状态为无效
-            _model('order')->update(array('order_id' => $order_ids), array(
+            _model('invoice_relation')->update(array('invoice_id' => $invoice_id, 'status' => 1), array(
                 'status' => 0,
                 'update_time' => date('Y-m-d H:i:s')
             ));
 
-            //回滚用户可开票额度
-            $change_amount_log = $invoice['change_amount_log'];
-            $change_amount_log = json_decode($change_amount_log, true);
 
+            //回滚用户可开票额度
+            $change_amount_log = json_decode($invoice['change_amount_log'], true);
             foreach ($change_amount_log as $key => $value) {
                 $user_invoice_amount = _model('user_invoice_amount')->field('id', 'amount')->read(array(
                     'user_id' => $invoice['user_id'],
-                    'type' => $invoice['object_type'],
+                    'object_type' => $invoice['object_type'],
                     'month' => $key
                 ));
-
                 _model('user_invoice_amount')->update($user_invoice_amount['id'], array(
-                    'amount' => $value + $user_invoice_amount['amount']
+                    'amount' => $value + $user_invoice_amount['amount'],
+                    'update_time' => date('Y-m-d H:i:s')
                 ));
             }
 
@@ -226,9 +233,9 @@ class Action
 
     private function change_status_validation($id, $status, $validate_status = '') {
         if (!$id) {
-            api_helper::return_(1, '请选择要更改的记录');
+            api_helper::return_data(1, '请选择要更改的记录');
         }
-        if (!$status) {
+        if (!$status && $status != 0) {
             api_helper::return_data(1, '请选择要更改的状态');
         }
         if (!array_key_exists($status, invoice_config::$status)) {
@@ -241,7 +248,7 @@ class Action
         if ($status == $invoice['status']) {
             api_helper::return_data(1, '您当前的状态已经是' . invoice_config::$status[$status] . '了');
         }
-        if ($validate_status && $status != $validate_status) {
+        if ($validate_status && $invoice['status'] != $validate_status) {
             api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
         }
     }
