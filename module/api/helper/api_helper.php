@@ -234,19 +234,17 @@ class api_helper
 
             $path = APP_LOG_DIR . '/api-' . date("Ymd") . '.log';
 
-            $line = '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>' . "\n";
+            $line = '> [' . date("Y-m-d H:i:s") . '] >>>>>>>>>>>>>>>' . "\n";
 
             $args = func_get_args();
 
             foreach ($args as $msg) {
 
-                $line .= date("Y-m-d H:i:s\t\t");
-                //$line .= substr(session_id(), 0, 6) . "\t";
-
                 if (is_numeric($msg) || is_string($msg)) {
                     $line .= $msg;
                 } elseif (is_array($msg)) {
-                    $line .= json_encode($msg, JSON_UNESCAPED_UNICODE);
+                    // $line .= json_encode($msg, JSON_UNESCAPED_UNICODE);
+                    $line .= var_export($msg, 1);
                 }
 
                 $line .= "\n";

@@ -780,9 +780,6 @@ class Action
                 $return_data = cup_helper::save_cup_record($order_id, $store_id, $cup_num_data, 1);
             }
 
-            $order_id_encode = order_helper::order_id_encode($order_id);
-            _widget('order.message')->trade_order_message($order_id_encode, $store_info);
-
             // 如果是赊账，或者影院，需要插入送货单表
             // 2016-07-15 蒙确认 私人影吧 105 不强制上传
             // 2016-08-04 田鹏确认 只要和公司有金钱关系的, ious从此, 代表"和公司结账"
@@ -790,6 +787,14 @@ class Action
                 //默认'status' => 0
                 order_helper::create_order_delivery_note_by_order_id($order_id);
             }
+
+            // 设置了自动委派合伙人
+            if ($store_info['service_agency_id'] > 0) {
+                order_helper::set_order_service_agency($order_id, $store_info['service_agency_id']);
+            }
+
+            $order_id_encode = order_helper::order_id_encode($order_id);
+            _widget('order.message')->trade_order_message($order_id_encode, $store_info);
 
             api_helper::return_data(0, 'success', array(
                 'order_id' => $order_id_encode,

@@ -559,6 +559,21 @@ class order_helper
     }
 
     /**
+     * 通过订单id获取订单分支
+     *
+     * @param $order_id
+     * @return array
+     */
+    public static function get_order_branch_by_order_id($order_id) {
+        if (!$order_id) {
+            return array();
+        }
+
+        $filter['order_id'] = $order_id;
+        return _uri('order_branch', $filter);
+    }
+
+    /**
      *通过订单表id，查询该订单的详细信息
      * @param  int 订单id号
      * @return array()
@@ -1444,8 +1459,8 @@ class order_helper
             return false;
         }
 
-        if ($order_info['progress'] != 1) {
-            // 当前合伙人已经处理过, 无法委派
+        if ($order_info['progress'] != 1 || $order_info['assigned_id'] > 0) {
+            // 当前合伙人已经处理过, 分配过, 无法委派
             return false;
         }
 
@@ -1482,11 +1497,53 @@ class order_helper
 
         $ret = _model('order')->update($filter, $data);
 
+        self::add_order_delegation_record(array(
+            'order_id' => $order_id,
+            'original_id' => $agency_id,
+            'target_id' => $service_agency_id,
+            'admin_id' => user_helper::get_user_id(),
+            'res_id' => 1, // 指定合伙人
+        ));
+
         if ($ret) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * 记录订单委派操作
+     *
+     * @param array $param
+     * @return bool
+     * @throws AnException
+     */
+    public static function add_order_delegation_record($param = array()) {
+
+        $rule = array(
+            'order_id' => 0,
+            'original_id' => 0,
+            'target_id' => 0,
+            'role_id' => 0,
+            'admin_id' => 0,
+            'add_time' => datetime(),
+            'res_id' => 0,
+        );
+
+        $record = parse_param($rule, $param);
+
+        if (!($record['order_id'] && $record['target_id'] && $record['original_id'])) {
+            return false;
+        }
+
+        if ($record['admin_id'] > 0) {
+            $record['role_id'] = user_helper::get_user_role_id($record['admin_id']);
+        }
+
+        $res = _model('order_delegation_record')->create($record);
+
+        return $res ? true : false;
     }
 
     /**

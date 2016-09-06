@@ -218,7 +218,7 @@
                       <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>
                     {/if}
                   {/if}
-                  {if $v.progress == 1}
+                  {if $v.progress == 1 && $v.assigned_id == 0}
                     <!-- 服务合伙人派单 -->
                     {if $v.original_agency_id > 0}
                       <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" data-original_agency_id="{$v.original_agency_id}" href="{AnUrl("order/admin/ajax_set_service_dealers")}" class="btn btn-success btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派变更</a>

@@ -121,6 +121,12 @@ class order_config
     public static $reward = array(
         'bulk_bbcoin' => 5
     );
+
+    public static $delegation_type = array(
+        '0' => '未知的',
+        '1' => '指定合伙人',
+        '2' => '指定门店',
+    );
 }
 
 ?>
