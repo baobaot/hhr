@@ -154,7 +154,7 @@ Method
 - post
 
 Request
-- order_ids \[\(必\)\] **订单ID集合,: '1,2,3'**
+- order_ids \[\(必\)\] **订单ID集合,json格式: [1,2,3]**
 - company_name \[\(必\)\] **公司抬头**
 - price_sum \[\(必\)\] **发票金额**
 - type \[\(必\)\] **发票类型\[0:普通(default),1:专用\]**

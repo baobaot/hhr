@@ -36,7 +36,7 @@ class Action
 
         //加密参数
         $sign_param = array(
-            //'object_type' => $object_type
+            'object_type' => $object_type
         );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
