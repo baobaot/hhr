@@ -73,7 +73,7 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $stype = 0;
+            $stype = array();
             if ($store_type != -1) {
                 $stype = array($store_type);
             }
@@ -230,7 +230,7 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $stype = 0;
+            $stype = array();
             if ($store_type != -1) {
                 $stype = array($store_type);
             }
@@ -352,7 +352,7 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $stype = 0;
+            $stype = array();
             if ($store_type != -1) {
                 $stype = array($store_type);
             }
@@ -475,7 +475,7 @@ class Action
         // 获取当前登录人的角色
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $stype = 0;
+            $stype = array();
             if ($store_type != -1) {
                 $stype = array($store_type);
             }
