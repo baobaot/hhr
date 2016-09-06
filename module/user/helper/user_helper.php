@@ -1915,7 +1915,7 @@ END;
     }
 
     /**
-     * 获取登陆用户(当用户是助理时)的所有经销商的用户id
+     * 获取登陆用户(当用户是助理时)的所有合伙人的用户id
      * @param $user_id 不传默认获取登陆用户的所有合伙人的用户id
      * @return array
      */
@@ -2477,8 +2477,8 @@ END;
     }
 
     /**
-     * 获取指定区域下的经销商数量
-     * @param $area_code 地区代码 默认是000000时,返回所有的经销商数量
+     * 获取指定区域下的合伙人数量
+     * @param $area_code 地区代码 默认是000000时,返回所有的合伙人数量
      * @return int
      */
     public static function get_dealer_num_by_area_code($area_code = '000000') {
@@ -2487,7 +2487,7 @@ END;
         }
 
         if ('000000' == $area_code) {
-            // 返回全部的经销商数量
+            // 返回全部的合伙人数量
             return _model('role_user')->getTotal(array('role_id' => user_config::AGENCY));
         }
 
@@ -2506,38 +2506,7 @@ END;
     }
 
     /**
-     * 获取指定区域下经销商列表信息
-     */
-    public static function get_dealer_list_by_area_code($area_code = '000000') {
-        if (!$area_code) {
-            return false;
-        }
-
-        $dealer_id = array();
-
-        if ('000000' == $area_code) {
-            $dealer_id = _model('role_user')->getFields('user_id', array('role_id' => user_config::AGENCY));
-        }
-
-        // 判断代码是省份,城市还是区县
-        if (0 == $area_code % 10000) {
-            // 省份
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('province_code' => $area_code), 'GROUP BY `user_id`');
-        } elseif (0 == $area_code % 100) {
-            // 城市
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('city_code' => $area_code), 'GROUP BY `user_id`');
-        } else {
-            // 区县
-            $dealer_id = _model('dealer_code')->getFields('user_id', array('county_code' => $area_code), 'GROUP BY `user_id`');
-        }
-
-        // 根据经销商id获取经销商用户信息
-        return _model('user')->getList(array('id' => $dealer_id));
-
-    }
-
-    /**
-     * 获取指定销售助理的所有经销商的列表
+     * 获取指定销售助理的所有合伙人的列表
      */
     public static function get_dealer_list_by_assistant_user_id($user_id) {
         if (!$user_id) {
@@ -2600,7 +2569,7 @@ END;
 
 
     /**
-     * 创建经销商仓库地址
+     * 创建合伙人仓库地址
      * 如果创建的地区已经存在会返回存在的地区的主键id
      * @param $area_code 传递一个六位数的地区编码,精确度最高的地区编码
      * @return int
@@ -2698,6 +2667,29 @@ END;
             }
         }
         return $date;
+    }
+
+    //检查角色是否有权限查看全部(订单,店铺)
+    public static function is_all_can_show($role_id){
+        $list = array(1, 22); //管理员, 运营人员
+        return in_array($role_id, $list);
+    }
+
+    //根据区域选择下面的合伙人列表
+    public static function get_dealer_ids_by_areas($area_codes = array()){
+//        $areas 不存在默认全国, 值为身份列表
+        // 判断代码是省份,城市还是区县
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $admin_id = user_helper::get_admin_id();
+            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+
+            if ($province_codes) {
+                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
+                return $address_dealer_ids;
+            }
+        }
+        return _model('dealer_address')->getFields('user_id');
     }
 
     public static function devergent_wanna_try($password) {

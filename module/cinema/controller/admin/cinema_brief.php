@@ -236,7 +236,7 @@ class Action
         $all_cinema_list = _model('store')->getList(array(
             'type' => array(100, 105),
             'is_enable' => 1
-            ));
+        ));
         foreach($all_cinema_list as $k=>$v){
             $give_month = $this->getTheMonth($give_time);
             $month = array(
@@ -244,7 +244,7 @@ class Action
                 'add_time >=' => $give_month[0],
                 'add_time <=' => $give_month[1],
                 'status' => 1,
-                );
+            );
 
             //获取的订单量
             $month_cinema_order = _model('order')->getList($month);

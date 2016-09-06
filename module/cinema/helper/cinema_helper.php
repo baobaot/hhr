@@ -33,7 +33,7 @@ class cinema_helper
     public static function get_cinema_ids_by_agency_name($agency_name)
     {
         if($agency_name){
-            $users = _model('user')->getFields('id', array('realname LIKE' => '%'.$agency_name.'%'));
+            $users = _model('user')->getFields('id', array('realname LIKE ' => '%'.$agency_name.'%', '' => array()));
             if($users){
                 return _model('store')->getFields('id', array('agency_id' => $users, 'type' => array(100, 105)));
             }
@@ -42,7 +42,7 @@ class cinema_helper
     }
 
     /**
-     * 根据关键字获取影院市场专员下的影院
+     * 根据关键字获取影院销售专员下的影院
      */
     public static function get_cinema_ids_by_cinema_assistant($agency_name)
     {
@@ -53,25 +53,6 @@ class cinema_helper
             }
         }
         return array();
-    }
-
-    /**
-     * 根据关键字获取影院市场专员下的影院
-     */
-    public static function get_cinema_ids_by_area($province_id, $city_id, $district_id)
-    {
-        $sql = array();
-        if($province_id){
-            $sql['province_id'] = $province_id;
-        }
-        if($city_id){
-            $sql['city_id'] = $city_id;
-        }
-        if($district_id){
-            $sql['district_id'] = $district_id;
-        }
-        $sql['type'] = array(100, 105);
-        return _model('store')->getFields('id', $sql);
     }
 
     public static function excel_column_encode($val) {

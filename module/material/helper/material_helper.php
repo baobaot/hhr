@@ -22,7 +22,7 @@ class material_helper
             'depth'     =>  $depath, 
             'status'    =>  1
         );
-        return _model('area')->getList($filter);
+        return _model('region')->getList($filter);
     }
 
     /**

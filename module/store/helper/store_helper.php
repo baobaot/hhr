@@ -176,6 +176,30 @@ class store_helper
     }
 
     /**
+     * 通过合伙人id获取门店id列表
+     * @param unknown $agency_id
+     * @param unknown $filter
+     * @return Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
+     */
+    public static function get_store_ids_by_agency_id($agency_id, $filter = array()) {
+        $filter['agency_id'] = $agency_id;
+        $filter['is_delete'] = 1;
+        return _model('store')->getFields('id', $filter);
+    }
+
+    /**
+     * 通过市场人员id获取门店id列表
+     * @param unknown $marketing_id
+     * @param unknown $filter
+     * @return Ambigous <multitype:, NULL, mixed, multitype:Ambigous <multitype:, NULL> , array(), unknown>
+     */
+    public static function get_store_ids_by_marketing_id($marketing_id, $filter = array()) {
+        $filter['marketing_id'] = $marketing_id;
+        $filter['is_delete'] = 1;
+        return _model('store')->getFields('id', $filter);
+    }
+
+    /**
      * 通过总店获取门店列表
      * @param unknown $owner_id
      */
@@ -908,9 +932,8 @@ class store_helper
      * 统计指定的经销商(们)下所有的门店列表
      * @wangdk 如果总店被删除，注意分店
      */
-    public static function get_store_agency_ids_by_update_time($filter = array())
-    {
-        $filter['status'] = array(1,2,3);
+    public static function get_store_agency_ids_by_update_time($filter = array()) {
+        $filter['status'] = array(1, 2, 3);
         $filter['is_delete'] = 1;
         $half_sql = " GROUP BY `agency_id`  ";
         return _model('store')->getFields('agency_id', $filter, $half_sql);
@@ -1054,4 +1077,59 @@ class store_helper
         return _uri('dealer_address', array('user_id' => $user_id, 'is_default' => 1, 'status' => 1));
     }
 
+    /**
+     * 根据区域获取下面的店
+     * 有问题,废弃
+     */
+    public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array())
+    {
+        $sql = array();
+        if($province_id){
+            $sql['province_id'] = $province_id;
+        }
+        if($city_id){
+            $sql['city_id'] = $city_id;
+        }
+        if($district_id){
+            $sql['district_id'] = $district_id;
+        }
+        if($types){
+            $sql['type'] = $types;
+        }
+        return _model('store')->getFields('id', $sql);
+    }
+
+
+    public static function get_store_ids_by_admin_user($store_type = array()){
+        //获取当前用户可看的区域
+        $role_id = user_helper::get_admin_role_id();
+        if (!user_helper::is_all_can_show($role_id)) {
+            $admin_id = user_helper::get_admin_id();
+            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+
+            if ($province_codes) {
+                $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
+                if ($address_dealer_ids) {
+                    $filter = array(
+                        'is_enable' => 1,
+                        'is_delete' => 1,
+                        'agency_id' => $address_dealer_ids,
+                        'type' => $store_type);
+
+                    $store_ids = _model('store')->getFields('id', enable_filter($filter));
+                } else {
+                    return false;
+                }
+            }
+        } else {
+            $filter = array(
+                'is_enable' => 1,
+                'is_delete' => 1,
+                'type' => $store_type);
+
+            $store_ids = _model('store')->getFields('id', enable_filter($filter));
+        }
+
+        return $store_ids;
+    }
 }
