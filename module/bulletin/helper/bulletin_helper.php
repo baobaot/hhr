@@ -56,12 +56,24 @@ class bulletin_helper
 
             if($v['marketing_num'] != 0)  $marketing_num[] = $v['marketing_num'];
         }
+
+        // 合伙人总员工：多少人 (市场人员的总数量)
+        $store_list = store_helper::get_store_list_by_dealer_id($enable_user_ids, array('is_enable'=>1, 'is_delete'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' ));
+        $marketing_ids = array();
+        if ($store_list) {
+            foreach ($store_list as $k=>$v) {
+                if (!in_array($v['marketing_id'], $marketing_ids) && $v['marketing_id'] != $v['agency_id'] && $v['marketing_id'] != 0) {
+                    array_push($marketing_ids, $v['marketing_id']);
+                }
+            }
+        }
+
         //今日下单人数
         $partner_app_list['today_order_partner_num'] = count(order_helper::get_order_list_by_progress(array(1, 3, 5, 10, 15) , 1, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00', 'add_time <=' => date('Y-m-d', $time).' 23:59:59')));
         $partner_app_list['place_an_order'] = count($place_an_order);
         $partner_app_list['un_place_an_order'] = count($un_place_an_order);
         $partner_app_list['is_sign_store'] = count($is_sign_store);
-        $partner_app_list['marketing_num'] = array_sum($marketing_num);
+        $partner_app_list['marketing_num'] = count(array_unique($marketing_ids));
 
         return $partner_app_list;
     }
@@ -162,7 +174,10 @@ class bulletin_helper
             if($relation_info[$k]['res_name'] == 'machine'){
                 if(strstr($relation_info[$k]['device_no'], 'MX')){
                     $mx_machine_num[] = $v;
-                }elseif(strstr($relation_info[$k]['device_no'], 'FX')){
+                }
+            }
+            if($relation_info[$k]['res_name'] == 'warmer_IV'){
+                if(strstr($relation_info[$k]['device_no'], 'FX')){
                     $fx_machine_num[] = $v;
                 }
             }
@@ -170,6 +185,7 @@ class bulletin_helper
                 $os_machine_num[] = $v;
             }
         }
+
         $device_data = array();
         $device_data['zx_machine_num'] = count($zx_machine_num);
         $device_data['mx_machine_num'] = count($mx_machine_num);
