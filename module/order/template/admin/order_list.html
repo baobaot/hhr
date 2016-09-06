@@ -15,9 +15,7 @@
     {if $status}
     <a href="{AnUrl('order/admin?status=1')}" class="btn btn-default btn-sm right">&lt; 返回订单列表</a>
     {/if}
-    {if user_config::ADMIN == $role_id}
     <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
-    {/if}
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('order/admin')}" method="get" class="js_orderSearchForm">

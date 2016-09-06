@@ -69,9 +69,9 @@
     <td>
       {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
       <p>商品名称：{$goods_info['title']}</p>
-      <p>商品单价：{$order_relation_info.goods_price}</p>
-      <p>实际支付总价：{$order_relation_info.real_price}</p>
-      <p>商品数量：{$order_relation_info.goods_num}</p>
+      <p>商品单价：{$order_exchange_relation_info.goods_price}</p>
+      <p>实际支付总价：{$order_exchange_relation_info.real_price}</p>
+      <p>商品数量：{$order_exchange_relation_info.goods_num}</p>
     </td>
   </tr>
   {/foreach}
