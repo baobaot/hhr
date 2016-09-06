@@ -1943,7 +1943,6 @@ END;
 
     }
 
-
     /**
      * 获取用户的角色id
      * @param unknown $user_id
@@ -1951,7 +1950,7 @@ END;
      */
     public static function get_user_role_id($user_id) {
         if (empty($user_id)) {
-            return array();
+            return 0;
         }
 
         $filter = array('user_id' => $user_id);
@@ -1963,7 +1962,6 @@ END;
         }
 
     }
-
 
     /**
      * 获取用户所属的角色类型
