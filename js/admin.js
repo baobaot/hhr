@@ -157,13 +157,12 @@ $(function(){
       var clickObj = $(this);
       var url = clickObj.attr("href");
       showConfirm('确定要执行此操作吗？', 1, function() {
-          $.post(url, {'id' : selectId}, function(json) {
-              if (json.info != 'ok') {
-                  alert(json.info);
-                  return false;
-              }
-              location.reload();
-              return false;
+          $.post(url, {'id' : selectId}, function(data) {
+            if (data.flag == 1) {
+              showMsg(data.message);
+            } else {
+              showMsg('操作成功');
+            }
            }, 'json');
       });
       return false;

@@ -32,12 +32,16 @@ class Action
      * @return json
      */
     public function invoice_amount() {
+        $object_type = an_request('object_type', 1, 'post');
+
         //加密参数
-        $sign_param = array();
+        $sign_param = array(
+            'object_type' => $object_type
+        );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $amount = invoice_helper::get_user_invoice_amount($this->user_id);
+        $amount = invoice_helper::get_user_invoice_amount($this->user_id, $object_type);
         api_helper::return_data(0, 'success', array('amount' => $amount), $this->api_stat_id);
     }
 
@@ -145,6 +149,9 @@ class Action
      */
     public function make_invoice() {
         $order_ids = an_request('order_ids', '', 'post');
+        
+        $object_type = an_request('object_type', 1, 'post'); //当前只有合伙人给掌柜开票,此参数目前不需要传
+        
         $company_name = an_request('company_name', '', 'post');
         $price_sum= an_request('price_sum', 0.00, 'post');
         $type = an_request('type', 0, 'post');
@@ -186,13 +193,16 @@ class Action
         $this->api_stat_id = 0;
         $price_sum = format_money($price_sum);
         //验证开票金额是否大于可开票额度
-        if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id)) {
+        if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id, $object_type)) {
             api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
         }
 
         $order_ids = explode(',', $order_ids);
         if (empty($order_ids)) {
             api_helper::return_data(1, '至少选择一个订单');
+        }
+        if (in_array('', $order_ids)) {
+            api_helper::return_data(1, '订单ID格式不正确');
         }
 api_helper::_p($order_ids);
         //验证是否有已开票的订单
@@ -217,10 +227,11 @@ api_helper::_p($order_ids);
             }
 
             //合伙人可开发票额度减少
-            $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, 2);
+            $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, $object_type, 2);
 
             $invoice_create_data = array(
                 'user_id' => $this->user_id,
+                'object_type' => $object_type,
                 'company_name' => $company_name,
                 'price_sum' => $price_sum,
                 'type' => $type,
@@ -321,6 +332,5 @@ api_helper::_p($order_ids);
                 api_helper::return_data(1, '银行账号必填');
             }
         }
-
     }
 }

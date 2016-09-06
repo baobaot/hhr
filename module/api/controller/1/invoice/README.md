@@ -7,6 +7,7 @@ Method
 - post
 
 Request
+- object_type \[\(必\)\] **\[1: 合伙人给掌柜开票额度,2: 合伙人给自己开票额度\]**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -79,6 +80,7 @@ Response
     "invoice": {
       "id": "3",
       "user_id": "45123",
+      "object_type": "1",
       "company_name": "抱抱堂",
       "price_sum": "20000.00",
       "type": "1",

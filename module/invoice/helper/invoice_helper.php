@@ -26,11 +26,19 @@ class invoice_helper
      * @date   2016-08-31
      * @return int
      */
-    public static function get_user_invoice_amount($user_id) {
-        $amount = _model('user_invoice_amount')->getFields('amount', array(
+    public static function get_user_invoice_amount($user_id, $object_type = null) {
+        $array_type = array();
+        if ($object_type) {
+            $array_type['object_type'] = $object_type;
+        }
+
+        $filter = array(
             'user_id' => $user_id,
             'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
-        ));
+        );
+        $filter = array_merge($filter, $array_type);
+
+        $amount = _model('user_invoice_amount')->getFields('amount', $filter);
         return format_money(array_sum($amount));
     }
 
@@ -40,23 +48,35 @@ class invoice_helper
      * @date   2016-08-31
      * @return array
      */
-    public static function change_user_invoice_amount($user_id, $price, $type = '') {
+    public static function change_user_invoice_amount($user_id, $price, $object_type = null, $operate = '') {
         $price = format_money($price);
+        $array_type = array();
+        if ($object_type) {
+            $array_type['object_type'] = $object_type;
+        }
+
         //增加
-        if ($type == 1) {
-            $data = _model('user_invoice_amount')->field('id', 'amount')->read(array(
+        if ($operate == 1) {
+            $filter = array(
                 'user_id' => $user_id,
                 'month' => date('Y-m')
-            ));
+            );
+            $filter = array_merge($filter, $array_type);
+
+            $data = _model('user_invoice_amount')->field('id', 'amount')->read($filter);
             //不存在先添加一条记录
             if (!$data) {
-                $flag = _model('user_invoice_amount')->create(array(
+                unset($filter);
+                $filter = array(
                     'user_id' => $user_id,
                     'month' => date('Y-m'),
                     'amount' => $price,
                     'add_time' => date('Y-m-d H:i:s'),
                     'update_time' => date('Y-m-d H:i:s')
-                ));
+                );
+                $filter = array_merge($filter, $array_type);
+
+                $flag = _model('user_invoice_amount')->create($filter);
                 return array('flag' => $flag, 'data' => array());
             }
             $data['amount'] = format_money($data['amount']);
@@ -70,11 +90,14 @@ class invoice_helper
         }
 
         //减少
-        if ($type == 2) {
-            $data = _model('user_invoice_amount')->field('id', 'amount')->order('id')->getList(array(
+        if ($operate == 2) {
+            $filter = array(
                 'user_id' => $user_id,
                 'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
-            ));
+            );
+            $filter = array_merge($filter, $array_type);
+
+            $data = _model('user_invoice_amount')->field('id', 'amount')->order('id')->getList($filter);
             $data = format_money($data, 'amount');
 
             //没有记录说明这两个月没进货,额度为0,不能操作减少

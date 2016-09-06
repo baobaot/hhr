@@ -131,16 +131,16 @@
             <td>{$v.add_time}</td>
             <td>
                 {if $v.status == 1}
-                <a href="{AnUrl("invoice/admin/confirm_invoice?status=2")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认开票</a>
+                <a href="{AnUrl("invoice/admin/confirm_invoice")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认开票</a>
                 {/if}
                 {if $v.status == 4}
-                <a href="{AnUrl("invoice/admin/confirm_receipt?status=3")}" class="btn btn-success  btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认收款</a>
+                <a href="{AnUrl("invoice/admin/confirm_receipt")}" class="btn btn-success  btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认收款</a>
                 {/if}
                 {if $v.status == 2}
                 <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier"><i class="icon-edit icon-white"></i>快递信息</a>
                 {/if}
                 {if $v.status == 1}
-                <a href="javascript:;" class="btn btn-danger btn-xs"><i class="icon-edit icon-white"></i>驳回</a>
+                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs"><i class="icon-edit icon-white"></i>驳回</a>
                 {/if}
                 <a href="{AnUrl("invoice/admin/invoice_detail?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>详情</a>
             </td>
