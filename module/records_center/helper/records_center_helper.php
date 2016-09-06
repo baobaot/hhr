@@ -25,19 +25,13 @@ class records_center_helper{
         //新品
         $new_product = array();
         foreach($order_list as $k => $v){
-            $order_content = order_helper::get_order_relation_by_order_id($v);
-            if(empty($order_content)){
-                unset($order_content);
-                continue;
-            }
-
-            $filter['order_id'] = $order_content[0]['id'];
+            $filter['order_id'] = $v;
             $order_relation_list = _model('order_relation')->getList($filter);
             if (empty($order_relation_list)) {
                 unset($order_relation_list);
                 continue;
             }
-
+            //print_r($order_relation_list);exit;
             $total_cartons[] = $order_relation_list[0]['goods_num'];
             $aggregate_amount[] = $order_relation_list[0]['real_price'];
             //散装
@@ -176,6 +170,55 @@ class records_center_helper{
         $nationwide['new_product_real_price'] = array_sum($new_product_real_price);
         return $nationwide;
 
+    }
+
+    public static function get_goods_message_by_goods_id($order_id_list, $id = ""){
+        $goods_num = array();
+        $real_price = array();
+        foreach($order_id_list as $k => $v) {
+            $filter['order_id'] = $v;
+            $order_relation_list = _model('order_relation')->getList($filter);
+            if (empty($order_relation_list)) {
+                unset($order_relation_list);
+                continue;
+            }
+
+            if($order_relation_list[0]['goods_id'] == $id){
+                $goods_num[] = $order_relation_list[0]['goods_num'];
+                $real_price[] = $order_relation_list[0]['real_price'];
+            }
+        }
+
+        $goods_message = array();
+        $goods_message['goods_id'] = $id;
+        $goods_message['goods_num'] = array_sum($goods_num);
+        $goods_message['real_price'] = array_sum($real_price);
+        return $goods_message;
+    }
+
+    public static function get_second_goods_message_by_goods_id($order_id_list, $id = "", $goods_name = ""){
+        $goods_num = array();
+        $real_price = array();
+        foreach($order_id_list as $k => $v) {
+            $filter['order_id'] = $v;
+            $order_relation_list = _model('order_relation')->getList($filter);
+            if (empty($order_relation_list)) {
+                unset($order_relation_list);
+                continue;
+            }
+
+            if(in_array($order_relation_list[0]['goods_id'],array_flip(records_center_config::$$id))){
+                $goods_num[] = $order_relation_list[0]['goods_num'];
+                $real_price[] = $order_relation_list[0]['real_price'];
+            }
+        }
+
+        $goods_message = array();
+        $goods_message['sku_category_id'] = $id;
+        $goods_message['goods_name'] = $goods_name;
+        $goods_message['goods_num'] = array_sum($goods_num);
+        $goods_message['real_price'] = array_sum($real_price);
+        return $goods_message;
     }
 }
 

@@ -7,7 +7,7 @@ class records_center_config
         'in_bulk_popcorn' => '散装爆米花',
         'canning_popcorn' => '罐装爆米花',
         'chips' => '散装薯条',
-        'raw_material ' => '原料',
+        'raw_material' => '原料',
         'cups' => '纸杯',
         'device' => '设备',
         'unclassified_stores' => '其他物料',
@@ -19,6 +19,16 @@ class records_center_config
         '12' => '美式球豆 奶油',
         '13' => '美式球豆 焦糖',
         '14' => '美式球豆 巧克力',
+    );
+
+    // 罐装爆米花
+    public static $canning_popcorn = array(
+        'hard_canning_popcorn_100' => '100g硬罐',
+        'hard_canning_popcorn_130' => '130g硬罐',
+        'hard_canning_popcorn_150' => '150g硬罐',
+        'mild_canning_popcorn_55' => '55g软罐',
+        'mild_canning_popcorn_90' => '90g软罐',
+        'mild_canning_popcorn_120' => '120g软罐',
     );
 
     //硬罐爆米花
@@ -95,6 +105,12 @@ class records_center_config
         '50' => '85盎司款 爆米花专用杯',
         '44' => '32盎司款 薯条专用方杯',
         '45' => '46盎司款 薯条专用方杯',
+    );
+
+    //设备
+    public static $device = array(
+        'in_bulk_device' => '散装设备',
+        'cinema_device' => '影院设备',
     );
 
     //散装设备
