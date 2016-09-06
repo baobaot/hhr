@@ -1642,6 +1642,24 @@ fieldset[disabled] .btn-link:focus {
     line-height: 1.2em;
 }
 
+.list-table tbody tr td fieldset {
+    border: 1px solid #e0e0e0;
+    background-color: #f8f8f8;
+    padding: 0 10px 5px;
+    margin-bottom: 10px;
+}
+
+.list-table tbody tr td fieldset legend {
+    color: gray;
+}
+
+.list-table tbody tr td fieldset legend em {
+    font-style: normal;
+    font-weight: 700;
+    padding: 0 5px;
+    color: #009600;
+}
+
 select {
     font-family: Arial, Helvetica, sans-serif;
     border: 1px solid #d9d9d9;

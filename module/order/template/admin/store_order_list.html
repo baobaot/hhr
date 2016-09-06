@@ -74,6 +74,11 @@
           <a href='{AnUrl("order/admin/store_order?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
           <a href='{AnUrl("order/admin/store_order?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
         </p>
+        <p>
+            <span class="label label-info">其　他</span>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("service_dealer", 0)}")}' {if URLTracker::val('service_dealer') == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{AnUrl("order/admin/store_order?{URLTracker::set("service_dealer", 1)}")}' {if URLTracker::val('service_dealer') == 1} class="label label-primary" {else} class="label label-default" {/if}>只看委派</a>
+        </p>
         <!-- <a href='{AnUrl("order/admin/store_order?status=0&task_user_id=$task_user_id")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a> -->
     </div>
 {include_core file="admin/lib/pager.html"}
@@ -104,7 +109,8 @@
                   {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
                   {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
                   {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
-                  {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0}<br />{/if}
+                  {if $v.original_agency_id > 0}<span class="label label-danger">派</span>{/if}
+                  {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.original_agency_id > 0}<br />{/if}
                   订单号：<br />
                   {order_helper::order_id_encode($v.id)}<br />
                   下单时间：<br />{$v.add_time}<br />
@@ -153,23 +159,29 @@
                     <p>&nbsp;</p>
                   {/if}
                   {if $v.dealer_info}
-                    <p>合伙人：{$v.dealer_info.realname}</p>
-                    <p>合伙人电话：{$v.dealer_info.mobile}</p>
+                    <fieldset>
+                        <legend>合伙人{if $v.original_agency_id}<em>(委派)</em>{/if}</legend>
+                        {$v.dealer_info.realname}({$v.dealer_info.mobile})
+                    </fieldset>
                   {/if}
                   {if $v.store_user_role == user_config::STORE_MANAGER || $v.store_user_role == user_config::STORE_OWNER}
-                    <br>
-                    <p>掌柜名：{$v.store_user_info.realname}</p>
-                    <p>店铺名：{$v.store_info.title}({$v.store_info.title_branch})</p>
-                    <p>掌柜电话：{$v.store_user_info.mobile}</p>
-                    <p>店铺地址：
-                        <br/>省：{$province_info = area_helper::get_area_info($v.store_info.province_id)}{$province_info['area']}
-                        <br/>市：{$city_info = area_helper::get_area_info($v.store_info.city_id)}{$city_info['area']}
-                        <br/>区：{$county_info = area_helper::get_area_info($v.store_info.district_id)}{$county_info['area']}
-                        <br/>详细地址：{$v.store_info.address}</p>
-                    <br/>
+                    <fieldset>
+                        <legend>门店信息</legend>
+                        店铺: {$v.store_info.title}{if $v.store_info.title_branch} &middot; {$v.store_info.title_branch}{/if}<br/>
+                        掌柜: {$v.store_user_info.realname}({$v.store_user_info.mobile})<br/>
+                        <br/>
+                        店铺地址：<br/>
+                        省：{$province_info = area_helper::get_area_info($v.store_info.province_id)}{$province_info['area']}<br/>
+                        市：{$city_info = area_helper::get_area_info($v.store_info.city_id)}{$city_info['area']}<br/>
+                        区：{$county_info = area_helper::get_area_info($v.store_info.district_id)}{$county_info['area']}<br/>
+                        <br/>
+                        详细地址: <br/>{$v.store_info.address}
+                    </fieldset>
                   {/if}
-                  <p>收货人：{$v.store_user_info.realname}</p>
-                  <p>收货人电话：{$v.store_user_info.mobile}</p>
+                  <fieldset>
+                    <legend>收货人</legend>
+                    {$v.store_user_info.realname}({$v.store_user_info.mobile})
+                  </fieldset>
                 </td>
                 {$order_progress_list = order_config::$store_progress}
                 <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
@@ -205,6 +217,15 @@
                     {if $v.progress == 5}
                       <a href="{AnUrl("order/admin/store_order/finish_store_order?id={$v.id}")}" class="btn btn-danger btn-xs js_finishStoreOrder"><i class="icon-trash icon-white"></i>确认送达</a>
                     {/if}
+                  {/if}
+                  {if $v.progress == 1 && $v.assigned_id == 0}
+                    <!-- 服务合伙人派单 -->
+                    {if $v.original_agency_id > 0}
+                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" data-original_agency_id="{$v.original_agency_id}" href="{AnUrl("order/admin/ajax_set_service_dealers")}" class="btn btn-success btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派变更</a>
+                    {else}
+                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" href="{AnUrl("order/admin/ajax_set_service_dealers")}" class="btn btn-info btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派订单</a>
+                    {/if}
+                    <!-- /服务合伙人派单 -->
                   {/if}
                   {if in_array($role_id, array(user_config::ADMIN, user_config::MULTIPLE_DIVISION, user_config::FINANCIAL_MANAGEMENT))}
                     <!-- 送货单操作 -->
@@ -257,6 +278,7 @@
 {include_core file="module/order_recommend.html"}
 {include_core file="module/order_delivery_verify.html"}
 {include_core file="module/search_timepicker.html"}
+{include_core file="module/send_order_to_service_agency.html"}
 <script>
     $(function(){
         //弹层取消操作

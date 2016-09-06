@@ -559,6 +559,21 @@ class order_helper
     }
 
     /**
+     * 通过订单id获取订单分支
+     *
+     * @param $order_id
+     * @return array
+     */
+    public static function get_order_branch_by_order_id($order_id) {
+        if (!$order_id) {
+            return array();
+        }
+
+        $filter['order_id'] = $order_id;
+        return _uri('order_branch', $filter);
+    }
+
+    /**
      *通过订单表id，查询该订单的详细信息
      * @param  int 订单id号
      * @return array()
@@ -1424,6 +1439,114 @@ class order_helper
     }
 
     /**
+     * 订单委派
+     *
+     * @param int $order_id
+     * @param int $service_agency_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function set_order_service_agency($order_id = 0, $service_agency_id = 0) {
+
+        if ($order_id == 0 || $service_agency_id == 0) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (empty($order_info)) {
+            // 订单不存在
+            return false;
+        }
+
+        if ($order_info['progress'] != 1 || $order_info['assigned_id'] > 0) {
+            // 当前合伙人已经处理过, 分配过, 无法委派
+            return false;
+        }
+
+        $agency_id = $order_info['agency_id'];
+
+        if ($service_agency_id == $agency_id) {
+            // 委派目标和原始值相同, 无需委派
+            return false;
+        }
+
+        $service_agency_info = _uri('user', $service_agency_id);
+
+        if (empty($service_agency_info)) {
+            // 委派目标不合法
+            return false;
+        }
+
+        $filter = array('id' => $order_id);
+
+        if ($order_info['original_agency_id'] > 0) {
+            // 已经委派过
+
+            if ($order_info['original_agency_id'] == $service_agency_id) {
+                // 又派回来了!
+                $data = array('agency_id' => $service_agency_id, 'original_agency_id' => 0);
+            } else {
+                // 只变更委派目标
+                $data = array('agency_id' => $service_agency_id);
+            }
+        } else {
+            // 没委派过, 原始合伙人保存并设置新合伙人
+            $data = array('agency_id' => $service_agency_id, 'original_agency_id' => $agency_id);
+        }
+
+        $ret = _model('order')->update($filter, $data);
+
+        self::add_order_delegation_record(array(
+            'order_id' => $order_id,
+            'original_id' => $agency_id,
+            'target_id' => $service_agency_id,
+            'admin_id' => user_helper::get_user_id(),
+            'res_id' => 1, // 指定合伙人
+        ));
+
+        if ($ret) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * 记录订单委派操作
+     *
+     * @param array $param
+     * @return bool
+     * @throws AnException
+     */
+    public static function add_order_delegation_record($param = array()) {
+
+        $rule = array(
+            'order_id' => 0,
+            'original_id' => 0,
+            'target_id' => 0,
+            'role_id' => 0,
+            'admin_id' => 0,
+            'add_time' => datetime(),
+            'res_id' => 0,
+        );
+
+        $record = parse_param($rule, $param);
+
+        if (!($record['order_id'] && $record['target_id'] && $record['original_id'])) {
+            return false;
+        }
+
+        if ($record['admin_id'] > 0) {
+            $record['role_id'] = user_helper::get_user_role_id($record['admin_id']);
+        }
+
+        $res = _model('order_delegation_record')->create($record);
+
+        return $res ? true : false;
+    }
+
+    /**
      * 订单数据模型
      *
      * 后台用
@@ -1462,6 +1585,11 @@ class order_helper
 
             // 掌柜所属群组
             $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+
+            // 原始合伙人
+            if ($v['original_agency_id'] > 0) {
+                $order_list[$k]['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
+            }
         }
 
         return $order_list;

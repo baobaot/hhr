@@ -1169,14 +1169,10 @@ class Action
     public function get_delivery_list() {
         $page = an_request('page', 1);
         $progress = an_request('progress');
+
         // 暂时未用到
         $user_store_id = an_request('user_store_id');
-        $app_version = an_request('v', 0);
-        $pre_num = 100;
-
-        if ($app_version > 1.6) {
-            $pre_num = 30;
-        }
+        // $app_version = an_request('v', 0);
 
         //加密参数
         $sign_param = array(
@@ -1187,21 +1183,19 @@ class Action
         //验证密钥
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $where = '';
-        if ($this->user_info['role_type'] == user_config::AGENCY) {//如果是合伙人？
+        if ($this->user_info['role_type'] == user_config::AGENCY) {
+            // 如果是合伙人
             $filter = array(
                 'agency_id' => $this->user_id,
                 'status' => 1
             );
         } else {
-
             $filter = array(
                 '(`marketing_id`' => $this->user_id,
                 'OR `assigned_id`' => $this->user_id,
-                ') and `status`' => 1,
+                ') AND `status`' => 1,
                 'is_assigned' => '1'
             );
-
         }
 
         if (isset($user_store_id) && $user_store_id) {
@@ -1225,167 +1219,147 @@ class Action
                 $progress_arr[$key] = (int)$value;
             }
             $filter['progress'] = $progress_arr;
-            $progress_keys = join(',', $progress_arr);
-
+            // $progress_keys = join(',', $progress_arr);
         }
 
-        $order_list = array();
-        $order_tmp_list = array();
+        $tmp_order_list = array();
 
-        $order_count = 0;
         $page_arr = array('page_no' => 1, 'pages' => 1);
 
-        $order_count = _model('order')->getTotal($filter);//order -> 订单表数
+        //order -> 订单数
+        $order_count = _model('order')->getTotal($filter);
 
-        if ($order_count) {
-            $pager = new Pager($this->per_page);
-            if ($pager->generate($order_count)) {
-                $page_arr['page_no'] = $page;
-                $page_arr['pages'] = $pager->getPages();
-            }
-
-            $order_list = array();
-            $order_list = _model('order')->getList($filter, ' ORDER BY `id` DESC ' . $pager->getLimit($page));
-
-
-            // is_pay
-            $result = array();
-            foreach ($order_list as $k => $v) {
-                $order_tmp_info = $v;
-                $order_tmp_info['order_no'] = order_helper::order_id_encode($v['id']);//订单id转订单编码
-                // 获取商户的详细信息，包括市场人员和经销商的详细信息
-                $tmp_store_info = store_helper::get_store_sub_info($v['store_id']);
-                if (!$tmp_store_info) {
-                    continue;
-                }
-                $order_tmp_info['store_info'] = $tmp_store_info;
-
-
-                $user_role_id = user_helper::get_user_role_id($v['cancel_order_user_id']);
-                if ($user_role_id == user_config::AGENCY) {
-                    $order_tmp_info['cancel_order_type'] = '合伙人';
-                } else {
-                    if ($user_role_id == user_config::MARKETING) {
-                        $order_tmp_info['cancel_order_type'] = '市场人员';
-                    } else {
-                        if ($user_role_id == user_config::STORE_OWNER || $user_role_id == user_config::STORE_MANAGER) {
-                            $order_tmp_info['cancel_order_type'] = '掌柜';
-                        } else {
-                            $order_tmp_info['cancel_order_type'] = '其他人员';
-                        }
-                    }
-                }
-
-                // 指派人的信息
-                if ($v['assigned_id']) {
-                    $user_info = user_helper::get_user_info($v['assigned_id']);
-                    if ($user_info) {
-                        $order_tmp_info['assign_user_info']['realname'] = $user_info['realname'];
-                        $order_tmp_info['assign_user_info']['id'] = $user_info['id'];
-                        $order_tmp_info['assign_user_info']['mobile'] = $user_info['mobile'];
-                    }
-                }
-
-                // 获取订单分支信息
-                //    $order_branch_info = order_helper::get_order_branch_info($v['id']);
-                //    if ($order_branch_info) {
-                //        $order_tmp_info['bbcoin']           = $order_branch_info['bbcoin'];
-                //        $order_tmp_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
-                //    } else {
-                $order_tmp_info['bbcoin'] = 0;
-                $order_tmp_info['is_bbcoin_enable'] = 0;
-                //    }
-
-
-                //xdq -1 //if has not payed, show credit amount and days
-                if ($order_tmp_info['is_pay'] != 1) {
-                    //credit money
-                    $order_tmp_info['credit_price'] = $order_tmp_info['price'];
-
-                    //days
-                    $time_order = strtotime($order_tmp_info['add_time']);
-                    $time_now = strtotime(time());
-                    $order_tmp_info['credit_day'] = floor(($time_now - $time_order) / 3600 / 24);
-                } else {
-                    $order_tmp_info['credit_price'] = 0;
-                    $order_tmp_info['credit_day'] = 0;
-                }
-
-                /* xdq  2016-07-01  是否代理 */
-                $order_tmp_info['order_by_agent'] = 1;//假的，暂时不需要 2016-07-07
-
-                /* xdq  2016-07-01  商户类型:'100' /'105'=> '电影院', '120' => '商超' */
-                if ($tmp_store_info['type'] == 100 || $tmp_store_info['type'] == 105) {
-                    $order_tmp_info['store_info']['store_owner_type'] = 1;
-                } else {
-                    if ($tmp_store_info['type'] == 120) {
-                        $order_tmp_info['store_info']['store_owner_type'] = 2;
-                    } else {
-                        $order_tmp_info['store_info']['store_owner_type'] = 0;
-                    }
-                }
-
-                //is_ious 是否使用赊账  0-不使用  1-使用
-                $order_tmp_info['store_info']['allow_credit'] = $v['is_ious'];
-
-                //xdq  2016-07-01-07-04  , 撤销缘由，is in database
-                $order_tmp_info['cancel_order_reason'] = $v['reason'];
-
-                //0-未上传  1-已上传未审核，2-审核通过 3-驳回
-                //影院  开通赊账的  未上传送货单 - 1  其他都是0
-                //$order_tmp_info['delivery_note_uploaded'] = 0;
-
-                //是否已上传送货单
-                $delivery_info = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
-                if (isset($delivery_info['status'])) {
-                    // 如果是预审核显示为待审
-                    if ($delivery_info['status'] == '5') {
-                        $delivery_info['status'] = '1';
-                    }
-                    $order_tmp_info['delivery_note_status'] = $delivery_info['status'];
-                    $order_tmp_info['delivery_info'] = $delivery_info;
-                } else {
-                    $order_tmp_info['delivery_note_status'] = null;
-                }
-                //                }
-                //                else{
-                //                    $order_tmp_info['delivery_note_uploaded'] = 0;//已上传
-                //                }
-                //
-                //                $return_cash = api_helper::count_balance($v['id']); //调用计算余额的函数
-                //                $order_tmp_info['reject_reason'] = $delivery_info['reject_reason'];//送货单驳回理由
-                //                $order_tmp_info['return_cash']   = $return_cash;//应返还余额
-                //                $order_tmp_info['return_bbcoin'] = $v['price'];//应返抱抱币
-
-                /*              xdq temp 4 test
-                                $insert_arr_deli = array(
-                                    //'id'自增，不需要添加
-                                    'order_id'         => $v['id'],
-
-                                    'reject_reason'          =>  $order_tmp_info['delivery_note_uploaded']."|".
-                                                                 $order_tmp_info['reject_reason']."|".
-                                                                 $order_tmp_info['return_cash']."=".
-                                                                 $order_tmp_info['return_bbcoin']."|".
-                                                                 $order_tmp_info['cancel_order_reason']."|".
-                                                                 $order_tmp_info['store_info']['allow_credit']
-
-                                );
-                                _model('order_delivery_note')->update(array('order_id' => $v['id']),$insert_arr_deli);
-                */
-                $order_tmp_list[] = $order_tmp_info;
-            }
-        }
-
-        if (!$order_tmp_list) {
+        if (empty($order_count)) {
+            // 无订单
             api_helper::return_data(1, '暂无订单记录!');
         }
 
-        $return_data = $order_tmp_list;
-        if ($app_version > 1.6) {
-            $return_data = array();
-            $return_data['data_list'] = $order_tmp_list;
-            $return_data['pages'] = $page_arr;
+        $pager = new Pager($this->per_page);
+        if ($pager->generate($order_count)) {
+            $page_arr['page_no'] = $page;
+            $page_arr['pages'] = $pager->getPages();
         }
+
+        $order_list = _model('order')->getList($filter, ' ORDER BY `id` DESC ' . $pager->getLimit($page));
+
+        foreach ($order_list as $k => $order_info) {
+            $order_info['order_no'] = order_helper::order_id_encode($order_info['id']);//订单id转订单编码
+
+            // 获取商户的详细信息，包括市场人员和经销商的详细信息
+            $store_info = store_helper::get_store_sub_info($order_info['store_id']);
+            if (!$store_info) {
+                continue;
+            }
+            // 派单获取新的默认送货人
+            if ($order_info['original_agency_id'] > 0) {
+                $store_info['marketing_user_info'] = user_helper::format_user_info($order_info['agency_id']);
+            }
+            $order_info['store_info'] = $store_info;
+
+            // 取消订单的用户类别
+            $user_role_id = user_helper::get_user_role_id($order_info['cancel_order_user_id']);
+            if ($user_role_id) {
+                switch (intval($user_role_id)) {
+                    case user_config::AGENCY:
+                        $cancel_order_type = '合伙人';
+                        break;
+                    case user_config::MARKETING:
+                        $cancel_order_type = '市场人员';
+                        break;
+                    case user_config::STORE_OWNER:
+                    case user_config::STORE_MANAGER:
+                        $cancel_order_type = '掌柜';
+                        break;
+                    default:
+                        $cancel_order_type = '其他人员';
+                        break;
+                }
+                $order_info['cancel_order_type'] = $cancel_order_type;
+            }
+
+            // 指派人的信息
+            if ($order_info['assigned_id']) {
+                $assigend_user_info = user_helper::get_user_info($order_info['assigned_id']);
+                if ($assigend_user_info) {
+                    $order_info['assign_user_info'] = array(
+                        'realname' => $assigend_user_info['realname'],
+                        'id' => $assigend_user_info['id'],
+                        'mobile' => $assigend_user_info['mobile'],
+                    );
+                }
+            }
+
+            // 获取订单分支信息
+            $order_branch_info = order_helper::get_order_branch_by_order_id($order_info['id']);
+
+            if (!empty($order_branch_info)) {
+                $order_info['bbcoin'] = $order_branch_info['bbcoin'];
+                $order_info['is_bbcoin_enable'] = $order_branch_info['is_bbcoin_enable'];
+            } else {
+                $order_info['bbcoin'] = 0;
+                $order_info['is_bbcoin_enable'] = 0;
+            }
+
+            //xdq -1 //if has not payed, show credit amount and days
+            if ($order_info['is_pay'] != 1) {
+                //credit money
+                $order_info['credit_price'] = $order_info['price'];
+
+                //days
+                $order_info['credit_day'] = floor((strtotime($order_info['add_time']) - strtotime(time())) / 86400);
+            } else {
+                $order_info['credit_price'] = 0;
+                $order_info['credit_day'] = 0;
+            }
+
+            /* xdq  2016-07-01  是否代理 */
+            $order_info['order_by_agent'] = 1;//假的，暂时不需要 2016-07-07
+
+            /* xdq  2016-07-01  商户类型:'100' /'105'=> '电影院', '120' => '商超' */
+            if ($store_info['type'] == 100 || $store_info['type'] == 105) {
+                $order_info['store_info']['store_owner_type'] = 1;
+            } else {
+                if ($store_info['type'] == 120) {
+                    $order_info['store_info']['store_owner_type'] = 2;
+                } else {
+                    $order_info['store_info']['store_owner_type'] = 0;
+                }
+            }
+
+            //is_ious 是否使用赊账  0-不使用  1-使用
+            $order_info['store_info']['allow_credit'] = $order_info['is_ious'];
+
+            //xdq  2016-07-01-07-04  , 撤销缘由，is in database
+            $order_info['cancel_order_reason'] = $order_info['reason'];
+
+            //0-未上传  1-已上传未审核，2-审核通过 3-驳回
+            //影院  开通赊账的  未上传送货单 - 1  其他都是0
+            //$order_tmp_info['delivery_note_uploaded'] = 0;
+
+            //是否已上传送货单
+            $delivery_info = order_helper::get_order_delivery_note_info_by_order_id($order_info['id']);
+            if (isset($delivery_info['status'])) {
+                // 如果是预审核显示为待审
+                if ($delivery_info['status'] == '5') {
+                    $delivery_info['status'] = '1';
+                }
+                $order_info['delivery_note_status'] = $delivery_info['status'];
+                $order_info['delivery_info'] = $delivery_info;
+            } else {
+                $order_info['delivery_note_status'] = null;
+            }
+
+            if ($order_info['store_info']['service_agency_id'] > 0) {
+                api_helper::_p($order_info);
+            }
+
+            $tmp_order_list[] = $order_info;
+        }
+
+        $return_data = array(
+            'data_list' => $tmp_order_list,
+            'pages' => $page_arr,
+        );
 
         api_helper::return_data(0, 'success', $return_data, $this->api_stat_id);
     }
@@ -1458,12 +1432,20 @@ class Action
         }
 
         if ($order_info['is_assigned']) {
-            api_helper::return_data(1, '次订单已经指派，请勿重复操作');
+            api_helper::return_data(1, '此订单已经指派，请勿重复操作');
         }
 
         $store_info = _uri('store', $order_info['store_id']);
         if (!$store_info) {
             api_helper::return_data(1, '此订单下单商户信息有误');
+        }
+
+        // 原始订单所有者鉴别, 如果符合, 则当前所属处理人变更为指派的合伙人
+        // 合伙人本人, 因为无法获取到市场人员, 首先匹配合伙人自己
+        // $assigned_id 已经是指派的合伙人及其市场人员, 此项覆盖为处理当前操作
+        if ($order_info['original_agency_id'] == $store_info['agency_id']) {
+            $store_info['agency_id'] = $order_info['agency_id'];
+            $store_info['marketing_id'] = $order_info['agency_id'];
         }
 
         $store_user_info = user_helper::get_user_info($store_info['user_id']);
