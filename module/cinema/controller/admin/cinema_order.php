@@ -62,10 +62,6 @@ class Action
             }
         }
 
-        if(!$filter['store_id']){
-            $filter['store_id'] = 0;
-        }
-
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
         }
