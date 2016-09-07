@@ -79,15 +79,11 @@
         <a href='{AnUrl("store/admin?{URLTracker::set("type", $k)}")}' {if URLTracker::val('type') == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
     </p>
-    <!--{if URLTracker::val('type') == '100'}-->
-    <!--<p>-->
-        <!--<span class="label label-info">按影院</span>-->
-        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", -1)}")}' {if URLTracker::val('movie_type') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>-->
-        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 1)}")}' {if URLTracker::val('movie_type') == 1} class="label label-primary" {else} class="label label-default" {/if}>直营</a>-->
-        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 2)}")}' {if URLTracker::val('movie_type') == 2} class="label label-primary" {else} class="label label-default" {/if}>加盟</a>-->
-        <!--<a href='{AnUrl("store/admin?{URLTracker::set("movie_type", 3)}")}' {if URLTracker::val('movie_type') == 3} class="label label-primary" {else} class="label label-default" {/if}>私营</a>-->
-    <!--</p>-->
-    <!--{/if}-->
+    <p>
+        <span class="label label-info">其　他</span>
+        <a href='{AnUrl("store/admin?{URLTracker::set("region_problem", 0)}")}' {if URLTracker::val('region_problem') == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{AnUrl("store/admin?{URLTracker::set("region_problem", 1)}")}' {if URLTracker::val('region_problem') == 1} class="label label-primary" {else} class="label label-default" {/if}>地理信息缺失</a>
+    </p>
 </div>
 {include_core file="admin/lib/pager.html"}
   <table class="list-table">

@@ -79,7 +79,6 @@
             <a href='{AnUrl("order/admin/store_order?{URLTracker::set("service_dealer", 0)}")}' {if URLTracker::val('service_dealer') == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
             <a href='{AnUrl("order/admin/store_order?{URLTracker::set("service_dealer", 1)}")}' {if URLTracker::val('service_dealer') == 1} class="label label-primary" {else} class="label label-default" {/if}>只看委派</a>
         </p>
-        <!-- <a href='{AnUrl("order/admin/store_order?status=0&task_user_id=$task_user_id")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a> -->
     </div>
 {include_core file="admin/lib/pager.html"}
   <table class="list-table goods-table">

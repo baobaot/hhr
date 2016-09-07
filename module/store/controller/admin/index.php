@@ -16,16 +16,12 @@ class Action
 {
     private $per_page = 50;
 
-    public function __construct() {
-
-    }
-
     /**
      * 显示列表
      */
     public function index() {
 
-        $page_no = $status = $progress = $search_filter = $is_delete = $type = $movie_type = $no_long_lati = $no_cert_company = $no_id_card = $is_multiple = $multiple_id = $is_excel = null;
+        $page_no = $region_problem = $status = $progress = $search_filter = $is_delete = $type = $movie_type = $no_long_lati = $no_cert_company = $no_id_card = $is_multiple = $multiple_id = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_id' => 1,
@@ -41,17 +37,18 @@ class Action
             'is_multiple' => 0,
             'multiple_id' => 0,
             'is_excel' => 0,
+            'region_problem' => 0,
         )));
 
         // 拼装搜索条件
-        $is_empty = 0;
+
         $filter = array();
 
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $filter['id'] = store_helper::get_store_ids_by_admin_user();
-            if(!$filter['id']){
+            if (!$filter['id']) {
                 $filter['id'] = -1;
             }
         }
@@ -134,12 +131,19 @@ class Action
         if ($no_long_lati) {
             $filter['(`longitude`'] = 0;
             $filter['OR `latitude`'] = 0;
-            $filter[') and `id` > '] = 0;
+            $filter[') AND 1'] = 1;
         }
 
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
+        }
+
+        if ($region_problem != 0) {
+            $filter['(`province_id`'] = 0;
+            $filter['OR `city_id`'] = 0;
+            $filter['OR `district_id`'] = 0;
+            $filter[') AND 1'] = 1;
         }
 
         $filter['is_enable'] = 1;
