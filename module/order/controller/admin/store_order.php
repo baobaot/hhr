@@ -60,7 +60,7 @@ class Action
         if (isset($delivery_note_status)) {
             switch ($delivery_note_status) {
                 case -2:
-                    $filter['delivery_note_status <=>'] = '';
+                    $filter['delivery_note_status >='] = 0;
                     break;
                 case -1:
                     break;
