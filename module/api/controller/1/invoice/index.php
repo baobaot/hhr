@@ -104,6 +104,9 @@ api_helper::_p($this->user_id);
         $invoice['price_sum']= format_money($invoice['price_sum']);
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
 
+        $invoice_courier  = _model('invoice_courier')->field('mailed_time')->read(array('invoice_id' => $invoice_id));
+        $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : '';
+
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }
 
