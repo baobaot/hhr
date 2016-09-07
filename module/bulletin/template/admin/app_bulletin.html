@@ -24,6 +24,7 @@
     </thead>
     <tbody>
     <tr>
+        <td style="min-width:60px;">日期</td>
         <td style="min-width:60px;">合伙人总数</td>
         <td style="min-width:60px;">今日下单人数</td>
         <td style="min-width:60px;">已下单人数</td>
@@ -34,10 +35,10 @@
         <td style="min-width:60px;">未绑设备数</td>
         <td style="min-width:60px;">已进货门店数</td>
         <td style="min-width:60px;">未进货门店数</td>
-        <td style="min-width:60px;">日期</td>
     </tr>
     {foreach $relation_info as $k=>$v}
     <tr>
+        <td>{$v.date}</td>
         <td>{$v.partner_dealer_data.partner_num}</td>
         <td>{$v.partner_dealer_data.today_order_partner_num}</td>
         <td>{$v.partner_dealer_data.place_an_order}</td>
@@ -48,7 +49,6 @@
         <td>{$v.manager_dealer_data.unstock_device_num}</td>
         <td>{$v.manager_dealer_data.stock_manage_num}</td>
         <td>{$v.manager_dealer_data.unstock_manage_num}</td>
-        <td>{$v.date}</td>
     </tr>
     {foreachelse}
     <tr><td class="txtleft" colspan="17">暂无数据</td></tr>
