@@ -14,6 +14,8 @@
         <th>名称</th>
         <th>活动日期</th>
         <th>状态</th>
+        <th>说明</th>
+        <th style="width:200px">限制条件</th>
         <th>添加时间</th>
         <th style="width:100px">操作</th>
     </tr>
@@ -26,11 +28,28 @@
         <td>{$v.start_date} ~ {$v.end_date}</td>
         <td>
             {if $v.status==0}
-                <span class="label label-default">{topic_config::$STATUS[$v.status]}</span>
+            <span class="label label-default">{topic_config::$STATUS[$v.status]}</span>
             {elseif $v.status==1}
-                <span class="label label-info">{topic_config::$STATUS[$v.status]}</span>
+            <span class="label label-info">{topic_config::$STATUS[$v.status]}</span>
             {elseif $v.status==2}
-                <span class="label label-success">{topic_config::$STATUS[$v.status]}</span>
+            <span class="label label-success">{topic_config::$STATUS[$v.status]}</span>
+            {/if}
+        </td>
+        <td>
+            <p>{$v.info}</p>
+        </td>
+        <td>
+            {if $v.term}
+            {if $v.term.agency_ids}
+            <fieldset>
+                <legend>合伙人</legend>
+                <ul style="height:4em;overflow:hidden;overflow-y:auto;">
+                    {foreach $v.term.agency_ids as $agency_name}
+                    <li>{$agency_name}</li>
+                    {/foreach}
+                </ul>
+            </fieldset>
+            {/if}
             {/if}
         </td>
         <td>{$v.add_time}</td>

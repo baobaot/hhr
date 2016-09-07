@@ -40,6 +40,15 @@ class action
                     $status = 1;
                 }
                 $job_list[$key]['status'] = $status;
+                $job_list[$key]['info'] = nl2br($job_list[$key]['info']);
+                if ($item['term']) {
+                    $term = json_decode($item['term'], 1);
+                    if (!empty($term['agency_ids'])) {
+                        $dealers = _uri('user', array('id' => $term['agency_ids']), 'realname');
+                        $term['agency_ids'] = $dealers;
+                    }
+                    $job_list[$key]['term'] = $term;
+                }
             }
         }
 
