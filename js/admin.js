@@ -162,6 +162,7 @@ $(function(){
               showMsg(data.message);
             } else {
               showMsg('操作成功');
+              window.location.reload();
             }
            }, 'json');
       });

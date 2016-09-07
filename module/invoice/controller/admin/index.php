@@ -7,7 +7,7 @@
  */
 class Action
 {
-    private $per_page = 3;
+    private $per_page = 30;
 
     public function index() {
         $page_no = $type = $is_urgen = $status = $search_filter = null;
@@ -16,7 +16,7 @@ class Action
         extract(URLTracker::init(array(
             'page_no' => 1,
             'type' => -1,
-            'is_urgen' => -1,
+            //'is_urgen' => -1,
             'status' => -1,
             'search_filter' => array()
         )));
@@ -73,7 +73,7 @@ class Action
     //确认开票
     public function confirm_invoice() {
         $id = an_request('id');
-        $status = 2;
+        $status = 3;
 
         $this->change_status_validation($id, $status, 1);
         _model('invoice')->update($id, array(
@@ -88,12 +88,12 @@ class Action
         api_helper::return_data(0, 'success');
     }
 
-    //确认收款
-    public function confirm_receipt() {
+    //审核通过
+    public function confirm_pass() {
         $id = an_request('id');
-        $status = 4;
+        $status = 1;
 
-        $this->change_status_validation($id, $status, 3);
+        $this->change_status_validation($id, $status, 0);
         _model('invoice')->update($id, array(
             'status' => $status,
             'update_time' => date('Y-m-d H:i:s')
@@ -108,22 +108,23 @@ class Action
 
     //驳回
     public function confirm_reject() {
-        $invoice_id = an_request('invoice_id');
-        $reject_remark = an_request('reject_remark', '');
-        $status = 0;
+        $invoice_id = an_request('id');
+        //$reject_remark = an_request('reject_remark', '');
+        $status = 2;
 
+        /*
         if (!$reject_remark) {
             api_helper::return_data(1, '请填写驳回原因');
-        }
+        }*/
 
-        $this->change_status_validation($invoice_id, $status, 1);
+        $this->change_status_validation($invoice_id, $status, array(0, 1));
 
         //事务开始
         ts_helper::begin();
         try {
-            _model('invoice')->update($invoice_id, array(
+            ts_helper::_model('invoice')->update($invoice_id, array(
                 'status' => $status,
-                'reject_remark' => $reject_remark,
+                //'reject_remark' => $reject_remark,
                 'update_time' => date('Y-m-d H:i:s')
             ));
 
@@ -131,13 +132,13 @@ class Action
             $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $invoice_id, 'status' => 1));
 
             //回滚订单开票状态和开票时间
-            _model('order')->update(array('id' => $order_ids), array(
+            ts_helper::_model('order')->update(array('id' => $order_ids), array(
                 'make_invoice_status' => 0,
                 'make_invoice_time' => '0000-00-00 00:00:00'
             ));
 
             //设置发票订单关联表的状态为无效
-            _model('invoice_relation')->update(array('invoice_id' => $invoice_id, 'status' => 1), array(
+            ts_helper::_model('invoice_relation')->update(array('invoice_id' => $invoice_id, 'status' => 1), array(
                 'status' => 0,
                 'update_time' => date('Y-m-d H:i:s')
             ));
@@ -145,13 +146,14 @@ class Action
 
             //回滚用户可开票额度
             $change_amount_log = json_decode($invoice['change_amount_log'], true);
+
             foreach ($change_amount_log as $key => $value) {
                 $user_invoice_amount = _model('user_invoice_amount')->field('id', 'amount')->read(array(
                     'user_id' => $invoice['user_id'],
                     'object_type' => $invoice['object_type'],
                     'month' => $key
                 ));
-                _model('user_invoice_amount')->update($user_invoice_amount['id'], array(
+                ts_helper::_model('user_invoice_amount')->update($user_invoice_amount['id'], array(
                     'amount' => $value + $user_invoice_amount['amount'],
                     'update_time' => date('Y-m-d H:i:s')
                 ));
@@ -194,11 +196,11 @@ class Action
 
     //填写快递信息
     public function create_courier() {
-        $invoice_id = an_request('invoice_id', '', 'post');
-        $courier_company_name = an_request('courier_company_name', '', 'post');
-        $courier_number = an_request('courier_number', '', 'post');
-        $mailed_time = an_request('mailed_time', '', 'post');
-        $courier_remark = an_request('courier_remark', '', 'post');
+        $invoice_id = an_request('invoice_id', '');
+        $courier_company_name = an_request('courier_company_name', '');
+        $courier_number = an_request('courier_number', '');
+        $mailed_time = an_request('mailed_time', '');
+        $courier_remark = an_request('courier_remark', '');
 
         $data = array(
             'invoice_id' => $invoice_id,
@@ -208,15 +210,20 @@ class Action
             'courier_remark' => $courier_remark
         );
 
+        //数据格式验证
         $this->courier_validation($data);
 
-        $res = _model('invoice_courier')->create($data);
+        //状态验证
+        $status = 4;
+        $this->change_status_validation($invoice_id, $status, 3);
 
-        if (!$res) {
-            api_helper::return_data(1, '操作失败');
-        }
+        _model('invoice_courier')->create($data);
 
-        $this->change_status($invoice_id, 3, 2);
+        _model('invoice')->update($invoice_id, array(
+            'status' => $status,
+            'update_time' => date('Y-m-d H:i:s')
+        ));
+
         api_helper::return_data(0, 'success');
     }
     
@@ -232,6 +239,9 @@ class Action
         }
         if (!preg_match('/\d+/', $params['courier_number'])) {
             api_helper::return_data(1, '快递单号格式不正确');
+        }
+        if (!$params['mailed_time']) {
+            api_helper::return_data(1, '请填写邮寄时间');
         }
     }
 
@@ -252,8 +262,14 @@ class Action
         if ($status == $invoice['status']) {
             api_helper::return_data(1, '您当前的状态已经是' . invoice_config::$status[$status] . '了');
         }
-        if ($validate_status && $invoice['status'] != $validate_status) {
-            api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+        if ($validate_status || $validate_status === 0) {
+            if (is_array($validate_status)) {
+                if  (!in_array($invoice['status'], $validate_status)) {
+                    api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+                }
+            } elseif ($invoice['status'] != $validate_status) {
+                api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+            }
         }
     }
 }

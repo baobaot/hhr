@@ -25,9 +25,9 @@
             <td>发票类型</td>
             <td>
                 {if $invoice.type == 1}
-                <span class="label label-danger">增值税普通发票</span>
+                <span class="label label-primary">{invoice_config::$invoice_type[$invoice.type]}</span>
                 {else}
-                <span class="label label-success">增值税专用发票</span>
+                <span class="label label-warning">{invoice_config::$invoice_type[$invoice.type]}</span>
                 {/if}
             </td>
         </tr>
@@ -78,16 +78,18 @@
         <tr>
             <td>开票状态</td>
             <td>
-                {if $invoice.status == 1}
-                <span class="label label-warning">待开票</span>
+                {if $invoice.status == 0}
+                <span class="label label-default">{invoice_config::$status[$invoice.status]}</span>
+                {elseif $invoice.status == 1}
+                <span class="label label-warning">{invoice_config::$status[$invoice.status]}</span>
                 {elseif $invoice.status == 2}
-                <span class="label label-success">已开票</span>
+                <span class="label label-success">{invoice_config::$status[$invoice.status]}</span>
                 {elseif $invoice.status == 3}
-                <span class="label label-info">已邮寄</span>
+                <span class="label label-info">{invoice_config::$status[$invoice.status]}</span>
                 {elseif $invoice.status == 4}
-                <span class="label label-primary">已回款</span>
-                {else}
-                <span class="label label-danger">驳回</span>
+                <span class="label label-primary">{invoice_config::$status[$invoice.status]}</span>
+                {elseif $invoice.status == 5}
+                <span class="label label-danger">{invoice_config::$status[$invoice.status]}</span>
                 {/if}
             </td>
         </tr>

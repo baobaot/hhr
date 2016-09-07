@@ -42,8 +42,9 @@
     <p>
         <span class="label label-info">按发票类型</span>
         <a href="{AnUrl("invoice/admin?{URLTracker::set("type", -1)}")}" {if $type == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 0)}")}" {if $type == 0} class="label label-primary" {else} class="label label-default" {/if}>普通</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", 1)}")}" {if $type == 1} class="label label-primary" {else} class="label label-default" {/if}>专用</a>
+        {foreach invoice_config::$invoice_type as $k => $v}
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("type", $k)}")}" {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
     </p>
     <!--
     <p>
@@ -55,11 +56,9 @@
     <p>
         <span class="label label-info">按状态</span>
         <a href="{AnUrl("invoice/admin?{URLTracker::set("status", -1)}")}" {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 1)}")}" {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>待开票</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 2)}")}" {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>已开票</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 3)}")}" {if $status == 4} class="label label-primary" {else} class="label label-default" {/if}>已邮寄</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 4)}")}" {if $status == 3} class="label label-primary" {else} class="label label-default" {/if}>已回款</a>
-        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>驳回</a>
+        {foreach invoice_config::$status as $k => $v}
+        <a href="{AnUrl("invoice/admin?{URLTracker::set("status", $k)}")}" {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
     </p>
 </div>
 
@@ -94,9 +93,9 @@
             <td>{$v.price_sum}</td>
             <td>
                 {if $v.type == 1}
-                <span class="label label-primary">增值税专用发票</span>
+                <span class="label label-primary">{invoice_config::$invoice_type[$v.type]}</span>
                 {else}
-                <span class="label label-warning">增值税普通发票</span>
+                <span class="label label-warning">{invoice_config::$invoice_type[$v.type]}</span>
                 {/if}
             </td>
             <td>{$v.taxpayer_number}</td><!--
@@ -109,31 +108,33 @@
             <td>{$v.remark}</td>
             <td>{$v.reject_remark}</td>
             <td>
-                {if $v.status == 1}
-                <span class="label label-warning">待开票</span>
+                {if $v.status == 0}
+                <span class="label label-default">{invoice_config::$status[$v.status]}</span>
+                {elseif $v.status == 1}
+                <span class="label label-warning">{invoice_config::$status[$v.status]}</span>
                 {elseif $v.status == 2}
-                <span class="label label-success">已开票</span>
+                <span class="label label-success">{invoice_config::$status[$v.status]}</span>
                 {elseif $v.status == 3}
-                <span class="label label-info">已邮寄</span>
+                <span class="label label-info">{invoice_config::$status[$v.status]}</span>
                 {elseif $v.status == 4}
-                <span class="label label-primary">已回款</span>
-                {else}
-                <span class="label label-danger">驳回</span>
+                <span class="label label-primary">{invoice_config::$status[$v.status]}</span>
+                {elseif $v.status == 5}
+                <span class="label label-danger">{invoice_config::$status[$v.status]}</span>
                 {/if}
             </td>
             <td>{$v.add_time}</td>
             <td>
+                {if $v.status == 0}
+                <a href="{AnUrl("invoice/admin/confirm_pass")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核通过</a>
+                {/if}
+                {if $v.status == 0 || $v.status == 1}
+                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>驳回</a>
+                {/if}
                 {if $v.status == 1}
                 <a href="{AnUrl("invoice/admin/confirm_invoice")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认开票</a>
                 {/if}
-                {if $v.status == 4}
-                <a href="{AnUrl("invoice/admin/confirm_receipt")}" class="btn btn-success  btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认收款</a>
-                {/if}
-                {if $v.status == 2}
-                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier"><i class="icon-edit icon-white"></i>快递信息</a>
-                {/if}
-                {if $v.status == 1}
-                <a href="javascript:;" class="btn btn-danger btn-xs js_confirm_reject"><i class="icon-edit icon-white"></i>驳回</a>
+                {if $v.status == 3}
+                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>填写邮寄信息</a>
                 {/if}
                 <a href="{AnUrl("invoice/admin/invoice_detail?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>详情</a>
             </td>
@@ -162,7 +163,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td>&nbsp;邮寄时间：</td>
+                    <td><span style="color:red;">*</span>邮寄时间：</td>
                     <td style="min-width:400px;">
                         <p><input id="mailed_time" type="text" class="search-f-ipt1" name="mailed_time" value="" readonly></p>
                     </td>
@@ -183,7 +184,7 @@
     </div>
 </div>
 
-<!--填写驳回原因-->
+<!--填写驳回原因
 <div class="float-confirm js_confirm_reject_div" style="z-index: 20000; display: none; width:auto;">
     <div class="float-confirm-con">
         <p style="font-size:18px;color:#23a18b;">填写驳回原因</p>
@@ -205,7 +206,7 @@
         </div>
     </div>
 </div>
-
+-->
 <script>
     $('#mailed_time').datetimepicker({
         dateFormat: 'yy-mm-dd',
@@ -240,7 +241,7 @@
         showConfirmDiv($('.js_confirm_courier_div'), invoice_id);
     });
 
-    //触发弹出驳回原因填写页面
+    /*触发弹出驳回原因填写页面
     $('.js_confirm_reject').click(function() {
         var invoice_id = $(this).closest('tr').data('id');
 
@@ -248,7 +249,7 @@
         $('textarea[name="reject_remark"]').val('');
 
         showConfirmDiv($('.js_confirm_reject_div'), invoice_id);
-    });
+    });*/
 
     //关闭弹出层
     $('.js_cancel').click(function() {
@@ -264,7 +265,7 @@
         var mailed_time = $.trim($('input[name="mailed_time"]').val());
         var courier_remark  = $.trim($('textarea[name="courier_remark"]').val());
 
-        if (!courier_company_name ||!courier_number) {
+        if (!courier_company_name ||!courier_number || !mailed_time) {
             showMsg('快递信息不完整');
             return false;
         }
@@ -297,7 +298,7 @@
         });
     });
 
-    //提交驳回原因
+    /*提交驳回原因
     $('#js_confirm_reject_btn').click(function() {
         var invoice_id = $('.js_confirm_reject_div').data('id');
         var reject_remark  = $.trim($('textarea[name="reject_remark"]').val());
@@ -325,7 +326,7 @@
                 }
             }
         });
-    });
+    });*/
 </script>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->

@@ -64,6 +64,7 @@ api_helper::_p($this->user_id);
 
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
+        $filter['status'] = array(0, 1, 3, 4);//待审核,待开票,待邮寄,完成
 
         $count = _model('invoice')->getTotal($filter);
         if (!$count) {
@@ -100,7 +101,11 @@ api_helper::_p($this->user_id);
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $invoice = _uri('invoice', $invoice_id);
+        $invoice = _uri('invoice', array('id' => $invoice_id, 'status' => array(0, 1, 3, 4)));
+        if (!$invoice) {
+            api_helper::return_data(1, '此发票不存在或者已驳回、删除');
+        }
+
         $invoice['price_sum']= format_money($invoice['price_sum']);
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
 
@@ -141,12 +146,14 @@ api_helper::_p($this->user_id);
             ' where o.id in (' . $order_ids . ')';
 
         $order_list = _model('order')->getAll($sql);
-        if (count($order_list)) {
-            //转化订单号
-            foreach ($order_list as $key => $value) {
-                $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
-                $order_list[$key]['price']= format_money($value['price']);
-            }
+        if (count($order_list) == 0 ) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //转化订单号
+        foreach ($order_list as $key => $value) {
+            $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
+            $order_list[$key]['price']= format_money($value['price']);
         }
         api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
     }
@@ -230,7 +237,7 @@ api_helper::_p($order_ids);
                     'make_invoice_status' => 1,
                     'make_invoice_time' => date('Y-m-d H:i:s', time())
                 );
-                _model('order')->update($id, $update_order_data);
+                ts_helper::_model('order')->update($id, $update_order_data);
             }
 
             //合伙人可开发票额度减少
@@ -262,11 +269,11 @@ api_helper::_p($order_ids);
             }
 api_helper::_p($invoice_create_data);
             //添加一条发票记录
-            $invoice_id = _model('invoice')->create($invoice_create_data);
+            $invoice_id = ts_helper::_model('invoice')->create($invoice_create_data);
 
             //循环添加发票和订单关联
             foreach ($order_ids as $id) {
-                _model('invoice_relation')->create(array(
+                ts_helper::_model('invoice_relation')->create(array(
                     'invoice_id' => $invoice_id,
                     'order_id' => $id,
                     'add_time' => date('Y-m-d H:i:s'),
