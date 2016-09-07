@@ -2670,19 +2670,22 @@ END;
     }
 
     //检查角色是否有权限查看全部(订单,店铺)
-    public static function is_all_can_show($role_id){
-        $list = array(1, 22); //管理员, 运营人员
-        return in_array($role_id, $list);
+    public static function is_all_can_show($role_id) {
+        $list = array(user_config::ADMIN, user_config::FINANCIAL_MANAGEMENT, user_config::OPERATOR);
+        return in_array(intval($role_id), $list);
     }
 
     //根据区域选择下面的合伙人列表
-    public static function get_dealer_ids_by_areas($area_codes = array()){
-//        $areas 不存在默认全国, 值为身份列表
+    public static function get_dealer_ids_by_areas($area_codes = array()) {
+        //        $areas 不存在默认全国, 值为身份列表
         // 判断代码是省份,城市还是区县
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $admin_id = user_helper::get_admin_id();
-            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+            $province_codes = _model('multiple_area')->getFields('province_code', array(
+                'user_id' => $admin_id,
+                'status' => 1
+            ));
 
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
