@@ -239,13 +239,6 @@ class Action
                 $filter['store_id'] = -1;
             }
         }
-        //        if (user_config::ASSISTANT == $role_id) {
-        //            // 获取此助理的所有经销商的订单
-        //            $dealer_ids = user_helper::get_assistant_dealer_ids();
-        //            if ($dealer_ids && is_array($dealer_ids)) {
-        //                $filter['agency_id'] = $dealer_ids;
-        //            }
-        //        }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
             $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
@@ -484,14 +477,6 @@ class Action
                 $filter['store_id'] = -1;
             }
         }
-        //        $role_id = user_helper::get_admin_role_id();
-        //        if (user_config::ASSISTANT == $role_id) {
-        //            // 获取此助理的所有经销商的订单
-        //            $dealer_ids = user_helper::get_assistant_dealer_ids();
-        //            if ($dealer_ids && is_array($dealer_ids)) {
-        //                $filter['agency_id'] = $dealer_ids;
-        //            }
-        //        }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
             $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
