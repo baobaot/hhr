@@ -52,7 +52,7 @@ class Action
         }
 
         if ($cinema_type > 0) {
-            $filter['cinema_type'] = $cinema_type;
+            $filter['zzb_id'] = _model('cinema_zzb')->getFields('zzb_code', array('circuit' => store_config::$cinema_type[$cinema_type]));
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
