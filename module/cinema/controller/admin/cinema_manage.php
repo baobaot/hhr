@@ -173,11 +173,12 @@ class Action
 //                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
 //                    }
 //                }
-                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
-                if ($cinema_info) {
-                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
-                        : $v['title'];
-                }
+                $store_list[$k]['cinema_name'] = $v['title'];
+//                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
+//                if ($cinema_info) {
+//                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
+//                        : $v['title'];
+//                }
             }
         }
 
