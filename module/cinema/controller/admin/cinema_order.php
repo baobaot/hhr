@@ -280,6 +280,11 @@ class Action
             $pay_type_list = order_config::$pay_type;
             $order_progress = order_config::$progress;
             $store_info = store_helper::get_store($v['store_id']);
+            $zzb_info = array();
+
+            if($store_info['zzb_id'] > 0){
+                $zzb_info = cinema_helper::get_cinema_info_by_id($store_info['zzb_id']);
+            }
 
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2 => $v2) {
@@ -350,27 +355,39 @@ class Action
                     $value = $v['store_id'];
                 }
                 if ($col_content == 'province') {
-                    $province_info = area_helper::get_area_info($store_info['province_id']);
-                    if ($province_info) {
-                        $value = $province_info['area'];
+                    if($zzb_info) {
+                        $value = $zzb_info['province'];
                     } else {
-                        $value = "";
+                        $province_info = area_helper::get_area_info($store_info['province_id']);
+                        if ($province_info) {
+                            $value = $province_info['area'];
+                        } else {
+                            $value = "";
+                        }
                     }
                 }
                 if ($col_content == 'city') {
-                    $city_info = area_helper::get_area_info($store_info['city_id']);
-                    if ($city_info) {
-                        $value = $city_info['area'];
+                    if($zzb_info) {
+                        $value = $zzb_info['city'];
                     } else {
-                        $value = "";
+                        $city_info = area_helper::get_area_info($store_info['city_id']);
+                        if ($city_info) {
+                            $value = $city_info['area'];
+                        } else {
+                            $value = "";
+                        }
                     }
                 }
                 if ($col_content == 'country') {
-                    $county_info = area_helper::get_area_info($store_info['district_id']);
-                    if ($county_info) {
-                        $value = $county_info['area'];
+                    if($zzb_info) {
+                        $value = $zzb_info['country'];
                     } else {
-                        $value = "";
+                        $county_info = area_helper::get_area_info($store_info['district_id']);
+                        if ($county_info) {
+                            $value = $county_info['area'];
+                        } else {
+                            $value = "";
+                        }
                     }
                 }
 
@@ -499,6 +516,11 @@ class Action
                     continue;
                 }
 
+                $zzb_info = array();
+                if($store_info['zzb_id'] > 0){
+                    $zzb_info = cinema_helper::get_cinema_info_by_id($store_info['zzb_id']);
+                }
+
                 $value = '';
                 if ($col_content == 'order_id') {
                     $value = ' '.order_helper::order_id_encode($v['id']);
@@ -545,19 +567,31 @@ class Action
                 } elseif ($col_content == 'cinema_id'){
                     $value = $v['store_id'];
                 } elseif ($col_content == 'province'){
-                    $province_info = area_helper::get_area_info($store_info['province_id']);
-                    if($province_info){
-                        $value = $province_info['area'];
+                    if($zzb_info){
+                        $value = $zzb_info['province'];
+                    } else {
+                        $province_info = area_helper::get_area_info($store_info['province_id']);
+                        if($province_info){
+                            $value = $province_info['area'];
+                        }
                     }
                 } elseif ($col_content == 'city'){
-                    $city_info = area_helper::get_area_info($store_info['city_id']);
-                    if($city_info){
-                        $value = $city_info['area'];
+                    if($zzb_info){
+                        $value = $zzb_info['city'];
+                    } else {
+                        $city_info = area_helper::get_area_info($store_info['city_id']);
+                        if($city_info){
+                            $value = $city_info['area'];
+                        }
                     }
                 } elseif ($col_content == 'country'){
-                    $county_info = area_helper::get_area_info($store_info['district_id']);
-                    if($county_info){
-                        $value = $county_info['area'];
+                    if($zzb_info){
+                        $value = $zzb_info['country'];
+                    } else {
+                        $county_info = area_helper::get_area_info($store_info['district_id']);
+                        if($county_info){
+                            $value = $county_info['area'];
+                        }
                     }
                 }
 

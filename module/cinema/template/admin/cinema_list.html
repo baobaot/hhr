@@ -1,13 +1,17 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院门店列表"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">影院门店管理<span>影院门店列表</span></h2>
+    <h2 class="left">影院管理<span>影院门店列表</span></h2>
   </div>
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_manage" method="get" class="js_focusSearchForm">
         <input type="hidden" name="is_advenced" value="1">
         <input type="hidden" name="is_delete" value="{$is_delete}">
         <input type="hidden" name="status" value="{$status}">
+        <p>
+            <label for="" class="search-f-label">影院id：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[id]" value="{$search_filter.id}">
+        </p>
         <p>
             <label for="" class="search-f-label">合伙人姓名：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}">
