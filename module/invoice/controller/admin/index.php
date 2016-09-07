@@ -4,7 +4,7 @@
  * User: musts
  * Date: 2016/9/4
  * Time: 14:51
- */
+ */m 
 class Action
 {
     private $per_page = 3;
@@ -84,14 +84,16 @@ class Action
         //推送短信
         //app推送
         //TODO
+
+        api_helper::return_data(0, 'success');
     }
 
     //确认收款
     public function confirm_receipt() {
         $id = an_request('id');
-        $status = 3;
+        $status = 4;
 
-        $this->change_status_validation($id, $status, 4);
+        $this->change_status_validation($id, $status, 3);
         _model('invoice')->update($id, array(
             'status' => $status,
             'update_time' => date('Y-m-d H:i:s')
@@ -100,6 +102,8 @@ class Action
         //推送短信
         //app推送
         //TODO
+
+        api_helper::return_data(0, 'success');
     }
 
     //驳回
@@ -212,7 +216,7 @@ class Action
             api_helper::return_data(1, '操作失败');
         }
 
-        $this->change_status($invoice_id, 4, 2);
+        $this->change_status($invoice_id, 3, 2);
         api_helper::return_data(0, 'success');
     }
     

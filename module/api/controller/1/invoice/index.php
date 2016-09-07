@@ -36,11 +36,11 @@ class Action
 
         //加密参数
         $sign_param = array(
-            'object_type' => $object_type
+            //'object_type' => $object_type
         );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-
+api_helper::_p($this->user_id);
         $amount = invoice_helper::get_user_invoice_amount($this->user_id, $object_type);
         api_helper::return_data(0, 'success', array('amount' => $amount), $this->api_stat_id);
     }
@@ -64,15 +64,23 @@ class Action
 
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
+
+        $count = _model('invoice')->getTotal($filter);
+        if (!$count) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //分页配置
+        $pager->generate($count);
+        $page_arr['page_no'] = $page_no;
+        $page_arr['pages'] = $pager->getPages();
         
         //查询所有状态的发票(待开票、已开票、驳回)
         $invoice_list = _model('invoice')
             ->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
-        if (!$invoice_list) {
-            api_helper::return_data(0, 'success', array('invoice_list' => array()), $this->api_stat_id);
-        }
         $invoice_list = format_money($invoice_list, 'price_sum');
-        api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list), $this->api_stat_id);
+
+        api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list, 'pages' => $page_arr), $this->api_stat_id);
     }
 
     /**
@@ -197,6 +205,9 @@ class Action
         if (empty($order_ids)) {
             api_helper::return_data(1, '至少选择一个订单');
         }
+        if (!is_array($order_ids)) {
+            api_helper::return_data(1, '订单ID格式有误');
+        }
 api_helper::_p($order_ids);
         //验证是否有已开票的订单
         $filter['id'] = $order_ids;
@@ -241,11 +252,12 @@ api_helper::_p($order_ids);
                 'add_time' => date('Y-m-d H:i:s'),
                 'update_time' => date('Y-m-d H:i:s')
             );
+            api_helper::_p($change_res);
             //如果额度减少成功,则增加改变记录
             if ($change_res['flag'] === 0 && !empty($change_res['data'])) {
-                $invoice_create_data['change_amount_log'] = "'" . $change_res['data'] . "'";
+                $invoice_create_data['change_amount_log'] = $change_res['data'];
             }
-
+api_helper::_p($invoice_create_data);
             //添加一条发票记录
             $invoice_id = _model('invoice')->create($invoice_create_data);
 
@@ -308,9 +320,10 @@ api_helper::_p($order_ids);
             if (!$params['taxpayer_number']) {
                 api_helper::return_data(1, '纳税人识别号必填');
             }
+            /*纳税人识别号有字母
             if (!is_numeric($params['taxpayer_number'])) {
                 api_helper::return_data(1, '纳税人识别号类型不正确');
-            }
+            }*/
             if (!$params['billing_address']) {
                 api_helper::return_data(1, '开票地址必填');
             }
