@@ -67,6 +67,12 @@
         {/if}
         {/foreach}
     </p>
+    <p>
+        <span class="label label-info">按专资办</span>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=-1")}' {if $zzb_type <= 0 || !$zzb_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=2")}' {if $zzb_type == 2} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=1")}' {if $zzb_type == 1} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+    </p>
     <p><span class="label label-info">按院线</span>
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach store_config::$cinema_type as $k=>$v}
