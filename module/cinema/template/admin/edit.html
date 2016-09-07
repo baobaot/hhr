@@ -64,17 +64,6 @@
             </td>
         </tr>
         <tr>
-            <th><label for="" class="add-f-label">所属影院销售：</label></th>
-            <td>
-                <select placeholder="请选择所属影院专员" class="add-f-ipt1" id="suggest_assistant" name="info[cinema_assistant_id]">
-                    <option value="0"{if $store_info.cinema_assistant_id == 0} selected="selected"{/if}>请选择所属影院专员</option>
-                    {foreach $cinema_assistant_info as $k => $v}
-                    <option value="{$v.id}"{if $v.id == $store_info.cinema_assistant_id} selected="selected"{/if}>{$v.realname} ({$v.mobile})</option>
-                    {/foreach}
-                </select>
-            </td>
-        </tr>
-        <tr>
             <th><label for="" class="add-f-label">所属院线账号：</label></th>
             <td>
                 <select placeholder="请选择所属院线账号" class="add-f-ipt1" id="suggest_cinema_manager" name="info[cinema_manager_id]">
@@ -99,14 +88,15 @@
         <tr>
             <th><label for="" class="add-f-label">私人影吧：</label></th>
             <td>
-                <input type="checkbox" value="105" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />
+                <input type="radio" value="100" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />电影院&nbsp;&nbsp;
+                <input type="radio" value="105" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />私人影吧
             </td>
         </tr>
         <tr>
             <th><label for="" class="add-f-label">是否允许赊账:</label></th>
             <td>
-                <input type="radio" name="info[is_allow_credit]" value="1"{if $store_info.is_allow_credit==1} checked{/if}>允许</option>&nbsp;&nbsp;
-                <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许</option>
+                <input type="radio" name="info[is_allow_credit]" value="1"{if $store_info.is_allow_credit==1} checked{/if}>允许&nbsp;&nbsp;
+                <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许
             </td>
         </tr>
         <tr>
@@ -293,7 +283,6 @@ $(function(){
 
 </script>
 {include_core file="module/suggestion.html" id="suggest_agency"}
-{include_core file="module/suggestion.html" id="suggest_assistant"}
 {include_core file="module/suggestion.html" id="suggest_cinema_manager"}
 {include_core file="module/suggestion.html" id="suggest_cinema_investment_manager"}
 {include_core file="module/suggestion.html" id="suggest_default_service_agency"}

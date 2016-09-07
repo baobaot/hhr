@@ -1,13 +1,17 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院门店列表"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">影院门店管理<span>影院门店列表</span></h2>
+    <h2 class="left">影院管理<span>影院门店列表</span></h2>
   </div>
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_manage" method="get" class="js_focusSearchForm">
         <input type="hidden" name="is_advenced" value="1">
         <input type="hidden" name="is_delete" value="{$is_delete}">
         <input type="hidden" name="status" value="{$status}">
+        <p>
+            <label for="" class="search-f-label">影院id：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[id]" value="{$search_filter.id}">
+        </p>
         <p>
             <label for="" class="search-f-label">合伙人姓名：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[dealer_name]" value="{$search_filter.dealer_name}">
@@ -67,6 +71,12 @@
         {/if}
         {/foreach}
     </p>
+    <p>
+        <span class="label label-info">按专资办</span>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=-1")}' {if $zzb_type <= 0 || !$zzb_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=2")}' {if $zzb_type == 2} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+        <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=1")}' {if $zzb_type == 1} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+    </p>
     <p><span class="label label-info">按院线</span>
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=-1")}' {if $cinema_type == -1 || !$cinema_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach store_config::$cinema_type as $k=>$v}
@@ -86,7 +96,7 @@
       <th style="min-width:60px;">影院头图</th>
       <th style="min-width:60px;">影院信息</th>
       <th style="min-width:60px;">所属合伙人</th>
-      <th style="min-width:60px;">影院销售</th>
+      <!--<th style="min-width:60px;">影院销售</th>-->
       <th style="min-width:60px;">影院类型</th>
       <th style="min-width:60px;">添加时间</th>
       <th style="min-width:60px;">状态</th>
@@ -107,7 +117,7 @@
           影院名称：{$v.cinema_name}<br/>店长手机号：{$v.mobile}<br/>影院地址：{$v.address}
           </td>
           <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
-          <td>{$v.cinema_assistant_name} ({$v.cinema_assistant_mobile})</td>
+          <!--<td>{$v.cinema_assistant_name} ({$v.cinema_assistant_mobile})</td>-->
           <td>{$v.type_name}</td>
           <td>{time_format($v.add_time)}</td>
           <td>

@@ -23,6 +23,7 @@ class Action
         $type = Request::getParam('type', -1);
         $movie_type = Request::getParam('movie_type', -1);
         $cinema_type = Request::getParam('cinema_type', -1);
+        $zzb_type = Request::getParam('zzb_type', -1);
         $no_long_lati = Request::getParam('no_long_lati', 0);
 
         // 拼装搜索条件
@@ -51,7 +52,7 @@ class Action
         }
 
         if ($cinema_type > 0) {
-            $filter['cinema_type'] = $cinema_type;
+            $filter['zzb_id'] = _model('cinema_zzb')->getFields('zzb_code', array('circuit' => store_config::$cinema_type[$cinema_type]));
         }
 
         if (isset($search_filter['title']) && $search_filter['title']) {
@@ -123,6 +124,12 @@ class Action
             $filter[') and `id` > '] = 0;
         }
 
+        if($zzb_type == 1){
+            $filter['zzb_id'] = 0;
+        } elseif ($zzb_type == 2){
+            $filter['zzb_id >'] = 0;
+        }
+
         // 传-1的时候查看所有的信息
         if ($is_delete != -1) {
             $filter['is_delete'] = $is_delete;
@@ -173,11 +180,12 @@ class Action
 //                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
 //                    }
 //                }
-                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
-                if ($cinema_info) {
-                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
-                        : $v['title'];
-                }
+                $store_list[$k]['cinema_name'] = $v['title'];
+//                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
+//                if ($cinema_info) {
+//                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
+//                        : $v['title'];
+//                }
             }
         }
 
@@ -187,6 +195,7 @@ class Action
         Response::assign('is_delete', $is_delete);
         Response::assign('type', $type);
         Response::assign('cinema_type', $cinema_type);
+        Response::assign('zzb_type', $zzb_type);
         Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
