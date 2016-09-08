@@ -474,25 +474,4 @@ class dealers_helper
             //             }
         }
     }
-
-    /**
-     * 根据市场人员id获取合伙人id
-     * @param int $marketing_id
-     * @return int
-     * @throws AnException
-     */
-    public static function get_dealer_id_by_marketing_id($marketing_id = 0) {
-        if (!$marketing_id) {
-            return 0;
-        }
-
-        $marketing_info = _model('user_marketing')->read(array('marketing_id' => $marketing_id));
-
-        if (!empty($marketing_info)) {
-            return $marketing_info['agency_id'];
-        }
-
-        return 0;
-    }
-
 }

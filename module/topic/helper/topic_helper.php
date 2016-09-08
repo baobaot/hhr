@@ -33,7 +33,17 @@ class topic_helper
      * @return array
      * @throws AnException
      */
-    public static function get_actived_job_list() {
+    public static function get_actived_job_num($term = array()) {
+        return count(self::get_actived_job_list($term));
+    }
+
+    /**
+     * 获取激活的任务列表
+     *
+     * @return array
+     * @throws AnException
+     */
+    public static function get_actived_job_list($term = array()) {
         $today = date('Y-m-d');
         $filter = array();
 
@@ -41,11 +51,31 @@ class topic_helper
         $filter['end_date >= '] = $today;
 
         $list = _model('topic_job')->getList($filter);
+        $job_list = array();
         if (!empty($list)) {
-            return $list;
-        } else {
-            return array();
+            foreach ($list as $k => $job) {
+                $term = json_decode($job['term'], true);
+                // 白名单限制
+                if (!empty($term['agency_ids']) &&
+                    isset($term['agency_id']) &&
+                    !in_array((string)$term['agency_id'], $term['agency_ids'])
+                ) {
+                    continue;
+                }
+                // TODO 未来其他白名单
+
+                $job_list[] = parse_param(array(
+                    'id' => '',
+                    'name' => '',
+                    'start_date' => '',
+                    'end_date' => '',
+                    'info' => '',
+                    'remaining' => ceil((strtotime($job['end_date']) - time()) / 86400)
+                ), $job);
+            }
         }
+
+        return $job_list;
     }
 
     /**

@@ -2515,6 +2515,49 @@ END;
     }
 
     /**
+     * 根据市场人员id获取合伙人id
+     * @param int $marketing_id
+     * @return int
+     * @throws AnException
+     */
+    public static function get_dealer_id_by_marketing_id($marketing_id = 0) {
+        if (!$marketing_id) {
+            return 0;
+        }
+
+        $marketing_info = _model('user_marketing')->read(array('marketing_id' => $marketing_id));
+
+        if (!empty($marketing_info)) {
+            return $marketing_info['agency_id'];
+        }
+
+        return 0;
+    }
+
+    /**
+     * 根据 user_id 获取合伙人 id
+     *
+     * @param int $user_id
+     * @return int
+     */
+    public static function get_dealer_id_by_user_id($user_id = 0) {
+        if (!$user_id) {
+            return 0;
+        }
+
+        $role_id = self::get_user_role_id($user_id);
+        if ($role_id == user_config::MARKETING) {
+            $agency_id = self::get_dealer_id_by_marketing_id($user_id);
+        } elseif ($role_id == user_config::AGENCY) {
+            $agency_id = $user_id;
+        } else {
+            $agency_id = 0;
+        }
+
+        return $agency_id;
+    }
+
+    /**
      * 统计指定角色的数量
      * @param $role_id 不传则返回所有用户数量
      */

@@ -22,34 +22,8 @@ class action
      * @throws AnException
      */
     public function get_job_list() {
-        $role_id = user_helper::get_user_role_id($this->user_id);
-        if ($role_id == user_config::MARKETING) {
-            $agency_id = dealers_helper::get_dealer_id_by_marketing_id($this->user_id);
-        } else {
-            $agency_id = $this->user_id;
-        }
-        $actived_list = topic_helper::get_actived_job_list();
-        $job_list = array();
-        if (!empty($actived_list)) {
-            foreach ($actived_list as $k => $job) {
-
-                $term = json_decode($job['term'], true);
-                // 白名单限制
-                if (!empty($term['agency_ids']) && !in_array((string)$agency_id, $term['agency_ids'])) {
-                    continue;
-                }
-                // TODO 未来其他白名单
-
-                $job_list[] = parse_param(array(
-                    'id' => '',
-                    'name' => '',
-                    'start_date' => '',
-                    'end_date' => '',
-                    'info' => '',
-                    'remaining' => ceil((strtotime($job['end_date']) - time()) / 86400)
-                ), $job);
-            }
-        }
+        $agency_id = user_helper::get_dealer_id_by_user_id($this->user_id);
+        $job_list = topic_helper::get_actived_job_list(array('agency_id' => $agency_id));
         api_helper::return_data(0, 'success', array('job_list' => $job_list));
     }
 
@@ -244,7 +218,7 @@ class action
             'pics' => '',
             'extra' => '',
         ), $data);
-        
+
         api_helper::check_sign($sign);
 
         if ($job_id == 0) {
