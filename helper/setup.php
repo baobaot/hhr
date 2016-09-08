@@ -41,7 +41,6 @@ require_once MODULE_CORE . '/helper/Acl.php'; //ACL没有
 require_once MODULE_CORE . '/helper/Filter.php'; //filter没有
 require_once MODULE_CORE . '/helper/smarty.php'; //smarty
 require_once MODULE_CORE . '/helper/URLTracker.php'; //URL追踪
-// require_once MODULE_CORE . '/helper/ModelOperator.php'; //URL追踪
 
 // 加载公用函数库
 require_once MODULE_CORE . '/helper/common.php';
