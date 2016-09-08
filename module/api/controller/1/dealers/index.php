@@ -1258,24 +1258,22 @@ class Action
 
             // 取消订单的用户类别
             $user_role_id = user_helper::get_user_role_id($order_info['cancel_order_user_id']);
-            if ($user_role_id) {
-                switch (intval($user_role_id)) {
-                    case user_config::AGENCY:
-                        $cancel_order_type = '合伙人';
-                        break;
-                    case user_config::MARKETING:
-                        $cancel_order_type = '市场人员';
-                        break;
-                    case user_config::STORE_OWNER:
-                    case user_config::STORE_MANAGER:
-                        $cancel_order_type = '掌柜';
-                        break;
-                    default:
-                        $cancel_order_type = '其他人员';
-                        break;
-                }
-                $order_info['cancel_order_type'] = $cancel_order_type;
+            switch (intval($user_role_id)) {
+                case user_config::AGENCY:
+                    $cancel_order_type = '合伙人';
+                    break;
+                case user_config::MARKETING:
+                    $cancel_order_type = '市场人员';
+                    break;
+                case user_config::STORE_OWNER:
+                case user_config::STORE_MANAGER:
+                    $cancel_order_type = '掌柜';
+                    break;
+                default:
+                    $cancel_order_type = '其他人员';
+                    break;
             }
+            $order_info['cancel_order_type'] = $cancel_order_type;
 
             // 指派人的信息
             if ($order_info['assigned_id']) {
