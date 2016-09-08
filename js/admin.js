@@ -144,7 +144,31 @@ $(function(){
     });
     return false;
   });
-  
+
+  // 状态更改--刷新页面而不是删除tr
+  $(".changeStatus-fresh").live('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var selectId = $(this).closest("tr").attr("data-id");
+      if (!selectId) {
+          showMsg('请选择要操作记录');
+      }
+
+      var clickObj = $(this);
+      var url = clickObj.attr("href");
+      showConfirm('确定要执行此操作吗？', 1, function() {
+          $.post(url, {'id' : selectId}, function(data) {
+            if (data.flag == 1) {
+              showMsg(data.message);
+            } else {
+              showMsg('操作成功');
+              window.location.reload();
+            }
+           }, 'json');
+      });
+      return false;
+  });
+
 //单个删除
   $(".deleteOneUser").live('click',function(e){
     e.preventDefault();

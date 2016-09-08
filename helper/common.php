@@ -268,7 +268,7 @@ function number_price($price, $float = 0) {
 }
 
 /**
- * 保留1位小数，四舍五入
+ * 保留两位小数，四舍五入
  * @param  [type] $num [description]
  * @return [type]      [description]
  */
@@ -1574,4 +1574,30 @@ function datetime($timestamp = null, $format = "Y-m-d H:i:s") {
     } else {
         return date($format);
     }
+}
+
+/**
+ * 字符串|数组|对象金钱格式化
+ * @param decimal|array|object $data
+ * @param string $field
+ * @return decimal|array|object
+ */
+function format_money($data, $field = '') {
+    if (!$data) {
+        return $data;
+    }
+
+    if (is_array($data)) {
+        foreach ($data as $key => $value) {
+            $data[$key][$field] = num_keep_two_round($value[$field]);
+        }
+    } elseif (is_object($data)) {
+        foreach ($data as $key => $value) {
+            $data->$key->$field = num_keep_two_round($value->$field);
+        }
+    } else {
+        $data = num_keep_two_round($data);
+    }
+
+    return $data;
 }

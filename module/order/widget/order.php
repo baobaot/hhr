@@ -155,6 +155,12 @@ class order_widget
         $store_user_info = _uri('user', $store_info['user_id']);
         $agency_user_info = _uri('user', $store_info['agency_id']);
 
+        //xiaolin 增加可开发票额度(合伙人给掌柜的开票额度)
+        //合伙人向总部下的订单
+        if ($order_info['type'] == 1) {
+            invoice_helper::change_user_invoice_amount($cur_user_id, $order_info['price'], 1, 1);
+        }
+
         if ($affected) {
             // 更新分支表
             $order_branch_info = array(

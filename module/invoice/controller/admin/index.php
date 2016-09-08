@@ -1,0 +1,275 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: musts
+ * Date: 2016/9/4
+ * Time: 14:51
+ */
+class Action
+{
+    private $per_page = 20;
+
+    public function index() {
+        $page_no = $type = $is_urgen = $status = $search_filter = null;
+
+        //给变量初始化一个值,如果获取到了其get值则重新赋值
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'type' => -1,
+            //'is_urgen' => -1,
+            'status' => -1,
+            'search_filter' => array()
+        )));
+
+        $where = 'and 1 = 1 ';
+        if (isset($search_filter['company_name']) && $search_filter['company_name']) {
+            $where .= ' and i.company_name like "%' . $search_filter['company_name'] . '%"';
+        }
+        if (isset($search_filter['taxpayer_number']) && $search_filter['taxpayer_number']) {
+            $where .= ' and i.taxpayer_number like "%' . $search_filter['taxpayer_number'] . '%"';
+        }
+        if (isset($search_filter['realname']) && $search_filter['realname']) {
+            $where .= ' and u.realname like "%' . $search_filter['realname'] . '%"';
+        }
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $where .= ' and i.add_time >= "' . $search_filter['start_date'] . ' 00:00:00"';
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $where .= ' and i.add_time <= "' . $search_filter['end_date'] . ' 00:00:00"';
+        }
+
+        if ($type != -1) {
+            $where .= ' and i.type = ' . $type;
+        }
+        /*
+        if ($is_urgen != -1) {
+            $where .= ' and i.is_urgen = ' . $is_urgen;
+        }*/
+        if ($status != -1) {
+            $where .= ' and i.status = ' . $status;
+        }
+
+
+        $pager = new Pager($this->per_page);
+        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where;
+        $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
+
+        if ($pager->generate($invoice_count)) {
+            Response::assign('pager', $pager);
+        }
+
+        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
+
+        $invoice_list = _model('invoice')->getAll($sql);
+
+        Response::assign('type', $type);
+        Response::assign('is_urgen', $is_urgen);
+        Response::assign('status', $status);
+        Response::assign('search_filter', $search_filter);
+        Response::assign('invoice_list', $invoice_list);
+        Response::display('admin/invoice_list.html');
+    }
+
+    //确认开票
+    public function confirm_invoice() {
+        $id = an_request('id');
+        $status = 3;
+
+        $this->change_status_validation($id, $status, 1);
+        _model('invoice')->update($id, array(
+            'status' => $status,
+            'update_time' => date('Y-m-d H:i:s')
+        ));
+
+        //推送短信
+        //app推送
+        //TODO
+
+        api_helper::return_data(0, 'success');
+    }
+
+    //审核通过
+    public function confirm_pass() {
+        $id = an_request('id');
+        $status = 1;
+
+        $this->change_status_validation($id, $status, 0);
+        _model('invoice')->update($id, array(
+            'status' => $status,
+            'update_time' => date('Y-m-d H:i:s')
+        ));
+
+        //推送短信
+        //app推送
+        //TODO
+
+        api_helper::return_data(0, 'success');
+    }
+
+    //驳回
+    public function confirm_reject() {
+        $invoice_id = an_request('id');
+        //$reject_remark = an_request('reject_remark', '');
+        $status = 2;
+
+        /*
+        if (!$reject_remark) {
+            api_helper::return_data(1, '请填写驳回原因');
+        }*/
+
+        $this->change_status_validation($invoice_id, $status, array(0, 1));
+
+        //事务开始
+        ts_helper::begin();
+        try {
+            ts_helper::_model('invoice')->update($invoice_id, array(
+                'status' => $status,
+                //'reject_remark' => $reject_remark,
+                'update_time' => date('Y-m-d H:i:s')
+            ));
+
+            $invoice = _model('invoice')->read($invoice_id);
+            $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $invoice_id, 'status' => 1));
+
+            //回滚订单开票状态和开票时间
+            ts_helper::_model('order')->update(array('id' => $order_ids), array(
+                'make_invoice_status' => 0,
+                'make_invoice_time' => '0000-00-00 00:00:00'
+            ));
+
+            //设置发票订单关联表的状态为无效
+            ts_helper::_model('invoice_relation')->update(array('invoice_id' => $invoice_id, 'status' => 1), array(
+                'status' => 0,
+                'update_time' => date('Y-m-d H:i:s')
+            ));
+
+
+            //回滚用户可开票额度
+            $change_amount_log = json_decode($invoice['change_amount_log'], true);
+
+            foreach ($change_amount_log as $key => $value) {
+                $user_invoice_amount = _model('user_invoice_amount')->field('id', 'amount')->read(array(
+                    'user_id' => $invoice['user_id'],
+                    'object_type' => $invoice['object_type'],
+                    'month' => $key
+                ));
+                ts_helper::_model('user_invoice_amount')->update($user_invoice_amount['id'], array(
+                    'amount' => $value + $user_invoice_amount['amount'],
+                    'update_time' => date('Y-m-d H:i:s')
+                ));
+            }
+
+            ts_helper::commit();
+            api_helper::return_data(0, '驳回成功');
+        } catch (Exception $e) {
+            ts_helper::trace_log($e);
+            ts_helper::rollback();
+            api_helper::return_data(1, '驳回失败');
+        }
+    }
+
+    //发票详情
+    public function invoice_detail() {
+        $id = an_request('id');
+
+        if (!$id) {
+            api_helper::return_data(1, '请选择一条记录');
+        }
+
+        //发票、合伙人信息、快递信息
+        $sql = 'select i.*, u.realname, u.mobile, c.courier_number, c.courier_company_name, c.mailed_time, c.courier_remark from invoice i left join `user` u on i.user_id = u.id left join invoice_courier as c on i.id = c.invoice_id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ and i.id = ' . $id;
+        $invoice = _model('invoice')->getAll($sql);
+
+        if (!$invoice ) {
+            api_helper::return_data(1, '当前记录不存在');
+        }
+        $invoice = $invoice[0];
+
+        //订单和所下订单的店铺信息
+        $order_sql = 'select o.deliver_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
+        $order_list = _model('invoice_relation')->getAll($order_sql);
+        $invoice['order_list'] = $order_list;
+
+        Response::assign('invoice', $invoice);
+        Response::display('admin/invoice_detail.html');
+    }
+
+    //填写快递信息
+    public function create_courier() {
+        $invoice_id = an_request('invoice_id', '');
+        $courier_company_name = an_request('courier_company_name', '');
+        $courier_number = an_request('courier_number', '');
+        $mailed_time = an_request('mailed_time', '');
+        $courier_remark = an_request('courier_remark', '');
+
+        $data = array(
+            'invoice_id' => $invoice_id,
+            'courier_company_name' => $courier_company_name,
+            'courier_number' => $courier_number,
+            'mailed_time' => $mailed_time,
+            'courier_remark' => $courier_remark
+        );
+
+        //数据格式验证
+        $this->courier_validation($data);
+
+        //状态验证
+        $status = 4;
+        $this->change_status_validation($invoice_id, $status, 3);
+
+        _model('invoice_courier')->create($data);
+
+        _model('invoice')->update($invoice_id, array(
+            'status' => $status,
+            'update_time' => date('Y-m-d H:i:s')
+        ));
+
+        api_helper::return_data(0, 'success');
+    }
+    
+    private function courier_validation($params) {
+        if (!$params['invoice_id']) {
+            api_helper::return_data(1, '请选择一个发票记录');
+        }
+        if (!$params['courier_company_name']) {
+            api_helper::return_data(1, '请填写快递公司名称');
+        }
+        if (!$params['courier_number']) {
+            api_helper::return_data(1, '请填写快递单号');
+        }
+        if (!preg_match('/\d+/', $params['courier_number'])) {
+            api_helper::return_data(1, '快递单号格式不正确');
+        }
+        if (!$params['mailed_time']) {
+            api_helper::return_data(1, '请填写邮寄时间');
+        }
+    }
+
+    private function change_status_validation($id, $status, $validate_status = '') {
+        if (!$id) {
+            api_helper::return_data(1, '请选择要更改的记录');
+        }
+        if (!$status && $status != 0) {
+            api_helper::return_data(1, '请选择要更改的状态');
+        }
+        if (!array_key_exists($status, invoice_config::$status)) {
+            api_helper::return_data(1, '状态不合法');
+        }
+        $invoice = _model('invoice')->field('id', 'status')->read($id);
+        if (!$invoice) {
+            api_helper::return_data(1, '该条记录不存在');
+        }
+        if ($status == $invoice['status']) {
+            api_helper::return_data(1, '您当前的状态已经是' . invoice_config::$status[$status] . '了');
+        }
+        if ($validate_status || $validate_status === 0) {
+            if (is_array($validate_status)) {
+                if  (!in_array($invoice['status'], $validate_status)) {
+                    api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+                }
+            } elseif ($invoice['status'] != $validate_status) {
+                api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+            }
+        }
+    }
+}

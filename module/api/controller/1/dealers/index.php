@@ -2171,5 +2171,61 @@ class Action
 
     }
 
+    /**
+     * 查询合伙人从上月1号开始截止到现在所有能开发票的订单,两个维度:按订单,按门店
+     * @author xiaolin
+     * @date   2016-08-29
+     * @return json
+     */
+    public function make_invoice_order_list() {
+        $classification = an_request('classification', 1); //分类方式:1,按订单,2按门店
+        //加密参数
+        $sign_param = array(
+            'classification' => $classification
+        );
+
+        //验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //查询条件:
+        //1,掌柜向该合伙人下的单,type为5
+        //2,可赊账,is_allow_credit为1
+        //3,的影院(包括私人影院),type(门店类型)为100,105
+        //4,上个月1号到现在的订单
+        //5,订单状态为配送完成(确认到货)的
+        //6,没开过开票的订单make_invoice_status为0
+        $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
+        $sql = 'select o.id, o.deliver_time, o.price, s.id as store_id, s.title from `order` o left join store s on o.store_id = s.id ' .
+                ' where o.status = 1 /*and o.is_enable = 1*/ and o.type = 5 and o.agency_id = ' . $this->user_id .
+                ' and o.progress = 10 and make_invoice_status = 0 and deliver_time >= "' . $last_month_date . '"' .
+                ' and deliver_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) ';
+                /*' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1'*/;
+        $order_list = _model('order')->getAll($sql);
+
+        $data['list'] = array();
+        $data['date'] = date('m', strtotime('-1 month')) . '月1日';
+        if (count($order_list)) {
+            //转化订单号，及其他字段格式处理
+            foreach ($order_list as $key => $value) {
+                $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
+                $order_list[$key]['is_select'] = '0'; //应董书长(iOS)要求添加
+                $order_list[$key]['price'] = format_money($value['price']); //格式化金钱
+            }
+
+            //按门店分类
+            if ($classification == 2) {
+                $temp = array();
+                foreach ($order_list as $key => $value) {
+                    $temp[$value['store_id']]['order_list'][] = $value;
+                    $temp[$value['store_id']]['title'] = $value['title'];
+                }
+                $temp = array_values($temp); //只取value值
+                $data['list'] = $temp;
+            } else {
+                $data['list'] = $order_list;
+            }
+        }
+        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
+    }
 
 }

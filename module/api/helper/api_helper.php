@@ -84,9 +84,11 @@ class api_helper
             'key' => api_config::$source_key
         );
         $params = array_merge($params, $check_params);
+        self::_p(var_export($params, 1));
         ksort($params, SORT_STRING);
         $params_str = join('', $params);
         $real_sign = md5($params_str);
+        self::_p($real_sign);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
                 // do nothing
