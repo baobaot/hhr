@@ -1,12 +1,14 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="发票列表"}
 <style>
+    /*
     .ui-timepicker-div .ui-widget-header { margin-bottom: 8px; }
     .ui-timepicker-div dl { text-align: left; }
     .ui-timepicker-div dl dt { height: 25px; margin-bottom: -25px; }
     .ui-timepicker-div dl dd { margin: 0px 10px 10px 65px; }
     .ui-timepicker-div td { font-size: 90%; }
     .ui-tpicker-grid-label { background: none; border: none; margin: 0; padding: 0; }
+    */
 </style>
 <div class="page-header border-bottom clearfix">
     <h2 class="left">发票管理<span>在这里对发票进行管理</span></h2>
@@ -208,6 +210,7 @@
 </div>
 -->
 <script>
+    /*
     $('#mailed_time').datetimepicker({
         dateFormat: 'yy-mm-dd',
         timeFormat: 'hh:mm:00',
@@ -217,7 +220,18 @@
         changeMonth:true,
         maxDate: new Date(),
         yearSuffix: ''
+    });*/
+
+    $('#mailed_time').datepicker({
+        dateFormat: 'yy-mm-dd',
+        showButtonPanel: true,
+        yearRange: '1900:'+new Date().getFullYear(),
+        changeYear:true,
+        changeMonth:true,
+        maxDate: new Date(),
+        yearSuffix: ''
     });
+
     function showConfirmDiv(obj, id) {
         var width = $(window).width();
         var height = $(window).height();
@@ -262,7 +276,7 @@
         var invoice_id = $('.js_confirm_courier_div').data('id');
         var courier_company_name = $.trim($('input[name="courier_company_name"]').val());
         var courier_number = $.trim($('input[name="courier_number"]').val());
-        var mailed_time = $.trim($('input[name="mailed_time"]').val());
+        var mailed_time = $.trim($('input[name="mailed_time"]').val()) + ' 00:00:00';
         var courier_remark  = $.trim($('textarea[name="courier_remark"]').val());
 
         if (!courier_company_name ||!courier_number || !mailed_time) {
