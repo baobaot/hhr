@@ -18,22 +18,22 @@
 {include_core file="admin/lib/pager.html"}
 <table class="list-table">
     <thead>
+        <th style="min-width:60px;">日期</th>
         <th style="min-width:60px;">ZX设备</th>
         <th style="min-width:60px;">MX设备</th>
         <th style="min-width:60px;">FX设备</th>
         <th style="min-width:60px;">OS设备</th>
         <th style="min-width:60px;">合计数</th>
-        <th style="min-width:60px;">日期</th>
     </thead>
     <tbody>
     {foreach $relation_info as $k=>$v}
     <tr>
+        <td>{$v.date}</td>
         <td>{$v.device_bind_data.zx_machine_num}</td>
         <td>{$v.device_bind_data.mx_machine_num}</td>
         <td>{$v.device_bind_data.fx_machine_num}</td>
         <td>{$v.device_bind_data.os_machine_num}</td>
         <td>{$v.device_bind_data.all_machine_num}</td>
-        <td>{$v.date}</td>
     </tr>
     {foreachelse}
     <tr><td class="txtleft" colspan="17">暂无数据</td></tr>
