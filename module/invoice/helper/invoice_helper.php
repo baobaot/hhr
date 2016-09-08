@@ -24,7 +24,7 @@ class invoice_helper
      * 获取用户可开票金额(上个月剩余额度到今天额度的总和)
      * @author xiaolin
      * @date   2016-08-31
-     * @return int
+     * @return decimal
      */
     public static function get_user_invoice_amount($user_id, $object_type = null) {
         $array_type = array();
@@ -37,9 +37,8 @@ class invoice_helper
             'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
         );
         $filter = array_merge($filter, $array_type);
-        api_helper::_p($filter);
+
         $amount = _model('user_invoice_amount')->getFields('amount', $filter);
-        api_helper::_p(DB::lastSQL());
         return format_money(array_sum($amount));
     }
 

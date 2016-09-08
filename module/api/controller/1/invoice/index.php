@@ -36,11 +36,11 @@ class Action
 
         //加密参数
         $sign_param = array(
-            //'object_type' => $object_type
+            //'object_type' => $object_type //暂时不加密
         );
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-api_helper::_p($this->user_id);
+
         $amount = invoice_helper::get_user_invoice_amount($this->user_id, $object_type);
         api_helper::return_data(0, 'success', array('amount' => $amount), $this->api_stat_id);
     }
@@ -53,33 +53,33 @@ api_helper::_p($this->user_id);
      */
     public function invoice_list() {
         $page_no = an_request('page_no', 1);
+
         //加密参数
         $sign_param = array(
             'page_no' => $page_no
         );
+
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $pager = new Pager($this->per_page);
-
+        //查询条件
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
-        $filter['status'] = array(0, 1, 3, 4);//待审核,待开票,待邮寄,完成
-
+        $filter['status'] = array(0, 1, 3, 4); //待审核,待开票,待邮寄,完成
         $count = _model('invoice')->getTotal($filter);
         if (!$count) {
             api_helper::return_data(1, '暂无数据');
         }
 
         //分页配置
+        $pager = new Pager($this->per_page);
         $pager->generate($count);
         $page_arr['page_no'] = $page_no;
         $page_arr['pages'] = $pager->getPages();
         
-        //查询所有状态的发票(待开票、已开票、驳回)
-        $invoice_list = _model('invoice')
-            ->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
-        $invoice_list = format_money($invoice_list, 'price_sum');
+        //查询历史订单
+        $invoice_list = _model('invoice')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+        $invoice_list = format_money($invoice_list, 'price_sum'); //格式化金钱
 
         api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list, 'pages' => $page_arr), $this->api_stat_id);
     }
@@ -98,19 +98,20 @@ api_helper::_p($this->user_id);
         $sign_param = array(
             'invoice_id' => $invoice_id
         );
+
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $invoice = _uri('invoice', array('id' => $invoice_id, 'status' => array(0, 1, 3, 4)));
         if (!$invoice) {
-            api_helper::return_data(1, '此发票不存在或者已驳回、删除');
+            api_helper::return_data(1, '此发票不存在或者已驳回或者已删除');
         }
 
-        $invoice['price_sum']= format_money($invoice['price_sum']);
-        $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id);
-
+        //其他数据获取
         $invoice_courier  = _model('invoice_courier')->field('mailed_time')->read(array('invoice_id' => $invoice_id));
-        $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : '';
+        $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : ''; //获取邮寄时间
+        $invoice['price_sum']= format_money($invoice['price_sum']); //格式化金钱
+        $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id); //统计order个数
 
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }
@@ -123,12 +124,15 @@ api_helper::_p($this->user_id);
      */
     public function invoice_order_list() {
         $invoice_id = an_request('invoice_id');
+
+        //参数验证
         $this->invoice_id_validation($invoice_id);
 
         //加密参数
         $sign_param = array(
             'invoice_id' => $invoice_id
         );
+
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
@@ -136,12 +140,12 @@ api_helper::_p($this->user_id);
         $order_ids = _model('invoice_relation')->getFields('order_id', array(
             'invoice_id' => $invoice_id
         ));
-
         if (!$order_ids) {
             api_helper::return_data(1, '该发票下没有对应的订单');
         }
         $order_ids = join(',', $order_ids);
 
+        //获取订单及所在店铺的信息
         $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
             ' where o.id in (' . $order_ids . ')';
 
@@ -153,8 +157,9 @@ api_helper::_p($this->user_id);
         //转化订单号
         foreach ($order_list as $key => $value) {
             $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
-            $order_list[$key]['price']= format_money($value['price']);
+            $order_list[$key]['price'] = format_money($value['price']);
         }
+
         api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
     }
 
@@ -166,9 +171,7 @@ api_helper::_p($this->user_id);
      */
     public function make_invoice() {
         $order_ids = an_request('order_ids', '', 'request', 0);
-        
-        $object_type = an_request('object_type', 1); //当前只有合伙人给掌柜开票,此参数目前不需要传
-        
+        $object_type = an_request('object_type', 1); //当前只有合伙人给掌柜开票,此参数客户端不需要传,也不加密
         $company_name = an_request('company_name', '');
         $price_sum= an_request('price_sum', '0.00');
         $type = an_request('type', '0');
@@ -185,7 +188,7 @@ api_helper::_p($this->user_id);
 
         //加密参数
         $sign_param = array(
-            'order_ids' => $order_ids, // 要开具发票的订单ID列表
+            'order_ids' => $order_ids,
             'company_name' => $company_name,
             'price_sum' => $price_sum,
             'type' => $type,
@@ -202,28 +205,21 @@ api_helper::_p($this->user_id);
 
         //数据格式及必填校验
         $this->make_invoice_validation($sign_param);
+
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
-        //$this->api_stat_id = 0;
-        $price_sum = format_money($price_sum);
+
+        $price_sum = format_money($price_sum); //格式化金钱
         //验证开票金额是否大于可开票额度
         if ($price_sum > invoice_helper::get_user_invoice_amount($this->user_id, $object_type)) {
             api_helper::return_data(1, '您所开具的发票金额大于您的可开票额度,请减少开票订单或者进货');
         }
 
         $order_ids = json_decode($order_ids, true);
-        if (empty($order_ids)) {
-            api_helper::return_data(1, '至少选择一个订单');
-        }
-        if (!is_array($order_ids)) {
-            api_helper::return_data(1, '订单ID格式有误');
-        }
-api_helper::_p($order_ids);
         //验证是否有已开票的订单
         $filter['id'] = $order_ids;
         $filter['make_invoice_status'] = 1;
         $current_order_count = _model('order')->getTotal($filter);
-
         if ($current_order_count) {
             api_helper::return_data(1, '您所选择的订单中有已开票的订单，请核对后再开票');
         }
@@ -231,14 +227,11 @@ api_helper::_p($order_ids);
         //事务开始
         ts_helper::begin();
         try {
-            //批量修改订单开票状态
-            foreach ($order_ids as $id) {
-                $update_order_data = array(
-                    'make_invoice_status' => 1,
-                    'make_invoice_time' => date('Y-m-d H:i:s', time())
-                );
-                ts_helper::_model('order')->update($id, $update_order_data);
-            }
+            //修改订单开票状态
+            ts_helper::_model('order')->update(array('id' => $order_ids), array(
+                'make_invoice_status' => 1,
+                'make_invoice_time' => date('Y-m-d H:i:s')
+            ));
 
             //合伙人可开发票额度减少
             $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, $object_type, 2);
@@ -262,12 +255,12 @@ api_helper::_p($order_ids);
                 'add_time' => date('Y-m-d H:i:s'),
                 'update_time' => date('Y-m-d H:i:s')
             );
-            api_helper::_p($change_res);
+
             //如果额度减少成功,则增加改变记录
             if ($change_res['flag'] === 0 && !empty($change_res['data'])) {
                 $invoice_create_data['change_amount_log'] = $change_res['data'];
             }
-api_helper::_p($invoice_create_data);
+
             //添加一条发票记录
             $invoice_id = ts_helper::_model('invoice')->create($invoice_create_data);
 
@@ -290,7 +283,13 @@ api_helper::_p($invoice_create_data);
         }
     }
 
-    //验证ID是否为空
+    /**
+     * 验证ID是否为空
+     * @author xiaolin
+     * @date   2016-08-31
+     * @param int $id 要验证的id
+     * @return json
+     */
     private function invoice_id_validation($id) {
         if (!$id) {
             api_helper::return_data(1, '发票ID不能为空');
@@ -307,6 +306,13 @@ api_helper::_p($invoice_create_data);
     private function make_invoice_validation($params) {
         if (!$params['order_ids']) {
             api_helper::return_data(1, '请选择您要开具发票的订单');
+        }
+        $order_ids = json_decode($params['order_ids'], true);
+        if (empty($order_ids)) {
+            api_helper::return_data(1, '至少选择一个订单');
+        }
+        if (!is_array($order_ids)) {
+            api_helper::return_data(1, '订单ID格式有误');
         }
         if (!$params['company_name']) {
             api_helper::return_data(1, '公司抬头必填');

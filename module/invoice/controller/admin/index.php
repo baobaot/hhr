@@ -7,7 +7,7 @@
  */
 class Action
 {
-    private $per_page = 30;
+    private $per_page = 20;
 
     public function index() {
         $page_no = $type = $is_urgen = $status = $search_filter = null;
