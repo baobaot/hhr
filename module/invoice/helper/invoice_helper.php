@@ -16,7 +16,8 @@ class invoice_helper
      */
     public static function get_order_total_by_invoiceId($invoice_id) {
         return _model('invoice_relation')->getTotal(array(
-            'invoice_id' => $invoice_id
+            'invoice_id' => $invoice_id,
+            'status' => 1 //未被驳回或者删除
         ));
     }
 

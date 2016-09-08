@@ -113,6 +113,13 @@ class Action
         $invoice['price_sum']= format_money($invoice['price_sum']); //格式化金钱
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id); //统计order个数
 
+        //status在0,1为待开票,传给客户端为1
+        //status在3,4为已开票,传给客户端为2
+        if (in_array($invoice['status'], array(0, 1))) {
+            $invoice['status'] = 1;
+        } elseif(in_array($invoice['status'], array(3, 4))) {
+            $invoice['status'] = 2;
+        }
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }
 
