@@ -81,6 +81,9 @@ class Action
         $invoice_list = _model('invoice')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
         $invoice_list = format_money($invoice_list, 'price_sum'); //格式化金钱
 
+        //处理发票状态
+        $invoice_list = $this->hanle_invoice_status($invoice_list);
+
         api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list, 'pages' => $page_arr), $this->api_stat_id);
     }
 
@@ -112,14 +115,8 @@ class Action
         $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : ''; //获取邮寄时间
         $invoice['price_sum']= format_money($invoice['price_sum']); //格式化金钱
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id); //统计order个数
+        $invoice['status'] = $this->hanle_invoice_status($invoice['status']); //处理发票状态
 
-        //status在0,1为待开票,传给客户端为1
-        //status在3,4为已开票,传给客户端为2
-        if (in_array($invoice['status'], array(0, 1))) {
-            $invoice['status'] = 1;
-        } elseif(in_array($invoice['status'], array(3, 4))) {
-            $invoice['status'] = 2;
-        }
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }
 
@@ -288,6 +285,41 @@ class Action
             ts_helper::rollback();
             api_helper::return_data(1, '开票失败');
         }
+    }
+
+    /**
+     * 发票列表,详情状态处理
+     * @param int|array|object $data
+     * @return int|array|object
+     */
+    private function hanle_invoice_status($data) {
+        //status在0,1为待开票,传给客户端为1
+        //status在3,4为已开票,传给客户端为2
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                if (in_array($value['status'], array(0, 1))) {
+                    $data[$key]['status'] = 1;
+                } elseif(in_array($value['status'], array(3, 4))) {
+                    $data[$key]['status'] = 2;
+                }
+            }
+        } elseif (is_object($data)) {
+            foreach ($data as $key => $value) {
+                if (in_array($value->status, array(0, 1))) {
+                    $data->$key->status = 1;
+                } elseif(in_array($value->status, array(3, 4))) {
+                    $data->$key->status = 2;
+                }
+            }
+        } else {
+            if (in_array($data, array(0, 1))) {
+                $data = 1;
+            } elseif(in_array($data, array(3, 4))) {
+                $data = 2;
+            }
+        }
+
+        return $data;
     }
 
     /**
