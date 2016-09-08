@@ -42,14 +42,6 @@ class action
 
         $role_id = user_helper::get_user_role_id($this->user_id);
 
-        if ($role_id == user_config::MARKETING) {
-            $agency_id = dealers_helper::get_dealer_id_by_marketing_id($this->user_id);
-        } else {
-            $agency_id = $this->user_id;
-        }
-
-        // TODO 检测是否符合人员白名单
-
         // 市场人员或者合伙人对应的自己的门店
         switch ($role_id) {
             case user_config::AGENCY:
@@ -119,7 +111,7 @@ class action
         $role_id = user_helper::get_user_role_id($uploader_id);
 
         if ($role_id == user_config::MARKETING) {
-            $agency_id = dealers_helper::get_dealer_id_by_marketing_id($uploader_id);
+            $agency_id = user_helper::get_dealer_id_by_marketing_id($uploader_id);
             $store_ids = store_helper::get_store_ids_by_marketing_id($uploader_id);
         } else {
             $agency_id = $this->user_id;
@@ -263,11 +255,8 @@ class action
                 api_helper::return_data(1, '此门店已经已经上传过图片');
             }
         } else {
-            if ($role_id == user_config::MARKETING) {
-                $agency_id = dealers_helper::get_dealer_id_by_marketing_id($uploader_id);
-            } else {
-                $agency_id = $uploader_id;
-            }
+            $agency_id = user_helper::get_dealer_id_by_user_id($uploader_id);
+
             $data['uploader_id'] = $uploader_id;
             $data['parent_id'] = $agency_id;
             // 创建
