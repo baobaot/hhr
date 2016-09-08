@@ -1,4 +1,7 @@
-# 查询可开票额度
+## 发票开具
+
+### 查询可开票额度
+
 API
 ```
 api/1/invoice/invoice_amount
@@ -24,7 +27,8 @@ Response
 }
 ```
 
-# 已开发票列表
+### 已开发票列表
+
 API
 ```
 api/1/invoice/invoice_list
@@ -102,7 +106,8 @@ Response
   }
 }
 ```
-# 发票详情
+### 发票详情
+
 API
 ```
 api/1/invoice/invoice_detail
@@ -152,7 +157,9 @@ Response
   }
 }
 ```
-# 根据发票的ID查询该发票下的所有订单的详情
+
+### 根据发票的ID查询该发票下的所有订单的详情
+
 API
 ```
 api/1/invoice/invoice_order_list
@@ -192,7 +199,9 @@ Response
   }
 }
 ```
-# 给订单开具发票
+
+### 给订单开具发票
+
 API
 ```
 api/1/invoice/make_invoice
