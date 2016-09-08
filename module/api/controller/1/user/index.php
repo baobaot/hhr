@@ -236,47 +236,78 @@ class Action
             //'job'                  => $marketing_info['job'],
             'area' => 'Todo',
             'dealer_address_id' => $dealer_address_id,
-            'mobile' => $user_info['mobile'], // 电话
-            'score' => $user_info['score'], // 积分数
-            'bbcoin' => $user_info['bbcoin'],// 抱抱币
-            'user_money' => $user_info['user_money'], // 用户余额
+            'mobile' => $user_info['mobile'],
+            // 电话
+            'score' => $user_info['score'],
+            // 积分数
+            'bbcoin' => $user_info['bbcoin'],
+            // 抱抱币
+            'user_money' => $user_info['user_money'],
+            // 用户余额
             // TODO bbcoin 是否开启使用抱抱币
-            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($user_id),// 是否开启抱抱币
-            'store_house' => $dealer_address, // 合伙人默认的仓库地址
-            'dealer_name' => $dealer_name, // 仓库收货人
-            'dealer_mobile' => $dealer_mobile, // 仓库收货人手机号
+            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($user_id),
+            // 是否开启抱抱币
+            'store_house' => $dealer_address,
+            // 合伙人默认的仓库地址
+            'dealer_name' => $dealer_name,
+            // 仓库收货人
+            'dealer_mobile' => $dealer_mobile,
+            // 仓库收货人手机号
 
-            'customer_num' => $customer_num, //(总店)客户数
-            'store_num' => $store_num, //终端/分店数
-            'marketing_num' => $marketing_num, //市场人员数
+            'customer_num' => $customer_num,
+            //(总店)客户数
+            'store_num' => $store_num,
+            //终端/分店数
+            'marketing_num' => $marketing_num,
+            //市场人员数
 
-            'unread_msg_num' => $unread_msg_num, //消息数
-            'todo_num' => '0', //代办数
+            'unread_msg_num' => $unread_msg_num,
+            //消息数
+            'todo_num' => 0,
+            //代办数
 
-            'stock_num' => $stock_num, //库存数量
-            'stock_money' => '0', //库存金额
+            // 任务数
+            'job_num' => topic_helper::get_actived_job_num(array('agency_id' => user_helper::get_dealer_id_by_user_id($this->user_id))),
 
-            'no_deliver_num' => $no_deliver_num, //未发货订单数量
-            'unassigned_num' => $unassigned_num, // 未处理的订单
-            'trade_order_num' => $trade_order_num, //库存管理记录
+            'stock_num' => $stock_num,
+            //库存数量
+            'stock_money' => '0',
+            //库存金额
+
+            'no_deliver_num' => $no_deliver_num,
+            //未发货订单数量
+            'unassigned_num' => $unassigned_num,
+            // 未处理的订单
+            'trade_order_num' => $trade_order_num,
+            //库存管理记录
             //             'goods_category_num'   => $goods_category_num, //库存商品种类数量
 
-            'sale_money_month' => (string)$sale_money_month, // 本月销售金额
-            'sale_num_month' => $sale_num_month, // 本月销售箱数
+            'sale_money_month' => (string)$sale_money_month,
+            // 本月销售金额
+            'sale_num_month' => $sale_num_month,
+            // 本月销售箱数
 
-            'sale_num_today' => $sale_num_today, //今日销售数量
-            'sale_money_today' => (string)$sale_money_today, //今日销售金额
+            'sale_num_today' => $sale_num_today,
+            //今日销售数量
+            'sale_money_today' => (string)$sale_money_today,
+            //今日销售金额
 
-            'sale_num_yesterday' => $sale_num_yesterday, //昨日销售数量
-            'sale_money_yesterday' => (string)$sale_money_yesterday, //昨日销售金额
-            'store_goods_category_num' => $store_goods_category_num,  //库存商品种类数量
-            'all_store_goods_category_num' => $all_store_goods_category_num,  //库存商品种类总数量(包括库存是0的)
-            'sale_money_all' => (string)$sale_money_all,  // 总的销售额
+            'sale_num_yesterday' => $sale_num_yesterday,
+            //昨日销售数量
+            'sale_money_yesterday' => (string)$sale_money_yesterday,
+            //昨日销售金额
+            'store_goods_category_num' => $store_goods_category_num,
+            //库存商品种类数量
+            'all_store_goods_category_num' => $all_store_goods_category_num,
+            //库存商品种类总数量(包括库存是0的)
+            'sale_money_all' => (string)$sale_money_all,
+            // 总的销售额
             'sale_num_all' => $sale_num_all,
             'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
 
             // 未付总额
-            'unpayed_sum' => $unpayed_sum,  //xdq add
+            'unpayed_sum' => $unpayed_sum,
+            //xdq add
             // 押金
             'deposit_money' => $user_info['deposit_money'],
             // 保证金
@@ -357,7 +388,8 @@ class Action
             'customer_num' => $customer_num . '', //客户数
             'unread_msg_num' => $unread_msg_num . '', //消息数
             'todo_num' => $todo_num, //代办数
-
+            // 任务数
+            'job_num' => topic_helper::get_actived_job_num(array('agency_id' => user_helper::get_dealer_id_by_user_id($this->user_id))),
             'sale_money' => (string)$sale_money, // 本月销售金额
             'sale_target' => $marketing_info['sale_target'] . '', // 本月销售任务
         );

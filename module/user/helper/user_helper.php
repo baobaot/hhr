@@ -2536,6 +2536,9 @@ END;
 
     /**
      * 根据 user_id 获取合伙人 id
+     * user_id 可以是任何人
+     *
+     * 市场人员会提取所属合伙人
      *
      * @param int $user_id
      * @return int
