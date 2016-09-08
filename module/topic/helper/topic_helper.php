@@ -54,11 +54,11 @@ class topic_helper
         $job_list = array();
         if (!empty($list)) {
             foreach ($list as $k => $job) {
-                $term = json_decode($job['term'], true);
+                $term_config = json_decode($job['term'], true);
                 // 白名单限制
-                if (!empty($term['agency_ids']) &&
+                if (!empty($term_config['agency_ids']) &&
                     isset($term['agency_id']) &&
-                    !in_array((string)$term['agency_id'], $term['agency_ids'])
+                    !in_array((string)$term['agency_id'], $term_config['agency_ids'])
                 ) {
                     continue;
                 }
