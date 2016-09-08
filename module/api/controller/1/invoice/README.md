@@ -74,30 +74,8 @@ Response
         "status": "1",
         "is_enable": "1"
       },
-      {
-        "id": "44",
-        "user_id": "45123",
-        "object_type": "1",
-        "company_name": "几点开始看",
-        "price_sum": "1725.00",
-        "type": "0",
-        "taxpayer_number": "",
-        "billing_address": "",
-        "billing_phone": "",
-        "bank_name": "",
-        "bank_number": "",
-        "recipient_name": "家大口大口",
-        "recipient_phone": "觉得你说呢",
-        "recipient_area": "你都买什么",
-        "recipient_address": "觉得你说呢",
-        "change_amount_log": "'{\"2016-09\":1725}'",
-        "remark": "",
-        "reject_remark": null,
-        "add_time": "2016-09-06 18:44:05",
-        "update_time": "2016-09-06 18:44:05",
-        "status": "1",
-        "is_enable": "1"
-      }
+      
+      ...
     ],
     "pages": {
       "page_no": "1",
@@ -188,13 +166,8 @@ Response
         "title": "噶哈",
         "order_no": "201602241178"
       },
-      {
-        "id": "179",
-        "deliver_time": "0000-00-00 00:00:00",
-        "price": "240.00",
-        "title": "噶哈",
-        "order_no": "201602241179"
-      }
+      
+      ...
     ]
   }
 }
