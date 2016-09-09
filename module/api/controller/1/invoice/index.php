@@ -150,7 +150,7 @@ class Action
         $order_ids = join(',', $order_ids);
 
         //获取订单及所在店铺的信息
-        $sql = 'select o.id, o.add_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
+        $sql = 'select o.id, o.add_time as order_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
             ' where o.id in (' . $order_ids . ')';
 
         $order_list = _model('order')->getAll($sql);
