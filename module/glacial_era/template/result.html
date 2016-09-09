@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/style.css">
+    <script src="{$module_path}/resource/jquery-3.0.0.min.js"></script>
+    <script src="{$module_path}/resource/semantic.min.js"></script>
+</head>
+<body>
+<div class="main" style="padding-top: 2rem;">
+    <div class="ui{if $success==0} error{else} info{/if} ignored icon message">
+        <div class="content">
+            <div style="margin-bottom:.8rem" class="header">{$message}</div>
+            <a class="ui{if $success==0} red{else} blue{/if} button" href="{AnUrl('glacial_era')}">返回</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
