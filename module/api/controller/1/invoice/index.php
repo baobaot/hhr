@@ -150,8 +150,7 @@ class Action
         $order_ids = join(',', $order_ids);
 
         //获取订单及所在店铺的信息
-        //这里将add_time as deliver_time是因为客户端获取的是deliver_time字段
-        $sql = 'select o.id, o.add_time as deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
+        $sql = 'select o.id, o.add_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
             ' where o.id in (' . $order_ids . ')';
 
         $order_list = _model('order')->getAll($sql);
@@ -360,18 +359,6 @@ class Action
         if (!is_numeric($params['price_sum'])) {
             api_helper::return_data(1, '开票金额类型不正确');
         }
-        if (!$params['recipient_name']) {
-            api_helper::return_data(1, '收件人必填');
-        }
-        if (!$params['recipient_phone']) {
-            api_helper::return_data(1, '联系电话必填');
-        }
-        if (!$params['recipient_area']) {
-            api_helper::return_data(1, '所在地区必填');
-        }
-        if (!$params['recipient_address']) {
-            api_helper::return_data(1, '邮寄地址必填');
-        }
         if ($params['type'] == 1) {
             if (!$params['taxpayer_number']) {
                 api_helper::return_data(1, '纳税人识别号必填');
@@ -392,6 +379,18 @@ class Action
             if (!$params['bank_number']) {
                 api_helper::return_data(1, '银行账号必填');
             }
+        }
+        if (!$params['recipient_name']) {
+            api_helper::return_data(1, '收件人必填');
+        }
+        if (!$params['recipient_phone']) {
+            api_helper::return_data(1, '联系电话必填');
+        }
+        if (!$params['recipient_area']) {
+            api_helper::return_data(1, '所在地区必填');
+        }
+        if (!$params['recipient_address']) {
+            api_helper::return_data(1, '邮寄地址必填');
         }
     }
 }
