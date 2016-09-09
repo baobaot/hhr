@@ -81,7 +81,6 @@
             <th>合伙人姓名</th>
             <th>合伙人电话</th>
             <th>发票备注</th>
-            <th>驳回备注</th>
             <th>开票状态</th>
             <th>申请时间</th>
             <th>操作</th>
@@ -108,7 +107,6 @@
             <td>{$v.realname}</td>
             <td>{$v.mobile}</td>
             <td>{$v.remark}</td>
-            <td>{$v.reject_remark}</td>
             <td>
                 {if $v.status == 0}
                 <span class="label label-default">{invoice_config::$status[$v.status]}</span>
@@ -306,7 +304,7 @@
                     showMsg(data.message);
                 } else {
                     showMsg('添加成功');
-                    $('.float-confirm').hide();
+                    window.location.reload();
                 }
             }
         });

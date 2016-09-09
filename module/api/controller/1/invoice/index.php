@@ -112,7 +112,7 @@ class Action
 
         //其他数据获取
         $invoice_courier  = _model('invoice_courier')->field('mailed_time')->read(array('invoice_id' => $invoice_id));
-        $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : ''; //获取邮寄时间
+        $invoice['mailed_time'] = $invoice_courier ? date('Y-m-d', strtotime($invoice_courier['mailed_time'])): ''; //获取邮寄时间
         $invoice['price_sum']= format_money($invoice['price_sum']); //格式化金钱
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id); //统计order个数
         $invoice['status'] = $this->hanle_invoice_status($invoice['status']); //处理发票状态
