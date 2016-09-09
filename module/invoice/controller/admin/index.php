@@ -211,7 +211,7 @@ class Action
         $invoice = $invoice[0];
 
         //订单和所下订单的店铺信息
-        $order_sql = 'select o.deliver_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
+        $order_sql = 'select o.add_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
         $order_list = _model('invoice_relation')->getAll($order_sql);
         $invoice['order_list'] = $order_list;
 

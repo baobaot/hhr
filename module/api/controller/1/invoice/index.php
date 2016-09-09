@@ -150,11 +150,12 @@ class Action
         $order_ids = join(',', $order_ids);
 
         //获取订单及所在店铺的信息
-        $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
+        //这里将add_time as deliver_time是因为客户端获取的是deliver_time字段
+        $sql = 'select o.id, o.add_time as deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
             ' where o.id in (' . $order_ids . ')';
 
         $order_list = _model('order')->getAll($sql);
-        if (count($order_list) == 0 ) {
+        if (count($order_list) == 0) {
             api_helper::return_data(1, '暂无数据');
         }
 
