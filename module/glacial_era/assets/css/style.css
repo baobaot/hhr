@@ -1,16 +1,12 @@
 .logo {
     display: block;
     height: 12rem;
-    background: #FFFFFF url(bbtlogo.jpg) no-repeat 50% 50%;
+    background: #FFFFFF url(../img/bbtlogo.jpg) no-repeat 50% 50%;
     background-size: contain;
-}
-
-.main {
-    margin: 0 1rem;
+    margin-bottom: 3rem;
 }
 
 form#login, form#task {
-    padding-top: 3rem;
     margin: 0 auto;
     text-align: left;
 }
@@ -28,6 +24,7 @@ form#login, form#task {
 
 #task-title {
     margin-top: 1.2rem;
+    margin-bottom: 3rem;
 }
 
 input[type="file"] {

@@ -1,11 +1,12 @@
-(function ($) {
+$(function() {
 
     var form = $('#task');
 
+    //门店自动补全
     $('#store_address').autocomplete({
-        lookup: (function () {
+        lookup: (function() {
             var s = [];
-            STORE_LIST.forEach(function (item) {
+            STORE_LIST.forEach(function(item) {
                 s.push({value: ' ' + item.title, data: item.id});
             });
             return s;
@@ -16,34 +17,36 @@
         }
     });
 
-    $('#upload').on('click', function (e) {
-        e.preventDefault();
-
-        var data = {}
+    //海报上传
+    $('#upload').on('click', function() {
+        var data = {};
         form.serializeArray().forEach(function (item) {
             data[item['name']] = item['value'];
         });
-
         data.image = form.find('[name="image"]').val();
 
-        if (!data.store_id) {
+        if (!data.store_id || !data.store_name) {
             form.find('.js-store').addClass('error');
+            $('.error-info').html('请选择门店').show();
             return false;
         }
 
-        if (!data.image) {
+        if (!data.image || !data.image_data) {
             form.find('.js-image').addClass('error');
+            $('.error-info').html('请上传图片').show();
             return false;
         }
 
         form.submit();
     });
 
-    $('#task input').focus(function () {
+    //文本框获取焦点清空错误提示
+    $('#task input').focus(function() {
         $(this).parent('.field').removeClass('error');
     });
 
-    form.find('[name="image"]').on('change', function () {
+    //重新选择图片
+    form.find('[name="image"]').on('change', function() {
         var image = $(this).get(0).files[0];
         var reader = new FileReader();
         reader.onloadend = function () {
@@ -55,4 +58,4 @@
             form.find('[name="image_data"]').val('');
         }
     });
-})(jQuery);
+});

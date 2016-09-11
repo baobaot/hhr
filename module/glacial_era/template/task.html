@@ -1,49 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/html">
+<html>
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/autocomplete.min.css">
-    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/semantic.min.css">
-    <link rel="stylesheet" type="text/css" href="{$module_path}/resource/style.css">
-    <script src="{$module_path}/resource/jquery-3.0.0.min.js"></script>
-    <script src="{$module_path}/resource/semantic.min.js"></script>
-    <script src="{$module_path}/resource/jquery.autocomplete.min.js"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <link rel="stylesheet" type="text/css" href="{$module_path}/assets/css/autocomplete.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/assets/css/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="{$module_path}/assets/css/style.css">
+    <script src="{$module_path}/assets/js/jquery-3.0.0.min.js"></script>
+    <script src="{$module_path}/assets/js/semantic.min.js"></script>
+    <script src="{$module_path}/assets/js/jquery.autocomplete.min.js"></script>
     <script>
         var STORE_LIST = {$store_list};
     </script>
-
 </head>
 <body>
 <h2 id="task-title" class="ui horizontal divider header">冰川时代5</h2>
-
 <div class="main">
+    <h3 class="ui header">您好: {$realname}</h3>
+    <div class="ui error message error-info" style="display: none"></div>
+
     <form id="task" class="ui form" method="post" action="{AnUrl('glacial_era/upload')}">
-        <div class="ui ignored message">
-            <div class="content">
-                <div class="header">您好: {$parent_name}</div>
-            </div>
-        </div>
         <div class="field js-store">
-            <label>门店名称</label><span style="display: none" class="tip"></span>
-            <input id="store_address" type="text" name="store_name" placeholder="请选择门店">
+            <label>门店名称</label>
+            <input id="store_address" type="text" name="store_name" placeholder="输入门店名自动匹配">
         </div>
         <div class="field js-image">
-            <label>选择图片上传</label><span style="display: none" class="tip"></span>
+            <label>选择图片上传</label>
             <input name="image" type="file" accept="image/png,image/jpg,image/jpeg"/>
         </div>
-        <input type="hidden" name="parent_id" value="{$parent_id}">
         <input type="hidden" name="store_id">
         <input type="hidden" name="image_data">
         <button id="upload" class="ui primary button">确认上传</button>
     </form>
-    <!--<div>-->
-    <!--<span class="title">上传数量</span>-->
-    <!--<em type="text" id="picNum">40</em>/-->
-    <!--<em type="text">40</em>-->
-    <!--</div>-->
 
     <h4 class="rules-title">任务规则</h4>
     <ol class="rules">
@@ -57,8 +45,6 @@
         </li>
     </ol>
 </div>
-<script type="text/javascript" src="{$module_path}/resource/task.js"></script>
+<script type="text/javascript" src="{$module_path}/assets/js/task.js"></script>
 </body>
 </html>
-
-
