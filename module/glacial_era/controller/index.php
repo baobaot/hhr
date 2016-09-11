@@ -9,8 +9,8 @@ class Action
      * @return json
      */
     public function login() {
-        $username = Request::Post('username', '');
-        $password = Request::Post('password', '');
+        $username = an_request('username', '');
+        $password = an_request('password', '');
 
         //数据必填及格式校验
         $this->login_vadation($username, $password);
@@ -77,9 +77,9 @@ class Action
         }
 
         $user_id = $_SESSION['user_id'];
-        $store_id = Request::Post('store_id', 0);
-        $image = Request::Post('image', '');
-        $image_data = Request::Post('image_data', '');
+        $store_id = an_request('store_id', 0);
+        $image = an_request('image', '');
+        $image_data = an_request('image_data', '');
 
         //数据必填校验
         $this->upload_vadation($store_id, $image, $image_data);

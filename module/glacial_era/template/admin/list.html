@@ -37,9 +37,9 @@
     <p>
         <span class="label label-info">按状态</span>
         <a href="{AnUrl("glacial_era/admin?{URLTracker::set("status", -1)}")}" {if $status == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href="{AnUrl("glacial_era/admin?{URLTracker::set("status", 0)}")}" {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>未审核</a>
-        <a href="{AnUrl("glacial_era/admin?{URLTracker::set("status", 1)}")}" {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>已通过</a>
-        <a href="{AnUrl("glacial_era/admin?{URLTracker::set("status", 2)}")}" {if $status == 2} class="label label-primary" {else} class="label label-default" {/if}>已驳回</a>
+        {foreach glacial_era_config::$status as $k => $v}
+        <a href="{AnUrl("glacial_era/admin?{URLTracker::set("status", $k)}")}" {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
     </p>
 </div>
 
@@ -153,8 +153,8 @@
             url: 'area/admin/ajax_get_citys?province_code=' + province,
             success: function(city_list) {
                 for (var i in city_list) {
-                  var opt = $('<option value="' + city_list[i].area_code + '">' + city_list[i].area + '</option>');
-                  $('.js_cityList').append(opt);
+                    var opt = $('<option value="' + city_list[i].area_code + '">' + city_list[i].area + '</option>');
+                    $('.js_cityList').append(opt);
                 }
             },
             type: 'get',
