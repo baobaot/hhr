@@ -9,10 +9,10 @@ class csv_widget
     private $_export = false;
 
     private function set_data() {
-        $this->_CONTENT = iconv('UTF-8', 'GBK//IGNORE', join("\n", array_map(array(
+        $this->_CONTENT = join("\n", array_map(array(
             $this,
             'create_row_data'
-        ), $this->_DATA)));
+        ), $this->_DATA));
     }
 
     private function exec_export() {
@@ -35,6 +35,10 @@ class csv_widget
     }
 
     private function format_column($column) {
+
+        if (preg_match('/[\x7f-\xff]/', $column)) {
+            $column = iconv('UTF-8', 'GBK//IGNORE', $column);
+        }
 
         if (is_numeric($column)) {
             $column = '="' . $column . '"';

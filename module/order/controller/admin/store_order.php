@@ -37,7 +37,6 @@ class Action
         )));
 
         // 拼装搜索条件
-        $is_empty = 0;
         $filter = array();
 
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -59,7 +58,7 @@ class Action
         if (isset($delivery_note_status)) {
             switch ($delivery_note_status) {
                 case -2:
-                    $filter['delivery_note_status <=>'] = '';
+                    $filter['delivery_note_status >='] = 0;
                     break;
                 case -1:
                     break;
@@ -139,7 +138,7 @@ class Action
         }
 
         $order_list = array();
-        if (!$is_empty) {
+        if (count($filter)) {
             $order_count = _model('order')->getTotal(enable_filter($filter));
             if ($order_count) {
                 $pager = new Pager($this->per_page);
@@ -277,9 +276,9 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
-            if ($is_excel) {
-                $this->export_excel($order_list);
-            }
+            //            if ($is_excel) {
+            //                $this->export_excel($order_list);
+            //            }
             Response::assign('count', $order_count);
         }
 
@@ -400,9 +399,9 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
-            if ($is_excel) {
-                $this->export_excel($order_list);
-            }
+            //            if ($is_excel) {
+            //                $this->export_excel($order_list);
+            //            }
             Response::assign('count', $order_count);
         }
 
