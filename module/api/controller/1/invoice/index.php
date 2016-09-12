@@ -66,7 +66,7 @@ class Action
         $filter['is_enable'] = 1;
         $filter['user_id'] = $this->user_id;
         $filter['status'] = array(0, 1, 3, 4); //待审核,待开票,待邮寄,完成
-        $count = _model('invoice')->getTotal($filter);
+        $count = _model('invoice')->getTotal(enable_filter($filter));
         if (!$count) {
             api_helper::return_data(1, '暂无数据');
         }
