@@ -139,7 +139,7 @@ $exception = false;
 try {
     // 加载所有模块
     AnModule::loadAll();
-    _widget('user.bbcoin_user_money')->export_list_email();
+    _widget('admin_data.bbcoin_user_money')->export_list_email();
 } catch (Exception $e) {
     $logs[] = $e;
     $exception = true;

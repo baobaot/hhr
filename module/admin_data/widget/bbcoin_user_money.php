@@ -429,7 +429,7 @@ class bbcoin_user_money_widget
      */
     public function export_list_email() {
         // 导出
-        _widget('user.bbcoin_user_money')->generate_excel(0);
+        _widget('admin_data.bbcoin_user_money')->generate_excel(0);
         $url = STATIC_URL . '/images/data/' . basename($this->path);
         // 给客户发一封
 
