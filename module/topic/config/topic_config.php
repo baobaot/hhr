@@ -6,7 +6,8 @@ class topic_config
         'fengshen',
         'weicheng',
         'olympic',
-        'dahuaxiyou'
+        'dahuaxiyou',
+        'glacial_era'
     );
 
     public static $STATUS = array(
