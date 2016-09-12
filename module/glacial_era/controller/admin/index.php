@@ -108,12 +108,11 @@ class Action
 
         $row[] = '海报任务ID, 合伙人, 商铺ID, 商铺名称, 上传时间, 状态';
 
-        $where = '';
         if (!ONDEV) {
             $where .= ' and u.is_enable = 1';
             $where .= ' and s.is_enable = 1';
         }
-        $sql = 'select t.*, u.realname, s.id as store_id, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.parent_id = u.id  left join store s on t.store_id = s.id where u.status = 1 ' . $where . ' and s.status != 0 and s.is_delete = 1';
+        $sql = 'select t.*, u.realname, s.id as store_id, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.parent_id = u.id  left join store s on t.store_id = s.id where ' . $where . ' and u.status = 1 and s.status != 0 and s.is_delete = 1';
         $photo_list = _model('topic_glacial_era')->getALL($sql);
         if ($photo_list) {
             foreach ($photo_list as $value) {
