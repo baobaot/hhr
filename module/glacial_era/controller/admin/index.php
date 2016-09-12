@@ -131,7 +131,7 @@ class Action
     }
 
     /**
-     * 图片打包下载（功能无效）
+     * 图片打包下载
      * @return file
      */
     public function download() {
