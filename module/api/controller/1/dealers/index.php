@@ -1347,9 +1347,9 @@ class Action
                 $order_info['delivery_note_status'] = null;
             }
 
-            if ($order_info['store_info']['service_agency_id'] > 0) {
-                api_helper::_p($order_info);
-            }
+            //            if ($order_info['store_info']['service_agency_id'] > 0) {
+            //                api_helper::_p($order_info);
+            //            }
 
             $tmp_order_list[] = $order_info;
         }
@@ -2201,9 +2201,15 @@ class Action
         }
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
         $sql = 'select o.id, o.add_time as order_time, o.price, s.id as store_id, s.title from `order` o left join store s on o.store_id = s.id ' .
-                ' where o.status = 1 and o.type = 5 and o.agency_id = ' . $this->user_id .
-                ' and o.progress = 10 and o.make_invoice_status = 0 and o.add_time >= "' . $last_month_date . '"' .
-                ' and o.add_time <= "' . date('Y-m-d H:i:s') . '"  and s.is_allow_credit = 1 and s.type in (100, 105) and s.status != 0 and s.is_delete = 1' . $where;
+               ' where o.status = 1 and o.type = 5 and o.agency_id = ' .
+               $this->user_id .
+               ' and o.progress = 10 and o.make_invoice_status = 0 and o.add_time >= "' .
+               $last_month_date .
+               '"' .
+               ' and o.add_time <= "' .
+               date('Y-m-d H:i:s') .
+               '"  and s.is_allow_credit = 1 and s.type in (100, 105) and s.status != 0 and s.is_delete = 1' .
+               $where;
         $order_list = _model('order')->getAll($sql);
 
         $data['list'] = array();
