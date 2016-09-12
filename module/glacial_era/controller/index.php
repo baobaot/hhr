@@ -16,12 +16,12 @@ class Action
         $this->login_vadation($username, $password);
 
         //验证用户名密码
-        $user_id = user_helper::get_user_id_by_password($username, $password);
-        if (empty($user_id)) {
+        $parent_id = user_helper::get_parent_id_by_password($username, $password);
+        if (empty($parent_id)) {
             return_data(1, '用户名不存在或密码错误');
         }
 
-        $userinfo = user_helper::get_user_info($user_id);
+        $userinfo = user_helper::get_user_info($parent_id);
         //判断是否为合伙人或市场人员
         if (!in_array($userinfo['role_type'], array(user_config::AGENCY, user_config::MARKETING))) {
             return_data(1, '您无权限登陆');
@@ -45,13 +45,13 @@ class Action
             Response::display('login.html');
         }
 
-        $user_id = $_SESSION['user_id'];
+        $parent_id = $_SESSION['user_id'];
         switch ($_SESSION['user_role_id']) {
             case user_config::AGENCY:
-                $store_list = _model('store')->field('id', 'title', 'title_branch')->getList(array('agency_id' => $user_id));
+                $store_list = _model('store')->field('id', 'title', 'title_branch')->getList(array('agency_id' => $parent_id));
                 break;
             case user_config::MARKETING:
-                $store_list = _model('store')->field('id', 'title', 'title_branch')->getList(array('marketing_id' => $user_id));
+                $store_list = _model('store')->field('id', 'title', 'title_branch')->getList(array('marketing_id' => $parent_id));
                 break;
         }
         foreach ($store_list as $key => $value) {
@@ -59,10 +59,10 @@ class Action
             unset($store_list[$key]['title_branch']);
         }
 
-        $realname = user_helper::get_user_info($user_id)['realname'];
+        $realname = user_helper::get_user_info($parent_id)['realname'];
 
         Response::assign('realname', $realname);
-        Response::assign('user_id', $user_id);
+        Response::assign('parent_id', $parent_id);
         Response::assign('store_list', json_encode($store_list));
         Response::display('task.html');
     }
@@ -76,7 +76,7 @@ class Action
             Response::display('login.html');
         }
 
-        $user_id = $_SESSION['user_id'];
+        $parent_id = $_SESSION['user_id'];
         $store_id = an_request('store_id', 0);
         $image = an_request('image', '');
         $image_data = an_request('image_data', '');
@@ -103,14 +103,14 @@ class Action
         } else {
             $table_name = 'topic_glacial_era';
             $data = array(
-                'user_id' => $user_id,
+                'parent_id' => $parent_id,
                 'store_id' => $store_id,
                 'src' => $file_path,
                 'status' => 0, //重新上传时把状态改为待审核
                 'upload_time' => datetime() //重新上传时更新上传时间
             );
 
-            $res = _model($table_name)->read(array('store_id' => $store_id, 'user_id' => $user_id));
+            $res = _model($table_name)->read(array('store_id' => $store_id, 'parent_id' => $parent_id));
             if (!$res) {
                 _model($table_name)->create($data);
             } else {
