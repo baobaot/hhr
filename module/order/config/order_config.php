@@ -96,7 +96,7 @@ class order_config
 
     // 设置经销商多少箱商品起订
     public static $dealers_trade_order_limit = array(
-        'min' => '10',
+        'min' => '1',
         'max' => '9999'
     );
 
