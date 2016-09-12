@@ -81,6 +81,9 @@ class Action
         $invoice_list = _model('invoice')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
         $invoice_list = format_money($invoice_list, 'price_sum'); //格式化金钱
 
+        //处理发票状态
+        $invoice_list = $this->hanle_invoice_status($invoice_list);
+
         api_helper::return_data(0, 'success', array('invoice_list' => $invoice_list, 'pages' => $page_arr), $this->api_stat_id);
     }
 
@@ -109,9 +112,10 @@ class Action
 
         //其他数据获取
         $invoice_courier  = _model('invoice_courier')->field('mailed_time')->read(array('invoice_id' => $invoice_id));
-        $invoice['mailed_time'] = $invoice_courier ? $invoice_courier['mailed_time'] : ''; //获取邮寄时间
+        $invoice['mailed_time'] = $invoice_courier ? date('Y-m-d', strtotime($invoice_courier['mailed_time'])): ''; //获取邮寄时间
         $invoice['price_sum']= format_money($invoice['price_sum']); //格式化金钱
         $invoice['order_total'] = invoice_helper::get_order_total_by_invoiceId($invoice_id); //统计order个数
+        $invoice['status'] = $this->hanle_invoice_status($invoice['status']); //处理发票状态
 
         api_helper::return_data(0, 'success', array('invoice' => $invoice), $this->api_stat_id);
     }
@@ -146,11 +150,11 @@ class Action
         $order_ids = join(',', $order_ids);
 
         //获取订单及所在店铺的信息
-        $sql = 'select o.id, o.deliver_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
+        $sql = 'select o.id, o.add_time as order_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
             ' where o.id in (' . $order_ids . ')';
 
         $order_list = _model('order')->getAll($sql);
-        if (count($order_list) == 0 ) {
+        if (count($order_list) == 0) {
             api_helper::return_data(1, '暂无数据');
         }
 
@@ -284,6 +288,41 @@ class Action
     }
 
     /**
+     * 发票列表,详情状态处理
+     * @param int|array|object $data
+     * @return int|array|object
+     */
+    private function hanle_invoice_status($data) {
+        //status在0,1为待开票,传给客户端为1
+        //status在3,4为已开票,传给客户端为2
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                if (in_array($value['status'], array(0, 1))) {
+                    $data[$key]['status'] = 1;
+                } elseif(in_array($value['status'], array(3, 4))) {
+                    $data[$key]['status'] = 2;
+                }
+            }
+        } elseif (is_object($data)) {
+            foreach ($data as $key => $value) {
+                if (in_array($value->status, array(0, 1))) {
+                    $data->$key->status = 1;
+                } elseif(in_array($value->status, array(3, 4))) {
+                    $data->$key->status = 2;
+                }
+            }
+        } else {
+            if (in_array($data, array(0, 1))) {
+                $data = 1;
+            } elseif(in_array($data, array(3, 4))) {
+                $data = 2;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
      * 验证ID是否为空
      * @author xiaolin
      * @date   2016-08-31
@@ -320,18 +359,6 @@ class Action
         if (!is_numeric($params['price_sum'])) {
             api_helper::return_data(1, '开票金额类型不正确');
         }
-        if (!$params['recipient_name']) {
-            api_helper::return_data(1, '收件人必填');
-        }
-        if (!$params['recipient_phone']) {
-            api_helper::return_data(1, '联系电话必填');
-        }
-        if (!$params['recipient_area']) {
-            api_helper::return_data(1, '所在地区必填');
-        }
-        if (!$params['recipient_address']) {
-            api_helper::return_data(1, '邮寄地址必填');
-        }
         if ($params['type'] == 1) {
             if (!$params['taxpayer_number']) {
                 api_helper::return_data(1, '纳税人识别号必填');
@@ -352,6 +379,18 @@ class Action
             if (!$params['bank_number']) {
                 api_helper::return_data(1, '银行账号必填');
             }
+        }
+        if (!$params['recipient_name']) {
+            api_helper::return_data(1, '收件人必填');
+        }
+        if (!$params['recipient_phone']) {
+            api_helper::return_data(1, '联系电话必填');
+        }
+        if (!$params['recipient_area']) {
+            api_helper::return_data(1, '所在地区必填');
+        }
+        if (!$params['recipient_address']) {
+            api_helper::return_data(1, '邮寄地址必填');
         }
     }
 }

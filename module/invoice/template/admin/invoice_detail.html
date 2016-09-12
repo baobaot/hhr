@@ -52,24 +52,32 @@
             <td>{$invoice.bank_number}</td>
         </tr>
         <tr>
-            <td>银行账号</td>
-            <td>{$invoice.bank_number}</td>
-        </tr>
-        <tr>
             <td>合伙人姓名</td>
             <td>{$invoice.realname}</td>
         </tr>
         <tr>
-            <td>合伙人姓名</td>
+            <td>合伙人电话</td>
             <td>{$invoice.mobile}</td>
+        </tr>
+        <tr>
+            <td>收件人</td>
+            <td>{$invoice.recipient_name}</td>
+        </tr>
+        <tr>
+            <td>联系电话</td>
+            <td>{$invoice.recipient_phone}</td>
+        </tr>
+        <tr>
+            <td>所在地区</td>
+            <td>{$invoice.recipient_area}</td>
+        </tr>
+        <tr>
+            <td>邮寄地址</td>
+            <td>{$invoice.recipient_address}</td>
         </tr>
         <tr>
             <td>发票备注</td>
             <td>{$invoice.remark}</td>
-        </tr>
-        <tr>
-            <td>驳回备注</td>
-            <td>{$invoice.reject_remark}</td>
         </tr>
         <tr>
             <td>申请时间</td>
@@ -115,7 +123,7 @@
             {/if}
             <td>
                 <p>店铺名称：{$v.title}</p>
-                <p>下单时间：{$v.deliver_time}</p>
+                <p>下单时间：{$v.add_time}</p>
                 <p>订单金额：{$v.price}</p>
             </td>
         </tr>

@@ -16,7 +16,8 @@ class invoice_helper
      */
     public static function get_order_total_by_invoiceId($invoice_id) {
         return _model('invoice_relation')->getTotal(array(
-            'invoice_id' => $invoice_id
+            'invoice_id' => $invoice_id,
+            'status' => 1 //未被驳回或者删除
         ));
     }
 
@@ -62,42 +63,39 @@ class invoice_helper
                 'month' => date('Y-m')
             );
             $filter = array_merge($filter, $array_type);
-
             $data = _model('user_invoice_amount')->field('id', 'amount')->read($filter);
+
             //不存在先添加一条记录
             if (!$data) {
-                unset($filter);
-                $filter = array(
+                $create_data = array(
                     'user_id' => $user_id,
                     'month' => date('Y-m'),
                     'amount' => $price,
                     'add_time' => date('Y-m-d H:i:s'),
                     'update_time' => date('Y-m-d H:i:s')
                 );
-                $filter = array_merge($filter, $array_type);
+                $create_data = array_merge($create_data, $array_type);
+                _model('user_invoice_amount')->create($create_data);
 
-                _model('user_invoice_amount')->create($filter);
                 return array('flag' => 0, 'data' => array());
             }
-            $data['amount'] = format_money($data['amount']);
+
             //存在则修改记录,增加当月的额度
-            $data['amount'] += $price;
+            $data['amount'] = format_money($data['amount']) + $price;
             _model('user_invoice_amount')->update($data['id'], array(
                 'amount' => $data['amount'],
                 'update_time' => date('Y-m-d H:i:s')
             ));
-            return array('flag' => 0, 'data' => array());
-        }
 
-        //减少
-        if ($operate == 2) {
+            return array('flag' => 0, 'data' => array());
+        } elseif ($operate == 2) { //减少
             $filter = array(
                 'user_id' => $user_id,
                 'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
             );
             $filter = array_merge($filter, $array_type);
 
-            $data = _model('user_invoice_amount')->field('id', 'amount')->order('id')->getList($filter);
+            $data = _model('user_invoice_amount')->field('id', 'amount', 'month')->order('id')->getList($filter);
             $data = format_money($data, 'amount');
 
             //没有记录说明这两个月没进货,额度为0,不能操作减少
@@ -110,29 +108,29 @@ class invoice_helper
                 $log = array();
                 if ($data[0]['amount'] != 0.00) {
                     _model('user_invoice_amount')->update($data[0]['id'], array(
-                        'amount' => 0,
+                        'amount' => 0.00,
                         'update_time' => date('Y-m-d H:i:s')
                     ));
-                    $log[date('Y-m', strtotime('-1 month'))] = $data[0]['amount'];
+                    $log[$data[0]['month']] = format_money($data[0]['amount']);
                 }
 
                 _model('user_invoice_amount')->update($data[1]['id'], array(
-                    'amount' => $data[0]['amount'] + $data[1]['amount'] - $price,
+                    'amount' => format_money($data[0]['amount'] + $data[1]['amount'] - $price),
                     'update_time' => date('Y-m-d H:i:s')
                 ));
 
-                $log[date('Y-m')] = $price - $data[0]['amount'];
+                $log[$data[1]['month']] = format_money($price - $data[0]['amount']);
                 $log = json_encode($log, JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
 
                 return array('flag' => 0, 'data' => $log);
             } else {
                 //如果开票金额小于前一个月的额度,那么直接用前一个月的额度减去开票金额即可
                 _model('user_invoice_amount')->update($data[0]['id'], array(
-                    'amount' => $data[0]['amount'] - $price,
+                    'amount' => format_money($data[0]['amount'] - $price),
                     'update_time' => date('Y-m-d H:i:s')
                 ));
 
-                $log = json_encode(array(date('Y-m', strtotime('-1 month')) => $price), JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
+                $log = json_encode(array($data[0]['month']=> format_money($price)), JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
                 return array('flag' => 0, 'data' => $log);
             }
         }

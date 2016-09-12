@@ -127,7 +127,7 @@ Response
       "reject_remark": null,
       "add_time": "2016-09-05 15:12:32",
       "update_time": "2016-09-05 23:17:57",
-      "status": "4",
+      "status": "2", //1：待开票，2：已开票
       "is_enable": "1",
       "order_total": "2",
       "mailed_time": "2016-09-05 04:17:00"
@@ -161,7 +161,7 @@ Response
     "order_list": [
       {
         "id": "178",
-        "deliver_time": "0000-00-00 00:00:00",
+        "order_time": "0000-00-00 00:00:00",
         "price": "240.00",
         "title": "噶哈",
         "order_no": "201602241178"

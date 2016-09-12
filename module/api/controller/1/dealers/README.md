@@ -28,7 +28,7 @@ Response
       "list": [
         {
           "id": "800",
-          "deliver_time": "2016-08-12 11:50:41",
+          "order_time": "2016-08-12 11:50:41",
           "price": "2283.40",
           "store_id": "307",
           "title": "电影院",
@@ -56,7 +56,7 @@ Response
           "order_list": [
             {
               "id": "1015",
-              "deliver_time": "2016-08-04 18:22:55",
+              "order_time": "2016-08-04 18:22:55",
               "price": "2000.00",
               "store_id": "307",
               "title": "三里屯电影院",

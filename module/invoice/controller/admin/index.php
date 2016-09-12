@@ -1,14 +1,17 @@
 <?php
 /**
- * Created by PhpStorm.
- * User: musts
- * Date: 2016/9/4
- * Time: 14:51
+ * 发票相关接口
  */
 class Action
 {
     private $per_page = 20;
 
+    /**
+     * 发票列表
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return
+     */
     public function index() {
         $page_no = $type = $is_urgen = $status = $search_filter = null;
 
@@ -49,17 +52,16 @@ class Action
             $where .= ' and i.status = ' . $status;
         }
 
-
-        $pager = new Pager($this->per_page);
         $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where;
         $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
 
+        //分页配置
+        $pager = new Pager($this->per_page);
         if ($pager->generate($invoice_count)) {
             Response::assign('pager', $pager);
         }
 
         $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
-
         $invoice_list = _model('invoice')->getAll($sql);
 
         Response::assign('type', $type);
@@ -70,11 +72,17 @@ class Action
         Response::display('admin/invoice_list.html');
     }
 
-    //确认开票
+    /**
+     * 确认开票
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
     public function confirm_invoice() {
         $id = an_request('id');
         $status = 3;
 
+        //状态验证
         $this->change_status_validation($id, $status, 1);
         _model('invoice')->update($id, array(
             'status' => $status,
@@ -88,11 +96,17 @@ class Action
         api_helper::return_data(0, 'success');
     }
 
-    //审核通过
+    /**
+     * 审核通过
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
     public function confirm_pass() {
         $id = an_request('id');
         $status = 1;
 
+        //状态验证
         $this->change_status_validation($id, $status, 0);
         _model('invoice')->update($id, array(
             'status' => $status,
@@ -106,7 +120,12 @@ class Action
         api_helper::return_data(0, 'success');
     }
 
-    //驳回
+    /**
+     * 驳回
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
     public function confirm_reject() {
         $invoice_id = an_request('id');
         //$reject_remark = an_request('reject_remark', '');
@@ -146,15 +165,16 @@ class Action
 
             //回滚用户可开票额度
             $change_amount_log = json_decode($invoice['change_amount_log'], true);
-
             foreach ($change_amount_log as $key => $value) {
+                //查询当月现有的额度
                 $user_invoice_amount = _model('user_invoice_amount')->field('id', 'amount')->read(array(
                     'user_id' => $invoice['user_id'],
                     'object_type' => $invoice['object_type'],
                     'month' => $key
                 ));
+                //在当月的额度上增加之前扣除的额度
                 ts_helper::_model('user_invoice_amount')->update($user_invoice_amount['id'], array(
-                    'amount' => $value + $user_invoice_amount['amount'],
+                    'amount' => format_money($value + $user_invoice_amount['amount']),
                     'update_time' => date('Y-m-d H:i:s')
                 ));
             }
@@ -168,7 +188,12 @@ class Action
         }
     }
 
-    //发票详情
+    /**
+     * 发票详情
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
     public function invoice_detail() {
         $id = an_request('id');
 
@@ -186,7 +211,7 @@ class Action
         $invoice = $invoice[0];
 
         //订单和所下订单的店铺信息
-        $order_sql = 'select o.deliver_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
+        $order_sql = 'select o.add_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
         $order_list = _model('invoice_relation')->getAll($order_sql);
         $invoice['order_list'] = $order_list;
 
@@ -194,7 +219,12 @@ class Action
         Response::display('admin/invoice_detail.html');
     }
 
-    //填写快递信息
+    /**
+     * 填写快递信息
+     * @author xiaolin
+     * @date   2016-08-30
+     * @return json
+     */
     public function create_courier() {
         $invoice_id = an_request('invoice_id', '');
         $courier_company_name = an_request('courier_company_name', '');
@@ -226,7 +256,14 @@ class Action
 
         api_helper::return_data(0, 'success');
     }
-    
+
+    /**
+     * 发票信息必填及格式校验
+     * @author xiaolin
+     * @date   2016-08-30
+     * @param array $params 要校验的数据
+     * @return json
+     */
     private function courier_validation($params) {
         if (!$params['invoice_id']) {
             api_helper::return_data(1, '请选择一个发票记录');
@@ -245,6 +282,15 @@ class Action
         }
     }
 
+    /**
+     * 发票状态更改校验
+     * @author xiaolin
+     * @date   2016-08-30
+     * @param int $id 发票ID
+     * @param int $status 要更改的状态
+     * @param int|array $validate_status 用于校验的状态
+     * @return json
+     */
     private function change_status_validation($id, $status, $validate_status = '') {
         if (!$id) {
             api_helper::return_data(1, '请选择要更改的记录');
