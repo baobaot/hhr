@@ -40,7 +40,11 @@ class Action
             $where .= ' and t.status = ' . $status;
         }
 
-        $count_sql = 'select count(t.id) as num from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where u.status = 1 /*and u.is_enable = 1*/ and s.status != 0 and s.is_enable = 1 and s.is_delete = 1 ' . $where;
+        if (!ONDEV) {
+            $where .= ' and u.is_enable = 1';
+        }
+
+        $count_sql = 'select count(t.id) as num from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where u.status = 1 and s.status != 0 and s.is_enable = 1 and s.is_delete = 1 ' . $where;
         $photo_count = _model('topic_glacial_era')->getAll($count_sql)[0]['num'];
 
         //分页配置
@@ -49,7 +53,7 @@ class Action
             Response::assign('pager', $pager);
         }
 
-        $sql = 'select t.*, u.realname, s.cover, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where u.status = 1 /*and u.is_enable = 1*/ and s.status != 0 and s.is_enable = 1 and s.is_delete = 1 ' . $where . ' order by t.id desc ' . $pager->getLimit($page_no);
+        $sql = 'select t.*, u.realname, s.cover, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where u.status = 1 and s.status != 0 and s.is_enable = 1 and s.is_delete = 1 ' . $where . ' order by t.id desc ' . $pager->getLimit($page_no);
         $photo_list = _model('topic_glacial_era')->getAll($sql);
 
         foreach ($photo_list as $key => $value) {
@@ -102,7 +106,12 @@ class Action
         }
 
         $row[] = '海报任务ID, 合伙人, 商铺ID, 商铺名称, 上传时间, 状态';
-        $sql = 'select t.*, u.realname, s.id as store_id, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where ' . $where . ' and u.status = 1 /*and u.is_enable = 1*/ and s.status != 0 and s.is_enable = 1 and s.is_delete = 1';
+
+        $where = '';
+        if (!ONDEV) {
+            $where = ' and u.is_enable = 1';
+        }
+        $sql = 'select t.*, u.realname, s.id as store_id, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.user_id = u.id  left join store s on t.store_id = s.id where ' . $where . ' and u.status = 1 ' . $where . ' and s.status != 0 and s.is_enable = 1 and s.is_delete = 1';
         $photo_list = _model('topic_glacial_era')->getALL($sql);
         if ($photo_list) {
             foreach ($photo_list as $value) {
