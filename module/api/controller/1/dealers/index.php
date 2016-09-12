@@ -1969,7 +1969,7 @@ class Action
         }
 
         // 使用余额支付
-        if ($is_user_money == 1) {
+        if ($is_user_money == 1 && $user_info['user_money'] > 0) {
             $real_user_money = floatval($user_info['user_money']);
             $order_price_sum = floatval($order_price_sum);
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
