@@ -35,6 +35,10 @@ class email_config
         'wangrunshi@chamerfood.com',
 	    'sujunzhe@chamerfood.com',
     );
+
+    public static $send_email_list = array(
+        'wangxueyan@chamerfood.com',
+    );
 }
 
 
