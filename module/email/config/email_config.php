@@ -16,7 +16,7 @@ class email_config
 {
     public static $coder_email_list = array(
         //'sujunzhe@chamerfood.com',
-        'wangrunshi@chamerfood.com',
+        //'wangrunshi@chamerfood.com',
         //'374804706@qq.com',
         // 'wangdk@alltosun.com',
         //'gaoa@alltosun.com',
@@ -32,7 +32,7 @@ class email_config
         //'858860660@qq.com',
         //'jaysonmeng@chamerfood.com',
         //'tianpeng@chamerfood.com',
-        'wangrunshi@chamerfood.com',
+        //'wangrunshi@chamerfood.com',
 	    'sujunzhe@chamerfood.com',
     );
 
