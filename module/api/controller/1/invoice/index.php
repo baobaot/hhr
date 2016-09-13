@@ -147,21 +147,21 @@ class Action
         if (!$order_ids) {
             api_helper::return_data(1, '该发票下没有对应的订单');
         }
-        $order_ids = join(',', $order_ids);
 
         //获取订单及所在店铺的信息
-        $sql = 'select o.id, o.add_time as order_time, o.price, s.title from `order` o left join store s on o.store_id = s.id ' .
-            ' where o.id in (' . $order_ids . ')';
-
-        $order_list = _model('order')->getAll($sql);
+        $filter['id'] = $order_ids;
+        $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList($filter);
         if (count($order_list) == 0) {
             api_helper::return_data(1, '暂无数据');
         }
-
         //转化订单号
         foreach ($order_list as $key => $value) {
+            $order_list[$key]['title'] = store_helper::get_store_title($value['store_id'], 1);
             $order_list[$key]['order_no'] = order_helper::order_id_encode($value['id']);
             $order_list[$key]['price'] = format_money($value['price']);
+            $order_list[$key]['order_time'] = $value['add_time']; // add_time as order_time
+            unset($order_list[$key]['store_id']);
+            unset($order_list[$key]['add_time']);
         }
 
         api_helper::return_data(0, 'success', array('order_list' => $order_list), $this->api_stat_id);
