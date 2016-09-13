@@ -40,7 +40,7 @@ class invoice_helper
         $filter = array_merge($filter, $array_type);
 
         $amount = _model('user_invoice_amount')->getFields('amount', $filter);
-        return format_money(array_sum($amount));
+        return $amount ? format_money(array_sum($amount)) : 0.00;
     }
 
     /**
