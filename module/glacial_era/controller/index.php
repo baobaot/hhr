@@ -16,7 +16,7 @@ class Action
         $this->login_vadation($username, $password);
 
         //验证用户名密码
-        $parent_id = user_helper::get_parent_id_by_password($username, $password);
+        $parent_id = user_helper::get_user_id_by_password($username, $password);
         if (empty($parent_id)) {
             return_data(1, '用户名不存在或密码错误');
         }
@@ -43,6 +43,7 @@ class Action
 
         if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
             Response::display('login.html');
+            return false;
         }
 
         $parent_id = $_SESSION['user_id'];
@@ -74,6 +75,7 @@ class Action
 
         if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
             Response::display('login.html');
+            return false;
         }
 
         $parent_id = $_SESSION['user_id'];
