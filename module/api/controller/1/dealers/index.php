@@ -2200,12 +2200,12 @@ class Action
         $filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;
         $filter_store['is_delete'] = 1;
-        $filter_store['is_enable'] = 1;
+        //$filter_store['is_enable'] = 1;
 
         $store_ids = _model('store')->getFields('id', enable_filter($filter_store));
 
         $filter_order['store_id'] = $store_ids ? $store_ids : '-1';
-        $filter_order['is_enable'] = 1;
+        //$filter_order['is_enable'] = 1;
         $filter_order['status'] = 1;
         $filter_order['type'] = 5;
         $filter_order['agency_id'] = $this->user_id;
