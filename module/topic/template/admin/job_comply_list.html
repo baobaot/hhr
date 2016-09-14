@@ -1,7 +1,7 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="任务执行列表 - {$job_name}"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">任务执行列表 - {$job_name}</h2>
+    <h2 class="left">任务执行列表{if $job_name} - {$job_name}{/if}</h2>
     <a href='{AnUrl("topic/admin/export?{URLTracker::set("export", "1")}")}' class="btn btn-success btn-sm
     right">导出EXCEL</a>
     <a href='{AnUrl("topic/admin/download?{URLTracker::parse("download=1&status=-1")}")}' class="btn btn-success btn-sm
@@ -35,10 +35,12 @@
 </div>
 <div class="list-table-filters">
     <p>
-        <span class="label label-info">按状态</span>
+        <span class="label label-info">按任务</span>
         {foreach $job_list as $k => $v}
         <a href='{AnUrl("topic/admin?{URLTracker::set("job_id", $v.id)}")}' {if URLTracker::val("job_id") == $v.id}
         class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        {foreachelse}
+        <span class="label label-default">暂无</span>
         {/foreach}
     </p>
     <p>
