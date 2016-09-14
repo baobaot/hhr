@@ -24,7 +24,7 @@ ALTER TABLE `order` ADD INDEX(`original_agency_id`);
 --
 
 CREATE TABLE IF NOT EXISTS `order_delegation_record` (
-  `id` int(10) unsigned NOT NULL COMMENT '抱抱币记录主键id',
+  `id` int(10) unsigned NOT NULL COMMENT '主键id',
   `order_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '订单id',
   `original_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '原始归属用户ID',
   `target_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '目标归属用户ID',
@@ -52,6 +52,6 @@ ALTER TABLE `order_delegation_record`
 -- AUTO_INCREMENT for table `order_delegation_record`
 --
 ALTER TABLE `order_delegation_record`
-  MODIFY `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT '抱抱币记录主键id';
+  MODIFY `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键id';
 
 ```
