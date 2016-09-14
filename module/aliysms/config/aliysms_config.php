@@ -619,6 +619,12 @@ class aliysms_config
             'sms_code' => 'SMS_12680214',
             'sms_template' => '${target}影院是先货后款客户且订单已确认到货。请尽快在app内上传送货单、上传后将可获得订单同等进货额度到账，影院向总部结账后此单利润将以抱抱币到账。如有疑问，请咨询400客服电话。',
         ),
+
+        // 后台－发票管理－填写完邮寄信息
+        'invoice_courier_info' => array(
+            'sms_code' => 'SMS_14890187',
+            'sms_template' => '${name}您好，您开具的发票 ${company} ，于${date}寄出。${courier}快递，单号：${number}',
+        ),
     );
 
 }

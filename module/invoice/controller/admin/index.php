@@ -51,8 +51,11 @@ class Action
         if ($status != -1) {
             $where .= ' and i.status = ' . $status;
         }
+        if (!ONDEV) {
+            $where .= ' and u.is_enable = 1';
+        }
 
-        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where;
+        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where;
         $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
 
         //分页配置
@@ -61,7 +64,7 @@ class Action
             Response::assign('pager', $pager);
         }
 
-        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
+        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
         $invoice_list = _model('invoice')->getAll($sql);
 
         Response::assign('type', $type);
@@ -201,11 +204,16 @@ class Action
             api_helper::return_data(1, '请选择一条记录');
         }
 
+        $where = '';
+        if (!ONDEV) {
+            $where .= ' and u.is_enable = 1';
+        }
+
         //发票、合伙人信息、快递信息
-        $sql = 'select i.*, u.realname, u.mobile, c.courier_number, c.courier_company_name, c.mailed_time, c.courier_remark from invoice i left join `user` u on i.user_id = u.id left join invoice_courier as c on i.id = c.invoice_id where i.is_enable = 1 and u.status = 1 /*and u.is_enable = 1*/ and i.id = ' . $id;
+        $sql = 'select i.*, u.realname, u.mobile, c.courier_number, c.courier_company_name, date_format(c.mailed_time, "%Y-%m-%d") as mailed_time, c.courier_remark from invoice i left join `user` u on i.user_id = u.id left join invoice_courier as c on i.id = c.invoice_id where i.is_enable = 1 and u.status = 1 ' . $where . ' and i.id = ' . $id;
         $invoice = _model('invoice')->getAll($sql);
 
-        if (!$invoice ) {
+        if (!$invoice) {
             api_helper::return_data(1, '当前记录不存在');
         }
         $invoice = $invoice[0];
@@ -254,6 +262,20 @@ class Action
             'update_time' => date('Y-m-d H:i:s')
         ));
 
+        //发送短信提醒
+        $invoice = _uri('invoice', $invoice_id);
+        $user = _uri('user', $invoice['user_id']);
+
+        $msg_arr['name'] = $user['realname'];
+        $msg_arr['company'] = $invoice['company_name'];
+        $msg_arr['date'] = date('m月d日', strtotime($mailed_time));
+        $msg_arr['courier'] = $courier_company_name;
+        $msg_arr['number'] = $courier_number;
+
+        $sms_res = aliysms_helper::sms_send('抱抱堂', $msg_arr, $user['mobile'], 'invoice_courier_info');
+        if (!$sms_res) {
+            api_helper::return_data(0, '邮寄信息添加成功,短信下发失败');
+        }
         api_helper::return_data(0, 'success');
     }
 

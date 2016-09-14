@@ -33,7 +33,7 @@
             <label for="" class="search-f-label">申请时间：</label>
             <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
             <span class="search-f-line"></span>
-            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate" readonly>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
         </p>
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
@@ -128,7 +128,7 @@
                 <a href="{AnUrl("invoice/admin/confirm_pass")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核通过</a>
                 {/if}
                 {if $v.status == 0 || $v.status == 1}
-                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>驳回</a>
+                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs changeStatus-fresh" data-confirm="驳回之后需电话告知开票人重新开票,确认驳回？"><i class="icon-edit icon-white"></i>驳回</a>
                 {/if}
                 {if $v.status == 1}
                 <a href="{AnUrl("invoice/admin/confirm_invoice")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>确认开票</a>

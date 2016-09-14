@@ -156,15 +156,18 @@ $(function(){
 
       var clickObj = $(this);
       var url = clickObj.attr("href");
-      showConfirm('确定要执行此操作吗？', 1, function() {
+      var confirm = clickObj.attr("data-confirm");
+      if (!confirm) {
+          confirm = '确定要执行此操作吗？';
+      }
+      showConfirm(confirm, 1, function() {
           $.post(url, {'id' : selectId}, function(data) {
-            if (data.flag == 1) {
-              showMsg(data.message);
-            } else {
-              showMsg('操作成功');
-              window.location.reload();
-            }
-           }, 'json');
+              if (data.flag == 1) {
+                  showMsg(data.message);
+              } else {
+                  showMsg('操作成功');
+              }
+          }, 'json');
       });
       return false;
   });

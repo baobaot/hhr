@@ -135,4 +135,15 @@ class invoice_helper
             }
         }
     }
+
+    /**
+     * 根据发票ID获取用户信息
+     * @author xiaolin
+     * @date   2016-09-14
+     * @return array
+     */
+    public static function get_user_by_invoice_id($invoice_id) {
+        $invoice = _uri('invoice', $invoice_id);
+        return _uri('user', $invoice['user_id']);
+    }
 }
