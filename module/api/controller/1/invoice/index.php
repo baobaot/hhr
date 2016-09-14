@@ -95,7 +95,9 @@ class Action
      */
     public function invoice_detail() {
         $invoice_id = an_request('invoice_id');
-        $this->invoice_id_validation($invoice_id);
+
+        //参数验证
+        $this->id_validation($invoice_id, '发票ID不能为空');
 
         //加密参数
         $sign_param = array(
@@ -130,7 +132,7 @@ class Action
         $invoice_id = an_request('invoice_id');
 
         //参数验证
-        $this->invoice_id_validation($invoice_id);
+        $this->id_validation($invoice_id, '发票ID不能为空');
 
         //加密参数
         $sign_param = array(
@@ -288,6 +290,78 @@ class Action
     }
 
     /**
+     * 获取发票模版
+     * @author xiaolin
+     * @date   2016-09-14
+     * @return json
+     */
+    public function invoice_template_list() {
+        $page_no = an_request('page_no', 1);
+        $user_id = an_request('user_id');
+
+        //参数校验
+        $this->id_validation($user_id, '用户ID不能为空');
+
+        //加密参数
+        $sign_param = array(
+            'user_id' => $user_id,
+            'page_no' => $page_no
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+
+        $filter['user_id'] = $user_id;
+        $filter['status'] = 1;
+        $count = _model('invoice_template')->getTotal($filter);
+        if (!$count) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //分页配置
+        $pager = new Pager($this->per_page);
+        $pager->generate($count);
+        $page_arr['page_no'] = $page_no;
+        $page_arr['pages'] = $pager->getPages();
+
+        $invoice_template_list = _model('invoice_template')->getList($filter, 'order by id desc ' . $pager->getLimit($page_no));
+
+        api_helper::return_data(0, 'success', array('invoice_template_list' => $invoice_template_list, 'pages' => $page_arr), $this->api_stat_id);
+    }
+
+    /**
+     * 删除发票模版
+     * @author xiaolin
+     * @date   2016-09-14
+     * @return json
+     */
+    public function delete_invoice_template() {
+        $template_id = an_request('template_id');
+
+        //参数校验
+        $this->id_validation($template_id, '发票模版ID不能为空');
+
+        //加密参数
+        $sign_param = array(
+            'template_id' => $template_id
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $res = _model('invoice_template')->update($template_id, array(
+            'status' => 0,
+            'update_time' => datetime()
+        ));
+
+        if (!$res) {
+            api_helper::return_data(1, '删除失败');
+        }
+        api_helper::return_data(0, 'success');
+    }
+
+    /**
      * 发票列表,详情状态处理
      * @param int|array|object $data
      * @return int|array|object
@@ -323,15 +397,16 @@ class Action
     }
 
     /**
-     * 验证ID是否为空
+     * 验证id是否为空
      * @author xiaolin
      * @date   2016-08-31
      * @param int $id 要验证的id
+     * @param string $info 提示消息
      * @return json
      */
-    private function invoice_id_validation($id) {
+    private function id_validation($id, $info = 'ID不能为空') {
         if (!$id) {
-            api_helper::return_data(1, '发票ID不能为空');
+            api_helper::return_data(1, $info);
         }
     }
 
