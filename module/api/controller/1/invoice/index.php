@@ -280,8 +280,37 @@ class Action
                 ));
             }
 
+            //插入模板表
+            $template_data = array(
+                'user_id' => $this->user_id,
+                'company_name' => $company_name,
+                'type' => $type,
+                'recipient_name' => $recipient_name,
+                'recipient_phone' => $recipient_phone,
+                'recipient_area' => $recipient_area,
+                'recipient_address' => $recipient_address,
+                'taxpayer_number' => $taxpayer_number,
+                'billing_address' => $billing_address,
+                'billing_phone' => $billing_phone,
+                'bank_name' => $bank_name,
+                'bank_number' => $bank_number
+            );
+
+            $template_str = join('', $template_data);
+            $template_salt= md5($template_str);
+
+            $invoice_template = _uri('invoice_template', array('salt', $template_salt));
+            //如果不存在相同记录时才添加
+            if (!$invoice_template) {
+                $template_data['salt'] = $template_salt;
+                $template_data['add_time'] = datetime();
+                $template_data['update_time'] = datetime();
+
+                ts_helper::_model('invoice_template')->create($template_data);
+            }
+
             ts_helper::commit();
-            api_helper::return_data(0, '开票成功');
+            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
         } catch (Exception $e) {
             ts_helper::trace_log($e);
             ts_helper::rollback();
@@ -327,7 +356,15 @@ class Action
 
         $invoice_template_list = _model('invoice_template')->getList($filter, 'order by id desc ' . $pager->getLimit($page_no));
 
-        api_helper::return_data(0, 'success', array('invoice_template_list' => $invoice_template_list, 'pages' => $page_arr), $this->api_stat_id);
+        api_helper::return_data(
+            0,
+            'success',
+            array(
+                'invoice_template_list' => $invoice_template_list,
+                'pages' => $page_arr
+            ),
+            $this->api_stat_id
+        );
     }
 
     /**
@@ -358,7 +395,7 @@ class Action
         if (!$res) {
             api_helper::return_data(1, '删除失败');
         }
-        api_helper::return_data(0, 'success');
+        api_helper::return_data(0, 'success', array(), $this->api_stat_id);
     }
 
     /**
