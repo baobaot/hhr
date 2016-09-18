@@ -26,7 +26,7 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        $filter['type'] = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
+        $filter['type'] = [100]; //'100' => '电影院', '105' => '私人影吧',
 
         if (isset($search_filter['title']) && $search_filter['title']) {
 
