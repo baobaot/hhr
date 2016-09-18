@@ -216,3 +216,96 @@ or
   "message": "开票失败"
 }
 ```
+
+### 发票模版列表
+
+API
+```
+api/1/invoice/invoice_template_list
+```
+Method
+- post
+
+Request
+- page_no **当前页数,起始为1**
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "list": [
+      {
+        "id": "2",
+        "user_id": "45123",
+        "salt": "5da7b007b95da99c08b532e8368da982",
+        "company_name": "北京赚他一千亿科技有限公司",
+        "type": "0",
+        "taxpayer_number": "",
+        "billing_address": "",
+        "billing_phone": "",
+        "bank_name": "",
+        "bank_number": "",
+        "recipient_name": "旺财",
+        "recipient_phone": "18511280834",
+        "recipient_area": "51号星球",
+        "recipient_address": "银河系环太阳轨道",
+        "status": "1",
+        "add_time": "2016-09-18 13:00:00",
+        "update_time": "2016-09-18 13:00:00"
+      },
+      {
+        "id": "1",
+        "user_id": "45123",
+        "salt": "729f4c9b7e7b84d1719d15fb6f4a2c45",
+        "company_name": "北京抱抱堂科技有限公司",
+        "type": "1",
+        "taxpayer_number": "9837459834759",
+        "billing_address": "科技寺创业空间",
+        "billing_phone": "13121863219",
+        "bank_name": "中国银行",
+        "bank_number": "34593856904860977809",
+        "recipient_name": "喵喵",
+        "recipient_phone": "15010473118",
+        "recipient_area": "北京市经济开发区",
+        "recipient_address": "十里河16号",
+        "status": "1",
+        "add_time": "2016-09-18 06:00:00",
+        "update_time": "2016-09-18 06:00:00"
+      }
+    ],
+    "pages": {
+      "page_no": "1",
+      "pages": 1
+    }
+  }
+}
+```
+### 删除发票模版
+
+API
+```
+api/1/invoice/delete_invoice_template
+```
+Method
+- post
+
+Request
+- template_id \[\(必\)\] **发票ID**
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success"
+}
+```

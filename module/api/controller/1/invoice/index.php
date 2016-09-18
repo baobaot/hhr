@@ -306,12 +306,13 @@ class Action
             $template_salt= md5($template_str);
 
             $invoice_template = _uri('invoice_template', array('salt', $template_salt));
+            api_helper::_p($invoice_template);
             //如果不存在相同记录时才添加
             if (!$invoice_template) {
                 $template_data['salt'] = $template_salt;
                 $template_data['add_time'] = datetime();
                 $template_data['update_time'] = datetime();
-
+                api_helper::_p($template_data);
                 ts_helper::_model('invoice_template')->create($template_data);
             }
 
@@ -332,14 +333,9 @@ class Action
      */
     public function invoice_template_list() {
         $page_no = an_request('page_no', 1);
-        $user_id = an_request('user_id');
-
-        //参数校验
-        $this->id_validation($user_id, '用户ID不能为空');
 
         //加密参数
         $sign_param = array(
-            'user_id' => $user_id,
             'page_no' => $page_no
         );
 
@@ -347,7 +343,7 @@ class Action
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
 
-        $filter['user_id'] = $user_id;
+        $filter['user_id'] = $this->user_id;
         $filter['status'] = 1;
         $count = _model('invoice_template')->getTotal($filter);
         if (!$count) {
@@ -366,7 +362,7 @@ class Action
             0,
             'success',
             array(
-                'invoice_template_list' => $invoice_template_list,
+                'list' => $invoice_template_list,
                 'pages' => $page_arr
             ),
             $this->api_stat_id

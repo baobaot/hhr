@@ -1,0 +1,6 @@
+### invoice_templates
+
+```sql
+
+--增加发票表
+CREATE TABLE `baobaotang`.`invoice_template` ( `id` INT(11) NOT NULL AUTO_INCREMENT , `user_id` INT NOT NULL COMMENT '用户ID' , `salt` VARCHAR(50) NOT NULL COMMENT '唯一加密序列' , `company_name` VARCHAR(50) NOT NULL COMMENT '公司抬头' , `type` TINYINT(1) NOT NULL COMMENT '0：增值税普通发票，1：增值税专用发票' , `taxpayer_number` VARCHAR(30) NOT NULL COMMENT '纳税人识别号' , `billing_address` VARCHAR(100) NOT NULL COMMENT '开票地址' , `billing_phone` VARCHAR(30) NOT NULL COMMENT '开票电话' , `bank_name` VARCHAR(50) NOT NULL COMMENT '开票银行名称' , `bank_number` VARCHAR(50) NOT NULL COMMENT '银行账号' , `recipient_name` VARCHAR(30) NOT NULL COMMENT '收件人姓名' , `recipient_phone` VARCHAR(30) NOT NULL COMMENT '收件人手机' , `recipient_area` VARCHAR(50) NOT NULL COMMENT '收件人地区' , `recipient_address` VARCHAR(200) NOT NULL COMMENT '收件人邮寄地址', `status` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态（0: 已删除,1: 正常）' , `add_time` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '添加时间' , `update_time` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '修改时间' , PRIMARY KEY (`id`) ) ENGINE = InnoDB;
