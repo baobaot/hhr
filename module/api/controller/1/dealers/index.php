@@ -2184,6 +2184,12 @@ class Action
             'classification' => $classification
         );
 
+        //验证是否可开票
+        $is_invoice = invoice_helper::is_enable_make_invoice($this->user_id);
+        if (!$is_invoice) {
+            api_helper::return_data(1, '您还没有开票权限,请联系客服申请开通');
+        }
+        
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
@@ -2196,16 +2202,16 @@ class Action
         //6,没开过开票的订单make_invoice_status为0
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
         
-        $filter_store['is_allow_credit'] = 1;
-        $filter_store['type'] = array(100, 105);
+        //$filter_store['is_allow_credit'] = 1;
+        //$filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;
         $filter_store['is_delete'] = 1;
-        $filter_store['is_enable'] = 1;
+        //$filter_store['is_enable'] = 1;
 
         $store_ids = _model('store')->getFields('id', enable_filter($filter_store));
 
         $filter_order['store_id'] = $store_ids ? $store_ids : '-1';
-        $filter_order['is_enable'] = 1;
+        //$filter_order['is_enable'] = 1;
         $filter_order['status'] = 1;
         $filter_order['type'] = 5;
         $filter_order['agency_id'] = $this->user_id;
@@ -2244,5 +2250,4 @@ class Action
         }
         api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
-
 }

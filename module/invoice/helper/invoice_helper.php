@@ -146,4 +146,15 @@ class invoice_helper
         $invoice = _uri('invoice', $invoice_id);
         return _uri('user', $invoice['user_id']);
     }
+
+    /**
+     * 判断是否可开票
+     * @author xiaolin
+     * @date   2016-09-18
+     * @return json
+     */
+    public static function is_enable_make_invoice($user_id) {
+        $is_invoice = user_helper::get_is_invoice($user_id);
+        return $is_invoice ? true : false;
+    }
 }

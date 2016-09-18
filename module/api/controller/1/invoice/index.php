@@ -209,6 +209,12 @@ class Action
             'bank_number' => $bank_number
         );
 
+        //验证是否可开票
+        $is_invoice = invoice_helper::is_enable_make_invoice($this->user_id);
+        if (!$is_invoice) {
+            api_helper::return_data(1, '您还没有开票权限,请联系客服申请开通');
+        }
+
         //数据格式及必填校验
         $this->make_invoice_validation($sign_param);
 

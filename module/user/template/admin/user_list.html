@@ -77,6 +77,12 @@
         <a href="{AnUrl("user/admin?{URLTracker::set("is_bbcoin_enable", 0)}")}" {if URLTracker::val("is_bbcoin_enable") == 0} class="label label-primary" {else} class="label label-default" {/if}>抱抱币进货奖励 - 未开启</a>
         <a href="{AnUrl("user/admin?{URLTracker::set("is_bbcoin_enable", 1)}")}" {if URLTracker::val("is_bbcoin_enable") == 1} class="label label-primary" {else} class="label label-default" {/if}>抱抱币进货奖励 - 已开启</a>
     </p>
+    <p>
+        <span class="label label-info">开票</span>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_invoice", -1)}")}" {if URLTracker::val("is_invoice") == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_invoice", 1)}")}" {if URLTracker::val("is_invoice") == 1} class="label label-primary" {else} class="label label-default" {/if}>允许</a>
+        <a href="{AnUrl("user/admin?{URLTracker::set("is_invoice", 0)}")}" {if URLTracker::val("is_invoice") == 0} class="label label-primary" {else} class="label label-default" {/if}>不允许</a>
+    </p>
 </div>
 
 {include_core file="admin/lib/pager.html"}
@@ -137,6 +143,9 @@
                 {if $v.is_bbcoin_enable > 0}
                    <span class="label label-success">抱币奖</span><br />
                 {/if}
+              {/if}
+              {if $v.is_invoice == 1}
+              <span class="label label-success">允许开票</span><br />
               {/if}
           </td>
           {if $status == 1}
