@@ -219,9 +219,19 @@ class Action
         $invoice = $invoice[0];
 
         //订单和所下订单的店铺信息
-        $order_sql = 'select o.add_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
+        $order_sql = 'select o.id as order_id, o.add_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
         $order_list = _model('invoice_relation')->getAll($order_sql);
+
+        $invoice['order_amount'] = 0.00;
+        if ($order_list) {
+            foreach ($order_list as $key => $value) {
+                $order_list[$key]['order_no'] = order_helper::order_id_encode($value['order_id']);
+                $invoice['order_amount'] += $value['price'];
+            }
+        }
+        $invoice['order_amount'] = format_money($invoice['order_amount']); //格式化金钱
         $invoice['order_list'] = $order_list;
+
 
         Response::assign('invoice', $invoice);
         Response::display('admin/invoice_detail.html');
