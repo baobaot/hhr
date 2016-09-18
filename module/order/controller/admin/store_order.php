@@ -84,9 +84,19 @@ class Action
 
         $filter['is_enable'] = 1;
 
-        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+        if (isset($search_filter['store_user_name']) && $search_filter['store_user_name']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['store_user_name']);
             $filter['user_id'] = $user_ids;
+        }
+
+        if (isset($search_filter['agency_realname']) && $search_filter['agency_realname']) {
+            $user_ids = user_helper::get_user_ids_by_realname($search_filter['agency_realname']);
+            $filter['agency_id'] = $user_ids;
+        }
+
+        if (isset($search_filter['agency_user_name']) && $search_filter['agency_user_name']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['agency_user_name']);
+            $filter['agency_id'] = $user_ids;
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {

@@ -1572,7 +1572,9 @@ class order_helper
             $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
 
             // 送货单明细
-            $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+            if (isset($order_list[$k]['delivery_note_status']) && $order_list[$k]['delivery_note_status'] >= 0) {
+                $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+            }
 
             // 合伙人
             $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
