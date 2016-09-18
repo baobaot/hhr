@@ -2764,6 +2764,16 @@ END;
         return false;
     }
 
+    /**
+     * 根据用户ID获取开票权限
+     * @author xiaolin
+     * @date   2016-09-18
+     * @return int
+     */
+    public static function get_is_invoice($user_id) {
+        return _model('user')->field('is_invoice')->read($user_id)['is_invoice'];
+    }
+
 }
 
 

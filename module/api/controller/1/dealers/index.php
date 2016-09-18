@@ -2184,6 +2184,12 @@ class Action
             'classification' => $classification
         );
 
+        //验证是否可开票
+        $is_invoice = invoice_helper::is_enable_make_invoice($this->user_id);
+        if (!$is_invoice) {
+            api_helper::return_data(1, '您还没有开票权限,请联系客服申请开通');
+        }
+        
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
@@ -2244,5 +2250,4 @@ class Action
         }
         api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
-
 }
