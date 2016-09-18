@@ -305,14 +305,13 @@ class Action
             $template_str = join('', $template_data);
             $template_salt= md5($template_str);
 
-            $invoice_template = _uri('invoice_template', array('salt', $template_salt));
-            api_helper::_p($invoice_template);
+            $invoice_template = _uri('invoice_template', array('salt' => $template_salt));
             //如果不存在相同记录时才添加
             if (!$invoice_template) {
                 $template_data['salt'] = $template_salt;
                 $template_data['add_time'] = datetime();
                 $template_data['update_time'] = datetime();
-                api_helper::_p($template_data);
+
                 ts_helper::_model('invoice_template')->create($template_data);
             }
 
