@@ -21,7 +21,7 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $role_type = $is_advenced = $search_filter = $is_bbcoin_enable = null;
+        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $role_type = $is_advenced = $search_filter = $is_bbcoin_enable = $is_invoice = null;
 
         extract(URLTracker::init(array(
             'page' => 1,
@@ -31,6 +31,7 @@ class Action
             // 'role_id' => 0,
             'is_advenced' => 0,
             'is_bbcoin_enable' => -1,
+            'is_invoice' => -1,
             'search_filter' => array()
         )));
 
@@ -97,6 +98,11 @@ class Action
                 $filter['id'] = $user_ids;
             }
             $query_string .= '&search_filter[role_id]=' . $search_filter['role_id'];
+        }
+
+        // 角色过滤
+        if ($is_invoice > -1) {
+            $filter['is_invoice'] = $is_invoice;
         }
 
         $filter['is_enable'] = 1;
