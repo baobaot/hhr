@@ -178,8 +178,8 @@
         <th><label for="" class="add-f-label">是否打开抱抱币:</label></th>
         <td>
         {if $user_info && $user_info.is_bbcoin_enable == 0}
-          <input class="js_open" name="info[is_bbcoin_enable]" type="radio" value="1" {if $user_info.is_bbcoin_enable == 1} checked {/if} > 打开&nbsp;&nbsp;
-          <input class="js_close" name="info[is_bbcoin_enable]" type="radio" value="0" {if $user_info.is_bbcoin_enable == 0} checked {/if} > 关闭
+          <label><input class="js_open" name="info[is_bbcoin_enable]" type="radio" value="1" {if $user_info.is_bbcoin_enable == 1} checked {/if} > 打开</label>&nbsp;&nbsp;
+          <label><input class="js_close" name="info[is_bbcoin_enable]" type="radio" value="0" {if $user_info.is_bbcoin_enable == 0} checked {/if} > 关闭</label>
         {else}
         &nbsp;&nbsp;已打开
         {/if}
@@ -249,11 +249,18 @@
           </div>
         </td>
       </tr>
+        <tr class="js_aboutDealer" style="display:none">
+            <th><label for="" class="add-f-label">允许开票：</label></th>
+            <td>
+                <label><input type="radio" value="1" name="info[invoice_switch]" {if $user_info.invoice_switch == 1}checked="checked"{/if} />允许</label> &nbsp;&nbsp;
+                <label><input type="radio" value="0" name="info[invoice_switch]" {if $user_info.invoice_switch == 0}checked="checked"{/if} />不允许</label>
+            </td>
+        </tr>
         <tr>
             <th><label for="" class="add-f-label">用户状态：</label></th>
-            <td>{$info.status}
-                <input type="radio" value="1" name="info[status]" {if $user_info.status == 1}checked="checked"{/if} />正常 &nbsp;&nbsp;
-                <input type="radio" value="0" name="info[status]" {if $user_info.status == 0}checked="checked"{/if} />已锁定
+            <td>
+                <label><input type="radio" value="1" name="info[status]" {if $user_info.status == 1}checked="checked"{/if} />正常</label> &nbsp;&nbsp;
+                <label><input type="radio" value="0" name="info[status]" {if $user_info.status == 0}checked="checked"{/if} />已锁定</label>
             </td>
         </tr>
       <tr><th>&nbsp;</th><td class="noborder"><button type="submit" class="btn btn-success js_submit">&nbsp;&nbsp;&nbsp;确认&nbsp;&nbsp;&nbsp;</button></td></tr>

@@ -2196,8 +2196,8 @@ class Action
         //6,没开过开票的订单make_invoice_status为0
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
         
-        $filter_store['is_allow_credit'] = 1;
-        $filter_store['type'] = array(100, 105);
+        //$filter_store['is_allow_credit'] = 1;
+        //$filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;
         $filter_store['is_delete'] = 1;
         $filter_store['is_enable'] = 1;
