@@ -296,7 +296,7 @@ Method
 - post
 
 Request
-- template_id \[\(必\)\] **模版ID**
+- template_ids \[\(必\)\] **模版ID集合,如:[1,2]**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]

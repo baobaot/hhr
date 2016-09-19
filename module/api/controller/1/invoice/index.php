@@ -357,15 +357,10 @@ class Action
 
         $invoice_template_list = _model('invoice_template')->getList($filter, 'order by id desc ' . $pager->getLimit($page_no));
 
-        api_helper::return_data(
-            0,
-            'success',
-            array(
-                'list' => $invoice_template_list,
-                'pages' => $page_arr
-            ),
-            $this->api_stat_id
-        );
+        api_helper::return_data(0, 'success', array(
+            'list' => $invoice_template_list,
+            'pages' => $page_arr
+        ), $this->api_stat_id);
     }
 
     /**
@@ -375,20 +370,25 @@ class Action
      * @return json
      */
     public function delete_invoice_template() {
-        $template_id = an_request('template_id');
-
-        //参数校验
-        $this->id_validation($template_id, '发票模版ID不能为空');
+        $template_ids = an_request('template_ids');
 
         //加密参数
         $sign_param = array(
-            'template_id' => $template_id
+            'template_ids' => $template_ids
         );
+
+        //参数校验
+        $this->id_validation($template_ids, '发票模版ID不能为空');
+        $template_ids = json_decode($template_ids, true);
+        if (empty($template_ids)) {
+            api_helper::return_data(1, '至少选择一个模版');
+        }
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $res = _model('invoice_template')->update($template_id, array(
+
+        $res = _model('invoice_template')->update(array('id' => $template_ids), array(
             'status' => 0,
             'update_time' => datetime()
         ));
