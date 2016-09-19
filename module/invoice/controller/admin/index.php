@@ -219,17 +219,19 @@ class Action
         $invoice = $invoice[0];
 
         //订单和所下订单的店铺信息
-        $order_sql = 'select o.id as order_id, o.add_time, o.price, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
+        $order_sql = 'select o.id as order_id, o.add_time, o.price, o.goods_num, s.title from invoice_relation as i left join `order` as o on i.order_id = o.id left join store as s on o.store_id = s.id where i.invoice_id = ' . $id;
         $order_list = _model('invoice_relation')->getAll($order_sql);
 
-        $invoice['order_amount'] = 0.00;
+        $invoice['order_sum_price'] = 0.00;
+        $invoice['order_sum_goods_num'] = 0;
         if ($order_list) {
             foreach ($order_list as $key => $value) {
                 $order_list[$key]['order_no'] = order_helper::order_id_encode($value['order_id']);
-                $invoice['order_amount'] += $value['price'];
+                $invoice['order_sum_price'] += $value['price'];
+                $invoice['order_sum_goods_num'] += $value['goods_num'];
             }
         }
-        $invoice['order_amount'] = format_money($invoice['order_amount']); //格式化金钱
+        $invoice['order_sum_price'] = format_money($invoice['order_sum_price']); //格式化金钱
         $invoice['order_list'] = $order_list;
 
 
