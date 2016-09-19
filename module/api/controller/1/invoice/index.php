@@ -370,7 +370,7 @@ class Action
      * @return json
      */
     public function delete_invoice_template() {
-        $template_ids = an_request('template_ids');
+        $template_ids = an_request('template_ids', '', 'request', 0);
 
         //加密参数
         $sign_param = array(
