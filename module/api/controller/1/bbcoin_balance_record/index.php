@@ -55,15 +55,26 @@ class Action
         $page_arr['pages'] = $pager->getPages();
 
         $bbcoin_list = _model('bbcoin_record')->field('id', 'bbcoin', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
+        $temp = array();
         if ($bbcoin_list) {
             //抱抱币类型
             foreach ($bbcoin_list as $k => $v) {
                 $bbcoin_list[$k]['res_name'] = $this->get_record_type_name('bbcoin_type', $v['res_id']);
                 unset($bbcoin_list[$k]['res_id']);
-            }
-        }
 
-        api_helper::return_data(0, 'success', array('bbcoin_list' => $bbcoin_list, 'pages' => $page_arr), $this->api_stat_id);
+                $month = date('Y-m', strtotime($v['add_time']));
+                $temp[$month]['list'][] = $bbcoin_list[$k];
+                $temp[$month]['month'] = $month;
+            }
+            $temp = array_values($temp); //只取value值
+        }
+        $bbcoin_list = $temp;
+        $bbcoin = user_helper::get_bbcoin_by_id($this->user_id); //获取抱抱币
+        api_helper::return_data(0, 'success', array(
+            'bbcoin_list' => $bbcoin_list, 
+            'bbcoin' => $bbcoin, 
+            'pages' => $page_arr
+        ), $this->api_stat_id);
     }
 
     /**
@@ -86,15 +97,13 @@ class Action
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $bbcoin_record = _model('bbcoin_record')->field('id', 'bbcoin', 'admin_id', 'res_id', 'add_time', 'extra')->read($bbcoin_record_id);
+        $bbcoin_record = _model('bbcoin_record')->field('id', 'bbcoin', 'res_id', 'add_time', 'extra')->read($bbcoin_record_id);
         if (!$bbcoin_record) {
             api_helper::return_data(1, '此抱抱币记录不存在');
         }
 
         //其他数据获取
         $bbcoin_record['res_name'] = $this->get_record_type_name('bbcoin_type', $bbcoin_record['res_id']);
-        $bbcoin_record['admin_name'] = $this->get_admin_name($bbcoin_record['admin_id']);
-        unset($bbcoin_record['admin_id']);
         unset($bbcoin_record['res_id']);
 
         api_helper::return_data(0, 'success', array('bbcoin_record' => $bbcoin_record), $this->api_stat_id);
@@ -130,16 +139,26 @@ class Action
         $page_arr['pages'] = $pager->getPages();
 
         $user_money_list = _model('user_money_record')->field('id', 'user_money', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
+        $temp = array();
         if ($user_money_list) {
-            //余额类型
             foreach ($user_money_list as $k => $v) {
                 $user_money_list[$k]['res_name'] = $this->get_record_type_name('user_money_type', $v['res_id']);
                 $user_money_list[$k]['user_money'] = format_money($v['user_money']);
                 unset($user_money_list[$k]['res_id']);
-            }
-        }
 
-        api_helper::return_data(0, 'success', array('user_money_list' => $user_money_list, 'pages' => $page_arr), $this->api_stat_id);
+                $month = date('Y-m', strtotime($v['add_time']));
+                $temp[$month]['list'][] = $user_money_list[$k];
+                $temp[$month]['month'] = $month;
+            }
+            $temp = array_values($temp); //只取value值
+        }
+        $user_money_list = $temp;
+        $user_money = user_helper::get_user_money_by_id($this->user_id); //获取余额
+        api_helper::return_data(0, 'success', array(
+            'user_money_list' => $user_money_list,
+            'user_money' => format_money($user_money),
+            'pages' => $page_arr
+        ), $this->api_stat_id);
     }
 
     /**
@@ -162,16 +181,14 @@ class Action
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        $balance_record = _model('user_money_record')->field('id', 'user_money', 'admin_id', 'res_id', 'add_time', 'extra')->read($balance_record_id);
+        $balance_record = _model('user_money_record')->field('id', 'user_money', 'res_id', 'add_time', 'extra')->read($balance_record_id);
         if (!$balance_record) {
             api_helper::return_data(1, '此余额记录不存在');
         }
 
         //其他数据获取
         $balance_record['res_name'] = $this->get_record_type_name('user_money_type', $balance_record['res_id']);
-        $balance_record['admin_name'] = $this->get_admin_name($balance_record['admin_id']);
         $balance_record['user_money'] = format_money($balance_record['user_money']);
-        unset($balance_record['admin_id']);
         unset($balance_record['res_id']);
 
         api_helper::return_data(0, 'success', array('balance_record' => $balance_record), $this->api_stat_id);
