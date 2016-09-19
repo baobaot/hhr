@@ -296,7 +296,7 @@ Method
 - post
 
 Request
-- template_id \[\(必\)\] **发票ID**
+- template_id \[\(必\)\] **模版ID**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
