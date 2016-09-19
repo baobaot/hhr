@@ -1,0 +1,243 @@
+<?php
+
+/**
+ * 余额和抱抱币明细接口
+ */
+class Action
+{
+
+    private $per_page = 50;
+
+    private $token = '';
+    private $user_id = 0;
+    private $user_info = array();
+    private $api_stat_id = 0;
+
+    public function __construct() {
+        $this->token = an_request('token');
+
+        if ($this->token) {
+            $user_info = user_helper::get_user_info_by_token($this->token);
+            if ($user_info && $user_info['status'] == 1) {
+                $this->user_id = $user_info['id'];
+                $this->user_info = $user_info;
+            }
+        }
+    }
+
+    /**
+     * 抱抱币明细列表
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return json
+     */
+    public function bbcoin_record() {
+        $page_no = an_request('page_no', 1);
+
+        //加密参数
+        $sign_param = array(
+            'page_no' => $page_no
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $filter['user_id'] = $this->user_id;
+        $count = _model('bbcoin_record')->getTotal($filter);
+        if (!$count) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //分页配置
+        $pager = new Pager($this->per_page);
+        $pager->generate($count);
+        $page_arr['page_no'] = $page_no;
+        $page_arr['pages'] = $pager->getPages();
+
+        $bbcoin_list = _model('bbcoin_record')->field('id', 'bbcoin', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
+        $temp = array();
+        if ($bbcoin_list) {
+            //抱抱币类型
+            foreach ($bbcoin_list as $k => $v) {
+                $bbcoin_list[$k]['res_name'] = $this->get_record_type_name('bbcoin_type', $v['res_id']);
+                unset($bbcoin_list[$k]['res_id']);
+
+                $month = date('Y-m', strtotime($v['add_time']));
+                $temp[$month]['list'][] = $bbcoin_list[$k];
+                $temp[$month]['month'] = $month;
+            }
+            $temp = array_values($temp); //只取value值
+        }
+        $bbcoin_list = $temp;
+        $bbcoin = user_helper::get_bbcoin_by_id($this->user_id); //获取抱抱币
+        api_helper::return_data(0, 'success', array(
+            'bbcoin_list' => $bbcoin_list, 
+            'bbcoin' => $bbcoin, 
+            'pages' => $page_arr
+        ), $this->api_stat_id);
+    }
+
+    /**
+     * 抱抱币记录详情
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return json
+     */
+    public function bbcoin_record_detail() {
+        $bbcoin_record_id = an_request('bbcoin_record_id');
+
+        //参数验证
+        $this->id_validation($bbcoin_record_id, '抱抱币记录ID不能为空');
+
+        //加密参数
+        $sign_param = array(
+            'bbcoin_record_id' => $bbcoin_record_id
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $bbcoin_record = _model('bbcoin_record')->field('id', 'bbcoin', 'res_id', 'add_time', 'extra')->read($bbcoin_record_id);
+        if (!$bbcoin_record) {
+            api_helper::return_data(1, '此抱抱币记录不存在');
+        }
+
+        //其他数据获取
+        $bbcoin_record['res_name'] = $this->get_record_type_name('bbcoin_type', $bbcoin_record['res_id']);
+        unset($bbcoin_record['res_id']);
+
+        api_helper::return_data(0, 'success', array('bbcoin_record' => $bbcoin_record), $this->api_stat_id);
+    }
+
+    /**
+     * 余额明细列表
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return json
+     */
+    public function balance_record() {
+        $page_no = an_request('page_no', 1);
+
+        //加密参数
+        $sign_param = array(
+            'page_no' => $page_no
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $filter['user_id'] = $this->user_id;
+        $count = _model('user_money_record')->getTotal($filter);
+        if (!$count) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //分页配置
+        $pager = new Pager($this->per_page);
+        $pager->generate($count);
+        $page_arr['page_no'] = $page_no;
+        $page_arr['pages'] = $pager->getPages();
+
+        $user_money_list = _model('user_money_record')->field('id', 'user_money', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
+        $temp = array();
+        if ($user_money_list) {
+            foreach ($user_money_list as $k => $v) {
+                $user_money_list[$k]['res_name'] = $this->get_record_type_name('user_money_type', $v['res_id']);
+                $user_money_list[$k]['user_money'] = format_money($v['user_money']);
+                unset($user_money_list[$k]['res_id']);
+
+                $month = date('Y-m', strtotime($v['add_time']));
+                $temp[$month]['list'][] = $user_money_list[$k];
+                $temp[$month]['month'] = $month;
+            }
+            $temp = array_values($temp); //只取value值
+        }
+        $user_money_list = $temp;
+        $user_money = user_helper::get_user_money_by_id($this->user_id); //获取余额
+        api_helper::return_data(0, 'success', array(
+            'user_money_list' => $user_money_list,
+            'user_money' => format_money($user_money),
+            'pages' => $page_arr
+        ), $this->api_stat_id);
+    }
+
+    /**
+     * 余额记录详情
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return json
+     */
+    public function balance_record_detail() {
+        $balance_record_id = an_request('balance_record_id');
+
+        //参数验证
+        $this->id_validation($balance_record_id, '余额记录ID不能为空');
+
+        //加密参数
+        $sign_param = array(
+            'balance_record_id' => $balance_record_id
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $balance_record = _model('user_money_record')->field('id', 'user_money', 'res_id', 'add_time', 'extra')->read($balance_record_id);
+        if (!$balance_record) {
+            api_helper::return_data(1, '此余额记录不存在');
+        }
+
+        //其他数据获取
+        $balance_record['res_name'] = $this->get_record_type_name('user_money_type', $balance_record['res_id']);
+        $balance_record['user_money'] = format_money($balance_record['user_money']);
+        unset($balance_record['res_id']);
+
+        api_helper::return_data(0, 'success', array('balance_record' => $balance_record), $this->api_stat_id);
+    }
+
+    /**
+     * 根据抱抱币或者余额的ID获取类型名称
+     * @author xiaolin
+     * @date   2016-09-19
+     * @param string $table_name 表名
+     * @param int $res_id 类型ID
+     * @return string
+     */
+    private function get_record_type_name($table_name, $res_id) {
+        $type_info = _uri($table_name, $res_id);
+        if ($type_info && $type_info['status'] == 1) {
+            return $type_info['res_name'];
+        } else {
+            return '其他途径';
+        }
+    }
+
+    /**
+     * 根据操作人ID获取姓名
+     * @author xiaolin
+     * @date   2016-09-19
+     * @param string $table_name 表名
+     * @param int $res_id 类型ID
+     * @return string
+     */
+    private function get_admin_name($admin_id) {
+        if ($admin_id) {
+            return user_helper::get_realname_by_id($admin_id);
+        } else {
+            return '系统';
+        }
+    }
+
+    /**
+     * 验证id是否为空
+     * @author xiaolin
+     * @date   2016-08-31
+     * @param int $id 要验证的id
+     * @param string $info 提示消息
+     * @return json
+     */
+    private function id_validation($id, $info = 'ID不能为空') {
+        if (!$id) {
+            api_helper::return_data(1, $info);
+        }
+    }
+}

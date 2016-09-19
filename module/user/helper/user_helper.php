@@ -2774,6 +2774,25 @@ END;
         return _model('user')->field('is_invoice')->read($user_id)['is_invoice'];
     }
 
+    /**
+     * 根据用户ID获取抱抱币
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return decimal
+     */
+    public static function get_bbcoin_by_id($user_id) {
+        return _uri('user', $user_id, 'bbcoin');
+    }
+
+    /**
+     * 根据用户ID获取余额
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return decimal
+     */
+    public static function get_user_money_by_id($user_id) {
+        return _uri('user', $user_id, 'user_money');
+    }
 }
 
 
