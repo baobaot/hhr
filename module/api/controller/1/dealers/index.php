@@ -2220,7 +2220,7 @@ class Action
         $filter_order['add_time >='] = $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');
 
-        $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList(enable_filter($filter_order));
+        $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList(enable_filter($filter_order), 'order by `add_time` asc');
 
         $data['list'] = array();
         $data['date'] = date('m', strtotime('-1 month')) . '月1日';
