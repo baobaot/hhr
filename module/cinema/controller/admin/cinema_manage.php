@@ -410,7 +410,6 @@ class Action
         }
 
         //获取影院所有订单
-
         $order_count = _model('order')->getTotal(array('store_id' => $id, 'status' => 1));
         $pager = new Pager($this->per_page);
         if ($pager->generate($order_count)) {
@@ -427,9 +426,9 @@ class Action
             foreach($recent_half_year_list as $ky => $kv){
                 if(strtotime($v['add_time']) >= strtotime($kv[0]) && strtotime($v['add_time']) <= strtotime($kv[1])){
                     if(isset($kv[2])){
-                        $recent_half_year_list[$ky][2] = $kv[2] + $v['price'];
+                        $recent_half_year_list[$ky][2] = $kv[2] + float($v['price']);
                     }else{
-                        $recent_half_year_list[$ky][2] = 0.0;
+                        $recent_half_year_list[$ky][2] = $v['price'];
                     }
                 }
             }
