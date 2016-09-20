@@ -1,5 +1,5 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="影院设备绑定记录"}
+{include_core file="admin/lib/header.html" title="影院详情"}
   <div class="page-header border-bottom clearfix">
     <h2 class="left">影院详情</h2>
     <a href="{AnUrl("cinema/admin/cinema_manage")}" class="btn btn-default btn-sm right">&lt; 返回影院列表</a>
@@ -51,6 +51,7 @@
       </tr>
     </tbody>
       </table>
+<br>
     <table class="list-table">
         <thead>
         <tr>
@@ -109,6 +110,7 @@
       </tr>
     </tbody>
   </table>
+<br>
   <table class="list-table">
     <!-- <caption>按状态：
       <a href='{AnUrl("store/admin?status=1")}' {if $status == 1} class="label label-primary" {else} class="label label-default" {/if}>正常</a>
@@ -137,145 +139,338 @@
     <tfoot><tr><td><input type="checkbox" class="selectAll"></td><td colspan="6"><a href="{AnUrl("store/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量禁用</a></td></tr></tfoot>
     {/if}
   </table>
-  <div style="margin-top:10px;">
-    {if $store_info['status'] == 1 && $store_info.is_delete != 0}
-    <a url="{AnUrl("store/admin/recover_store?id={$store_info.id}")}" class="btn btn-success btn-sm left js_verifyStore"><i class="icon-add"></i>通过审核</a>
-    &nbsp;&nbsp;
+<br>
+<table class="list-table">
+    <thead>
+    <tr>
+        <th colspan="4">影院进货</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td width="10%" style="font-weight:bold">总进货金额</td>
+        <td><span class="label label-info">¥ {$all_order_money}</span></td>
+    </tr>
+    <tr>
+        <td id="chart_container" style="width: 600px;height:400px;" colspan="2"></td>
+    </tr>
+    </tbody>
+</table>
+<div style="height: 10px;"></div>
+{include_core file="admin/lib/pager.html"}
+<table class="list-table goods-table">
+    {$order_type_list = order_config::$order_type}
+    <thead>
+    <tr>
+        <th style="min-width:100px;">订单编号</th>
+        <th style="width:1em">&nbsp;</th>
+        <th style="min-width:200px;">商品</th>
+        <th style="width:30px;">单价(元)</th>
+        <th style="width:30px;">数量</th>
+        <th style="width:30px;">单项总价(元)</th>
+        <th style="width:30px;">总量</th>
+        <th style="min-width:100px;text-align:right">价格汇总(元)</th>
+        <th style="min-width:150px;">支付时间</th>
+        <th style="width:50px;">状态</th>
+    </tr>
+    </thead>
+    <tbody>
+    {foreach $order_list as $k => $v}
+    <tr><td colspan="11" class="hr">&nbsp;</td></tr>
+    {if $v.order_relation_count}
+    {foreach $v.order_relation as $key=>$order_relation_info}
+    <tr data-id="{$v.id}" id="dataList{$v.id}">
+        {if $key == 0}
+        <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+            {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
+            {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
+            {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
+            {if $v.original_agency_id > 0}<span class="label label-danger">派</span>{/if}
+            {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.original_agency_id > 0}<br />{/if}
+            订单号：<br />
+            {order_helper::order_id_encode($v.id)}<br />
+            下单时间：<br />{$v.add_time}<br />
+            {if $v.task_user_id}代理下单：{user_helper::display_name($v.task_user_id)}<br />{/if}
+            {if $v.task_desc}代理备注：{$v.task_desc}<br />{/if}
+            {if $v.transaction_id}
+            交易号:<br />{$v.transaction_id}
+            {/if}
+        </td>
+        {/if}
+        {if $key == 0}
+        <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
+        {/if}
+        {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+        <td>
+            <span class="label label-default">{$goods_info['title']}</span><br/>
+            分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+            商品简介：<br/><p class="">{$goods_info['intro']}</p>
+        </td>
+        <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)}</span></td>
+        <td>{$order_relation_info.goods_num}</td>
+        <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)}</span></td>
+        {if $key == 0}
+        <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">{$v.goods_num}</td>
+        <td rowspan="{$v.order_relation_count}" style="text-align:right;">
+            <p>
+                <span class="label label-default">总价 {num_keep_two_round($v.price)}</span><br />
+                {if $v.pay_user_money > 0}
+                <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span><br />
+                {/if}
+                <span class="hr"></span>
+                <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span><br />
+            </p>
+            {if $v.is_ious}
+            <p>
+                <span class="label label-{if $v.order_delivery_note.is_return_cash}success">已{else}default">将{/if}返本金 {num_keep_two_round($v.order_delivery_note.return_cash)}</span><br />
+                <span class="label label-{if $v.order_delivery_note.is_return_bbcoin}success">已{else}default">将{/if}返抱币 {intval($v.order_delivery_note.return_bbcoin)}</span><br />
+            </p>
+            {/if}
+        </td>
+        <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+            {if $v.pay_time != '0000-00-00 00:00:00'}
+            <p>{$v.pay_time}</p>
+            {else}
+            <p>未支付</p>
+            {/if}
+        </td>
+        {$order_progress_list = order_config::$store_progress}
+        <td rowspan="{$v.order_relation_count + $v.order_exchange_relation_count}">
+            {if $v.progress == 1}
+            <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
+            {elseif $v.progress == 10}
+            <span class="label label-success">{$order_progress_list[$v.progress]}</span>
+            {elseif $v.progress == 15}
+            <span class="label label-default">{$order_progress_list[$v.progress]}</span>
+            {else}
+            <span class="label label-info">{$order_progress_list[$v.progress]}</span>
+            {/if}
+            <!-- 送货单状态 -->
+            {$delivery_status = $v.order_delivery_note.status}
+            {if isset($delivery_status)}
+            <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
+            <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
+            <span{if $delivery_status != 2} style="display:none"{/if} class="label label-info js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
+            <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
+            <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
+            <span{if $delivery_status != 5} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-5">{order_config::$delivery_status[5]}</span>
+            {/if}
+            <!-- /送货单状态 -->
+        </td>
+        {/if}
+    </tr>
+    {/foreach}
     {/if}
-    <!-- <a url="{AnUrl("store/admin/delete_store?id={$store_info.id}")}" class="btn btn-danger btn-sm{if $store_info.is_delete == 1} js_deleteStore{/if}"><i class="icon-add"></i>{if $store_info.is_delete == 1}删除影院{else}已删除{/if}</a> -->
-   </div>
-  <script type="text/javascript">
-  
-  $(function(){
-      /* // 声明一个字段映射
-      var field_mapping = new Array();
-       field_mapping['id'] = '店铺id';
-       field_mapping['user_name'] = '分店店长';
-       field_mapping['owner_name'] = '总店店长';
-       /* field_mapping['agency_name'] = '经销商';
-       field_mapping['marketing_name'] = '市场人员'; */
-       /* field_mapping['type'] = '影院类型';
-       field_mapping['store_title'] = '影院名称';
-       field_mapping['cover'] = '门头图';
-       field_mapping['store_order'] = '分店序号';
-       field_mapping['address'] = '影院地址';
-       field_mapping['score'] = '影院积分';
-       field_mapping['level'] = '影院等级';
-       field_mapping['sign_user_name'] = '签约人员';
-       field_mapping['sign_user_mobile'] = '签约人员的手机号';
-       field_mapping['sign_time'] = '签约时间'; */
-       
-       // 设备状态
-       var device_status_arr = new Array();
-       device_status_arr[0] = '出厂';
-       device_status_arr[1] = '损坏';
-       device_status_arr[2] = '正常';
-       device_status_arr[3] = '停用';
-       device_status_arr[404] = '暂无';
-       
-   // 将指定的元素设置为可视区域居中
-      function center_format(obj){
-          // 获取可是窗口的宽度
-          var winWidth  = $(window).width();
-          var winHeight = $(window).height();
-          
-          // 计算窗体本身的宽和高
-          var objWidth = obj.width();
-          var objHeight = obj.height();
-          
-          // 设置窗体的位置
-          obj.css('position', 'fixed');
-          // 计算left和top值
-          var objLeft = (winWidth - objWidth)/2;
-          var objTop = (winHeight - objHeight)/2; // 如果除以2感觉不是垂直居中
-          obj.css('left', objLeft+'px');
-          obj.css('top', objTop+'px');
-          
-      }
-      
-    // 高级搜索
-    $('.js_advanced').click(function(e){
-      e.preventDefault();
-      var thisObj = $(this);
-      var outBox  = thisObj.closest('form');
-      if (thisObj.hasClass('js_isOpen')) {
-        thisObj.removeClass('js_isOpen open');
-        outBox.find('input').show();
-        outBox.find('button').show();
-        $('.js_advancedForm').hide();
-      } else {
-        thisObj.addClass('js_isOpen open');
-        outBox.find('input').hide();
-        outBox.find('button').hide();
-        $('.js_advancedForm').show();
-      }
-    });
-     
-    var is_show_confirm = false;
-    // 查看影院信息
-    $('.js_verifyStore').click(function(){
-        if (is_show_confirm) {
-            return false;
-        }
-        // 获取此影院的id
-        var url = $(this).attr('url');
-        var th = $(this);
-        
-        $('.float-bg').show();
-        var list = $('.js_secondDealerList').clone(true, true);
-        
-        list.find('.js_verifySuccess').attr('href', '{AnUrl("store/admin/recover_store")}');
-        list.find('.js_hiddenStoreId').val('{$store_info.id}');
-        $('body').append(list);
+    {if $v.order_exchange_relation_count}
+    {foreach $v.order_exchange_relation as $key => $order_exchange_relation_info}
+    {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+    <tr style="background-color:#fffeec">
+        {if $key == 0}
+        <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}"> 兑 换</td>
+        {/if}
+        <td style="overflow:hidden;">
+            <span class="label label-warning">{$goods_info['title']}</span><br/>
+            分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
+            商品简介：<br/><p class="">{$goods_info['intro']}</p>
+        </td>
+        <td><span class="label label-warning">{intval($order_exchange_relation_info.goods_price)} 币</span></td>
+        <td>{$order_exchange_relation_info.goods_num}</td>
+        <td><span class="label label-warning">{intval($order_exchange_relation_info.real_price)} 币</span></td>
+        {if $key == 0}
+        <td rowspan="{$v.order_exchange_relation_count}" style="text-align:right;">
+            <span class="label label-warning">抱币总计 {intval($v.pay_bbcoin)}</span>
+        </td>
+        {/if}
+    </tr>
+    {/foreach}
+    {/if}
+    {foreachelse}
+    <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
 
-        // 设置弹窗的位置
-        center_format(list);
-        list.show();
-        is_show_confirm = true;    
-        list.find('.js_closeDealerList').click(function(){
-            list.hide();
-            list.remove();
-            $('.float-bg').hide();
-            is_show_confirm = false;
-        });
-        
-        $('.js_verifySuccess').click(function(){
-            showMask('正在提交中...', 1);
-            var extra = list.find('textarea[name=extra]').val();
-            var targetUrl= "{AnUrl("store/admin/recover_store?id={$store_info.id}")}"+"&extra="+extra+'store_type={$store_type}';
-            $(this).attr('href', targetUrl);
-            is_show_confirm = false;
-        });
-        
-        return false;
-    });
-    
- // 单个禁用
-    $(".js_deleteStore").click(function(){
-        var selectId = {$store_info.id};
-        if (!selectId) {
-          alert('请选择要操作记录');
-        }
-        var clickObj = $(this);
-        var url = clickObj.attr("url");
-        var cardListBox = clickObj.closest('.cardListBox');
-        showConfirm('确定要删除这家店铺吗？', 1, function(){
-          $.post(url, { 'id':selectId }, function(json){
-            if (json.info != 'ok') {
-              alert(json.info);
-            } else {
-              showMsg('删除成功!被删除影院可在回收站还原.', 1);
-              location.href = '{AnUrl("store/admin")}';
+<script src="/js/echarts/echarts.min.js"></script>
+<script type="text/javascript">
+    var xAxisData = [{join(',', $recent_half_year_date_list)}];
+    var seriesData = [{join(',', $recent_half_year_money_list)}];
+    // 基于准备好的dom，初始化echarts实例
+    var myChart = echarts.init(document.getElementById('chart_container'));
+
+    // 指定图表的配置项和数据
+    var option = {
+        title: {
+            text: '近半年影院进货金额'
+        },
+        tooltip: {
+            trigger: 'axis'
+        },
+        legend: {
+            data:['月进货金额']
+        },
+        toolbox: {
+            feature: {
+                saveAsImage: {}
             }
-          }, 'json');
-        });
-        return false;
-      });
-    
-    
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: xAxisData
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            name:'月进货金额',
+            type:'line',
+            stack: '总计',
+            label: {
+                normal: {
+                    show: true,
+                    position: 'top'
+                }
+            },
+            data:seriesData
+        }]
+    };
+    // 使用刚指定的配置项和数据显示图表。
+    myChart.setOption(option);
+</script>
+<script type="text/javascript">
+$(function(){
+  /* // 声明一个字段映射
+  var field_mapping = new Array();
+   field_mapping['id'] = '店铺id';
+   field_mapping['user_name'] = '分店店长';
+   field_mapping['owner_name'] = '总店店长';
+   /* field_mapping['agency_name'] = '经销商';
+   field_mapping['marketing_name'] = '市场人员'; */
+   /* field_mapping['type'] = '影院类型';
+   field_mapping['store_title'] = '影院名称';
+   field_mapping['cover'] = '门头图';
+   field_mapping['store_order'] = '分店序号';
+   field_mapping['address'] = '影院地址';
+   field_mapping['score'] = '影院积分';
+   field_mapping['level'] = '影院等级';
+   field_mapping['sign_user_name'] = '签约人员';
+   field_mapping['sign_user_mobile'] = '签约人员的手机号';
+   field_mapping['sign_time'] = '签约时间'; */
 
+   // 设备状态
+   var device_status_arr = new Array();
+   device_status_arr[0] = '出厂';
+   device_status_arr[1] = '损坏';
+   device_status_arr[2] = '正常';
+   device_status_arr[3] = '停用';
+   device_status_arr[404] = '暂无';
+
+// 将指定的元素设置为可视区域居中
+  function center_format(obj){
+      // 获取可是窗口的宽度
+      var winWidth  = $(window).width();
+      var winHeight = $(window).height();
+
+      // 计算窗体本身的宽和高
+      var objWidth = obj.width();
+      var objHeight = obj.height();
+
+      // 设置窗体的位置
+      obj.css('position', 'fixed');
+      // 计算left和top值
+      var objLeft = (winWidth - objWidth)/2;
+      var objTop = (winHeight - objHeight)/2; // 如果除以2感觉不是垂直居中
+      obj.css('left', objLeft+'px');
+      obj.css('top', objTop+'px');
+
+  }
+
+// 高级搜索
+$('.js_advanced').click(function(e){
+  e.preventDefault();
+  var thisObj = $(this);
+  var outBox  = thisObj.closest('form');
+  if (thisObj.hasClass('js_isOpen')) {
+    thisObj.removeClass('js_isOpen open');
+    outBox.find('input').show();
+    outBox.find('button').show();
+    $('.js_advancedForm').hide();
+  } else {
+    thisObj.addClass('js_isOpen open');
+    outBox.find('input').hide();
+    outBox.find('button').hide();
+    $('.js_advancedForm').show();
+  }
+});
+
+var is_show_confirm = false;
+// 查看影院信息
+$('.js_verifyStore').click(function(){
+    if (is_show_confirm) {
+        return false;
+    }
+    // 获取此影院的id
+    var url = $(this).attr('url');
+    var th = $(this);
+
+    $('.float-bg').show();
+    var list = $('.js_secondDealerList').clone(true, true);
+
+    list.find('.js_verifySuccess').attr('href', '{AnUrl("store/admin/recover_store")}');
+    list.find('.js_hiddenStoreId').val('{$store_info.id}');
+    $('body').append(list);
+
+    // 设置弹窗的位置
+    center_format(list);
+    list.show();
+    is_show_confirm = true;
+    list.find('.js_closeDealerList').click(function(){
+        list.hide();
+        list.remove();
+        $('.float-bg').hide();
+        is_show_confirm = false;
+    });
+
+    $('.js_verifySuccess').click(function(){
+        showMask('正在提交中...', 1);
+        var extra = list.find('textarea[name=extra]').val();
+        var targetUrl= "{AnUrl("store/admin/recover_store?id={$store_info.id}")}"+"&extra="+extra+'store_type={$store_type}';
+        $(this).attr('href', targetUrl);
+        is_show_confirm = false;
+    });
+
+    return false;
+});
+
+// 单个禁用
+$(".js_deleteStore").click(function(){
+    var selectId = {$store_info.id};
+    if (!selectId) {
+      alert('请选择要操作记录');
+    }
+    var clickObj = $(this);
+    var url = clickObj.attr("url");
+    var cardListBox = clickObj.closest('.cardListBox');
+    showConfirm('确定要删除这家店铺吗？', 1, function(){
+      $.post(url, { 'id':selectId }, function(json){
+        if (json.info != 'ok') {
+          alert(json.info);
+        } else {
+          showMsg('删除成功!被删除影院可在回收站还原.', 1);
+          location.href = '{AnUrl("store/admin")}';
+        }
+      }, 'json');
+    });
+    return false;
   });
-  </script>
+});
+</script>
 <div class="float-confirm js_secondDealerList" style="z-index: 20000;display: none; width:auto; height:auto; margin:0px; position : fixed;">
   <div class="float-confirm-con" style="margin:0px 0px;">
     <a class="icon-close js_closeDealerList" href="javascript:void(0);">关闭</a>
@@ -299,7 +494,7 @@
   </div>
 </div>
 <!-- <div class="float-bg" style="z-index: 19999; display: none"></div> -->
-  {include_core file="admin/lib/pager.html"}
+{include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}

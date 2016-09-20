@@ -409,10 +409,50 @@ class Action
             $zzb_info = _uri('cinema_zzb', array('zzb_code' => $info['zzb_id']));
         }
 
+        //获取影院所有订单
+
+        $order_count = _model('order')->getTotal(array('store_id' => $id, 'status' => 1));
+        $pager = new Pager($this->per_page);
+        if ($pager->generate($order_count)) {
+            Response::assign('pager', $pager);
+        }
+        $order_by = ' ORDER BY `id` DESC ';
+        $order_list = _model('order')->getList(array('store_id' => $id, 'status' => 1), $order_by);
+
+        //获取半年期间影院数据
+        $all_order_money = 0;
+        $recent_half_year_list = $this->recent_half_year();
+        foreach($order_list as $k => $v){
+            $all_order_money = $all_order_money + $v['price'];
+            foreach($recent_half_year_list as $ky => $kv){
+                if(strtotime($v['add_time']) >= strtotime($kv[0]) && strtotime($v['add_time']) <= strtotime($kv[1])){
+                    if(isset($kv[2])){
+                        $recent_half_year_list[$ky][2] = $kv[2] + $v['price'];
+                    }else{
+                        $recent_half_year_list[$ky][2] = 0.0;
+                    }
+                }
+            }
+        }
+
+        $recent_half_year_date_list = array();
+        $recent_half_year_money_list = array();
+        foreach($recent_half_year_list as $k => $v){
+            $recent_half_year_date_list[] = '"'.$k.'"';
+            $recent_half_year_money_list[] = isset($v[2]) ? $v[2] : 0;
+        }
+
+        $order_list = order_helper::decorator_order_model($order_list);
+
+        Response::assign('count', $order_count);
         Response::assign('id', $id);
         Response::assign('store_info', $info);
         Response::assign('store_device_list', $store_device_list);
         Response::assign('zzb_info', $zzb_info);
+        Response::assign('all_order_money', $all_order_money);
+        Response::assign('order_list', $order_list);
+        Response::assign('recent_half_year_money_list', $recent_half_year_money_list);
+        Response::assign('recent_half_year_date_list', $recent_half_year_date_list);
 
         Response::display('admin/cinema_details.html');
     }
@@ -531,6 +571,24 @@ class Action
         }
 
         return 'ok';
+    }
+
+    //最近半年
+    private function recent_half_year(){
+        $now = date('Y-m-d');
+        $month_list = array();
+        for($i = 5; $i >= 0; $i--){
+            $oldday = date('Y-m-d',strtotime("$now - $i month"));
+            $oldmonth = date('Y-m',strtotime("$now - $i month"));
+            $month_list[$oldmonth] = $this->getTheMonth($oldday);
+        }
+        return $month_list;
+    }
+
+    private function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
+        $firstday = date("Y-m-01 00:00:00", strtotime($date));
+        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
+        return array($firstday,$lastday);
     }
 
 
