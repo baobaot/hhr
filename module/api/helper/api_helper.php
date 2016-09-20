@@ -84,11 +84,11 @@ class api_helper
             'key' => api_config::$source_key
         );
         $params = array_merge($params, $check_params);
-        self::_p(var_export($params, 1));
+        // self::_p(var_export($params, 1));
         ksort($params, SORT_STRING);
         $params_str = join('', $params);
         $real_sign = md5($params_str);
-        self::_p($real_sign);
+        // self::_p($real_sign);
         if ($real_sign != $sign) {
             if (Request::getParam('api_test') == 1) {
                 // do nothing
@@ -221,7 +221,7 @@ class api_helper
 
     public static function _p() {
 
-//        if (D_BUG || ONDEV) {
+        if (D_BUG || ONDEV) {
 
             if (!func_num_args()) {
                 return;
@@ -254,11 +254,11 @@ class api_helper
 
             $line .= '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<';
             file_put_contents($path, $line . "\n", FILE_APPEND);
-//        }
+        }
     }
 
     public static function write_log($msg) {
-//        if (D_BUG || ONDEV) {
+        if (D_BUG || ONDEV) {
             if (!is_dir(APP_LOG_DIR)) {
                 $isok = @mkdir(APP_LOG_DIR, 0777, true);
                 if (!$isok) {
@@ -292,7 +292,7 @@ class api_helper
             }
 
             file_put_contents($path, $str . "\n", FILE_APPEND);
-//        }
+        }
     }
 
     /**
