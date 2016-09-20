@@ -63,10 +63,10 @@ class Action
                 unset($bbcoin_list[$k]['res_id']);
 
                 $month = date('Y-m', strtotime($v['add_time']));
-                $temp[$month]['list'][] = $bbcoin_list[$k];
-                $temp[$month]['month'] = $month;
+                $temp[$month][] = $bbcoin_list[$k];
+                //$temp[$month]['month'] = $month;
             }
-            $temp = array_values($temp); //只取value值
+            //$temp = array_values($temp); //只取value值
         }
         $bbcoin_list = $temp;
         $bbcoin = user_helper::get_bbcoin_by_id($this->user_id); //获取抱抱币
@@ -147,10 +147,10 @@ class Action
                 unset($user_money_list[$k]['res_id']);
 
                 $month = date('Y-m', strtotime($v['add_time']));
-                $temp[$month]['list'][] = $user_money_list[$k];
-                $temp[$month]['month'] = $month;
+                $temp[$month][] = $user_money_list[$k];
+                //$temp[$month]['month'] = $month;
             }
-            $temp = array_values($temp); //只取value值
+            //$temp = array_values($temp); //只取value值
         }
         $user_money_list = $temp;
         $user_money = user_helper::get_user_money_by_id($this->user_id); //获取余额
