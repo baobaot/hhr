@@ -221,7 +221,7 @@ class api_helper
 
     public static function _p() {
 
-        if (D_BUG || ONDEV) {
+//        if (D_BUG || ONDEV) {
 
             if (!func_num_args()) {
                 return;
@@ -254,11 +254,11 @@ class api_helper
 
             $line .= '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<';
             file_put_contents($path, $line . "\n", FILE_APPEND);
-        }
+//        }
     }
 
     public static function write_log($msg) {
-        if (D_BUG || ONDEV) {
+//        if (D_BUG || ONDEV) {
             if (!is_dir(APP_LOG_DIR)) {
                 $isok = @mkdir(APP_LOG_DIR, 0777, true);
                 if (!$isok) {
@@ -284,7 +284,6 @@ class api_helper
 
             }
 
-
             $str = '';
             if (is_string($msg)) {
                 $str = $line . $msg;
@@ -293,7 +292,7 @@ class api_helper
             }
 
             file_put_contents($path, $str . "\n", FILE_APPEND);
-        }
+//        }
     }
 
     /**
