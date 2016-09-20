@@ -66,6 +66,7 @@ class Action
             $store_list = -1;
         }
 
+
         //排序
         $order_string = ' ORDER BY `id` DESC ';
         if($order_type == 1){

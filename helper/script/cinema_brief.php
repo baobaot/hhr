@@ -63,7 +63,7 @@ $_SERVER['REMOTE_ADDR']     = '127.0.0.1';
 $_SERVER['SERVER_SOFTWARE'] = 'PHP CLI';
 $_SERVER['REQUEST_METHOD']  = 'GET';
 $_SERVER['QUERY_STRING']    = '';
-$_SERVER['PHP_SELF']        = $_SERVER['REQUEST_URI'] = '/cinema_brief.php';
+$_SERVER['PHP_SELF']        = $_SERVER['REQUEST_URI'] = '/cron.php';
 
 // 如果命令行传入http_host参数的话，则采用命令行的http_host参数
 if (!empty($http_host)) $_SERVER['HTTP_HOST'] = $http_host;
