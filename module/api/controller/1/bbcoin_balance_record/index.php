@@ -55,20 +55,20 @@ class Action
         $page_arr['pages'] = $pager->getPages();
 
         $bbcoin_list = _model('bbcoin_record')->field('id', 'bbcoin', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
-        $temp = array();
+        //$temp = array();
         if ($bbcoin_list) {
             //抱抱币类型
             foreach ($bbcoin_list as $k => $v) {
                 $bbcoin_list[$k]['res_name'] = $this->get_record_type_name('bbcoin_type', $v['res_id']);
                 unset($bbcoin_list[$k]['res_id']);
 
-                $month = date('Y-m', strtotime($v['add_time']));
-                $temp[$month][] = $bbcoin_list[$k];
+                //$month = date('Y-m', strtotime($v['add_time']));
+                //$temp[$month][] = $bbcoin_list[$k];
                 //$temp[$month]['month'] = $month;
             }
             //$temp = array_values($temp); //只取value值
         }
-        $bbcoin_list = $temp;
+        //$bbcoin_list = $temp;
         $bbcoin = user_helper::get_bbcoin_by_id($this->user_id); //获取抱抱币
         api_helper::return_data(0, 'success', array(
             'bbcoin_list' => $bbcoin_list, 
@@ -139,20 +139,20 @@ class Action
         $page_arr['pages'] = $pager->getPages();
 
         $user_money_list = _model('user_money_record')->field('id', 'user_money', 'res_id', 'add_time')->getList($filter, 'ORDER BY `add_time` DESC ' . $pager->getLimit($page_no));
-        $temp = array();
+        //$temp = array();
         if ($user_money_list) {
             foreach ($user_money_list as $k => $v) {
                 $user_money_list[$k]['res_name'] = $this->get_record_type_name('user_money_type', $v['res_id']);
                 $user_money_list[$k]['user_money'] = format_money($v['user_money']);
                 unset($user_money_list[$k]['res_id']);
 
-                $month = date('Y-m', strtotime($v['add_time']));
-                $temp[$month][] = $user_money_list[$k];
+                //$month = date('Y-m', strtotime($v['add_time']));
+                //$temp[$month][] = $user_money_list[$k];
                 //$temp[$month]['month'] = $month;
             }
             //$temp = array_values($temp); //只取value值
         }
-        $user_money_list = $temp;
+        //$user_money_list = $temp;
         $user_money = user_helper::get_user_money_by_id($this->user_id); //获取余额
         api_helper::return_data(0, 'success', array(
             'user_money_list' => $user_money_list,
