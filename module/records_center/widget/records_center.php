@@ -9,6 +9,7 @@ class records_center_widget
     }
 
     public function daily_summary_agency_goods_sku_once() {
+        return;
         $oldest = _model('order')->read(array('receiver_time !=' => '0000-00-00 00:00:00'), ' ORDER BY `receiver_time` ASC LIMIT 1');
         $oldest_time = strtotime($oldest['receiver_time']) - 86400;
         $last_time = strtotime('-1 day');

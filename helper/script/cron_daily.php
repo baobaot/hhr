@@ -56,9 +56,7 @@ $exception = false;
 try {
     // 加载所有模块
     AnModule::loadAll();
-
-    //_widget('records_center')->daily_summary_agency_goods_sku($PARAM['date']);
-    _widget('records_center')->daily_summary_agency_goods_sku_once();
+    _widget('records_center')->daily_summary_agency_goods_sku($PARAM['date']);
 
 } catch (Exception $e) {
     $logs[] = $e;
