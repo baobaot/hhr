@@ -44,12 +44,16 @@ class records_center_widget
         $sum = _model('metadata_goods_sku_daily')->getTotal(array('type' => 1, 'date' => $date));
 
         if ($sum) {
-            echo 'EXISTS ' . $date . "\n";
+            echo 'EXISTS    ::' . $date . "\n";
             return;
         }
 
         $order_list = _model('order')->getList(enable_filter($filter));
-        //var_dump($order_list);
+
+        if (empty($order_list)) {
+            echo 'NO RECORD ::' . $date . "\n";
+            return;
+        }
         foreach ($order_list as $order) {
             $location = dealers_helper::get_dealers_location($order['user_id'])[$order['user_id']];
             $detail = order_helper::get_order_relation_by_order_id($order['id']);
@@ -79,6 +83,6 @@ class records_center_widget
             }
         }
 
-        echo 'SUCCESS ' . $date . "\n";
+        echo 'SUCCESS   ::' . $date . "\n";
     }
 }
