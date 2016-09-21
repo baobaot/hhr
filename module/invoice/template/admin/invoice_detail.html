@@ -119,15 +119,29 @@
         {foreach $invoice.order_list as $k => $v}
         <tr>
             {if $k == 0}
-            <td rowspan="{$order_count}">订单列表</td>
+            <td rowspan="{$order_count + 1}">订单列表</td>
             {/if}
             <td>
                 <p>店铺名称：{$v.title}</p>
+                <p>订单编号：
+                    {if $v.order_no != '操作的订单不存在'}
+                    <a href="{AnUrl("order/admin/store_order?search_filter[order_code]={$v.order_no}")}" target="_blank">{$v.order_no}</a>
+                    {else}
+                    {$v.order_no}
+                    {/if}
+                </p>
                 <p>下单时间：{$v.add_time}</p>
                 <p>订单金额：{$v.price}</p>
+                <p>商品数量：{$v.goods_num}</p>
             </td>
         </tr>
         {/foreach}
+        <tr>
+            <td>
+                <p>订单总金额：{$invoice.order_sum_price}</p>
+                <p>商品总数量：{$invoice.order_sum_goods_num} </p>
+            </td>
+        </tr>
         {else}
         <tr>
             <td>订单列表</td>
