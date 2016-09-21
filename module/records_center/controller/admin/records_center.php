@@ -2,7 +2,7 @@
 
 class Action
 {
-    public function index(){
+    public function index() {
         $page_no = $search_filter = $is_excel = null;
 
         extract(URLTracker::init(array(
@@ -15,20 +15,20 @@ class Action
         $order_filter['status'] = 1;
         $order_filter['progress != '] = 15;
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $order_filter['add_time >='] = $search_filter['start_date']." 00:00:00";
+            $order_filter['add_time >='] = $search_filter['start_date'] . " 00:00:00";
         }
 
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $order_filter['add_time <='] = $search_filter['end_date']." 23:59:59";
+            $order_filter['add_time <='] = $search_filter['end_date'] . " 23:59:59";
         }
-        $order_list = get_data_list_all('order',$order_filter);
+        $order_list = get_data_list_all('order', $order_filter);
         $nationwide = array();
         $order_ids = array();
-        foreach($order_list as $k => $v){
+        foreach ($order_list as $k => $v) {
             $order_ids[] = $v['id'];
         }
         $nationwide[] = records_center_helper::get_goods_message($order_ids);
-        foreach($nationwide as $k => $v){
+        foreach ($nationwide as $k => $v) {
             $nationwide[$k]['number'] = $k + 1;
         }
 
