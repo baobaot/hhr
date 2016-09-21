@@ -48,8 +48,17 @@ class goods_config
 
     );
 
+    /**
+     * 分类
+     * @var
+     */
     private static $category;
 
+    /**
+     * 分类列表获取, 并缓存
+     * @return array
+     * @throws AnException
+     */
     public static function goods_category() {
         if (!isset(self::$category)) {
             self::$category = array_to_filelds_assoc('id', _model('goods_category')->getList(array('1' => 1)));
