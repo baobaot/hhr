@@ -167,7 +167,6 @@
   <a href="{AnUrl('goods/admin')}" class="btn btn-default btn-sm right">&lt;&nbsp;返回商品列表</a>
 </div>
 <!--start:商品新增-->
-{if $category_id}
 <div class="add-form">
   <div class="js_goodsMain">
     <form class="js_creatForm" action="{AnUrl('goods/admin/save')}" method="post" enctype="multipart/form-data">
@@ -175,36 +174,19 @@
       <input type="hidden" name="info[category_id]" value="{$category_id}" class="js_category">
       <table class="table" cellpadding="0" cellspacing="0">
         <tr>
-          <th><label for="" class="add-f-label">商品分类：</label></th>
+          <th>
+              <label for="" class="add-f-label">商品分类：</label>
+          </th>
           <td>
-            <span class="js_categoryInfo" style="color:#555;margin-right:20px;">
-              {if $category_id}
-              {$category_path = category_helper::get_path_by_id($category_id)}
-              所有商品
-              {foreach $category_path as $k=>$v}
-                {if $k != 0}
-                {$category_info = _uri('category', $v)}
-                >{$category_info.title}
-                {/if}
+            <select class="add-f-slt1" name="info[category_id]">
+              <option value=""{if $goods_info.category_id == 0} selected="selected"{/if}>请选择商品分类</option>
+              {foreach $category_list as $k => $v}
+              <option value="{$v.id}"{if $v.id == $goods_info.category_id} selected="selected"{/if}>{$v.title}</option>
               {/foreach}
-              {/if}
-            </span>
-            <a href='{AnUrl("goods/admin/select_category?category_id=$category_id&id=`$goods_info.id`")}' class="btn btn-xs btn-info">
-              修改分类
-            </a>
+            </select>
+            <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请选择商品分类</div>
           </td>
         </tr>
-        {*<tr>
-          <th><label for="" class="add-f-label">商品类型：</label></th>
-          <td>
-            <select class="add-f-slt1 js_goodsType" name="info[goods_type]">
-              <option value="1" {if $goods_info.goods_type == 1}selected{/if}>数码</option>
-              <option value="2" {if $goods_info.goods_type == 2}selected{/if}>外设</option>
-              <option value="3" {if $goods_info.goods_type == 3}selected{/if}>配件</option>
-            </select>
-            <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>选择并设置商品的类型</div>
-          </td>
-        </tr>*}
         <tr>
           <th><label for="" class="add-f-label">商品标题：</label></th>
           <td>
@@ -215,7 +197,6 @@
         <tr>
           <th><label for="" class="add-f-label">商品单位：</label></th>
           <td>
-            {*xdq add 2016-07*}
             <select class="add-f-slt1 js_goodsUnit" name="info[unit]">
             {foreach goods_config::$unit as $k=>$v}
              <option value="{$v}"{if $v == $goods_info.unit} selected="selected"{/if}>{$v}</option>
@@ -259,134 +240,6 @@
             <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>二级经销商抱抱币兑换差价，只回收，不返还一级经销商</div>
           </td>
         </tr>
-        {*{$property_list = property_helper::get_property_by_category_id($category_id)}
-        {if $property_list}
-        {$sku_property_list = goods_helper::get_property_by_id($id)}
-        <tr>
-          <th><label for="" class="add-f-label">商品规格：</label></th>
-          <td>
-            <div class="js_propertyGroup" style="background:#F8F8F8; border:1px solid #ECECEC; width:580px; padding:10px; height:auto; overflow:hidden; position:relative;">
-              {if $sku_property_list}
-                {$icon_list = goods_helper::get_icon_by_id($id)}
-                {$slt_property_value_list = goods_helper::get_property_value_by_id($id)}
-                {foreach $sku_property_list as $k=>$v}
-                  <div style="position:absolute;top:0px;right:0px;">
-                  <span class="btn btn-xs btn-default js_returnProperty">重新选择规格</span>
-                  </div>
-                  <div style="height:1px;width580px;margin-top:10px;clear:both;"></div>
-                  <input type="hidden" value="{$v.id}" name="sku[property][]">
-                  <b style="margin-top:10px;">{$v.title}</b>
-                  ：
-                  <input class="js_isIcon" type="checkbox" parent-id="{$v.id}" {if $icon_list}checked{/if}>
-                  <span style="color:#AAAAAA;font-size:12px;" class="js_isIconText">是否展示小图标</span>
-                  <div style="height:1px;width580px;margin-bottom:5px;clear:both;"></div>
-                  {$property_value_list = property_helper::get_property_value_list_by_property_id($v.id)}
-                  {foreach $property_value_list as $value_k=>$value_v}
-                  <div style="width:190px;height:20px;float:left;margin-bottom:10px;margin-top:10px;">
-                    {if $slt_property_value_list[$value_v.id]}
-                    <input class="js_sltValue js_valueGroup_{$v.id} js_value_{$value_v.id}" type="checkbox" parent-id="{$v.id}" name="sku[value][{$value_v.id}]" value="{$value_v.id}" style="margin-right:5px;" checked>
-                    <input class="js_inputValue" type="text" name="sku[tmp_value][{$value_v.id}]" style="width:160px;" value="{$slt_property_value_list[$value_v.id]['tmp_value']}">
-                    {else}
-                    <input class="js_sltValue js_valueGroup_{$v.id} js_value_{$value_v.id}" type="checkbox" style="margin-right:5px;" value="{$value_v.id}" name="sku[value][{$value_v.id}]" parent-id="{$v.id}" >
-                    <span class="js_valueTitle_{$value_v.id}" ctag="js_sltValue">{$value_v.value}</span>
-                    {/if}
-                  </div>
-                  {/foreach}
-                  <div style="height:1px;width580px;margin-bottom:10px;clear:both;"></div>
-                {/foreach}
-              {else}
-                {foreach $property_list as $k=>$v}
-                <input type="checkbox" class="js_sltProperty" name="property[]" value="{$v.id}" style="margin-right:5px;" title-data="{$v.title}"/><span class="js_sltPropertyText">{$v.title}</span>
-                <span style="margin-left:20px;"></span>
-                {/foreach}
-                <span class="btn btn-xs btn-primary js_sureProerty">确认规格</span>
-              {/if}
-            </div>
-            <div class="tips js_propertyInfo">请选择当前商品的规格</div>
-            <div style="display:{if $icon_list}block{else}none{/if};width:600px;margin-bottom:20px;">
-              <table id="icontable" class="js_iconGroup" {if $sku_property_list}parent-id="{$sku_property_list[0]['id']}"{/if}>
-                {if $sku_property_list}
-                  <tbody><tr><th style="width:25%;">{$sku_property_list[0]['title']}</th><th>图片（无图片可不填）标准宽40px*150px</th></tr>
-                    {$property_value_icon_list = goods_helper::get_property_value_by_property_id($id, $sku_property_list[0]['id'])}
-                    {foreach $property_value_icon_list as $icon_k=>$icon_v}
-                    <tr value-data="{$icon_v.property_value_id}">
-                      <td valueid-data="{$icon_v.property_value_id}">{$icon_v.tmp_value}</td>
-                      <td class="perUpOuter">
-                        <div class="btn-upload">
-                          <a href="javascript:void(0);">
-                            <i class="icon-upload"></i>
-                              上传封面
-                            </a>
-                          <input class="js_upFile" type="file" name="icon[{$icon_v.property_value_id}]" img-data="{$icon_v.property_value_id}">
-                        </div>
-                        <div class="js_upFileBox" style="margin-top:0px;margin-left:8px;">
-                          {if $icon_list[$icon_v.property_value_id]}
-                            <img src="{_image($icon_list[$icon_v.property_value_id]['attachment_path'], 'tiny')}">
-                          {/if}
-                        </div>
-                      </td>
-                    </tr>
-                    {/foreach}
-                  </tbody>
-                {/if}
-              </table>
-            </div>
-            <div style="display:{if $sku_property_list}block{else}none{/if};width:600px;">
-              <table id="skutable" class="js_skuGroup">
-                <tr>
-                  {foreach $sku_property_list as $property_k=>$property_v}
-                  <th style="min-width:80px;" parent-id="{$property_v.id}">{$property_v.title}</th>
-                  {/foreach}
-                  <th style="min-width:65px;">
-                  <span style="line-height: 25px;color: #f00;margin-right: 10px;">*</span>
-                  价格
-                  </th>
-                  <th style="min-width:65px;">
-                  <span style="line-height: 25px;color: #f00;margin-right: 10px;">*</span>
-                  数量
-                  </th>
-                  <th style="min-width:150px;">封面图，标准宽900px*高900px</th>
-                </tr>
-                {foreach $sku_list as $sku_k=>$sku_v}
-                <tr>
-                  {foreach $sku_v.line_list as $line_k=>$line_v}
-                  <td class="js_tableTd_{$sku_k}_{$line_k}" id-data="{$line_v.property_value_id}">{$line_v.tmp_value}</td>
-                  {/foreach}
-                  <td>
-                  <input class="js_inputFloat js_skuPrice" type="text" name="sku[price][{$sku_v.sku_value_ids}]" ids-data="{$sku_v.sku_value_ids}" value="{$sku_v.price}">
-                  </td>
-                  <td>
-                  <input class="js_inputNum js_skuStock" type="text" name="sku[stock][{$sku_v.sku_value_ids}]" ids-data="{$sku_v.sku_value_ids}" value="{$sku_v.stock}">
-                  </td>
-                  <td class="perUpOuter">
-                    <div class="btn-upload">
-                      <a style="width:90px;" href="javascript:void(0);">
-                      <i class="icon-upload"></i>
-                      上传封面
-                      </a>
-                      <input class="js_upFile" type="file" name="sku_cover[{$sku_v.sku_value_ids}]" img-data="{$sku_v.sku_value_ids}">
-                    </div>
-                    <div class="js_upFileBox" style="margin-top:0px;margin-left:8px;">
-                      {$sku_cover = goods_helper::get_sku_cover_by_sku_id($sku_v.id)}
-                      {if $sku_cover}
-                        <img src='{_image($sku_cover, "tiny")}'>
-                      {/if}
-                    </div>
-                  </td>
-                </tr>
-                {/foreach}
-              </table>
-            </div>
-            <div style="display:none;" class="js_propertyList">
-              {foreach $property_list as $k=>$v}
-                <input type="checkbox" class="js_sltProperty" name="property[]" value="{$v.id}" style="margin-right:5px;" title-data="{$v.title}"/><span class="js_sltPropertyText">{$v.title}</span>
-                <span style="margin-left:20px;"></span>
-              {/foreach}
-              <span class="btn btn-xs btn-primary js_sureProerty">确认规格</span>
-            </div>
-          </td>
-        </tr>
-        {/if}*}
         <tr>
           <th><label for="" class="add-f-label">商品数量：</label></th>
           <td>
@@ -396,15 +249,6 @@
             </div>
           </td>
         </tr>
-        {*<tr>
-          <th><label for="" class="add-f-label">商品销量：</label></th>
-          <td>
-            <input name="info[sale_count]" style="width:100px;" value="{if $goods_info.sale_count}{$goods_info.sale_count}{else}0{/if}" type="text" class="add-f-ipt1 sale_count-input js_sale_count">
-            <div class="tips">
-              <span style="line-height: 34px;color: #f00;margin-right: 10px;"></span>商品销量，默认为0
-            </div>
-          </td>
-        </tr>*}
         <tr>
           <th valign="top"><label for="" class="add-f-label">商品图片：</label></th>
           <td class="perUpOuter js_upCover">
@@ -465,13 +309,6 @@
             <div class="tips">商品简介会显示在相应内容的简介位置，最多输入 <span style="color:red;">200</span> 字，还可输入 <span class="js_introNum" style="color:red;">200</span> 字</div>
           </td>
         </tr>
-        {*<tr>
-          <th valign="top"><label for="" class="add-f-label">规格参数：</label></th>
-          <td>
-            <textarea class="js_technical" name="info[technical]" id="js_goodsTechnical" style="width:490px;">{$goods_info.technical}</textarea>
-            <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>规格参数会显示在详情页显示，图片标准宽740px，高不超过1400px</div>
-          </td>
-        </tr>*}
         <tr>
           <th valign="top"><label for="" class="add-f-label">商品内容：</label></th>
           <td>
@@ -479,13 +316,6 @@
             <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>商品内容会显示在详情页显示，图片标准宽740px，高不超过1400px</div>
           </td>
         </tr>
-        {*<tr>
-          <th><label for="" class="add-f-label">商品重量：</label></th>
-          <td>
-            <input name="info[goods_weight]" style="width:100px;" value="{$goods_info.goods_weight}" type="text" class="add-f-ipt1">
-            <div class="tips">商品重量, 单位是g </div>
-          </td>
-        </tr>*}
         <tr>
           <th valign="top"><span class="add-f-label">是否推荐：</span></th>
           <td>
@@ -560,12 +390,7 @@
     </form>
   </div>
 </div>
-{else}
-<div>
-  <a href="{AnUrl('goods/admin/select_category')}" class="btn btn-success js_submit">返回选择分类</a>
-</div>
-{/if}
-{if $category_id}
+
 <!--end:商品新增-->
 {load_js file='ueditor1_4_3/ueditor.config.js'}
 {load_js file='ueditor1_4_3/ueditor.all.js'}
@@ -856,13 +681,6 @@ $(function(){
     $('.js_stock').val(numTotal);
     $('.js_stock').attr('readonly', true);
   });
-{*
-  // 单图片预览
-  $('.js_upButtonParent').on('change', '.js_upFile', function(){
-    picView($(this));
-    addSpace();
-  });
-*}
 
   // 批量上传图片
   setTimeout(function(){
@@ -1361,5 +1179,5 @@ function setCover(goodsId, fileId){
   }, 'json');
 }
 </script>
-{/if}
+
 {include_core file="admin/lib/footer.html"}
