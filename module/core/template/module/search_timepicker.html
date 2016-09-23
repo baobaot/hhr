@@ -3,14 +3,25 @@
         // 高级搜索时间验证
         $('.js_searchBtn').click(function (e) {
             e.preventDefault();
-            var thisObj = $(this);
-            var startDate = $.trim($('#startDate').val());
-            var stopDate = $.trim($('#stopDate').val());
-            if (startDate > stopDate) {
-                showMsg('结束时间应大于等于开始时间');
-                return;
+            var formEl = $(this).closest('form');
+            var timeRangeEls = formEl.find('.js-time-range-check');
+            if (timeRangeEls.length > 0) {
+                var startTime = '';
+                var endTime = '';
+                var timeRangeEl;
+                for (var i = 0, len = timeRangeEls.length; i < len; i++) {
+                    timeRangeEl = timeRangeEls.eq(i);
+                    startTime = $.trim(timeRangeEl.find('.js-start-time').val());
+                    endTime = $.trim(timeRangeEl.find('.js-end-time').val());
+                    if (startTime && endTime && startTime > endTime) {
+                        timeRangeEl.find('.js-start-time').effect('highlight');
+                        timeRangeEl.find('.js-end-time').effect('highlight');
+                        showMsg('结束时间应大于等于开始时间');
+                        return;
+                    }
+                }
             }
-            thisObj.closest('form').submit();
+            formEl.submit();
         });
     })(jQuery);
 </script>
