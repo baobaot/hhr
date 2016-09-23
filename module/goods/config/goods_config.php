@@ -61,7 +61,7 @@ class goods_config
      */
     public static function goods_category() {
         if (!isset(self::$category)) {
-            self::$category = array_to_filelds_assoc('id', _model('goods_category')->getList(array('1' => 1)));
+            self::$category = array_to_filelds_assoc('id', _model('goods_category')->getList(array('status' => 1)));
         }
         return self::$category;
     }

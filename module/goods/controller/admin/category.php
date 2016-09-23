@@ -29,6 +29,7 @@ class action
     public function edit() {
         $id = an_request('id');
 
+        $info = array();
         if ($id) {
             $info = _uri('goods_category', $id);
         }
@@ -66,6 +67,14 @@ class action
     public function change_status() {
         $status = an_request('status');
         $id = an_request('id');
+
+        if ($status > -1 && $id > 0) {
+            $ret = _model('goods_category')->update($id, array('status' => $status));
+            if ($ret) {
+                return array('更新成功', 'success', AnUrl('goods/admin/category'));
+            }
+        }
+        return '更新失败';
     }
 }
 
