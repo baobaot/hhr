@@ -3,22 +3,23 @@
 class Action
 {
     public function goods_category() {
-        $list = _model('category')->getList(array(
-            'res_name' => 'goods'
-        ));
-        var_dump($list);
-        if (0 === _model('goods_category')->getTotal()) {
-            foreach ($list as $item) {
-                _model('goods_category')->create(parse_param(array_fill_keys(array(
-                    'id',
-                    'title',
-                    'parent_id',
-                    'status',
-                    'add_time',
-                ), ''), $item));
-            }
-            var_dump('success!');
-        }
+        return false;
+        //        $list = _model('category')->getList(array(
+        //            'res_name' => 'goods'
+        //        ));
+        //        var_dump($list);
+        //        if (0 == _model('goods_category')->getTotal(array('1' => 1))) {
+        //            foreach ($list as $item) {
+        //                _model('goods_category')->create(parse_param(array_fill_keys(array(
+        //                    'id',
+        //                    'title',
+        //                    'parent_id',
+        //                    'status',
+        //                    'add_time',
+        //                ), ''), $item));
+        //            }
+        //            var_dump('success!');
+        //        }
     }
 
     // 移动门店抱抱币/余额至门店的第一分店
