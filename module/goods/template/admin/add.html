@@ -171,15 +171,14 @@
   <div class="js_goodsMain">
     <form class="js_creatForm" action="{AnUrl('goods/admin/save')}" method="post" enctype="multipart/form-data">
       <input type="hidden" name="id" value="{$goods_info.id}">
-      <input type="hidden" name="info[category_id]" value="{$category_id}" class="js_category">
       <table class="table" cellpadding="0" cellspacing="0">
         <tr>
           <th>
               <label for="" class="add-f-label">商品分类：</label>
           </th>
           <td>
-            <select class="add-f-slt1" name="info[category_id]">
-              <option value=""{if $goods_info.category_id == 0} selected="selected"{/if}>请选择商品分类</option>
+            <select class="add-f-slt1 js_category" name="info[category_id]">
+              <option value=""{if empty($goods_info.category_id)} selected="selected"{/if}>请选择商品分类</option>
               {foreach $category_list as $k => $v}
               <option value="{$v.id}"{if $v.id == $goods_info.category_id} selected="selected"{/if}>{$v.title}</option>
               {/foreach}
@@ -854,7 +853,7 @@ $(function(){
     var content     = $.trim(editor.getContent());
 
     if (category == '' || category < 0) {
-      showMsg('请重新选择分类');
+      showMsg('请选择分类');
       return;
     }
     if (!title) {

@@ -795,7 +795,7 @@ class Action
                 }
             }
         }
-        Response::redirect(AnUrl('goods/admin'));
+        return array('保存成功', 'success', AnUrl('goods/admin'));
     }
 
     /**
