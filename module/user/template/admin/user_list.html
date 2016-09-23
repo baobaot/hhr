@@ -98,9 +98,13 @@
       <th style="min-width:300px;">其他信息</th>
       <th style="width:130px;">注册时间</th>
       <th style="width:130px;">状态</th>
-      {if $status == 1}
-      <th>用户余额/积分/抱抱币操作</th>
-      {/if}
+      <th>
+          {if $status == 1}
+          用户余额/积分/抱抱币操作
+          {else}
+          用户余额/积分/抱抱币
+          {/if}
+      </th>
       <th style="width:60px;">操作</th>
     </tr></thead>
     <tbody>
@@ -148,8 +152,8 @@
               <span class="label label-success">允许开票</span><br />
               {/if}
           </td>
-          {if $status == 1}
           <td>
+          {if $status == 1}
             {if $v.role_id == user_config::AGENCY}
               <div class="label-btn-group"><span class="label label-info">押金</span><span class="label label-default">{num_keep_two_round($v.deposit_money)}</span><a href="{AnUrl("user_money/admin/deposit_money/add_deposit_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-info">保金</span><span class="label label-default">{num_keep_two_round($v.bargain_money)}</span><a href="{AnUrl("user_money/admin/bargain_money/add_bargain_money?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
@@ -159,8 +163,18 @@
               <div class="label-btn-group"><span class="label label-warning">积分</span><span class="label label-default">{intval($v.score)}</span><a href="{AnUrl("score_record/admin/add_score?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
               <div class="label-btn-group"><span class="label label-success">抱币</span><span class="label label-default">{intval($v.bbcoin)}</span><a href="{AnUrl("bbcoin/admin/add_bbcoin?id={$v.id}&query_string={URLTracker::parse()}")}" class="btn btn-success"><i class="icon-edit icon-white"></i>增加</a></div>
             {/if}
-          </td>
+          {else}
+            {if $v.role_id == user_config::AGENCY}
+              <span class="label label-default">押金 {num_keep_two_round($v.deposit_money)}</span><br/>
+              <span class="label label-default">保金 {num_keep_two_round($v.bargain_money)}</span><br/>
+            {/if}
+            {if $v.role_id == user_config::STORE_MANAGER || $v.role_id == user_config::AGENCY}
+              <span class="label label-default">余额 {num_keep_two_round($v.user_money)}</span><br/>
+              <span class="label label-default">积分 {intval($v.score)}</span><br/>
+              <span class="label label-default">抱币 {intval($v.bbcoin)}</span><br/>
+            {/if}
           {/if}
+          </td>
           <td>
               {if $v.role_id == user_config::AREA_MANAGER}
             <a href="{AnUrl("user/admin/area_manager/add?id={$v.id}&query_string={$query_string}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑</a>

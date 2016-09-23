@@ -11,208 +11,174 @@
     width:40px;
   }
 </style>
-{if 1 != 1}
-  <div class="search-none search-none-bg">
-    <p>还没有商品发布，点击<a href="{AnUrl('goods/admin/select_category')}" class="search-none-add">添加商品</a></p>
-  </div>
-{else}
-  <div class="page-header border-bottom clearfix">
-    <h2 class="left">商品管理<span>在这里对商品进行管理</span></h2>
-    <a href="{AnUrl('goods/admin/select_category')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加商品</a>
-  </div>
-  <div class="search-level1 clearfix">
-    <form action="goods/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="status" value="{$status}">
-      <input {if $is_advenced == 1}style="display:none;"{/if} type="text" class="left" name="search_filter[title]" value="{$search_filter.title}">
-      <button {if $is_advenced == 1}style="display:none;"{/if} type="submit" class="btn btn-success btn-sm left">搜索</button>
-      <a href="javascript:void(0);" class="close js_advanced {if $is_advenced == 1}js_isOpen open{/if}">高级搜索<em></em></a>
-    </form>
-  </div>
-  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
-    <form action="goods/admin" method="get" class="js_goodsSearchForm">
-      <input type="hidden" name="is_advenced" value="1">
-      <input type="hidden" name="status" value="{$status}">
-      <p>
-        <label for="" class="search-f-label">商品标题：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
-      </p>
-      <p>
-        <label for="" class="search-f-label">所属分类：</label>
-        {$category_list = category_helper::get_category_list_by_parent_id(0,'goods')}
-        <select class="search-f-slt1" name="search_filter[category_id]">
-          <option value="0">请选择</option>
-        {foreach $category_list as $v}
-          <option value="{$v.id}" {if $search_filter.category_id == $v.id}selected{/if}>{$v.title}</option>
-        {/foreach}
-        </select>
-      </p>
-      <p>
-      <label for="" class="search-f-label">商品价格：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_price]" value="{$search_filter.start_price}">
-        <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_price]" value="{$search_filter.end_price}">
-      </p>
-      <label for="" class="search-f-label">销量：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_sale]" value="{$search_filter.start_sale}">
-        <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_sale]" value="{$search_filter.end_sale}">
-      </p>
-      <p>
-      <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
-        <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
-      </p>
-      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
-    </form>
-  </div>
-  <!--start:列表-->
-{include_core file="admin/lib/pager.html"}
-  <table class="list-table">
-    <caption>按状态：
-      <a href='{AnUrl("goods/admin?status=1&is_sale=1&stock=1")}' {if $status == 1 && $is_sale == 1 && $stock == 1} class="label label-primary" {else} class="label label-default" {/if}>在售商品</a>
-      <a href='{AnUrl("goods/admin?status=1&is_sale=1&stock=2")}' {if $status == 1 && $is_sale == 1 && $stock == 2} class="label label-primary" {else} class="label label-default" {/if}>售罄商品</a>
-      <a href='{AnUrl("goods/admin?status=1&is_sale=0&stock=3")}' {if $status == 1 && $is_sale == 0 && $stock == 3} class="label label-primary" {else} class="label label-default" {/if}>待售商品</a>
-      <a href='{AnUrl("goods/admin?status=0&is_sale=0&stock=3")}' {if $status == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a>
-    </caption>
-    <thead><tr>
-      {if $status == 1}
-      <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
-      {/if}
-      <th>ID</th>
-      <th style="width:60px;">封面</th>
-      <th style="min-width:150px;">商品信息</th>
-      <th style="min-width:100px;">价格</th>
-      <th style="min-width:100px;">二级差价</th>
-      <!-- <th style="width:60px;">库存</th> -->
-      <th style="width:40px;">销量</th>
-      <th style="min-width:80px;">创建时间</th>
-      <th style="min-width:60px;">操作</th>
-    </tr></thead>
-    <tbody>
-      {foreach $goods_list as $k=>$v}
-      {if $v.cover}
-      {$cover = _uri('attachment', (int)$v.cover, 'path')}
-      {$image = _image($cover, small)}
-      {/if}
-        <tr id="dataList{$v.id}" data-id="{$v.id}" data-price="{$v.price}" data-cover="{$image}" data-title="{$v.title}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}" data-relation_ids="{goods_helper::get_goods_relation_ids($v.id)}">
-          {if $status == 1}
-          <td><input type="checkbox" class="listSelect"></td>
-          {/if}
-          <td>
-            {$v.id}
-          </td>
-          <td>
-            <img width="70" src="{$image}">
-          </td>
-          <td>
-            商品分类：{_uri('category', $v.category_id, 'title')}<br />
-            商品标题：{$v.title}<br />
-            商品简介：{$v.intro}
-          </td>
-          <td style="text-align: right">
-            <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
-            {if $v.bbcoin == 0}
-            <span class="label label-warning">抱币不可兑</span><br/>
-            {else}
-            <span class="label label-info">抱币兑 {$v.bbcoin}</span><br/>
-            {/if}
-            <span class="label label-default">终端进 {num_keep_two_round($v.market_price)}</span><br/>
-          </td>
-          <td style="text-align: right">
-            <span class="label label-default">出厂价 +{num_keep_two_round($v.diff_price)}</span><br/>
-            {if $v.bbcoin > 0}
-            <span class="label label-info">抱币兑 +{$v.diff_bbcoin}</span><br/>
-            {/if}
-          </td>
-          <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
-          <td>{$v.sale_count}</td>
-          <td>{time_format($v.add_time)}</td>
-          {if $status == 1 && $is_sale == 1}
-          {*<td>
-            {if goods_helper::get_stock_by_id($v.id) > 0}
-            <a href="javascript:void(0);" href-data="{AnUrl("goods/admin/recommend?id={$v.id}")}" class="btn {if $v.recommend == 0}btn-primary{else}btn-danger{/if} btn-xs js_recommend" id-data="{$v.id}">{if $v.recommend == 0}推荐{else}取消推荐{/if}</a>
-            {/if}
-          </td>*}
-          {/if}
-      {*
-          {if $status == 1}
-          <td>
-            {$goods_relation_list = goods_helper::get_goods_relation_list($v.id)}
-            {foreach $goods_relation_list as $r_k=>$r_v}
-              {$cover = _uri('attachment', (int)$r_v.cover, 'path')}
-              <img class="js_showInfo" data-title="{$r_v.title}" data-discount="{$r_v.discount}" data-goods_id="{$r_v.relation_goods_id}" data-price="{$r_v.price}" data-cover="{_image($cover, 'small')}" data-sale_price="{$r_v.sale_price}" src="{_image($cover, 'small')}" width="40"/>
-            {/foreach}
-          </td>
-          {/if}
-      *}
-          <td>
-            {* <a class="btn btn-xs btn-primary js_gift">赠品管理</a> *}
-            {* <a class="btn btn-xs btn-primary js_skuInfo">SKU信息</a> *}
-            {if $status == 1}
-              <span style="display:none;" id="js_text_{$v.id}">{$smarty.const.SITE_URL}/{$module}/{$v.id}.html</span>
-              <a href="javascript:void(0);" class="btn btn-success btn-xs js_copyList" id="js_copy_{$v.id}" data-clipboard-target="js_text_{$v.id}">复制链接</a>
-              <a href="{AnUrl("goods/admin/add?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑商品</a>
-              {if $is_sale == 0}
-              <a href='{AnUrl("goods/admin/change_sale?id={$v.id}&is_sale=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">上架商品</a>
-              <!-- <a href="{AnUrl("goods/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除商品</a> -->
-              {else}
-              <a href='{AnUrl("goods/admin/change_sale?id={$v.id}&is_sale=0")}' class="btn btn-danger btn-xs changeStatus" target="_blank">下架商品</a>
-              {/if}
-            {elseif $status == 0}
-              <a href="{AnUrl("goods/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复商品</a>
-            {/if}
 
-            {if $v.is_init}
-                <!--  <a href='{AnUrl("goods/admin/change_init?id={$v.id}&is_init=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">允许盘点</a>  -->
-            {else}
-                 <!--  <a href='{AnUrl("goods/admin/change_init?id={$v.id}&is_init=0")}' class="btn btn-danger btn-xs changeStatus" target="_blank">禁止盘点</a>  -->
-            {/if}
-          </td>
-        </tr>
-      {foreachelse}
-          <tr><td class="txtleft" colspan="11">暂无数据</td></tr>
-      {/foreach}
-    </tbody>
+<div class="page-header border-bottom clearfix">
+  <h2 class="left">商品管理<span>在这里对商品进行管理</span></h2>
+  <a href="{AnUrl('goods/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加商品</a>
+</div>
+<div class="search-form js_advancedForm">
+  <form action="{AnUrl('goods/admin')}" method="get" class="js_goodsSearchForm">
+    <input type="hidden" name="status" value="{$status}">
+    <p>
+      <label for="" class="search-f-label">商品标题：</label>
+      <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
+    </p>
+    <p>
+      <label for="" class="search-f-label">商品价格：</label>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_price]" value="{$search_filter.start_price}">
+      <span class="search-f-line"></span>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_price]" value="{$search_filter.end_price}">
+    </p>
+    <p>
+      <label for="" class="search-f-label">销量：</label>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_sale]" value="{$search_filter.start_sale}">
+      <span class="search-f-line"></span>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_sale]" value="{$search_filter.end_sale}">
+    </p>
+    <p>
+      <label for="" class="search-f-label">添加时间：</label>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+      <span class="search-f-line"></span>
+      <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+    </p>
+    <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+  </form>
+</div>
+<!--start:列表-->
+<div class="list-table-filters">
+  <p>
+    <span class="label label-info">按状态</span>
+    <a href='{AnUrl("goods/admin?{URLTracker::parse("status=1&is_sale=1&stock=1")}")}' {if URLTracker::val('status') == 1 && URLTracker::val('is_sale') == 1 && URLTracker::val('stock') == 1} class="label label-primary" {else} class="label label-default" {/if}>在售商品</a>
+    <a href='{AnUrl("goods/admin?{URLTracker::parse("status=1&is_sale=1&stock=2")}")}' {if URLTracker::val('status') == 1 && URLTracker::val('is_sale') == 1 && URLTracker::val('stock') == 2} class="label label-primary" {else} class="label label-default" {/if}>售罄商品</a>
+    <a href='{AnUrl("goods/admin?{URLTracker::parse("status=1&is_sale=0&stock=3")}")}' {if URLTracker::val('status') == 1 && URLTracker::val('is_sale') == 0 && URLTracker::val('stock') == 3} class="label label-primary" {else} class="label label-default" {/if}>待售商品</a>
+    <a href='{AnUrl("goods/admin?{URLTracker::parse("status=0&is_sale=0&stock=3")}")}' {if URLTracker::val('status') == 0} class="label label-primary" {else} class="label label-default" {/if}>已删除</a>
+  </p>
+  <p>
+    <span class="label label-info">按分类</span>
+    <a href='{AnUrl("goods/admin?{URLTracker::set("category_id", 0)}")}' {if URLTracker::val('category_id') == 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+    {foreach $category_list as $k => $v}
+      <a href='{AnUrl("goods/admin?{URLTracker::set("category_id", $k)}")}' {if URLTracker::val('category_id') == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.title}</a>
+    {/foreach}
+  </p>
+</div>
+{include_core file="admin/lib/pager.html"}
+<table class="list-table">
+  <thead><tr>
     {if $status == 1}
-    <tfoot>
-      {if $is_sale == 1}
-      <tr><td><input type="checkbox" class="selectAll"></td><td colspan="9"><a href="{AnUrl("goods/admin/change_sale")}" class="btn btn-danger btn-xs deleteAll">批量下架</a></td></tr>
-      {else}
-      <tr>
-        <td><input type="checkbox" class="selectAll"></td><td colspan="9"><a href="{AnUrl("goods/admin/change_sale")}" class="btn btn-primary btn-xs deleteAll">批量上架</a>&nbsp;&nbsp;&nbsp;&nbsp;
-        <a href="{AnUrl("goods/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量删除</a></td>
-      </tr>
-      {/if}
-    </tfoot>
+    <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
     {/if}
-  </table>
-  <div class="float-confirm js_discountDiv" style="z-index: 100;margin-left: 0px; margin-top: 0px; display: none; width:auto;">
-    <div class="float-confirm-con">
-      <p style="font-size:18px;color:#23a18b;">商品关联管理</p>
-      <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-      <div style="width:650px;height:auto;margin-bottom:15px;">
-        <div class="js_mainGoods" style="width:600px;clear: both; padding-bottom: 10px; height: 40px; border-bottom:1px solid #EAEAEA;">
-          <div style="float: left; margin-right: 20px; width: 40px; height: 40px;"></div>
-          <div></div>
-        </div>
-        <a id="js_addRalation" class="btn btn-success btn-sm" href="javascript:void(0);" style="margin:10px 0px;">添加关联商品</a>
-        <table class="list-table js_realtionGoods" style="width: 600px;"></table>
+    <th>ID</th>
+    <th style="width:60px;">封面</th>
+    <th style="min-width:150px;">商品信息</th>
+    <th style="min-width:100px;">价格</th>
+    <th style="min-width:100px;">二级差价</th>
+    <!-- <th style="width:60px;">库存</th> -->
+    <th style="width:40px;">销量</th>
+    <th style="min-width:80px;">创建时间</th>
+    <th style="min-width:60px;">操作</th>
+  </tr></thead>
+  <tbody>
+    {foreach $goods_list as $k=>$v}
+    {if $v.cover}
+    {$cover = _uri('attachment', (int)$v.cover, 'path')}
+    {$image = _image($cover, small)}
+    {/if}
+      <tr id="dataList{$v.id}" data-id="{$v.id}" data-price="{$v.price}" data-cover="{$image}" data-title="{$v.title}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}" data-relation_ids="{goods_helper::get_goods_relation_ids($v.id)}">
+        {if $status == 1}
+        <td><input type="checkbox" class="listSelect"></td>
+        {/if}
+        <td>
+          {$v.id}
+        </td>
+        <td>
+          <img width="70" src="{$image}">
+        </td>
+        <td>
+          <span class="label label-default">{$v.title}</span><br />
+          分类：{$v.category_name}<br />
+          简介：{$v.intro}
+        </td>
+        <td style="text-align: right">
+          <span class="label label-default">出厂价 {num_keep_two_round($v.price)}</span><br/>
+          {if $v.bbcoin == 0}
+          <span class="label label-warning">抱币不可兑</span><br/>
+          {else}
+          <span class="label label-info">抱币兑 {$v.bbcoin}</span><br/>
+          {/if}
+          <span class="label label-default">终端进 {num_keep_two_round($v.market_price)}</span><br/>
+        </td>
+        <td style="text-align: right">
+          <span class="label label-default">出厂价 +{num_keep_two_round($v.diff_price)}</span><br/>
+          {if $v.bbcoin > 0}
+          <span class="label label-info">抱币兑 +{$v.diff_bbcoin}</span><br/>
+          {/if}
+        </td>
+        <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
+        <td>{$v.sale_count}</td>
+        <td>{time_format($v.add_time)}</td>
+        <td>
+          {if $status == 1}
+            <span style="display:none;" id="js_text_{$v.id}">{$smarty.const.SITE_URL}/{$module}/{$v.id}.html</span>
+            <a href="javascript:void(0);" class="btn btn-success btn-xs js_copyList" id="js_copy_{$v.id}" data-clipboard-target="js_text_{$v.id}">复制链接</a><br />
+            <a href="{AnUrl("goods/admin/add?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑商品</a><br />
+            {if $is_sale == 0}
+            <a href='{AnUrl("goods/admin/change_sale?id={$v.id}&is_sale=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">上架商品</a>
+            <!-- <a href="{AnUrl("goods/admin/delete?id={$v.id}")}" class="btn btn-danger btn-xs deleteOne"><i class="icon-trash icon-white"></i>删除商品</a> -->
+            {else}
+            <a href='{AnUrl("goods/admin/change_sale?id={$v.id}&is_sale=0")}' class="btn btn-danger btn-xs changeStatus" target="_blank">下架商品</a>
+            {/if}
+          {elseif $status == 0}
+            <a href="{AnUrl("goods/admin/change_status?status=1")}" class="btn btn-success btn-xs changeStatus"><i class="icon-trash icon-white"></i>恢复商品</a>
+          {/if}
+
+          {if $v.is_init}
+              <!--  <a href='{AnUrl("goods/admin/change_init?id={$v.id}&is_init=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">允许盘点</a>  -->
+          {else}
+               <!--  <a href='{AnUrl("goods/admin/change_init?id={$v.id}&is_init=0")}' class="btn btn-danger btn-xs changeStatus" target="_blank">禁止盘点</a>  -->
+          {/if}
+        </td>
+      </tr>
+    {foreachelse}
+        <tr><td class="txtleft" colspan="11">暂无数据</td></tr>
+    {/foreach}
+  </tbody>
+  {if $status == 1}
+  <tfoot>
+    {if $is_sale == 1}
+    <tr><td><input type="checkbox" class="selectAll"></td><td colspan="9"><a href="{AnUrl("goods/admin/change_sale")}" class="btn btn-danger btn-xs deleteAll">批量下架</a></td></tr>
+    {else}
+    <tr>
+      <td><input type="checkbox" class="selectAll"></td><td colspan="9"><a href="{AnUrl("goods/admin/change_sale")}" class="btn btn-primary btn-xs deleteAll">批量上架</a>&nbsp;&nbsp;&nbsp;&nbsp;
+      <a href="{AnUrl("goods/admin/delete")}" class="btn btn-danger btn-xs deleteAll">批量删除</a></td>
+    </tr>
+    {/if}
+  </tfoot>
+  {/if}
+</table>
+<div class="float-confirm js_discountDiv" style="z-index: 100;margin-left: 0px; margin-top: 0px; display: none; width:auto;">
+  <div class="float-confirm-con">
+    <p style="font-size:18px;color:#23a18b;">商品关联管理</p>
+    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+    <div style="width:650px;height:auto;margin-bottom:15px;">
+      <div class="js_mainGoods" style="width:600px;clear: both; padding-bottom: 10px; height: 40px; border-bottom:1px solid #EAEAEA;">
+        <div style="float: left; margin-right: 20px; width: 40px; height: 40px;"></div>
+        <div></div>
       </div>
-      <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-      <div class="float-confirm-btns">
-        <a id="js_cancel" class="btn btn-default btn-sm" href="javascript:void(0);">取消</a>
-      </div>
+      <a id="js_addRalation" class="btn btn-success btn-sm" href="javascript:void(0);" style="margin:10px 0px;">添加关联商品</a>
+      <table class="list-table js_realtionGoods" style="width: 600px;"></table>
+    </div>
+    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+    <div class="float-confirm-btns">
+      <a id="js_cancel" class="btn btn-default btn-sm" href="javascript:void(0);">取消</a>
     </div>
   </div>
-  <div class="float-bg" style="z-index: 99; display: none"></div>
-  <div class="js_showInfoDiv" style="display:none; z-index: 88; width:300px;height:auto; position: absolute; padding:20px;border:1px solid #ABABAB;background: #EFEFEF; border-radius: 4px;border-bottom: 2px solid #05A;">
-    <div style="float: left;margin-right: 10px;"></div>
-    <div style="white-space: nowrap; text-overflow: ellipsis; overflow: hidden; -o-text-overflow: ellipsis;"></div>
-  </div>
-  {include_core file="admin/lib/pager.html"}
-{/if}
+</div>
+<div class="float-bg" style="z-index: 99; display: none"></div>
+<div class="js_showInfoDiv" style="display:none; z-index: 88; width:300px;height:auto; position: absolute; padding:20px;border:1px solid #ABABAB;background: #EFEFEF; border-radius: 4px;border-bottom: 2px solid #05A;">
+  <div style="float: left;margin-right: 10px;"></div>
+  <div style="white-space: nowrap; text-overflow: ellipsis; overflow: hidden; -o-text-overflow: ellipsis;"></div>
+</div>
+{include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}

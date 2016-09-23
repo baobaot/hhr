@@ -474,4 +474,39 @@ class dealers_helper
             //             }
         }
     }
+
+    public static function get_dealers_location($dealer_ids = null) {
+
+        $filter = array();
+        $filter['is_default'] = 1;
+        //$filter['status'] = 1;
+
+        if (is_numeric($dealer_ids) && $dealer_ids > 0) {
+            $dealers = array($dealer_ids);
+            $filter['user_id'] = $dealers;
+        } elseif (is_array($dealer_ids) && !empty($dealer_ids)) {
+            $dealers = $dealer_ids;
+            $filter['user_id'] = $dealers;
+        } else {
+            $dealer_filter = array('dealer_level' => array(1, 2), 'is_enable' => 1);
+            $dealers = _model('user')->getFields('id', enable_filter($dealer_filter));
+        }
+
+        $address_list = array_to_filelds_assoc('user_id', _model('dealer_address')->getList($filter));
+
+        $index = array();
+        foreach ($dealers as $dealer_id) {
+            if (array_key_exists($dealer_id, $address_list) && !empty($address_list)) {
+                $index[$dealer_id] = array(
+                    $address_list[$dealer_id]['province_code'],
+                    $address_list[$dealer_id]['city_code'],
+                    $address_list[$dealer_id]['county_code'],
+                );
+            } else {
+                $index[$dealer_id] = array('', '', '');
+            }
+        }
+
+        return $index;
+    }
 }

@@ -9,34 +9,6 @@
     <h2 class="left">渠道管理<span>在这里对渠道进行管理</span></h2>
     <a href="{AnUrl('channel/admin/add')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>添加渠道</a>
   </div>
-  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
-    <form action="category/admin" method="get" class="js_categorySearchForm">
-      <input type="hidden" name="is_advenced" value="1">
-      <input type="hidden" name="status" value="{$status}">
-      <input type="hidden" name="res_name" value="{$res_name}">
-      <p>
-        <label for="" class="search-f-label">渠道标题：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
-      </p>
-      <p>
-        <label for="" class="search-f-label">所属渠道：</label>
-        {$category_parent_list = category_helper::get_category_list_by_parent_id(0,$res_name)}
-        <select class="search-f-slt1" name="search_filter[parent_id]">
-          <option value="0">请选择</option>
-        {foreach $category_parent_list as $v}
-          <option value="{$v.id}" {if $search_filter.parent_id == $v.id}selected{/if}>{$v.title}</option>
-        {/foreach}
-        </select>
-      </p>
-      <p>
-      <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
-        <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
-      </p>
-      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
-    </form>
-  </div>
   <!--start:列表-->
   <table class="list-table">
     <caption>按状态：

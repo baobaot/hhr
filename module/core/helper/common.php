@@ -2297,4 +2297,27 @@ function return_data($flag, $message, $info = array(), $do_des = 1) {
 
     exit($return_data);
 }
+
+/**
+ * 将从数据库中取出的数据以以其中一个字段为键转化为新的数组
+ *
+ * @param $field
+ * @param $data_list
+ * @return array
+ */
+function array_to_filelds_assoc($field, $data_list) {
+    if (!$data_list || !is_array($data_list)) {
+        return array();
+    }
+
+    $list = array();
+    foreach ($data_list as $k => $v) {
+        if (!isset($v[$field])) {
+            continue;
+        }
+        $list[$v[$field]] = $v;
+    }
+    return $list;
+}
+
 ?>

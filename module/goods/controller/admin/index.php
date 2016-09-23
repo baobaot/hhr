@@ -20,24 +20,32 @@ class Action
      * 显示商品列表
      */
     public function index() {
-        $page = Request::Get('page_no', 1);
-        $status = Request::Get('status', 1);
-        $stock = Request::Get('stock', 1);
-        $is_sale = Request::getParam('is_sale', 1);
-        $is_advenced = Request::getParam('is_advenced', 0);
-        $search_filter = Request::getParam('search_filter', array());
-        $goods_snapshot_id = Request::getParam('goods_snapshot_id', 0);
+
+        $page_no = $status = $stock = $is_sale = $category_id = $search_filter = $goods_snapshot_id = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+            'status' => 1,
+            'stock' => 1,
+            'is_sale' => 1,
+            'category_id' => 0,
+            'search_filter' => array(),
+            'goods_snapshot_id' => 0,
+        )));
 
         // 拼装搜索条件
         $is_empty = 0;
+
         $filter = array();
+
         if (isset($search_filter['title']) && $search_filter['title']) {
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
-        if (isset($search_filter['category_id']) && $search_filter['category_id']) {
-            $filter['category_id'] = category_helper::get_children_ids($search_filter['category_id']);
-            array_unshift($filter['category_id'], $search_filter['category_id']);
+
+        if ($category_id > 0) {
+            $filter['category_id'] = $category_id;
         }
+
         if ((isset($search_filter['start_price']) && $search_filter['start_price']) ||
             (isset($search_filter['end_price']) && $search_filter['end_price'])
         ) {
@@ -72,6 +80,9 @@ class Action
             $filter['id'] = _uri('goods_snapshot', $goods_snapshot_id, 'goods_id');
         }
 
+
+        $category_list = goods_config::goods_category();
+
         $goods_list = array();
         if (!$is_empty) {
             $goods_count = _model('goods')->getTotal($filter);
@@ -82,7 +93,7 @@ class Action
                 }
 
                 $goods_list = _model('goods')->getList($filter, ' ORDER BY `view_order` DESC, `id` DESC ' .
-                                                                $pager->getLimit($page));
+                                                                $pager->getLimit($page_no));
 
                 // 哪个SB写的???
                 // 取实际SKU信息
@@ -101,6 +112,8 @@ class Action
                         $goods_list[$key]['bbcoin'] = intval($sku_info['bbcoin']);
                         // 商品抱抱币
                         $goods_list[$key]['diff_bbcoin'] = intval($sku_info['diff_bbcoin']);
+                        // 分类名称
+                        $goods_list[$key]['category_name'] = $category_list[$value['category_id']]['title'];
                     }
                 }
             }
@@ -117,8 +130,8 @@ class Action
         Response::assign('stock', $stock);
         Response::assign('is_sale', $is_sale);
 
+        Response::assign('category_list', $category_list);
         Response::assign('search_filter', $search_filter);
-        Response::assign('is_advenced', $is_advenced);
         Response::display('admin/goods_list.html');
     }
 
@@ -295,15 +308,16 @@ class Action
      */
     public function add() {
         $id = Request::getParam('id', 0);
-        $category_id = Request::getParam('category_id', 0);
 
-        if (!$id) {
-            if (!$category_id) {
-                @$category_id = $_SESSION['goods_add_category_id'];
-            } else {
-                $_SESSION['goods_add_category_id'] = $category_id;
-            }
-        }
+        //        $category_id = Request::getParam('category_id', 0);
+        //
+        //        if (!$id) {
+        //            if (!$category_id) {
+        //                @$category_id = $_SESSION['goods_add_category_id'];
+        //            } else {
+        //                $_SESSION['goods_add_category_id'] = $category_id;
+        //            }
+        //        }
 
         // 获取商品信息
         if ($id) {
@@ -311,11 +325,11 @@ class Action
             if (!$goods_info) {
                 return '该商品不存在或被删除';
             }
-            if (!$category_id) {
-                if ($goods_info['id']) {
-                    $category_id = $goods_info['category_id'];
-                }
-            }
+            //            if (!$category_id) {
+            //                if ($goods_info['id']) {
+            //                    $category_id = $goods_info['category_id'];
+            //                }
+            //            }
             $goods_info['price'] = goods_helper::get_price_by_id($id, 'max');
             $goods_info['stock'] = goods_helper::get_stock_by_id($id);
             $goods_info['diff_price'] = goods_helper::get_diff_price_by_goods_id($id);
@@ -359,7 +373,8 @@ class Action
         $channel_list = channel_helper::get_channel_list();
         Response::assign('channel_list', $channel_list);
 
-        Response::assign('category_id', $category_id);
+        $category_list = goods_config::goods_category();
+        Response::assign('category_list', $category_list);
         Response::display('admin/add.html');
     }
 
@@ -780,7 +795,7 @@ class Action
                 }
             }
         }
-        Response::redirect(AnUrl('goods/admin'));
+        return array('保存成功', 'success', AnUrl('goods/admin'));
     }
 
     /**

@@ -45,7 +45,7 @@ $(function(){
   });
   
   // added by ninghx 2012-07-31 将页面中的时间插件转移到公用的js中
-  $('#startDate, #stopDate').datepicker({
+  $('#startDate, #stopDate, .js-date-picker').datepicker({
     dateFormat: 'yy-mm-dd',
     showButtonPanel: true,
     yearRange: '1900:'+new Date().getFullYear(),

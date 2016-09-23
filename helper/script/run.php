@@ -12,7 +12,7 @@
  * $Author: 高竞竞 (gaojj@alltosun.com) $
  * $Date: 2010-8-11 下午06:29:17 $
  * $Id: run.php 6581 2012-05-15 03:59:10Z qianym $
-*/
+ */
 
 /**
  * @notice 注意php解释器的地址，在windows上可能需要将第一行改为
@@ -57,48 +57,55 @@ $http_host = !empty($_SERVER['argv']) ? array_shift($_SERVER['argv']) : '';
 
 // 命令行参数四，定义访问的url
 // @TODO 支持其他GET参数
+// 初始化框架
 if (ONDEV) {
+    // define('ANPHP_PATH', '/data/framework/trunk');
+    define('ANPHP_PATH', '/data/wwwroot/AppcenterFramework/trunk');
     $_GET['url'] = !empty($_SERVER['argv']) ? array_shift($_SERVER['argv']) : '';
+    $_SERVER['HTTP_HOST'] = 'dev.app.baobaot.com';                    // 运行网站使用的域名
+    // define('ANPHP_PATH', ROOT_PATH . '/Core');
 } else {
+    define('ANPHP_PATH', '/data/www/AppcenterFramework/trunk');
     $_GET['anu'] = !empty($_SERVER['argv']) ? array_shift($_SERVER['argv']) : '';
+    $_SERVER['HTTP_HOST'] = 'app.baobaot.com';                    // 运行网站使用的域名
 }
+
 
 // 以超级管理员身份执行代码
 $_SESSION['user_id'] = $_SESSION['admin_id'] = 1;
 
 // 默认设置
-$log_file                   = '/data/logs/ace_cron.log';           // 计划任务执行信息记录到的log文件默认地址
-$log_email                  = 'qianym@alltosun.com';                  // 定义计划任务发生错误时报告错误日志的默认邮箱
-if (ONDEV) {
-    $_SERVER['HTTP_HOST']       = 'ace.alltosun.net';                    // 运行网站使用的域名
-} else {
-    $_SERVER['HTTP_HOST']       = 'ace.alltosun.com';                    // 运行网站使用的域名
-}
-$_SERVER['REMOTE_ADDR']     = '127.0.0.1';
+$log_file = '/data/logs/ace_cron.log';           // 计划任务执行信息记录到的log文件默认地址
+$log_email = 'qianym@alltosun.com';                  // 定义计划任务发生错误时报告错误日志的默认邮箱
+$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_SERVER['SERVER_SOFTWARE'] = 'PHP CLI';
-$_SERVER['REQUEST_METHOD']  = 'GET';
-$_SERVER['QUERY_STRING']    = '';
-$_SERVER['PHP_SELF']        = $_SERVER['REQUEST_URI'] = '/cron.php';
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_SERVER['QUERY_STRING'] = '';
+$_SERVER['PHP_SELF'] = $_SERVER['REQUEST_URI'] = '/cron.php';
 
 // 如果命令行传入http_host参数的话，则采用命令行的http_host参数
-if (!empty($http_host)) $_SERVER['HTTP_HOST'] = $http_host;
-
-// 初始化框架
-require '/data/framework/trunk/init.php';
+if (!empty($http_host)) {
+    $_SERVER['HTTP_HOST'] = $http_host;
+}
 
 error_reporting(E_ALL);
 
 define('ROOT_PATH', substr(dirname(__FILE__), 0, -14));
 define('SCRIPT_PATH', ROOT_PATH);
-define('DATA_PATH', SCRIPT_PATH.'/data');
-define('MODULE_PATH', SCRIPT_PATH.'/module');
-define('MODULE_CORE', MODULE_PATH.'/core');
-define('ANPHP_PATH', '/data/framework/trunk');
+define('DATA_PATH', SCRIPT_PATH . '/data');
+define('MODULE_PATH', SCRIPT_PATH . '/module');
+define('MODULE_CORE', MODULE_PATH . '/core');
 
-require ROOT_PATH.'/config/config.php';
+require ANPHP_PATH . '/init.php';
 
-if (defined('RUN_LOG')) $log_file = RUN_LOG;
-if (defined('SCRIPT_EMAIL')) $log_email = SCRIPT_EMAIL;
+require ROOT_PATH . '/config/config.php';
+
+if (defined('RUN_LOG')) {
+    $log_file = RUN_LOG;
+}
+if (defined('SCRIPT_EMAIL')) {
+    $log_email = SCRIPT_EMAIL;
+}
 
 // 连接MC
 $mc_wr = MemcacheWrapper::connect('mc');
@@ -117,21 +124,21 @@ foreach ($mc_cfg as $k=>$v) {
 $mc_wr = new MemcacheWrapper($mc);*/
 
 //从框架加载类库
-require_once ANPHP_PATH.'/Exception.php';
-require_once ANPHP_PATH.'/Url.php';
-require_once ANPHP_PATH.'/Module.php';
-require_once ANPHP_PATH.'/Form.php';
+require_once ANPHP_PATH . '/Exception.php';
+require_once ANPHP_PATH . '/Url.php';
+require_once ANPHP_PATH . '/Module.php';
+require_once ANPHP_PATH . '/Form.php';
 
-require_once MODULE_CORE.'/helper/Message.php'; //有改动
-require_once MODULE_CORE.'/helper/Rule.php'; //Rule.php 有改动
-require_once MODULE_CORE.'/helper/Router.php'; //Router.php有改动
-require_once MODULE_CORE.'/helper/Acl.php'; //ACL没有
-require_once MODULE_CORE.'/helper/Filter.php'; //filter没有
-require_once MODULE_CORE.'/helper/smarty.php'; //smarty
+require_once MODULE_CORE . '/helper/Message.php'; //有改动
+require_once MODULE_CORE . '/helper/Rule.php'; //Rule.php 有改动
+require_once MODULE_CORE . '/helper/Router.php'; //Router.php有改动
+require_once MODULE_CORE . '/helper/Acl.php'; //ACL没有
+require_once MODULE_CORE . '/helper/Filter.php'; //filter没有
+require_once MODULE_CORE . '/helper/smarty.php'; //smarty
 
 // 加载公用函数库
-require_once MODULE_CORE.'/helper/common.php';
-require_once ROOT_PATH.'/helper/common.php';
+require_once MODULE_CORE . '/helper/common.php';
+require_once ROOT_PATH . '/helper/common.php';
 
 
 // 加载Smarty
@@ -150,18 +157,18 @@ $logs = array();
 $exception = false;
 
 try {
-//    // Session
-//    session_set_cookie_params(time()+3600*24*30, Config::get('cookie_path'), Config::get('cookie_domain'));
-//    session_cache_limiter("private, must-revalidate");
-//    Session::start($mc);
-//    user_helper::remember_me();
+    //    // Session
+    //    session_set_cookie_params(time()+3600*24*30, Config::get('cookie_path'), Config::get('cookie_domain'));
+    //    session_cache_limiter("private, must-revalidate");
+    //    Session::start($mc);
+    //    user_helper::remember_me();
 
     // 加载所有模块
     AnModule::loadAll();
     //an_dump(Config::get('db'));an_dump(Config::get('db_transfer'));exit;
 
     // 加载项目自有的Controller
-    require_once ROOT_PATH.'/Controller.php';
+    require_once ROOT_PATH . '/Controller.php';
     Controller::dispatch(Config::get('controller_dir'));
 
 } catch (Exception $e) {
@@ -171,12 +178,14 @@ try {
 
 $end_time = date('Y-m-d H:i:s');
 
-$log = $start_time.' - '.$end_time.' @'.$http_host.': '.implode('|', $logs)."\n";
+$log = $start_time . ' - ' . $end_time . ' @' . $http_host . ': ' . implode('|', $logs) . "\n";
 
 // 自动生成log文件
 if (!empty($log_file) && !file_exists($log_file)) {
     $dirname = dirname($log_file);
-    if (!is_dir($dirname)) @mkdir($dirname);
+    if (!is_dir($dirname)) {
+        @mkdir($dirname);
+    }
     $log_header = "#Generated by AnCMS for run script log. Any problems please connect {$log_email}\n";
     @file_put_contents($log_file, $log_header);
 }
@@ -185,11 +194,13 @@ if (!empty($log_file) && !file_exists($log_file)) {
 if (!empty($log_file) && is_readable($log_file)) {
     @error_log($log, 3, $log_file);
     // 如果发生报错信息时，同时进行email通知
-    if ($exception) @error_log($log, 1, $log_email);
+    if ($exception) {
+        @error_log($log, 1, $log_email);
+    }
 } else {
-   // 如果log文件不可写，进行email通知
-   $log = "Log file:'$log_file' is unreadable!\n$log";
-   @error_log($log, 1, $log_email);
+    // 如果log文件不可写，进行email通知
+    $log = "Log file:'$log_file' is unreadable!\n$log";
+    @error_log($log, 1, $log_email);
 }
 exit(1);
 ?>

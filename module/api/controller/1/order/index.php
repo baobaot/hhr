@@ -541,10 +541,14 @@ class Action
         }
         // api_helper::return_data(1, $order_price_sum);
 
-        //针对.99问题的临时处理方法(正常情况不会出现)
-        if ('.99' == substr($price, -3)) {
-            $price = round($price * 10) / 10;
+        // TODO 丢失精度问题临时解决
+        $o_price = floatval($price);
+        $n_price = round($o_price * 10) / 10;
+
+        if ($o_price !== $n_price) {
+            $price = $n_price;
         }
+
         if ($order_price_sum != num_keep_two_round($price)) {
             api_helper::return_data(1, '订单总价格不正确');
         }

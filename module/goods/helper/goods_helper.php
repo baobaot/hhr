@@ -1246,6 +1246,19 @@ class goods_helper
         }
         return array();
     }
+
+    /**
+     * 获取全部商品的分类索引
+     */
+    public static function get_goods_category_ids() {
+        $goods_list = _model('goods')->getList(array('1' => 1));
+        $index = array();
+        foreach ($goods_list as $item) {
+            $index[$item['id']] = $item['category_id'];
+        }
+
+        return $index;
+    }
 }
 
 ?>

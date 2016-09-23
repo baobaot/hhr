@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  index.php
  * ============================================================================
@@ -14,21 +15,21 @@
 class Action
 {
     private $per_page = 20;
+
     /**
      * 显示渠道列表
      */
-    public function index()
-    {
+    public function index() {
 
-        $page          = Request::Get('page_no', 1);
-        $status        = Request::Get('status', 1);
+        $page = Request::Get('page_no', 1);
+        $status = Request::Get('status', 1);
         $search_filter = Request::getParam('search_filter', array());
 
         $filter = array();
         $filter['status'] = $status;
-        $store_category   = store_config::$type_arr;
+        $store_category = store_config::$type_arr;
 
-        $channel_list     = get_data_list('channel', $filter);
+        $channel_list = get_data_list('channel', $filter);
         if ($channel_list) {
             foreach ($channel_list as $k => $v) {
                 $channel_list[$k]['type_title'] = $store_category[$v['type']];
@@ -44,39 +45,34 @@ class Action
     /**
      * 添加渠道
      */
-    public function add()
-    {
+    public function add() {
         $store_category = store_config::$type_arr;
-        Response::assign('store_category',$store_category);
+        Response::assign('store_category', $store_category);
         Response::display('admin/add.html');
     }
 
     /**
      * 编辑渠道
      */
-    public function edit()
-    {
-        $res_name = Request::Get('res_name', 'goods');
-        $id       = Request::getParam('id', 0);
+    public function edit() {
+        $id = Request::getParam('id', 0);
 
-        $store_category = store_config::$type_arr;
         $channel_info = _uri('channel', $id);
 
         Response::assign('channel_info', $channel_info);
         Response::assign('id', $id);
 
         $store_category = store_config::$type_arr;
-        Response::assign('store_category',$store_category);
+        Response::assign('store_category', $store_category);
         Response::display('admin/add.html');
     }
 
     /**
      * 保存
      */
-    public function save()
-    {
+    public function save() {
         $info = Request::getParam('info', array());
-        $id   = Request::getParam('id', 0);
+        $id = Request::getParam('id', 0);
 
         if (!isset($info['title']) || !$info['title']) {
             return '请填写渠道标题';
@@ -104,8 +100,7 @@ class Action
      * 删除
      * @return array
      */
-    public function delete()
-    {
+    public function delete() {
         $id = Request::getParam('id');
 
         if (!$id) {
@@ -113,14 +108,14 @@ class Action
         }
 
         $ids = explode(',', trim($id, ','));
-        foreach ($ids as $k=>$v) {
+        foreach ($ids as $k => $v) {
             if (!$v) {
                 continue;
             }
 
             $category_info = _uri('channel', $v);
             if (1 == $category_info['status']) {
-                _model('channel')->update($v, array('status'=>0));
+                _model('channel')->update($v, array('status' => 0));
             }
         }
 
@@ -131,9 +126,8 @@ class Action
      * 更新状态
      * @return array
      */
-    public function change_status()
-    {
-        $id     = Request::getParam('id', 0);
+    public function change_status() {
+        $id = Request::getParam('id', 0);
         $status = Request::getParam('status', 1);
         if (!$id) {
             return '请选择要更改的内容';
@@ -145,10 +139,11 @@ class Action
         }
 
         if (1 == $status) {
-            _model('channel')->update($id, array('status'=>1));
+            _model('channel')->update($id, array('status' => 1));
         }
 
         return 'ok';
     }
 }
+
 ?>

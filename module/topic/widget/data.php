@@ -21,6 +21,10 @@ class data_widget
             'status' => 1,
         );
 
+        if (array_key_exists($topic_name, topic_config::$term)) {
+            $filter['parent_id'] = explode(',', topic_config::$term[$topic_name]);
+        }
+
         $photo_list = _model('topic_' . $topic_name)->getList($filter, 'ORDER BY upload_time DESC');
 
         if (!empty($photo_list)) {
@@ -73,7 +77,7 @@ class data_widget
 
         $dir = $this->dir . 'topic_' . $topic_name;
 
-        $zipFile = $dir . '.zip';      
+        $zipFile = $dir . '.zip';
         if (file_exists($zipFile)) {
             Response::redirect(STATIC_URL . '/images/data/topic_' . $topic_name . '.zip');
         } elseif (is_dir($dir)) {
