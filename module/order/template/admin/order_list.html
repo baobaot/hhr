@@ -33,7 +33,7 @@
         <label for="" class="search-f-label">合伙人姓名：</label>
         <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
       </p>
-      <p>
+      {*<p>
         <label for="" class="search-f-label">订单状态：</label>
         <select class="search-f-slt1" name="search_filter[progress]">
           <option value="-1" {if $search_filter.progress == '-1'}selected{/if}>全部</option>
@@ -41,12 +41,24 @@
             <option value="{$k}" {if $search_filter.progress && $search_filter.progress == $k}selected{/if}>{$v}</option>
           {/foreach}
         </select>
-      </p>
-      <p>
-      <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+      </p>*}
+      <p class="js-time-range-check">
+        <label for="" class="search-f-label">下单时间：</label>
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-start-time" name="search_filter[start_date_add]" value="{URLTracker::val('search_filter', 'start_date_add')}">
         <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-end-time" name="search_filter[end_date_add]" value="{URLTracker::val('search_filter', 'end_date_add')}">
+      </p>
+      <p class="js-time-range-check">
+        <label for="" class="search-f-label">收货时间：</label>
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-start-time" name="search_filter[start_date_receiver]" value="{URLTracker::val('search_filter', 'start_date_receiver')}">
+        <span class="search-f-line"></span>
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-end-time" name="search_filter[end_date_receiver]" value="{URLTracker::val('search_filter', 'end_date_receiver')}">
+      </p>
+      <p class="js-time-range-check">
+        <label for="" class="search-f-label">支付时间：</label>
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-start-time" name="search_filter[start_date_pay]" value="{URLTracker::val('search_filter', 'start_date_pay')}">
+        <span class="search-f-line"></span>
+        <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-end-time" name="search_filter[end_date_pay]" value="{URLTracker::val('search_filter', 'end_date_pay')}">
       </p>
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>

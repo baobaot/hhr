@@ -69,21 +69,8 @@ class Action
             }
         }
 
-
-
         if ($status != -1) {
             $filter['status'] = $status;
-        }
-
-        if ($progress == 15) {
-            $filter['progress'] = 15;
-        } elseif ($progress == 24) {
-            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
-            $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
-        } elseif ($progress == 48) {
-            $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
-        } else {
-            $filter['progress <'] = 15;
         }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
@@ -98,21 +85,43 @@ class Action
             }
         }
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        // 下单时间
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
         }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
+
+        // 到货时间
+        if (isset($search_filter['start_date_receiver']) && $search_filter['start_date_receiver']) {
+            $filter['receiver_time >='] = $search_filter['start_date_receiver'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date_receiver']) && $search_filter['end_date_receiver']) {
+            $filter['receiver_time <='] = $search_filter['end_date_receiver'] . ' 23:59:59';
+        }
+
+        // 支付时间
+        if (isset($search_filter['start_date_pay']) && $search_filter['start_date_pay']) {
+            $filter['pay_time >='] = $search_filter['start_date_pay'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date_pay']) && $search_filter['end_date_pay']) {
+            $filter['pay_time <='] = $search_filter['end_date_pay'] . ' 23:59:59';
+        }
+
         if (isset($progress) && $progress != '-1') {
-            if ($progress == 24) {
+            if ($progress == 15) {
+                $filter['progress'] = 15;
+            } elseif ($progress == 24) {
                 $filter['progress'] = 3;
+                $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
+                $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
             } elseif ($progress == 48) {
                 $filter['progress'] = 3;
+                $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
-                $filter['progress'] = intval($progress);
+                $filter['progress < '] = 15;
             }
-
         }
 
         if (isset($exchange_type) && $exchange_type != '') {
@@ -247,7 +256,7 @@ class Action
         }
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
-        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id,'status' => 1));
+        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -277,7 +286,7 @@ class Action
         }
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
-        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id,'status' => 1));
+        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -289,9 +298,9 @@ class Action
         Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
-        if($print_type == 2){ //仓库联
+        if ($print_type == 2) { //仓库联
             Response::display('admin/print_storehouse.html');
-        } elseif ($print_type == 3){//财务联
+        } elseif ($print_type == 3) {//财务联
             Response::display('admin/print_detail.html');
         } else { //发货联
             Response::display('admin/print_delivery.html');
