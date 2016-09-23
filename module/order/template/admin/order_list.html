@@ -297,18 +297,6 @@
 <!--end:列表-->
 <script>
 $(function(){
-  // 高级搜索时间验证
-  $('.js_searchBtn').click(function(e){
-    e.preventDefault();
-    var thisObj   = $(this);
-    var startDate = $.trim($('#startDate').val());
-    var stopDate  = $.trim($('#stopDate').val());
-    if (startDate > stopDate) {
-      showMsg('结束时间应大于等于开始时间');
-      return;
-    }
-    thisObj.closest('form').submit();
-  });
 
   /* $('#payoffDate').datepicker({
       dateFormat: 'yy-mm-dd',
@@ -772,4 +760,5 @@ $(function(){
   </div>
 </div>
 <div class="float-bg" style="z-index: 19999; display: none"></div>
+{include_core file="module/search_timepicker.html"}
 {include_core file="admin/lib/footer.html"}

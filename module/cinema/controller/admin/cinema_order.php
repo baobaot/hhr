@@ -84,12 +84,30 @@ class Action
         // 有效的
         $filter['is_enable'] = 1;
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+        // 下单时间
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
         }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
+
+        // 到货时间
+        if (isset($search_filter['start_date_receiver']) && $search_filter['start_date_receiver']) {
+            $filter['receiver_time >='] = $search_filter['start_date_receiver'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date_receiver']) && $search_filter['end_date_receiver']) {
+            $filter['receiver_time <='] = $search_filter['end_date_receiver'] . ' 23:59:59';
+        }
+
+        // 支付时间
+        if (isset($search_filter['start_date_pay']) && $search_filter['start_date_pay']) {
+            $filter['pay_time >='] = $search_filter['start_date_pay'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date_pay']) && $search_filter['end_date_pay']) {
+            $filter['pay_time <='] = $search_filter['end_date_pay'] . ' 23:59:59';
+        }
+
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
         }
