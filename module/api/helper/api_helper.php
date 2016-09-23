@@ -14,6 +14,9 @@
  */
 class api_helper
 {
+
+    private static $api_stat_id;
+
     /**
      * 测试专用加密方式
      * @param unknown_type $app_id
@@ -68,7 +71,7 @@ class api_helper
             'request_params' => json_encode($res_params),
             'source' => $source
         );
-        $api_stat_id = _widget('stat.api_stat')->record($stat_info);
+        self::$api_stat_id = _widget('stat.api_stat')->record($stat_info);
 
         // =========== end 记接口请求的log =================================
 
@@ -109,7 +112,7 @@ class api_helper
             }
         }
 
-        return $api_stat_id;
+        return self::$api_stat_id;
     }
 
     /**
@@ -144,6 +147,10 @@ class api_helper
             // 加密
             //$des = new DesComponent('12345678');
             //$return_data = $des->encrypt($return_data);
+        }
+
+        if (empty($api_stat_id) && !empty(self::$api_stat_id)) {
+            $api_stat_id = self::$api_stat_id;
         }
 
         if ($api_stat_id) {
