@@ -71,8 +71,8 @@
       {foreach order_config::$progress as $k => $v}
       <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if URLTracker::val('progress') == $k && URLTracker::val('status') == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
       {/foreach}
-        <a href='{AnUrl("order/admin?{URLTracker::set("progress", "24")}")}' {if URLTracker::val('progress') == 24 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超24小时订单</a>
-        <a href='{AnUrl("order/admin?{URLTracker::set("progress", "48")}")}' {if URLTracker::val('progress') == 48 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超48小时订单</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("progress", "24")}")}' {if URLTracker::val('progress') == "24" && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超24小时订单</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("progress", "48")}")}' {if URLTracker::val('progress') == "48" && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超48小时订单</a>
     </p>
     <p>
       <span class="label label-info">按类型</span>
