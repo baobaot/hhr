@@ -35,16 +35,34 @@
     </form>
   </div>
   <!--start:列表-->
-{if $delivery_note_status < 2}
 <div class="list-table-filters">
+{if $delivery_note_status < 2}
   <p>
     <span class="label label-info">送货单</span>
     <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", -1)}")}' {if URLTracker::val("delivery_note_status") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
     <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", 0)}")}' {if URLTracker::val("delivery_note_status") === 0} class="label label-primary" {else} class="label label-default" {/if}>未上传</a>
     <a href='{AnUrl("$page_url?{URLTracker::set("delivery_note_status", 1)}")}' {if URLTracker::val("delivery_note_status") === 1} class="label label-primary" {else} class="label label-default" {/if}>待审核</a>
   </p>
-</div>
 {/if}
+  <p>
+    <span class="label label-info">白条支付</span>
+    <a href='{AnUrl("$page_url?{URLTracker::set("is_ious", -1)}")}' {if URLTracker::val("is_ious") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+    <a href='{AnUrl("$page_url?{URLTracker::set("is_ious", 1)}")}' {if URLTracker::val("is_ious") === 1} class="label label-primary" {else} class="label label-default" {/if}>是</a>
+    <a href='{AnUrl("$page_url?{URLTracker::set("is_ious", 0)}")}' {if URLTracker::val("is_ious") === 0} class="label label-primary" {else} class="label label-default" {/if}>否</a>
+  </p>
+    <p>
+        <span class="label label-info">余额支付</span>
+        <a href='{AnUrl("$page_url?{URLTracker::set("pay_user_money", -1)}")}' {if URLTracker::val("pay_user_money") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+        <a href='{AnUrl("$page_url?{URLTracker::set("pay_user_money", 1)}")}' {if URLTracker::val("pay_user_money") === 1} class="label label-primary" {else} class="label label-default" {/if}>是</a>
+        <a href='{AnUrl("$page_url?{URLTracker::set("pay_user_money", 0)}")}' {if URLTracker::val("pay_user_money") === 0} class="label label-primary" {else} class="label label-default" {/if}>否</a>
+    </p>
+    <p>
+        <span class="label label-info">抱抱币兑换</span>
+        <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", -1)}")}' {if URLTracker::val("exchange_num") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+        <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", 1)}")}' {if URLTracker::val("exchange_num") === 1} class="label label-primary" {else} class="label label-default" {/if}>已兑换</a>
+        <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", 0)}")}' {if URLTracker::val("exchange_num") === 0} class="label label-primary" {else} class="label label-default" {/if}>未兑换</a>
+    </p>
+</div>
 {include_core file="admin/lib/pager.html"}
   <table class="list-table goods-table">
     {$order_type_list = order_config::$order_type}
