@@ -120,7 +120,7 @@ class Action
                 $filter['progress'] = 3;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
-                $filter['progress < '] = 15;
+                $filter['progress'] = intval($progress);
             }
         }
 
