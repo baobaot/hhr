@@ -56,12 +56,13 @@
         <a href='{AnUrl("$page_url?{URLTracker::set("pay_user_money", 1)}")}' {if URLTracker::val("pay_user_money") === 1} class="label label-primary" {else} class="label label-default" {/if}>是</a>
         <a href='{AnUrl("$page_url?{URLTracker::set("pay_user_money", 0)}")}' {if URLTracker::val("pay_user_money") === 0} class="label label-primary" {else} class="label label-default" {/if}>否</a>
     </p>
+    <!--
     <p>
         <span class="label label-info">抱抱币兑换</span>
         <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", -1)}")}' {if URLTracker::val("exchange_num") === -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
         <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", 1)}")}' {if URLTracker::val("exchange_num") === 1} class="label label-primary" {else} class="label label-default" {/if}>已兑换</a>
         <a href='{AnUrl("$page_url?{URLTracker::set("exchange_num", 0)}")}' {if URLTracker::val("exchange_num") === 0} class="label label-primary" {else} class="label label-default" {/if}>未兑换</a>
-    </p>
+    </p>-->
 </div>
 {include_core file="admin/lib/pager.html"}
   <table class="list-table goods-table">
