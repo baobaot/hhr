@@ -86,6 +86,12 @@
       <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
       <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
     </p>
+      <p>
+          <span class="label label-info">确认凭证</span>
+          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "-1")}")}' {if URLTracker::val('is_payoff') == -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "1")}")}' {if  URLTracker::val('is_payoff') == 1} class="label label-primary" {else} class="label label-default" {/if}>已确认</a>
+          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "0")}")}' {if  URLTracker::val('is_payoff') == 0} class="label label-primary" {else} class="label label-default" {/if}>未确认</a>
+      </p>
   </div>
 
 {include_core file="admin/lib/pager.html"}
