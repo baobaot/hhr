@@ -214,7 +214,7 @@ class Action
 
     public function delivery_preview() {
 
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = $is_ious = $pay_user_money = $exchange_num = null;
 
         extract(URLTracker::init(array(
             'page_no' => '1',
@@ -226,6 +226,9 @@ class Action
             'is_excel' => '0',
             'store_type' => '-1',
             'delivery_note_status' => -1,
+            'is_ious' => -1,
+            'pay_user_money' => -1,
+            'exchange_num' => -1,
         )));
 
         $filter = array();
@@ -252,6 +255,20 @@ class Action
                     $filter['delivery_note_status'] = $delivery_note_status;
                     break;
             }
+        }
+
+        if ($is_ious != -1) {
+            $filter['is_ious'] = $is_ious;
+        }
+
+        if ($pay_user_money != -1) {
+            $operator = $pay_user_money > 0 ? '>' : '=';
+            $filter['pay_user_money ' . $operator] = 0.00;
+        }
+
+        if ($exchange_num != -1) {
+            $operator = $exchange_num > 0 ? '>=' : '<';
+            $filter['exchange_num ' . $operator] = 1;
         }
 
         // 获取当前登录人的角色
@@ -336,7 +353,7 @@ class Action
 
     public function delivery_verify() {
 
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = $is_ious = $pay_user_money = $exchange_num = null;
 
         extract(URLTracker::init(array(
             'page_no' => '1',
@@ -348,6 +365,9 @@ class Action
             'is_excel' => '0',
             'store_type' => '-1',
             'delivery_note_status' => 5,
+            'is_ious' => -1,
+            'pay_user_money' => -1,
+            'exchange_num' => -1,
         )));
 
         $filter = array();
@@ -367,6 +387,20 @@ class Action
 
         if (isset($delivery_note_status)) {
             $filter['delivery_note_status'] = $delivery_note_status;
+        }
+
+        if ($is_ious != -1) {
+            $filter['is_ious'] = $is_ious;
+        }
+
+        if ($pay_user_money != -1) {
+            $operator = $pay_user_money > 0 ? '>' : '=';
+            $filter['pay_user_money ' . $operator] = 0.00;
+        }
+
+        if ($exchange_num != -1) {
+            $operator = $exchange_num > 0 ? '>=' : '<';
+            $filter['exchange_num ' . $operator] = 1;
         }
 
         // 获取当前登录人的角色
@@ -459,7 +493,7 @@ class Action
 
     public function delivery_payback() {
 
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $store_type = $delivery_note_status = $is_ious = $pay_user_money = $exchange_num = null;
 
         extract(URLTracker::init(array(
             'page_no' => '1',
@@ -471,6 +505,9 @@ class Action
             'is_excel' => '0',
             'store_type' => '-1',
             'delivery_note_status' => 2,
+            'is_ious' => -1,
+            'pay_user_money' => -1,
+            'exchange_num' => -1,
         )));
 
         $filter = array();
@@ -490,6 +527,20 @@ class Action
 
         if (isset($delivery_note_status)) {
             $filter['delivery_note_status'] = $delivery_note_status;
+        }
+
+        if ($is_ious != -1) {
+            $filter['is_ious'] = $is_ious;
+        }
+
+        if ($pay_user_money != -1) {
+            $operator = $pay_user_money > 0 ? '>' : '=';
+            $filter['pay_user_money ' . $operator] = 0.00;
+        }
+
+        if ($exchange_num != -1) {
+            $operator = $exchange_num > 0 ? '>=' : '<';
+            $filter['exchange_num ' . $operator] = 1;
         }
 
         // 获取当前登录人的角色

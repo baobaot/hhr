@@ -410,6 +410,8 @@ class Action
         $store_info['address'] = $info['address'];
         // 门店后缀名
         $store_info['title_branch'] = $info['title_branch'];
+        //服务合伙人
+        $store_info['service_agency_id'] = $info['service_agency_id'];
 
         $store = _uri('store', $store_id);
         if ($store) {

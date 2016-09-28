@@ -20,7 +20,7 @@ class Action
      * 显示订单列表
      */
     public function index() {
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = $exchange_type = null;
+        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
@@ -32,6 +32,7 @@ class Action
             'is_excel' => 0,
             'status' => 1,
             'exchange_type' => '',
+            'is_payoff' => '-1',
         )));
 
         // 拼装搜索条件
@@ -120,7 +121,7 @@ class Action
                 $filter['progress'] = 3;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
-                $filter['progress < '] = 15;
+                $filter['progress'] = intval($progress);
             }
         }
 
@@ -143,6 +144,11 @@ class Action
             if ($task_user_id == 0) {
                 $filter['task_user_id'] = 0;
             }
+        }
+
+        //确认凭证
+        if ($is_payoff != '-1') {
+            $filter['is_payoff'] = $is_payoff;
         }
 
         if ($progress != '-1' || $status == 0) {
