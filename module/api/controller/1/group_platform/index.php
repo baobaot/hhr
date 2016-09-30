@@ -15,9 +15,12 @@
 
 class Action
 {
+    private $per_page = 50;
+
     private $token = '';
     private $user_id = 0;
     private $user_info = array();
+    private $api_stat_id = 0;
 
     public function __construct()
     {
@@ -99,7 +102,7 @@ class Action
      * @date   2016-09-30
      * @return json
      */
-    public function verification() {
+    public function make_verification() {
         $code = an_request('code');
 
         //数据必填及格式验证
@@ -133,8 +136,83 @@ class Action
 
         //记录核销
         //TODO
+        _model('verification_record')->create(array(
+            'user_id' => $this->user_id,
+            'store_id' => store_helper::get_store_info_by_user_id($this->user_id)['id'],
+            'platform_name' => '抱抱堂',
+            'good_name' => '抱抱堂爆米花1杯(中杯)',
+            'code' => $code,
+            'use_time' => '2015.08.22 - 2016.09.08，周一至周五 全天',
+            'use_condition' => '无最低消费限制；全场通用，不限品类',
+            'bbcoin' => 10
+        ));
+
         api_helper::return_data(0, 'success', array(), $this->api_stat_id);
     }
+
+    /**
+     * 核销记录列表
+     * @author xiaolin
+     * @date   2016-09-30
+     * @return json
+     */
+    public function verification_record_list() {
+        $page_no = an_request('page_no', 1);
+
+        //加密参数
+        $sign_param = array(
+            'page_no' => $page_no
+        );
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //查询条件
+        $filter['user_id'] = $this->user_id;
+        $count = _model('verification_record')->getTotal($filter);
+        if (!$count) {
+            api_helper::return_data(1, '暂无数据');
+        }
+
+        //分页配置
+        $pager = new Pager($this->per_page);
+        $pager->generate($count);
+        $page_arr['page_no'] = $page_no;
+        $page_arr['pages'] = $pager->getPages();
+
+        $verification_record_list = _model('verification_record')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+
+        api_helper::return_data(0, 'success', array('verification_record_list' => $verification_record_list, 'pages' => $page_arr), $this->api_stat_id);
+    }
+
+    /**
+     * 核销记录详情
+     * @author xiaolin
+     * @date   2016-09-30
+     * @return json
+     */
+    public function verification_record_detail() {
+        $id = an_request('id');
+
+        //核销验记录验证
+        $this->validation_verification_record($id);
+
+        //加密参数
+        $sign_param = array(
+            'id' => $id
+        );
+
+        //验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        $res = _uri('verification_record', $id);
+        if (!$res) {
+            api_helper::return_data(1, '此核销记录不存在');
+        }
+
+        api_helper::return_data(0, 'success', array('verification_record' => $res), $this->api_stat_id);
+    }
+    
     /**
      * 核销码验证
      * @author xiaolin
@@ -148,6 +226,19 @@ class Action
         }
         if (!preg_match('/^\d+$/', $code)) {
             api_helper::return_data(1, '核销码格式不正确');
+        }
+    }
+
+    /**
+     * 核销验记录验证
+     * @author xiaolin
+     * @date   2016-09-30
+     * @param  int $id 核销记录ID
+     * @return json
+     */
+    private function validation_verification_record($id) {
+        if (!$id) {
+            api_helper::return_data(1, '请选择一条核销记录');
         }
     }
 }
