@@ -48,5 +48,107 @@ class Action
         }
     }
 
+    /**
+     * 根据核销码查询核销信息
+     * @author xiaolin
+     * @date   2016-09-30
+     * @return json
+     */
+    public function get_coupon_by_verification_code() {
+        $code = an_request('code');
+
+        //数据必填及格式验证
+        $this->validation_code($code);
+
+        //加密参数
+        $sign_param = array(
+            'code' => $code
+        );
+
+        //验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //此核销码不存在
+        //TODO
+
+        //此核销码已过期
+        //TODO
+
+        //此核销码已使用
+        //TODO
+
+        //获取核销信息
+        $data = array(
+            'platform_name' => '抱抱堂',
+            'good_name' => '抱抱堂爆米花1杯(中杯)',
+            'code' => $code,
+            'use_time' => '2015.08.22 - 2016.09.08，周一至周五 全天',
+            'use_condition' => '无最低消费限制；全场通用，不限品类',
+            'bbcoin' => '抱抱币10个',
+        );
+
+
+        //修改核销码状态
+        //TODO
+        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
+    }
+
+    /**
+     * 确认核销
+     * @author xiaolin
+     * @date   2016-09-30
+     * @return json
+     */
+    public function verification() {
+        $code = an_request('code');
+
+        //数据必填及格式验证
+        $this->validation_code($code);
+
+        //加密参数
+        $sign_param = array(
+            'code' => $code
+        );
+
+        //验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //此核销码不存在
+        //TODO
+
+        //此核销码已过期
+        //TODO
+
+        //此核销码已使用
+        //TODO
+
+        //获取核销信息
+        $bbcoin = 10;
+
+        bbcoin_helper::change_bbcoin(array(
+            'user_id' => $this->user_id,
+            'res_id' => bbcoin_config::RES_TYPE_VERIFICATION_REWARD,
+            'bbcoin' => intval($bbcoin)
+        ));
+
+        //记录核销
+        //TODO
+        api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+    }
+    /**
+     * 核销码验证
+     * @author xiaolin
+     * @date   2016-09-30
+     * @param  string $code 核销码
+     * @return json
+     */
+    private function validation_code($code) {
+        if (!$code) {
+            api_helper::return_data(1, '核销码不能为空');
+        }
+        if (!preg_match('/^\d+$/', $code)) {
+            api_helper::return_data(1, '核销码格式不正确');
+        }
+    }
 }
 ?>

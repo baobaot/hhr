@@ -22,4 +22,7 @@ class bbcoin_config
 
     // 影院散装进货返合伙人
     const RES_TYPE_BULK_REWARD_SEND_DEALER = 16;
+
+    // 核销
+    const RES_TYPE_VERIFICATION_REWARD = 6;
 }
