@@ -47,9 +47,14 @@ class invoice_helper
      * 增加或减少可开发票额度
      * @author xiaolin
      * @date   2016-08-31
+     * @param int $user_id 用户ID
+     * @param decimal $price 变动金额
+     * @param int $object_type
+     * @param int $operate 操作(1:增加,2:减少)
+     * @param int $is_ts 是否支持事务(0:不支持,1:支持)
      * @return array
      */
-    public static function change_user_invoice_amount($user_id, $price, $object_type = null, $operate = '') {
+    public static function change_user_invoice_amount($user_id, $price, $object_type = null, $operate = 0, $is_ts = 0) {
         $price = format_money($price);
         $array_type = array();
         if ($object_type) {
@@ -75,14 +80,14 @@ class invoice_helper
                     'update_time' => date('Y-m-d H:i:s')
                 );
                 $create_data = array_merge($create_data, $array_type);
-                _model('user_invoice_amount')->create($create_data);
+                _model_ts('user_invoice_amount', $is_ts)->create($create_data);
 
                 return array('flag' => 0, 'data' => array());
             }
 
             //存在则修改记录,增加当月的额度
             $data['amount'] = format_money($data['amount']) + $price;
-            _model('user_invoice_amount')->update($data['id'], array(
+            _model_ts('user_invoice_amount', $is_ts)->update($data['id'], array(
                 'amount' => $data['amount'],
                 'update_time' => date('Y-m-d H:i:s')
             ));
@@ -107,14 +112,14 @@ class invoice_helper
                 //如果开票金额大于前一个月的额度,那么先将前一个月额度清零,最后再减少当月的额度
                 $log = array();
                 if ($data[0]['amount'] != 0.00) {
-                    _model('user_invoice_amount')->update($data[0]['id'], array(
+                    _model_ts('user_invoice_amount', $is_ts)->update($data[0]['id'], array(
                         'amount' => 0.00,
                         'update_time' => date('Y-m-d H:i:s')
                     ));
                     $log[$data[0]['month']] = format_money($data[0]['amount']);
                 }
 
-                _model('user_invoice_amount')->update($data[1]['id'], array(
+                _model_ts('user_invoice_amount', $is_ts)->update($data[1]['id'], array(
                     'amount' => format_money($data[0]['amount'] + $data[1]['amount'] - $price),
                     'update_time' => date('Y-m-d H:i:s')
                 ));
@@ -125,7 +130,7 @@ class invoice_helper
                 return array('flag' => 0, 'data' => $log);
             } else {
                 //如果开票金额小于前一个月的额度,那么直接用前一个月的额度减去开票金额即可
-                _model('user_invoice_amount')->update($data[0]['id'], array(
+                _model_ts('user_invoice_amount', $is_ts)->update($data[0]['id'], array(
                     'amount' => format_money($data[0]['amount'] - $price),
                     'update_time' => date('Y-m-d H:i:s')
                 ));
