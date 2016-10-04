@@ -42,13 +42,10 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-
-        $cinema_type_list = [100, 105]; //'100' => '电影院', '105' => '私人影吧',
-
         if ($type != -1) {
             $filter['type'] = [$type];
         } else {
-            $filter['type'] = $cinema_type_list;
+            $filter['type'] = '100'; //'100' => '电影院'
         }
 
         if ($cinema_type > 0) {
@@ -116,6 +113,8 @@ class Action
         } else {
             $filter['status >= '] = 0;
         }
+
+        $filter['is_delete'] = 1;
 
         // 没有经纬度
         if ($no_long_lati) {
@@ -196,7 +195,6 @@ class Action
         Response::assign('type', $type);
         Response::assign('cinema_type', $cinema_type);
         Response::assign('zzb_type', $zzb_type);
-        Response::assign('type_list', $cinema_type_list);
         Response::assign('progress', $progress);
         Response::assign('search_filter', $search_filter);
         Response::display('admin/cinema_list.html');

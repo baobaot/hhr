@@ -20,7 +20,7 @@ class Action
         $search_filter = Request::getParam('search_filter', array());
         $search_attach_filter = Request::getParam('search_attach_filter', array());
         $is_excel = Request::getParam('is_excel', 0);
-        $store_type = Request::getParam('store_type', array(100, 105));
+        $store_type = Request::getParam('store_type', '100');
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -30,7 +30,7 @@ class Action
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
+            $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100));
             if(!$filter['store_id']){
                 $filter['store_id'] = -1;
             }

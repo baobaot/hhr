@@ -26,7 +26,7 @@ class Action
             $filter['id'] = $search_filter['id'];
         }
 
-        $filter['type'] = [100]; //'100' => '电影院', '105' => '私人影吧',
+        $filter['type'] = '100'; //'100' => '电影院'
 
         if (isset($search_filter['title']) && $search_filter['title']) {
 
@@ -59,6 +59,8 @@ class Action
         foreach($area as $k => $v){
             $areaList[$v['area_code']] = $v['area'];
         }
+
+        $filter['is_delete'] = 1;
 
         //筛选商店数据
         $store_list = _model('store')->getFields('id', $filter);
@@ -223,20 +225,19 @@ class Action
 
     public function july(){
         // 以防万一,先注释掉执行代码
-        $time =  date('2016-08-01');
+        $time =  date('2016-09-30');
         $this->cinema_month_order($time);
-        echo 'done';
+        echo 'done 2016-09-30';
     }
 
 
     // 生成每个月报表数据
     private function cinema_month_order($give_time){
         //指定月影院进货
-
-
         $all_cinema_list = _model('store')->getList(array(
-            'type' => array(100, 105),
-            'is_enable' => 1
+            'type' => '100',
+            'is_enable' => 1,
+            'is_delete' => 1
         ));
         foreach($all_cinema_list as $k=>$v){
             $give_month = $this->getTheMonth($give_time);
