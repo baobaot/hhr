@@ -20,10 +20,6 @@ class Action
      */
     public function import_device(){
         $renew_type = Request::getParam('device_type', 0);
-        if(!$renew_type){
-            echo '请选择设备状态';
-            exit();
-        }
         if ($_FILES["device_file"]["error"] > 0){
             echo '上传文件失败';
         } else {
@@ -38,7 +34,7 @@ class Action
             while(! feof($file)){
                 $line = fgetcsv($file)[0];
                 if($line){
-                    $prefix = substr($line, 0, 2);
+                    $prefix = strtoupper(substr($line, 0, 2));
                     $db_name = machine_config::$device_prefix[$prefix];
 
                     $device = _model($db_name) -> read(array($db_name.'_no' => $line));
