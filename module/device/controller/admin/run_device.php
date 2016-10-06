@@ -37,6 +37,10 @@ class Action
                     $prefix = strtoupper(substr($line, 0, 2));
                     $db_name = machine_config::$device_prefix[$prefix];
 
+                    if(!$db_name){
+                        $db_name = 'device';
+                    }
+
                     $device = _model($db_name) -> read(array($db_name.'_no' => $line));
                     if($device){
                         _model($db_name)->update(array($db_name.'_no' => $line), array('status'=>$renew_type));
