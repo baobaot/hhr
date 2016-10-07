@@ -539,6 +539,10 @@ class store_helper
         $store_user_info = user_helper::format_user_info($store_info['user_id']);
         //获取门店市场人员的用户信息
         $marketing_user_info = user_helper::format_user_info($store_info['marketing_id']);
+        if (empty($marketing_user_info)) {
+            // TODO 如果市场人员不存在, 可能是被删了. 取合伙人本人
+            $marketing_user_info = user_helper::format_user_info($store_info['agency_id']);
+        }
 
         $store_info['store_user_info'] = $store_user_info;
         $store_info['marketing_user_info'] = $marketing_user_info;
@@ -912,7 +916,7 @@ class store_helper
             'status' => $status
         ));
     }
-//
+    //
     /**
      * 统计指定的经销商(们)下所有的门店列表
      * @wangdk 如果总店被删除，注意分店
@@ -1081,31 +1085,33 @@ class store_helper
      * 根据区域获取下面的店
      * 有问题,废弃
      */
-    public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array())
-    {
+    public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array()) {
         $sql = array();
-        if($province_id){
+        if ($province_id) {
             $sql['province_id'] = $province_id;
         }
-        if($city_id){
+        if ($city_id) {
             $sql['city_id'] = $city_id;
         }
-        if($district_id){
+        if ($district_id) {
             $sql['district_id'] = $district_id;
         }
-        if($types){
+        if ($types) {
             $sql['type'] = $types;
         }
         return _model('store')->getFields('id', $sql);
     }
 
 
-    public static function get_store_ids_by_admin_user($store_type = array()){
+    public static function get_store_ids_by_admin_user($store_type = array()) {
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $admin_id = user_helper::get_admin_id();
-            $province_codes = _model('multiple_area')->getFields('province_code', array('user_id' => $admin_id, 'status' => 1));
+            $province_codes = _model('multiple_area')->getFields('province_code', array(
+                'user_id' => $admin_id,
+                'status' => 1
+            ));
 
             if ($province_codes) {
                 $address_dealer_ids = _model('dealer_address')->getFields('user_id', array('province_code' => $province_codes));
@@ -1114,7 +1120,8 @@ class store_helper
                         'is_enable' => 1,
                         'is_delete' => 1,
                         'agency_id' => $address_dealer_ids,
-                        'type' => $store_type);
+                        'type' => $store_type
+                    );
 
                     $store_ids = _model('store')->getFields('id', enable_filter($filter));
                 } else {
@@ -1125,7 +1132,8 @@ class store_helper
             $filter = array(
                 'is_enable' => 1,
                 'is_delete' => 1,
-                'type' => $store_type);
+                'type' => $store_type
+            );
 
             $store_ids = _model('store')->getFields('id', enable_filter($filter));
         }

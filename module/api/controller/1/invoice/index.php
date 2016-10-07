@@ -246,7 +246,7 @@ class Action
             ));
 
             //合伙人可开发票额度减少
-            $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, $object_type, 2);
+            $change_res = invoice_helper::change_user_invoice_amount($this->user_id, $price_sum, $object_type, 2, 1);
 
             $invoice_create_data = array(
                 'user_id' => $this->user_id,

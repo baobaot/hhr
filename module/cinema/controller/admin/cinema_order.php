@@ -20,7 +20,7 @@ class Action
         $search_filter = Request::getParam('search_filter', array());
         $search_attach_filter = Request::getParam('search_attach_filter', array());
         $is_excel = Request::getParam('is_excel', 0);
-        $store_type = Request::getParam('store_type', array(100, 105));
+        $store_type = Request::getParam('store_type', '100');
 
         // 拼装搜索条件
         $is_empty = 0;
@@ -30,7 +30,7 @@ class Action
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
-            $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100, 105));
+            $filter['store_id'] = store_helper::get_store_ids_by_admin_user(array(100));
             if(!$filter['store_id']){
                 $filter['store_id'] = -1;
             }
@@ -237,7 +237,7 @@ class Action
             'cinema_id',
             'province',
             'city',
-            'country',
+            'county',
             'agency',
             'agency_mobile'
         );
@@ -373,38 +373,32 @@ class Action
                     $value = $v['store_id'];
                 }
                 if ($col_content == 'province') {
-                    if($zzb_info) {
-                        $value = $zzb_info['province'];
+                    $province_info = area_helper::get_area_info($store_info['province_id']);
+                    if ($province_info) {
+                        $value = $province_info['area'];
                     } else {
-                        $province_info = area_helper::get_area_info($store_info['province_id']);
-                        if ($province_info) {
-                            $value = $province_info['area'];
-                        } else {
-                            $value = "";
+                        if($zzb_info) {
+                            $value = $zzb_info['province'];
                         }
                     }
                 }
                 if ($col_content == 'city') {
-                    if($zzb_info) {
-                        $value = $zzb_info['city'];
+                    $city_info = area_helper::get_area_info($store_info['city_id']);
+                    if ($city_info) {
+                        $value = $city_info['area'];
                     } else {
-                        $city_info = area_helper::get_area_info($store_info['city_id']);
-                        if ($city_info) {
-                            $value = $city_info['area'];
-                        } else {
-                            $value = "";
+                        if($zzb_info) {
+                            $value = $zzb_info['city'];
                         }
                     }
                 }
-                if ($col_content == 'country') {
-                    if($zzb_info) {
-                        $value = $zzb_info['country'];
+                if ($col_content == 'county') {
+                    $county_info = area_helper::get_area_info($store_info['district_id']);
+                    if ($county_info) {
+                        $value = $county_info['area'];
                     } else {
-                        $county_info = area_helper::get_area_info($store_info['district_id']);
-                        if ($county_info) {
-                            $value = $county_info['area'];
-                        } else {
-                            $value = "";
+                        if($zzb_info) {
+                            $value = $zzb_info['county'];
                         }
                     }
                 }
@@ -480,7 +474,7 @@ class Action
         $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T');
         // 第一排的标题
         $col_title_arr = array('序号', '订单编号', '商品名称', '单价', '实际支付', '商品数量', '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式', '影院名称', '影院id', '省', '市', '区', '合伙人', '合伙人手机');
-        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'province', 'city', 'country', 'agency', 'agency_mobile');
+        $col_content_arr = array('number', 'order_id', 'goods_title', 'goods_price', 'real_price', 'goods_num', 'sum', 'price', 'store_info', 'cup_info', 'order_type', 'progress', 'pay_type', 'cinema_name', 'cinema_id', 'province', 'city', 'county', 'agency', 'agency_mobile');
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
             //设置4个列的宽度
@@ -585,30 +579,30 @@ class Action
                 } elseif ($col_content == 'cinema_id'){
                     $value = $v['store_id'];
                 } elseif ($col_content == 'province'){
-                    if($zzb_info){
-                        $value = $zzb_info['province'];
+                    $province_info = area_helper::get_area_info($store_info['province_id']);
+                    if($province_info){
+                        $value = $province_info['area'];
                     } else {
-                        $province_info = area_helper::get_area_info($store_info['province_id']);
-                        if($province_info){
-                            $value = $province_info['area'];
+                        if($zzb_info){
+                            $value = $zzb_info['province'];
                         }
                     }
                 } elseif ($col_content == 'city'){
-                    if($zzb_info){
-                        $value = $zzb_info['city'];
+                    $city_info = area_helper::get_area_info($store_info['city_id']);
+                    if($city_info){
+                        $value = $city_info['area'];
                     } else {
-                        $city_info = area_helper::get_area_info($store_info['city_id']);
-                        if($city_info){
-                            $value = $city_info['area'];
+                        if($zzb_info){
+                            $value = $zzb_info['city'];
                         }
                     }
-                } elseif ($col_content == 'country'){
-                    if($zzb_info){
-                        $value = $zzb_info['country'];
+                } elseif ($col_content == 'county'){
+                    $county_info = area_helper::get_area_info($store_info['district_id']);
+                    if($county_info){
+                        $value = $county_info['area'];
                     } else {
-                        $county_info = area_helper::get_area_info($store_info['district_id']);
-                        if($county_info){
-                            $value = $county_info['area'];
+                        if($zzb_info){
+                            $value = $zzb_info['county'];
                         }
                     }
                 }

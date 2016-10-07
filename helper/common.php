@@ -1601,3 +1601,20 @@ function format_money($data, $field = '') {
 
     return $data;
 }
+
+/**
+ * 获取事务对象或非事务对象
+ * @param string $table_name
+ * @param int $is_ts 是否支持事务(0:不支持,1:支持)
+ * @return object
+ */
+function _model_ts($table_name, $is_ts = 0) {
+    if ($is_ts) {
+        return ts_helper::_model($table_name);
+    } else {
+        return _model($table_name);
+    }
+}
+
+
+

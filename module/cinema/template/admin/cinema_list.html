@@ -62,7 +62,7 @@
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$k")}' {if $status == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
     </p>
-    <p>
+    {* <p>
         <span class="label label-info">按类型</span>
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=0")}' {if $type <= 0 || !$type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach store_config::$type_arr as $k=>$v}
@@ -70,7 +70,7 @@
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$k")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/if}
         {/foreach}
-    </p>
+    </p> *}
     <p>
         <span class="label label-info">按专资办</span>
         <a href='{AnUrl("cinema/admin/cinema_manage?status=$status&type=$type&cinema_type=$cinema_type&zzb_type=-1")}' {if $zzb_type <= 0 || !$zzb_type} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
