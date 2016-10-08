@@ -5,7 +5,7 @@
  */
 class Action
 {
-    private $per_page = 500;
+    private $per_page = 100;
 
     public function __construct() {
 //       _model('cinema')->get_cinema_box_office(5);
@@ -83,11 +83,6 @@ class Action
         if($order_type == 4){
             $order_string = ' ORDER BY `spp` DESC ';
         }
-//        if($order_type == 5){
-//            $orderlist = _model('order')->getFields('store_id',array('store_id' => $store_list), ' order by `add_time` DESC');
-//            $store_list = array_unique($orderlist);
-//            var_dump($store_list);
-//        }
 
         //获取相关月份的数据
         $sectionMonth = $this->getTheMonth(date($search_filter['month'].'-01'));
@@ -98,25 +93,34 @@ class Action
         );
 
         if($is_excel){
-            $this->per_page = 2000;
+            $this->per_page = 3000;
         }
 
         $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = $order_string, $page_no = $page, $per_page = $this->per_page);
 
-//        _model('cinema')->get_cinema_box_office($last_month);
-
-
-
+        if($cinema_month_report){
+            $ids = array_column($cinema_month_report, 'store_id');
+            $all_cinema_store = _model('store')->getList(array('id' => $ids));
+            $all_stores = array();
+            foreach($all_cinema_store as $k => $v){
+                $all_stores[$v['id']] = $v;
+            }
+        }
+        $zzb_cinema_list = _model('cinema_zzb')->getList(array(1 => 1));
+        $zzb_cinema_all = array();
+        foreach($zzb_cinema_list as $k => $v){
+            $zzb_cinema_all[$v['zzb_code']] = $v;
+        }
 
         foreach($cinema_month_report as $ck => $cv){
-            $cinema = _model('store')->read(array('id' => $cv['store_id']));
+            $cinema = $all_stores[$cv['store_id']];
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
             $cinema_month_report[$ck]['zzb_id'] = $cinema['zzb_id'];
 
 
             $cinema_month_report[$ck]['cinema_name'] = $cinema['title'];
             if($cinema['zzb_id'] && $cinema['zzb_id'] > 0){
-                $zzb_cinema = _model('cinema_zzb')->read(array('zzb_code' => $cinema['zzb_id']));
+                $zzb_cinema = $zzb_cinema_all[$cinema['zzb_id']];
                 if($zzb_cinema){
                     $cinema_month_report[$ck]['cinema_name'] = $zzb_cinema['cinema_name'];
                     $cinema_month_report[$ck]['circuit'] = $zzb_cinema['circuit'];
@@ -279,7 +283,7 @@ class Action
                 'box_office' => $month_cinema_box_office_count,
                 'viewers' => $month_cinema_audience,
                 'order_money' => $month_cinema_order_money_count,
-                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_box_office_count / 30.0)) : -1.0
+                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : -1.0
             ));
         }
     }
@@ -316,8 +320,8 @@ class Action
     }
 
     private function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
-        $firstday = date("Y-m-01", strtotime($date));
-        $lastday = date("Y-m-d",strtotime("$firstday +1 month -1 day"));
+        $firstday = date("Y-m-01 00:00:00", strtotime($date));
+        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
         return array($firstday,$lastday);
     }
 
@@ -343,16 +347,19 @@ class Action
             return;
         }
 
-        $export = '序号,后台id,专资编码,影院名称,签约时间,类型,省市区,票房/元,,观影人次,进货金额,SPP';
-
-//        var_dump($data);
-//        exit();
+        $li[] = explode(',', '后台id,专资编码,影院名称,院线,影投公司,签约时间,省,市,区,票房/元,观影人次,进货金额,SPP');
 
         foreach($data as $k=>$v){
-//            var_dump(join(",", $v));
-//            $export = $export.join("\n", $v);
+            $li[] = array($v['store_id'],$v['zzb_id'],$v['cinema_name'],$v['circuit'],$v['investment_company'],$v['add_time'],$v['province'],$v['city'],$v['county'],$v['box_office'],$v['viewers'],$v['order_money'],$v['spp']);
         }
 
-        _widget('tools.csv')->export(time(), $export);
+        _widget('tools.excel')->export('影院月数据_'.time(), array(
+            array(
+                'name' => '影院月报表',
+                'data' => array(
+                    'data' => $li,
+                ),
+            )
+        ));
     }
 }
