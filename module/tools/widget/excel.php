@@ -4,27 +4,75 @@ class excel_widget
 {
     private $_HANDLE;
     private $_DATA = array();
-    private $_file;
-    private $_export_dir = '';
-    private $_export = false;
+    private $_FILE;
+    private $_EXPORT_DIR = '';
+    private $_EXPORT = false;
 
     public function __construct() {
         $this->_HANDLE = new PHPExcel();
         $this->_HANDLE->getDefaultStyle()->getFont()->setName('宋体');
-        $this->_export_dir = EXPORT_PATH;
+        $this->_EXPORT_DIR = EXPORT_PATH;
     }
 
+    /**
+     * @throws Exception
+     *
+     * [
+     *   {
+     *     name: 'sheet_name',
+     *     data: {
+     *       title: [],
+     *       format: [],
+     *       data: []
+     *     }
+     *   }
+     * ]
+     */
     private function set_data() {
         foreach ($this->_DATA as $sheet_id => $sheet_data) {
-            if (is_array($sheet_data) && isset($sheet_data[0])) {
+            if (is_array($sheet_data)) {
                 $this->_HANDLE->createSheet($sheet_id);
                 $_sheet = $this->_HANDLE->getSheet($sheet_id);
-                $_sheet->setTitle($sheet_data[0]);
 
+                // 补名字
+                if (!isset($sheet_data['name'])) {
+                    $sheet_name = 'sheet_' . $sheet_id;
+                } else {
+                    $sheet_name = $sheet_data['name'];
+                }
 
-                if (is_array($sheet_data[1])) {
-                    foreach ($sheet_data[1] as $column_id => $column_data) {
+                $_sheet->setTitle($sheet_name);
 
+                if (is_array($sheet_data['data'])) {
+
+                    $table = $sheet_data['data'];
+
+                    if (isset($table['title'])) {
+
+                    }
+
+                    if (isset($table['format'])) {
+                        foreach ($table['format'] as $column_key => $column_config) {
+                            $column_index = tools_helper::excel_column_encode($column_key);
+                            if (isset($column_config['type'])) {
+                                switch ($column_config['type']) {
+                                    case 'string':
+                                        $_sheet->getStyle($column_index)->getNumberFormat()->setFormatCode("@");
+                                        break;
+                                }
+                            }
+                        }
+                    }
+
+                    $row_index = 1;
+                    foreach ($table['data'] as $row_key => $row_data) {
+                        $column_index = 0;
+                        foreach ($row_data as $column_key => $column_data) {
+                            $index = tools_helper::excel_column_encode($column_index) . $row_index;
+                            $_sheet->setCellValue($index, $column_data);
+                            $column_index++;
+                        }
+                        $row_index++;
                     }
                 }
             }
@@ -32,10 +80,10 @@ class excel_widget
     }
 
     private function exec_export() {
-        $title = $this->_file;
+        $title = $this->_FILE;
         $objWriter = PHPExcel_IOFactory::createWriter($this->_HANDLE, 'Excel2007');
-        if ($this->_export) {
-            $objWriter->save($this->_export_dir . $title);
+        if ($this->_EXPORT) {
+            $objWriter->save($this->_EXPORT_DIR . $title);
         } else {
             //设置页面类型
             header("Content-Type: application/vnd.ms-excel");
@@ -48,7 +96,7 @@ class excel_widget
             if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
                 $title = rawurlencode($title);
             }
-            header("Content-Disposition: attachment; filename=" . $title);
+            header("Content-Disposition: attachment; filename=" . $title . '.xls');
             header("Content-Transfer-Encoding: binary");
             //最后修改时间
             header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
@@ -67,10 +115,10 @@ class excel_widget
             return false;
         }
 
-        $this->_file = $file_name;
-        $this->_export = !!$export;
+        $this->_FILE = $file_name;
+        $this->_EXPORT = !!$export;
+        $this->_DATA = $data;
 
-        $this->_data = $data;
         $this->set_data();
 
         $this->exec_export();
