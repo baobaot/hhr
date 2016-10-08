@@ -1259,6 +1259,25 @@ class goods_helper
 
         return $index;
     }
+
+    /**
+     * 根据分类id(列表)获取商品id列表
+     *
+     * @param null $category_ids
+     * @return array
+     * @throws AnException
+     */
+    public static function get_goods_ids_by_category_ids($category_ids = null) {
+        if (empty($category_ids)) {
+            return array();
+        }
+        if (is_numeric($category_ids)) {
+            $category_ids = array($category_ids);
+        }
+
+        $ret = _model('goods')->getFields('id', array('category_id' => $category_ids));
+        return empty($ret) ? array() : $ret;
+    }
 }
 
 ?>

@@ -36,7 +36,7 @@ class csv_widget
 
     private function format_column($column) {
 
-        if (preg_match('/[\x7f-\xff]/', $column)) {
+        if (preg_match('/[\x80-\xff]/', $column)) {
             $column = iconv('UTF-8', 'GBK//IGNORE', $column);
         }
 

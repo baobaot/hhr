@@ -45,10 +45,22 @@
             <td>
                 <select placeholder="请选择所属合伙人" class="add-f-ipt1" id="suggest_agency" name="info[agency_id]">
                     <option value="0"{if $store_info.agency_id == 0} selected="selected"{/if}>请选择所属合伙人</option>
-                {foreach $agency_info as $k => $v}
+                {foreach $agency_list as $k => $v}
                     <option value="{$v.id}"{if $v.id == $store_info.agency_id} selected="selected"{/if}>{$v.realname}({$v.mobile})</option>
                 {/foreach}
                 </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="" class="add-f-label">市场人员：</label></th>
+            <td>
+                <select placeholder="请选择默认市场人员" class="add-f-ipt1" id="suggest_marketing" name="info[marketing_id]">
+                    <option value="0"{if $store_info.marketing_id == 0} selected="selected"{/if}>请选择默认市场人员</option>
+                    {foreach $marketing_list as $k => $v}
+                    <option value="{$v.id}"{if $v.id == $store_info.marketing_id} selected="selected"{/if}>{$v.realname}({$v.mobile})</option>
+                    {/foreach}
+                </select>
+                <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">[谨慎操作]</span>负责送货的默认市场人员，一般情况下无需修改(默认为签约人)，若不设置则会默认为合伙人本人</div>
             </td>
         </tr>
         <tr>
@@ -56,11 +68,11 @@
             <td>
                 <select placeholder="请选择默认服务合伙人" class="add-f-ipt1" id="suggest_default_service_agency" name="info[service_agency_id]">
                     <option value="0"{if $store_info.service_agency_id == 0} selected="selected"{/if}>请选择默认服务合伙人</option>
-                    {foreach $agency_info as $k => $v}
+                    {foreach $agency_list as $k => $v}
                     <option value="{$v.id}"{if $v.id == $store_info.service_agency_id} selected="selected"{/if}>{$v.realname}({$v.mobile})</option>
                     {/foreach}
                 </select>
-                <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>终端在下单时订单会自动给指派给默认服务合伙人</div>
+                <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">[谨慎操作]</span>终端在下单时订单会自动给指派给默认服务合伙人</div>
             </td>
         </tr>
         <tr>
@@ -286,4 +298,5 @@ $(function(){
 {include_core file="module/suggestion.html" id="suggest_cinema_manager"}
 {include_core file="module/suggestion.html" id="suggest_cinema_investment_manager"}
 {include_core file="module/suggestion.html" id="suggest_default_service_agency"}
+{include_core file="module/suggestion.html" id="suggest_marketing"}
 {include_core file="admin/lib/footer.html"}

@@ -354,8 +354,8 @@ class Action
         }
 
         $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
-        $agency_info = user_helper::get_user_info($store_info['agency_id']);
-        $store_info['dealer_name'] = @$agency_info['realname'] ? $agency_info['realname'] : $agency_info['nickname'];
+        $agency_list = user_helper::get_user_info($store_info['agency_id']);
+        $store_info['dealer_name'] = @$agency_list['realname'] ? $agency_list['realname'] : $agency_list['nickname'];
         if ($store_info['agency_id'] == $store_info['marketing_id']) {
             $store_info['marketing_name'] = '';
         } else {
@@ -379,16 +379,21 @@ class Action
 
         //        获取合伙人列表
         $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
-        $agency_info = array();
+        $agency_list = array();
         if ($agency_list) {
-            $agency_info = _model('user')->getList(array('id' => $agency_list));
+            $agency_list = _model('user')->getList(array('id' => $agency_list));
         }
+
+        // 市场人员列表
+        $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);
+        array_unshift($marketing_list, user_helper::get_user_info($store_info['agency_id']));
 
         Response::assign('id', $id);
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
         Response::assign('store_info', $store_info);
-        Response::assign('agency_info', $agency_info);
+        Response::assign('marketing_list', $marketing_list);
+        Response::assign('agency_list', $agency_list);
         Response::display('admin/edit.html');
     }
 
@@ -410,8 +415,14 @@ class Action
         $store_info['address'] = $info['address'];
         // 门店后缀名
         $store_info['title_branch'] = $info['title_branch'];
-        //服务合伙人
+        // 服务合伙人
         $store_info['service_agency_id'] = $info['service_agency_id'];
+
+        // 市场人员
+        if ($info['marketing_id'] == 0) {
+            $info['marketing_id'] = $info['agency_id'];
+        }
+        $store_info['marketing_id'] = $info['marketing_id'];
 
         $store = _uri('store', $store_id);
         if ($store) {
