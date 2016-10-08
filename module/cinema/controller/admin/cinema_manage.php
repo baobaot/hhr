@@ -33,7 +33,7 @@ class Action
         $role_id = user_helper::get_admin_role_id();
         if (!user_helper::is_all_can_show($role_id)) {
             $filter['id'] = store_helper::get_store_ids_by_admin_user();
-            if(!$filter['id']){
+            if (!$filter['id']) {
                 $filter['id'] = -1;
             }
         }
@@ -123,9 +123,9 @@ class Action
             $filter[') and `id` > '] = 0;
         }
 
-        if($zzb_type == 1){
+        if ($zzb_type == 1) {
             $filter['zzb_id'] = 0;
-        } elseif ($zzb_type == 2){
+        } elseif ($zzb_type == 2) {
             $filter['zzb_id >'] = 0;
         }
 
@@ -172,19 +172,19 @@ class Action
                         $store_list[$k]['cinema_manager_mobile'] = $dealer_info['mobile'];
                     }
                 }
-//                if ($v['cinema_investment_manager_id']) {
-//                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
-//                    if ($dealer_info) {
-//                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
-//                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
-//                    }
-//                }
+                //                if ($v['cinema_investment_manager_id']) {
+                //                    $dealer_info = _uri('user', $v['cinema_investment_manager_id']);
+                //                    if ($dealer_info) {
+                //                        $store_list[$k]['cinema_investment_manager_name'] = $dealer_info['realname'];
+                //                        $store_list[$k]['cinema_investment_manager_mobile'] = $dealer_info['mobile'];
+                //                    }
+                //                }
                 $store_list[$k]['cinema_name'] = $v['title'];
-//                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
-//                if ($cinema_info) {
-//                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
-//                        : $v['title'];
-//                }
+                //                $cinema_info = _uri('cinema_zzb', array('zzb_code' => $v['zzb_id']));
+                //                if ($cinema_info) {
+                //                    $store_list[$k]['cinema_name'] = $cinema_info['cinema_name'] ? $cinema_info['cinema_name']
+                //                        : $v['title'];
+                //                }
             }
         }
 
@@ -276,12 +276,15 @@ class Action
 
 
         // 获取合伙人列表
-        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
-        $agency_info = array();
-        if ($agency_list) {
-            $agency_info = _model('user')->getList(array('id' => $agency_list));
+        $agency_ids = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
+        $agency_list = array();
+        if ($agency_ids) {
+            $agency_list = _model('user')->getList(array('id' => $agency_ids));
         }
 
+        // 市场人员列表
+        $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);
+        array_unshift($marketing_list, user_helper::get_user_info($store_info['agency_id']));
 
         // 获取影院销售列表
         $cinema_assistant_list = user_helper::get_role_user_ids(user_config::CINEMA_ASSISTANT, 'ORDER BY `id` DESC');
@@ -321,9 +324,10 @@ class Action
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
         Response::assign('store_info', $store_info);
-        Response::assign('agency_info', $agency_info);
+        Response::assign('marketing_list', $marketing_list);
+        Response::assign('agency_list', $agency_list);
         Response::assign('cinema_manager_info', $cinema_manager_info);
-//        Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
+        //        Response::assign('cinema_investment_manager_info', $cinema_investment_manager_info);
         Response::assign('cinema_assistant_info', $cinema_assistant_info);
         Response::display('admin/edit.html');
     }
@@ -336,6 +340,10 @@ class Action
         $store_id = $info['id'];
         $contract_id = trim($info['contract']);
         unset($info['contract']);
+
+        if ($info['marketing_id'] == 0) {
+            $info['marketing_id'] = $info['agency_id'];
+        }
 
         $k = 'cover';
         if (isset($_FILES[$k]) && $_FILES[$k]['tmp_name']) {
@@ -418,15 +426,15 @@ class Action
 
         $all_order_money = 0.0;
         $recent_half_year_list = $this->recent_half_year();
-        foreach($order_list as $k => $v){
+        foreach ($order_list as $k => $v) {
             $all_order_money = $all_order_money + (float)$v['price'];
             //获取半年期间影院数据
-            foreach($recent_half_year_list as $ky => $kv){
-                if(strtotime($v['add_time']) >= strtotime($kv[0]) && strtotime($v['add_time']) <= strtotime($kv[1])){
+            foreach ($recent_half_year_list as $ky => $kv) {
+                if (strtotime($v['add_time']) >= strtotime($kv[0]) && strtotime($v['add_time']) <= strtotime($kv[1])) {
 
-                    if(isset($kv[2])){
+                    if (isset($kv[2])) {
                         $recent_half_year_list[$ky][2] = $kv[2] + (float)$v['price'];
-                    }else{
+                    } else {
                         $recent_half_year_list[$ky][2] = (float)$v['price'];
                     }
                 }
@@ -435,8 +443,8 @@ class Action
 
         $recent_half_year_date_list = array();
         $recent_half_year_money_list = array();
-        foreach($recent_half_year_list as $k => $v){
-            $recent_half_year_date_list[] = '"'.$k.'"';
+        foreach ($recent_half_year_list as $k => $v) {
+            $recent_half_year_date_list[] = '"' . $k . '"';
             $recent_half_year_money_list[] = isset($v[2]) ? $v[2] : 0;
         }
 
@@ -572,21 +580,21 @@ class Action
     }
 
     //最近半年
-    private function recent_half_year(){
+    private function recent_half_year() {
         $now = date('Y-m-d');
         $month_list = array();
-        for($i = 5; $i >= 0; $i--){
-            $oldday = date('Y-m-d',strtotime("$now - $i month"));
-            $oldmonth = date('Y-m',strtotime("$now - $i month"));
+        for ($i = 5; $i >= 0; $i--) {
+            $oldday = date('Y-m-d', strtotime("$now - $i month"));
+            $oldmonth = date('Y-m', strtotime("$now - $i month"));
             $month_list[$oldmonth] = $this->getTheMonth($oldday);
         }
         return $month_list;
     }
 
-    private function getTheMonth($date){//获取指定日期所在月的第一天和最后一天
+    private function getTheMonth($date) {//获取指定日期所在月的第一天和最后一天
         $firstday = date("Y-m-01 00:00:00", strtotime($date));
-        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
-        return array($firstday,$lastday);
+        $lastday = date("Y-m-d 23:59:59", strtotime("$firstday +1 month -1 day"));
+        return array($firstday, $lastday);
     }
 
 

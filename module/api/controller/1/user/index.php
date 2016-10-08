@@ -535,7 +535,9 @@ class Action
             //$this->user_info['user_money'] . '元', //用户余额
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id),
             'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
-            'is_allow_credit' => $store['is_allow_credit']  //xdq add 2017-07-12
+            'is_allow_credit' => $store['is_allow_credit'],  //xdq add 2017-07-12
+            // 门店类型
+            'store_type' => $store['type'],
         );
 
         // 添加登陆记录
