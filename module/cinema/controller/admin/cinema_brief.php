@@ -8,7 +8,6 @@ class Action
     private $per_page = 100;
 
     public function __construct() {
-//       _model('cinema')->get_cinema_box_office(5);
     }
 
     /**
@@ -17,13 +16,23 @@ class Action
     public function brief() {
         $page = Request::getParam('page_no', 1);
         $search_filter = Request::getParam('search_filter', array());
+        $province_id = Request::getParam('province_id', array());
         $order_type = Request::getParam('order_type', -1);
+        $include_zzb_code = Request::getParam('include_zzb_code', -1);
         $is_excel = Request::getParam('is_excel', 0);
 
         // 拼装搜索条件
         $filter = array();
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
+        }
+
+        if($include_zzb_code > -1){
+            if($include_zzb_code == 0){
+                $filter['zzb_id'] = 0;
+            }else{
+                $filter['zzb_id >'] = 0;
+            }
         }
 
         $filter['type'] = '100'; //'100' => '电影院'
@@ -33,18 +42,17 @@ class Action
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
-        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-            $filter['district_id'] = $search_filter['district_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
-            Response::assign('area', $area);
-        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
-            $filter['city_id'] = $search_filter['city_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
-            Response::assign('area', $area);
-        } elseif (isset($search_filter['province_id']) && $search_filter['province_id']) {
+//        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
+//            $filter['district_id'] = $search_filter['district_id'];
+//            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
+//            Response::assign('area', $area);
+//        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
+//            $filter['city_id'] = $search_filter['city_id'];
+//            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
+//            Response::assign('area', $area);
+//        } else
+        if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
-            $area = _widget('area')->get_area_info_by_area_code($search_filter['province_id']);
-            Response::assign('area', $area);
         }
 
 
@@ -56,7 +64,11 @@ class Action
         //获取省市
         $area = _model('area')->getList(array('status' => 1));
         $areaList = array();
+        $provinceList = array();
         foreach($area as $k => $v){
+            if($v['depth'] == 1){
+                $provinceList[$v['area_code']] = $v['area'];
+            }
             $areaList[$v['area_code']] = $v['area'];
         }
 
@@ -144,6 +156,8 @@ class Action
         Response::assign('search_filter', $search_filter);
         Response::assign('monthList', $this->getMonthList());
         Response::assign('order_type', $order_type);
+        Response::assign('provinceList', $provinceList);
+        Response::assign('include_zzb_code', $include_zzb_code);
         Response::display('admin/cinema_brief.html');
     }
 
