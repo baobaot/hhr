@@ -42,6 +42,111 @@ class cinema_brief_widget{
         }
     }
 
+    //生成每天的报表数据
+    public function cinema_daily_order($date) {
+        if (!$date) {
+            $date = strtotime('-1 day');
+        }
+
+        $date = date('Y-m-d', $date);
+
+        //判断是否已经有数据了
+        $sum = _model('cinema_daily_box_office')->getTotal(array('box_office_date' => $date));
+
+        if ($sum) {
+            echo 'EXISTS    ::' . $date . "\n";
+            return;
+        }
+
+        $ndate = str_replace('-', '', $date);
+        $key = 'FN6LQQtZz3VprtbrW377gDatjBlskVPyuMuvXc5Q';
+        $str = 'ymd=' . $ndate;
+        $sign = md5($str . $key);
+
+        $url = 'http://a.cinemasmedia.cn/api/bbt-gjdyzjb_cinema_read.do';
+        $data = array(
+            'ymd' => $ndate,
+            'sign' => $sign
+        );
+        $res = curl_request($url, 'post', $data);
+
+        if (!$res) {
+            echo 'CRUL DATA IS NULL ::' . $date . "\n";
+            return;
+        }
+
+        $res = json_decode($res, 1);
+        if ($res['code'] != 0) {
+            echo $res['message'] . ' ::' . $date . "\n";
+            return;
+        }
+
+        $result = $res['result'];
+        if (!$result) {
+            echo 'NO RECORD ::' . $date . "\n";
+            return;
+        }
+
+        foreach ($result as $value) {
+            _model('cinema_daily_box_office')->create(array(
+                'zzb_code' => $value['cinemacode'],
+                'cinema_name' => '',
+                'box_office' => $value['boxoffice_total'],
+                'audience' => $value['person_total'],
+                'countshow' => $value['play_num'],
+                'box_office_date' => $date
+            ));
+        }
+
+        $store_filter = array(
+            'type' => '100',
+            'is_enable' => 1,
+            'is_delete' => 1
+        );
+        $all_cinema_list = _model('store')->getList(enable_filter($store_filter));
+        foreach ($all_cinema_list as $k=>$v) {
+            $order_filter = array(
+                'store_id' => $v['id'],
+                'add_time >=' => $date . ' 00:00:00',
+                'add_time <=' => $date . ' 23:59:59',
+                'status' => 1,
+                'is_enable' => 1,
+                'progress !=' => 15
+            );
+
+            //指定日期进货金额
+            $month_cinema_order_money_count = _model('order')->getFields('price', enable_filter($order_filter));
+            $month_cinema_order_money_count = $month_cinema_order_money_count ? format_money(array_sum($month_cinema_order_money_count)) : 0.00;
+
+            //指定日期票房、观影人数
+            $month_cinema_box_office_count = -1;
+            $month_cinema_audience = -1;
+            if ($v['zzb_id']) {
+                $box_office_date = array(
+                    'zzb_code' => $v['zzb_id'],
+                    'box_office_date =' => $date,
+                    'is_enable' => 1
+                );
+                $box_office = _model('cinema_daily_box_office')->field('box_office', 'audience')->read($box_office_date);
+                if ($box_office) {
+                    $month_cinema_box_office_count = $box_office['box_office'];
+                    $month_cinema_audience = $box_office['audience'];
+                }
+            }
+
+            _model('cinema_daily_report')->create(array(
+                'store_id' => $v['id'],
+                'date' => $date,
+                'box_office' => $month_cinema_box_office_count,
+                'audience' => $month_cinema_audience,
+                'order_money' => $month_cinema_order_money_count,
+                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : -1.0
+            ));
+        }
+
+        echo 'SUCCESS   ::' . $date . "\n";
+    }
+
     /**
      * 导出excel发送邮件
      */
