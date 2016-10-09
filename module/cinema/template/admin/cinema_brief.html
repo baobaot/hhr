@@ -14,7 +14,7 @@
         <p style="height: auto;">
             <label class="search-f-label">选择省份：</label>
             {foreach $provinceList as $k => $v}
-            <label><input value="{$k}" name="search_filter[province_id][]" {if in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
+            <label><input value="{$k}" name="search_filter[province_id][]" {if !empty($search_filter['province_id']) && in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
             {/foreach}
         </p>
         <p>

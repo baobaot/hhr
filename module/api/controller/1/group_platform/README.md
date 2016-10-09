@@ -84,7 +84,6 @@ Response
       {
         "id": "2",
         "user_id": "45123",
-        "store_id": "14",
         "platform_name": "抱抱堂",
         "good_name": "抱抱堂爆米花1杯(中杯)",
         "code": "222",
@@ -96,7 +95,6 @@ Response
       {
         "id": "1",
         "user_id": "45123",
-        "store_id": "14",
         "platform_name": "抱抱堂",
         "good_name": "抱抱堂爆米花1杯(中杯)",
         "code": "111",

@@ -138,7 +138,6 @@ class Action
         //TODO
         _model('verification_record')->create(array(
             'user_id' => $this->user_id,
-            'store_id' => store_helper::get_store_info_by_user_id($this->user_id)['id'],
             'platform_name' => '抱抱堂',
             'good_name' => '抱抱堂爆米花1杯(中杯)',
             'code' => $code,
