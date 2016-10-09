@@ -17,6 +17,16 @@ class device_config
         6 => '生产完成',
     );
 
+    /**
+     * @var array
+     *
+     * prefix     编号前缀
+     * id         类型唯一识别, res_name (即将废弃)
+     * class      设备类型, 用于自动生成算法
+     * name       设备名称
+     * bindable   绑定
+     * table      表名称 (即将废弃)
+     */
     public static $TYPES = array(
         'ZX' => array(
             'prefix' => 'ZX',
@@ -76,6 +86,11 @@ class device_config
         ),
     );
 
+    /**
+     * @var array
+     *
+     * 编号生成过算法配置
+     */
     public static $RULES = array(
         'WARMER_BOX' => array(
             'BATCH' => array(
@@ -155,7 +170,7 @@ class device_config
         ),
     );
 
-    public static function res_index(){
+    public static function res_index() {
         return self::id_index();
     }
 
