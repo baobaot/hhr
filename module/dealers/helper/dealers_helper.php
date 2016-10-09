@@ -509,4 +509,24 @@ class dealers_helper
 
         return $index;
     }
+
+    /**
+     * 获取合伙人的市场人员列表
+     *
+     * @param int $agency_id
+     * @return array
+     * @throws AnException
+     */
+    public static function get_marketing_list_by_agency_id($agency_id = 0) {
+        if ($agency_id > 0) {
+
+            $marketing_ids = _model('user_marketing')->getFields('marketing_id', array('agency_id' => $agency_id));
+
+            if (count($marketing_ids)) {
+                return _model('user')->getList(array('id' => $marketing_ids));
+            }
+        }
+
+        return array();
+    }
 }
