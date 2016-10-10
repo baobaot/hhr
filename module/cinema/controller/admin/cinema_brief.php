@@ -16,7 +16,7 @@ class Action
     public function brief() {
         $page = Request::getParam('page_no', 1);
         $search_filter = Request::getParam('search_filter', array());
-        $province_id = Request::getParam('province_id', array());
+//        $province_id = Request::getParam('province_id', array());
         $order_type = Request::getParam('order_type', -1);
         $include_zzb_code = Request::getParam('include_zzb_code', -1);
         $is_excel = Request::getParam('is_excel', 0);
@@ -42,19 +42,9 @@ class Action
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
-//        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-//            $filter['district_id'] = $search_filter['district_id'];
-//            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
-//            Response::assign('area', $area);
-//        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
-//            $filter['city_id'] = $search_filter['city_id'];
-//            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
-//            Response::assign('area', $area);
-//        } else
         if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
         }
-
 
         if(!isset($search_filter['month'])){
             $mlist = $this->getMonthList();
@@ -129,7 +119,6 @@ class Action
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
             $cinema_month_report[$ck]['zzb_id'] = $cinema['zzb_id'];
 
-
             $cinema_month_report[$ck]['cinema_name'] = $cinema['title'];
             if($cinema['zzb_id'] && $cinema['zzb_id'] > 0){
                 $zzb_cinema = $zzb_cinema_all[$cinema['zzb_id']];
@@ -170,7 +159,7 @@ class Action
         $returnArray = [];
 
         //总进货金额
-        $all_order = _model('order')->getList(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `add_time` DESC ');
+        $all_order = _model('order')->getList(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `receiver_time` DESC ');
 
         $returnArray['last_order_time'] = '';
         $returnArray['all_order_money'] = 0;
@@ -184,7 +173,7 @@ class Action
         }
 
         $new_month = array(
-            'add_time >=' => $this->getTheMonth(date("Y-m-d")),
+            'receiver_time >=' => $this->getTheMonth(date("Y-m-d")),
             'status' => 1,
             'is_enable' => 1);
 
@@ -229,6 +218,52 @@ class Action
         return $returnArray;
     }
 
+    // 影院月报表图表
+    public function chart(){
+        //近半年
+        $recent_half_year_list = $this->recent_half_year();
+        $recent_half_year_date_list = array();
+        $recent_half_year_all_list = array();
+        foreach ($recent_half_year_list as $k => $v) {
+            $recent_half_year_date_list[] = '"' . $k . '"';
+            $recent_half_year_all_list[$k] = array();
+        }
+
+        //获取省
+        $area = _model('area')->getList(array('status' => 1));
+        $provinceList = array();
+        foreach($area as $k => $v){
+            if($v['depth'] == 1){
+                $provinceList[$v['area_code']] = $v['area'];
+                foreach($recent_half_year_all_list as $k1 => $k2){
+                    $recent_half_year_all_list[$k1][$v['area_code']] = 0;
+                }
+            }
+        }
+
+//        var_dump($recent_half_year_all_list);
+        //exit();
+
+
+        $all_cinema = _model('store')->getList(array('type' => 100));
+        $cinema_ids = array_column($all_cinema, 'id');
+
+
+        var_dump(array_column($recent_half_year_list, 0)[0]);
+        //获取制定月的所有影院的订单情况
+        $recent_half_year_order_counts = _model('order')->getList(array('store_id' => $cinema_ids,'receiver_time >= '=> array_column($recent_half_year_list, 0)[0]));
+
+        //格式化数据
+        foreach($recent_half_year_order_counts as $k => $v){
+            if($v){
+
+            }
+            $recent_half_year_all_list[substr($v['receiver_time'], 0, 7)][$v['province_id']] = $recent_half_year_all_list[substr($v['receiver_time'], 0, 7)][$v['province_id']] + $v['price'];
+        }
+
+        var_dump($recent_half_year_all_list);
+    }
+
     public function detail(){
         $id = Request::getParam('id', 0);
 
@@ -261,9 +296,10 @@ class Action
             $give_month = $this->getTheMonth($give_time);
             $month = array(
                 'store_id' => $v['id'],
-                'add_time >=' => $give_month[0],
-                'add_time <=' => $give_month[1],
+                'receiver_time >=' => $give_month[0],
+                'receiver_time <=' => $give_month[1],
                 'status' => 1,
+                'progress < ' => 15,
             );
 
             //获取的订单量
@@ -288,7 +324,6 @@ class Action
                     $month_cinema_box_office_count = $box_office['box_office'];
                     $month_cinema_audience = $box_office['audience'];
                 }
-
             }
 
             $cinema_month_report = _model('cinema_month_report')->create(array(
@@ -297,9 +332,22 @@ class Action
                 'box_office' => $month_cinema_box_office_count,
                 'viewers' => $month_cinema_audience,
                 'order_money' => $month_cinema_order_money_count,
-                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : -1.0
+                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : -1.0,
+                'province' => $v['province_id'],
             ));
         }
+    }
+
+    public function wash_store_province(){
+        $store_list = _model('store')->getList(array('province_id' => 0, 'agency_id <> ' => 0));
+        foreach($store_list as $k => $v){
+            $province = dealers_helper::get_dealers_location($v['agency_id'])[$v['agency_id']][0];
+            $id = $v['id'];
+
+//            $update = _model('store')->update($id, array('province_id' => $province));
+            var_dump($id, $province);
+        }
+//        var_dump($store_list);
     }
 
     //返回从今年1月到目前的月份
@@ -354,6 +402,18 @@ class Action
             }
         }
         return $new_arr;
+    }
+
+    //最近半年
+    private function recent_half_year() {
+        $now = date('Y-m-d');
+        $month_list = array();
+        for ($i = 5; $i >= 0; $i--) {
+            $oldday = date('Y-m-d', strtotime("$now - $i month"));
+            $oldmonth = date('Y-m', strtotime("$now - $i month"));
+            $month_list[$oldmonth] = $this->getTheMonth($oldday);
+        }
+        return $month_list;
     }
 
     private function export_csv($data){

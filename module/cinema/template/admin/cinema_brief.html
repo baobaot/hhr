@@ -5,6 +5,8 @@
       <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
   </div>
 
+<section id="month_map" style="height: 400px;"></section>
+
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
         <p>
@@ -112,6 +114,7 @@
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}
+{load_js file='echarts/echarts.min.js'}
 <script type="text/javascript">
     $(function () {
         var temp = '<div class="linkpop list_detail_pop" style="display: none;">\
@@ -234,6 +237,59 @@
 //                layerDetail.hide();
 //            }
 //        });
+
+
+        //
+        var xAxisData = [{join(',', $recent_half_year_date_list)}];
+        var seriesData = [{join(',', $recent_half_year_money_list)}];
+        // 基于准备好的dom，初始化echarts实例
+        var myChart = echarts.init(document.getElementById('month_map'));
+
+        // 指定图表的配置项和数据
+        var option = {
+            title: {
+                text: '近半年影院进货金额'
+            },
+            tooltip: {
+                trigger: 'axis'
+            },
+            legend: {
+                data:['北京']
+            },
+            toolbox: {
+                feature: {
+                    saveAsImage: {}
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: xAxisData
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [{
+                name:'月进货金额',
+                type:'line',
+                stack: '总计',
+                label: {
+                    normal: {
+                        show: true,
+                        position: 'top'
+                    }
+                },
+                data:seriesData
+            }]
+        };
+        // 使用刚指定的配置项和数据显示图表。
+        myChart.setOption(option);
     });
 </script>
 {include_core file="admin/lib/footer.html"}
