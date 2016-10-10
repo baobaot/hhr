@@ -1524,7 +1524,8 @@ fieldset[disabled] .btn-link:focus {
     cursor: pointer;
 }
 
-.search-f-map label input[type="checkbox"] {
+.search-f-map label input[type="checkbox"],
+.search-f-map label input[type="radio"]{
     margin-right: 10px;
     cursor: pointer;
 }

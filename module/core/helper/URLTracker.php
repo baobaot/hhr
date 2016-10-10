@@ -29,7 +29,7 @@ class URLTracker extends Request
         self::rule($rule);
         $_vs = array();
         foreach (self::$RULE as $k => $v) {
-            $_vs[$k] = parent::Get($k, $v);
+            $_vs[$k] = is_array($v) ? array_extend($v, parent::Get($k, $v)) : parent::Get($k, $v);
         }
         self::$CURRENT = $_vs;
         return self::$CURRENT;
@@ -78,13 +78,15 @@ class URLTracker extends Request
 
     /**
      * drop query args and return query string
+     *
+     * @return string
      */
     public static function drop() {
-        $keys = func_get_args();
+        $args = func_get_args();
         $C = self::$CURRENT;
 
-        if (count($keys) > 0) {
-            foreach ($keys as $param) {
+        if (count($args) > 0) {
+            foreach ($args as $param) {
                 if (array_key_exists($param, $C) && array_key_exists($param, self::$RULE)) {
                     $C[$param] = self::$RULE[$param];
                 }
@@ -100,13 +102,35 @@ class URLTracker extends Request
      * @param $key
      * @return mixed
      */
-    public static function val($key, $member = null) {
-        if (is_array(self::$CURRENT[$key]) && $member !== null) {
-            return self::$CURRENT[$key][$member];
-        } else {
-            return self::$CURRENT[$key];
+    public static function val() {
+        $args = func_get_args();
+        $value = null;
+        if (count($args)) {
+            foreach ($args as $k => $v) {
+                $args[$k] = is_int($v) ? $v : '\'' . $v . '\'';
+            }
+            $args = '[' . join('][', $args) . ']';
+            @eval('$value = self::$CURRENT' . $args . ';');
         }
-        return null;
+        return $value;
+    }
+
+    /**
+     * set current value to default
+     */
+    public static function del() {
+        $args = func_get_args();
+        $value = null;
+        if (count($args)) {
+            foreach ($args as $k => $v) {
+                $args[$k] = is_int($v) ? $v : '\'' . $v . '\'';
+            }
+            $args = '[' . join('][', $args) . ']';
+            @eval('$value = self::$CURRENT' . $args . ';');
+            if (!is_null($value)) {
+                @eval('self::$CURRENT' . $args . ' = self::$RULE' . $args . ';');
+            }
+        }
     }
 
     /**

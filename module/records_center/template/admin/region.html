@@ -4,7 +4,7 @@
     <h2 class="left">全国/分省 数据统计<span>搜索查看对应时间段全国所有省相关信息</span></h2>
 </div>
 <div class="search-form js_advancedForm">
-    <form action="{AnUrl('records_center/admin/region')}" method="get" class="js_focusSearchForm">
+    <form action="{AnUrl('records_center/admin/region')}" method="get">
         <p>
             <label for="" class="search-f-label">地区：</label>
         </p>
@@ -70,8 +70,15 @@
     </tr>
     </thead>
     <tbody>
+    {URLTracker::del('search_filter', 'province_id')}
     {foreach $data as $k => $v}
-    <td>{$v.area}</td>
+    <td>
+        {if $v.province_code}
+        <a href="{AnUrl('records_center/admin/region/province')}?search_filter%5Bprovince_id%5D%5B%5D={$v.province_code}&{URLTracker::parse()}">{$v.area}</a>
+        {else}
+        {$v.area}
+        {/if}
+    </td>
     <td style="text-align: right">{$v.count_agency_id}</td>
     <td style="text-align: right">{$v.count_order_id}</td>
     <td style="text-align: right">{$v.sum_num}</td>
