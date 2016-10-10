@@ -3,7 +3,7 @@
 <div class="page-header border-bottom clearfix">
   <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
   <!--<a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>-->
-  {if $status > 0 && $progress > 1 && $progress != 15 }<a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印出库联</a>{/if}
+  <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印出库联</a>
   <!--<a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>-->
   <!--<a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>-->
   <a href="{AnUrl("order/admin")}" class="btn btn-link btn-sm right">&lt;&nbsp;返回订单列表</a>
