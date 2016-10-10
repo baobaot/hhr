@@ -42,19 +42,9 @@ class Action
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
-//        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-//            $filter['district_id'] = $search_filter['district_id'];
-//            $area = _widget('area')->get_area_info_by_area_code($search_filter['district_id']);
-//            Response::assign('area', $area);
-//        } elseif (isset($search_filter['city_id']) && $search_filter['city_id']) {
-//            $filter['city_id'] = $search_filter['city_id'];
-//            $area = _widget('area')->get_area_info_by_area_code($search_filter['city_id']);
-//            Response::assign('area', $area);
-//        } else
         if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
         }
-
 
         if(!isset($search_filter['month'])){
             $mlist = $this->getMonthList();
@@ -152,12 +142,22 @@ class Action
             $this->export_csv($cinema_month_report);
         }
 
+        //近半年数据报表
+        $recent_half_year_list = $this->recent_half_year();
+        $recent_half_year_date_list = array();
+        $recent_half_year_money_list = array();
+        foreach ($recent_half_year_list as $k => $v) {
+            $recent_half_year_date_list[] = '"' . $k . '"';
+            $recent_half_year_money_list[] = isset($v[2]) ? $v[2] : 0;
+        }
+
         Response::assign('store_list', $cinema_month_report);
         Response::assign('search_filter', $search_filter);
         Response::assign('monthList', $this->getMonthList());
         Response::assign('order_type', $order_type);
         Response::assign('provinceList', $provinceList);
         Response::assign('include_zzb_code', $include_zzb_code);
+        Response::assign('recent_half_year_date_list', $recent_half_year_date_list);
         Response::display('admin/cinema_brief.html');
     }
 
@@ -354,6 +354,18 @@ class Action
             }
         }
         return $new_arr;
+    }
+
+    //最近半年
+    private function recent_half_year() {
+        $now = date('Y-m-d');
+        $month_list = array();
+        for ($i = 5; $i >= 0; $i--) {
+            $oldday = date('Y-m-d', strtotime("$now - $i month"));
+            $oldmonth = date('Y-m', strtotime("$now - $i month"));
+            $month_list[$oldmonth] = $this->getTheMonth($oldday);
+        }
+        return $month_list;
     }
 
     private function export_csv($data){

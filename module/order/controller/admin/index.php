@@ -260,6 +260,7 @@ class Action
         if (!$order_info) {
             return '访问的订单不存在';
         }
+        $progress = $order_info['progress'];
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
@@ -268,6 +269,7 @@ class Action
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
         Response::assign('status', $status);
+        Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
