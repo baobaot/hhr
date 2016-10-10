@@ -14,11 +14,16 @@ class Action
      * 显示列表
      */
     public function index() {
-        $page = Request::getParam('page_no', 1);
-        $search_filter = Request::getParam('search_filter', array());
-        $order_type = Request::getParam('order_type', -1);
-        $include_zzb_code = Request::getParam('include_zzb_code', -1);
-        $is_excel = Request::getParam('is_excel', 0);
+        $page = $order_type = $search_filter = $include_zzb_code = $is_excel = null;
+
+        //给变量初始化一个值,如果获取到了其get值则重新赋值
+        extract(URLTracker::init(array(
+            'page' => 1,
+            'search_filter' => array(),
+            'order_type' => -1,
+            'include_zzb_code' => -1,
+            'is_excel' => 0
+        )));
 
         // 拼装搜索条件
         $filter = array();
@@ -34,7 +39,7 @@ class Action
             }
         }
 
-        $filter['type'] = '100'; //'100' => '电影院'
+        $filter['type'] = '100';
 
         if (isset($search_filter['title']) && $search_filter['title']) {
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
@@ -42,11 +47,6 @@ class Action
 
         if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
-        }
-
-        $wlist = $this->getWeekList();
-        if (!isset($search_filter['week'])) {
-            $search_filter['week'] = end($wlist);
         }
 
         //获取省市
@@ -61,12 +61,6 @@ class Action
         }
 
         $filter['is_delete'] = 1;
-
-        //筛选商店数据
-        $store_list = _model('store')->getFields('id', $filter);
-        if(!$store_list){
-            $store_list = -1;
-        }
 
         //排序
         $order_string = ' ORDER BY `id` DESC ';
@@ -83,8 +77,25 @@ class Action
             $order_string = ' ORDER BY `spp` DESC ';
         }
 
+        $wlist = $this->get_weeks_by_start_end_date('2016-10-1', date('Y-m-d'));
         //获取相关月份的数据
-        $sectionDate = $this->getWeekStartEndDate('', intval($search_filter['week']) + 1);
+        if (isset($search_filter['week'])) {
+            $sectionDate = $wlist[$search_filter['week']];
+        } else {
+            $numweek = $this->get_weeks_by_before_numweek(6);
+            $sectionDate['start'] = end($numweek)['start'];
+            $sectionDate['end'] = $numweek[0]['end'];
+
+            $week_key = array_keys($wlist);
+            $search_filter['week'] = end($week_key);
+        }
+
+        //筛选商店数据
+        $store_list = _model('store')->getFields('id', $filter);
+        if(!$store_list){
+            $store_list = -1;
+        }
+
         $cinema_daily_reprot_filter = array(
             'date >=' => $sectionDate['start'],
             'date <=' => $sectionDate['end'],
@@ -110,7 +121,30 @@ class Action
         foreach($zzb_cinema_list as $k => $v){
             $zzb_cinema_all[$v['zzb_code']] = $v;
         }
+/*
+        $temp = array();
+        foreach($cinema_month_report as $ck => $cv){
+            $temp[][$cv['store_id']] = $cv;
+        }
 
+        $tempnew = array();
+        foreach($temp as $ck => $cv){
+            $store_id = $box_office = $viewers = $order_money = $spp = $province= null;
+            foreach ($cv as $k => $v) {
+                $store_id = $v['store_id'];
+                $box_office += $v['box_office'];
+                $viewers += $v['viewers'];
+                $order_money += $v['order_money'];
+                $province = $v['province'];
+            }
+            $tempnew[][$store_id]['store_id'] = $store_id;
+            $tempnew[][$store_id]['box_office'] = $box_office;
+            $tempnew[][$store_id]['viewers'] = $viewers;
+            $tempnew[][$store_id]['order_money'] = $order_money;
+            $tempnew[][$store_id]['spp'] = ($order_money > 0) ? ((float)$order_money / ((float)$viewers)) : -1.0;
+            $tempnew[][$store_id]['province'] = $province;
+        }
+*/
         foreach($cinema_month_report as $ck => $cv){
             $cinema = $all_stores[$cv['store_id']];
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
@@ -307,14 +341,14 @@ class Action
             if ($end > time()) {
                 break;
             }
-            $list[] = $week . '周' . date("Y-m-d", $start) . '--' . date("Y-m-d", $end);
+            $list[] = date("Y-m-d", $start) . ' ~ ' . date("Y-m-d", $end);
         }
 
         return $list;
     }
 
     //根据年,周返回其起始结束日期
-    private function getWeekStartEndDate($year, $week = 1) {
+    private function get_week_by_year_week($year, $week = 1) {
         if (!$year) {
             $year = date('Y');
         }
@@ -330,6 +364,53 @@ class Action
         $timestamp['end'] = date("Y-m-d", $end);
 
         return $timestamp;
+    }
+
+    /**
+     * 获取指定日期之间的各个周
+     */
+    public function get_weeks_by_start_end_date($sdate, $edate) {
+        $range_arr = array();
+        do {
+            $weekinfo = $this->get_weekinfo_by_date($sdate);
+            $start = $weekinfo['week_start_day'];
+            $end = $weekinfo['week_end_day'];
+            $range_arr[] = array('start' => $start, 'end' => $end);
+            $sdate = date('Y-m-d', strtotime($sdate) + 7 * 86400);
+        //} while (date('Y-m-d', strtotime($end) + 7 * 86400) <= $edate);
+        } while ($end <= $edate);
+        return $range_arr;
+    }
+
+    /**
+     * 获取前几周的开始日期和结束日期
+     */
+    public function get_weeks_by_before_numweek($num) {
+        $sdate = date('Y-m-d');
+        $range_arr = array();
+        $i = 0;
+        do {
+            $weekinfo = $this->get_weekinfo_by_date($sdate);
+            $start = $weekinfo['week_start_day'];
+            $end = $weekinfo['week_end_day'];
+            $range_arr[] = array('start' => $start, 'end' => $end);
+            $sdate = date('Y-m-d', strtotime($sdate) - 7 * 86400);
+            $i++;
+        } while ($i < $num);
+        return $range_arr;
+    }
+
+    /**
+     * 根据指定日期获取所在周的起始时间和结束时间
+     */
+    public function get_weekinfo_by_date($date) {
+        $idx = strftime('%u', strtotime($date));
+        $mon_idx = $idx - 1;
+        $sun_idx = $idx - 7;
+        return array(
+            'week_start_day' => strftime('%Y-%m-%d', strtotime($date) - $mon_idx * 86400),
+            'week_end_day' => strftime('%Y-%m-%d', strtotime($date) - $sun_idx * 86400),
+        );
     }
 
     //返回上个月时间段

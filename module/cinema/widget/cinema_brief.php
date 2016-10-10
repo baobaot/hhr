@@ -73,7 +73,7 @@ class cinema_brief_widget{
             echo $res['message'] . ' ::' . $date . "\n";
             return;
         }
-        $result = $res['result'];
+        $result = $res['result']['data'];
         if (!$result) {
             echo 'NO RECORD ::' . $date . "\n";
             return;
@@ -81,7 +81,6 @@ class cinema_brief_widget{
         foreach ($result as $value) {
             _model('cinema_daily_box_office')->create(array(
                 'zzb_code' => $value['cinemacode'],
-                'cinema_name' => '',
                 'box_office' => $value['boxoffice_total'],
                 'audience' => $value['person_total'],
                 'countshow' => $value['play_num'],
@@ -97,8 +96,8 @@ class cinema_brief_widget{
         foreach ($all_cinema_list as $k=>$v) {
             $order_filter = array(
                 'store_id' => $v['id'],
-                'add_time >=' => $date . ' 00:00:00',
-                'add_time <=' => $date . ' 23:59:59',
+                'receiver_time >=' => $date . ' 00:00:00',
+                'receiver_time <=' => $date . ' 23:59:59',
                 'status' => 1,
                 'is_enable' => 1,
                 'progress !=' => 15
@@ -107,8 +106,8 @@ class cinema_brief_widget{
             $month_cinema_order_money_count = _model('order')->getFields('price', enable_filter($order_filter));
             $month_cinema_order_money_count = $month_cinema_order_money_count ? format_money(array_sum($month_cinema_order_money_count)) : 0.00;
             //指定日期票房、观影人数
-            $month_cinema_box_office_count = -1;
-            $month_cinema_audience = -1;
+            $month_cinema_box_office_count = null;
+            $month_cinema_audience = null;
             if ($v['zzb_id']) {
                 $box_office_date = array(
                     'zzb_code' => $v['zzb_id'],
@@ -125,9 +124,10 @@ class cinema_brief_widget{
                 'store_id' => $v['id'],
                 'date' => $date,
                 'box_office' => $month_cinema_box_office_count,
-                'audience' => $month_cinema_audience,
+                'viewers' => $month_cinema_audience,
                 'order_money' => $month_cinema_order_money_count,
-                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : -1.0
+                'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$month_cinema_audience)) : null,
+                'province' => $v['province_id']
             ));
         }
         echo 'SUCCESS   ::' . $date . "\n";

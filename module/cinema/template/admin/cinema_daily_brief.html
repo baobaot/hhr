@@ -5,8 +5,10 @@
     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
 
+<section id="month_map" style="height: 400px;"></section>
+
 <div class="search-form js_advancedForm">
-    <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
+    <form action="cinema/admin/cinema_daily_brief" method="get" class="js_focusSearchForm">
         <p>
             <label for="" class="search-f-label">影院名称：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
@@ -19,9 +21,9 @@
         </p>
         <p>
             <label for="" class="search-f-label">周筛选：</label>
-            <select name="search_filter[month]" style="width:230px;">
+            <select name="search_filter[week]" style="width:230px;">
                 {foreach $weekList as $k=>$v}
-                <option value="{$v}" {if $v == $search_filter['week']}selected="selected"{/if}>{$v}</option>
+                <option value="{$k}" {if $k == $search_filter['week']}selected="selected"{/if}>{$v.start} - {$v.end} W{$k + 1}</option>
                 {/foreach}
             </select>
         </p>
@@ -33,18 +35,18 @@
 <table class="list-table">
     <caption style="height:auto;line-height:auto;">
         <p>
-            专资办:
-            <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href='{get_url()}&include_zzb_code=1' {if $include_zzb_code > 0} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
-            <a href='{get_url()}&include_zzb_code=0' {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+            <span class="label label-info">专资办</span>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", -1)}")}" {if $include_zzb_code == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 1)}")}" {if $include_zzb_code == 1} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 0)}")}" {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
         </p>
         <p>
-            排序：
-            <a href='{get_url()}&order_type=-1' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href='{get_url()}&order_type=1' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
-            <a href='{get_url()}&order_type=2' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
-            <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
-            <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
+            <span class="label label-info">排序</span>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", -1)}")}" {if $order_type == -1} class="label label-primary" {else} class="label label-default" {/if}>默认</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 1)}")}" {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 2)}")}" {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 3)}")}" {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
+            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 4)}")}" {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
         </p>
 
     </caption>
@@ -112,6 +114,7 @@
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}
+{load_js file='echarts/echarts.min.js'}
 <script type="text/javascript">
     $(function () {
         var temp = '<div class="linkpop list_detail_pop" style="display: none;">\
@@ -234,6 +237,84 @@
 //                layerDetail.hide();
 //            }
 //        });
+
+        // 基于准备好的dom，初始化echarts实例
+        var myChart = echarts.init(document.getElementById('month_map'));
+        var option = {
+            title: {
+                text: '近6周影院订单'
+            },
+            tooltip : {
+                trigger: 'axis'
+            },
+            legend: {
+                data:['邮件营销','联盟广告','视频广告','直接访问','搜索引擎']
+            },
+            toolbox: {
+                feature: {
+                    saveAsImage: {}
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis : [
+                {
+                    type : 'category',
+                    boundaryGap : false,
+                    data : ['周一','周二','周三','周四','周五','周六','周日']
+                }
+            ],
+            yAxis : [
+                {
+                    type : 'value'
+                }
+            ],
+            series : [
+                {
+                    name:'邮件营销',
+                    type:'line',
+                    stack: '总量',
+                    data:[120, 132, 101, 134, 90, 230, 210]
+                },
+                {
+                    name:'联盟广告',
+                    type:'line',
+                    stack: '总量',
+                    data:[220, 182, 191, 234, 290, 330, 310]
+                },
+                {
+                    name:'视频广告',
+                    type:'line',
+                    stack: '总量',
+                    data:[150, 232, 201, 154, 190, 330, 410]
+                },
+                {
+                    name:'直接访问',
+                    type:'line',
+                    stack: '总量',
+                    data:[320, 332, 301, 334, 390, 330, 320]
+                },
+                {
+                    name:'搜索引擎',
+                    type:'line',
+                    stack: '总量',
+                    label: {
+                        normal: {
+                            show: true,
+                            position: 'top'
+                        }
+                    },
+                    data:[820, 932, 901, 934, 1290, 1330, 1320]
+                }
+            ]
+        };
+
+        // 使用刚指定的配置项和数据显示图表。
+        myChart.setOption(option);
     });
 </script>
 {include_core file="admin/lib/footer.html"}
