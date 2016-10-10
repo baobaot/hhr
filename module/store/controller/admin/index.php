@@ -378,10 +378,10 @@ class Action
         $store_info['cover'] = _image($store_info['cover']);
 
         //        获取合伙人列表
-        $agency_list = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
+        $agency_ids = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
         $agency_list = array();
-        if ($agency_list) {
-            $agency_list = _model('user')->getList(array('id' => $agency_list));
+        if ($agency_ids) {
+            $agency_list = _model('user')->getList(array('id' => $agency_ids));
         }
 
         // 市场人员列表
