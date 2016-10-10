@@ -1117,6 +1117,15 @@ fieldset[disabled] .btn-link:focus {
     background-color: #808080;
 }
 
+.label-normal {
+    background-color: #ffffff;
+}
+
+.label-normal[href]:hover,
+.label-normal[href]:focus {
+    background-color: #e6e6e6;
+}
+
 .label-primary {
     background-color: #428bca;
 }
@@ -1495,6 +1504,31 @@ fieldset[disabled] .btn-link:focus {
     margin: 0 10px;
 }
 
+.search-f-map {
+    padding-left: 109px;
+    margin-top: -30px;
+}
+
+.search-f-map label {
+    display: inline-block;
+    text-align: left;
+    color: #555555;
+    width: 5em;
+    line-height: 1.6em;
+    margin-bottom: 5px;
+    border: #e9e9e9 1px solid;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: pointer;
+}
+
+.search-f-map label input[type="checkbox"] {
+    margin-right: 10px;
+    cursor: pointer;
+}
+
 /*搜索结果为0时*/
 .search-none {
     width: auto;
@@ -1516,6 +1550,22 @@ fieldset[disabled] .btn-link:focus {
     font-size: 14px;
     color: #23a18b;
     margin-left: 5px;
+}
+
+/**
+ * 横表
+ */
+.column-table {
+    border-radius: 2px;
+    width: 100%;
+}
+
+.column-table tr td { /* border-top:1px solid #e9e9e9; */
+    border: 1px solid #e9e9e9;
+    font-size: 18px;
+    line-height: 2.6em;
+    text-align: center;
+    vertical-align: middle;
 }
 
 /**
