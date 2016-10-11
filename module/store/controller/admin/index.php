@@ -354,8 +354,9 @@ class Action
         }
 
         $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
-        $agency_list = user_helper::get_user_info($store_info['agency_id']);
-        $store_info['dealer_name'] = @$agency_list['realname'] ? $agency_list['realname'] : $agency_list['nickname'];
+        $agency_info = user_helper::get_user_info($store_info['agency_id']);
+        $store_info['dealer_name'] = !empty($agency_info['realname']) ? $agency_info['realname']
+            : $agency_info['nickname'];
         if ($store_info['agency_id'] == $store_info['marketing_id']) {
             $store_info['marketing_name'] = '';
         } else {
@@ -377,12 +378,8 @@ class Action
         // 门店图片
         $store_info['cover'] = _image($store_info['cover']);
 
-        //        获取合伙人列表
-        $agency_ids = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
-        $agency_list = array();
-        if ($agency_ids) {
-            $agency_list = _model('user')->getList(array('id' => $agency_ids));
-        }
+        // 获取合伙人列表
+        $agency_list = user_helper::get_all_dealers_info();
 
         // 市场人员列表
         $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);

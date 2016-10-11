@@ -276,11 +276,7 @@ class Action
 
 
         // 获取合伙人列表
-        $agency_ids = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
-        $agency_list = array();
-        if ($agency_ids) {
-            $agency_list = _model('user')->getList(array('id' => $agency_ids));
-        }
+        $agency_list = user_helper::get_all_dealers_info();
 
         // 市场人员列表
         $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);
