@@ -138,7 +138,7 @@ class device_helper
         // $store_info = store_helper::get_store_info($store_id);
         $type = self::get_device_type_by_code($device_no);
         $gtype = device_config::$TYPES[$type]['prefix']; // 标识
-        $res_name = $rname[$type]['id']; // 标识
+        $res_name = $rname[$type]['id']; // 标识mst
 
         $device_id = self::get_device_id_by_code($device_no);
 
