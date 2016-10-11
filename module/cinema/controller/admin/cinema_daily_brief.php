@@ -94,7 +94,7 @@ class Action
             Response::assign('pager', $pager);
         }
 
-        $sql = 'select store_id, s.zzb_id, cz.cinema_name, cz.circuit, cz.investment_company, s.add_time, s.province_id, s.city_id, s.district_id, sum(box_office) as box_office, sum(viewers) as viewers, sum(order_money) as order_money, if(box_office > 0, order_money / viewers, -1) as spp FROM `cinema_daily_report` c left join `store` s on c.store_id = s.id  left join cinema_zzb cz on s.zzb_id= cz.zzb_code where c.date >= "' . $sectionDate['start'] . '" and date <= "' . $sectionDate['end'] . '" and c.store_id in (' . implode(',', $store_list) . ') group by c.store_id ' . $order_string . ' ' . $pager->getLimit($page_no);
+        $sql = 'select store_id, s.zzb_id, s.title, s.title_branch, cz.cinema_name, cz.circuit, cz.investment_company, s.add_time, s.province_id, s.city_id, s.district_id, sum(box_office) as box_office, sum(viewers) as viewers, sum(order_money) as order_money FROM `cinema_daily_report` c left join `store` s on c.store_id = s.id  left join cinema_zzb cz on s.zzb_id= cz.zzb_code where c.date >= "' . $sectionDate['start'] . '" and date <= "' . $sectionDate['end'] . '" and c.store_id in (' . implode(',', $store_list) . ') group by c.store_id ' . $order_string . ' ' . $pager->getLimit($page_no);
         $cinema_week_report = _model('cinema_daily_report')->getAll($sql);
 
         if ($cinema_week_report) {
@@ -102,6 +102,7 @@ class Action
                 $cinema_week_report[$k]['province'] = $areaList[$v['province_id']];
                 $cinema_week_report[$k]['city'] = $areaList[$v['city_id']];
                 $cinema_week_report[$k]['county'] = $areaList[$v['district_id']];
+                $cinema_week_report[$k]['spp'] = ($cinema_week_report[$k]['order_money'] > 0) ? ((float)$cinema_week_report[$k]['order_money'] / ((float)$cinema_week_report[$k]['viewers'])) : null;
             }
         }
 
@@ -218,10 +219,10 @@ class Action
             return;
         }
 
-        $li[] = explode(',', '后台id,专资编码,影院名称,院线,影投公司,签约时间,省,市,区,票房/元,观影人次,进货金额,SPP');
+        $li[] = explode(',', 'APP ID,专资办编码,影院名称(APP),影院别名(APP),专资办名称,签约时间,省,市,区,院线,影投公司,票房/元,观影人次,进货金额,SPP');
 
         foreach($data as $k=>$v){
-            $li[] = array($v['store_id'],$v['zzb_id'],$v['cinema_name'],$v['circuit'],$v['investment_company'],$v['add_time'],$v['province'],$v['city'],$v['county'],$v['box_office'],$v['viewers'],$v['order_money'],$v['spp']);
+            $li[] = array($v['store_id'],$v['zzb_id'],$v['title'],$v['title_branch'],$v['cinema_name'],$v['add_time'],$v['province'],$v['city'],$v['county'],$v['circuit'],$v['investment_company'],$v['box_office'],$v['viewers'],$v['order_money'],$v['spp']);
         }
 
         _widget('tools.excel')->export('影院周数据_'.time(), array(
