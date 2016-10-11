@@ -72,7 +72,7 @@
     {URLTracker::del('search_filter', 'province_id')}
     {foreach $data as $k => $v}
     <td>
-        <a href="{AnUrl('records_center/admin/agency')}?search_filter%5Bagency_id%5D={$v.agency_id}">{$v.realname}</a>
+        <a href="{AnUrl('records_center/admin/agency')}?search_filter%5Bagency_id%5D={$v.agency_id}&{URLTracker::parse()}">{$v.realname}</a>
     </td>
     <td>
         <a href="{AnUrl('records_center/admin/region')}?search_filter%5Bprovince_id%5D%5B%5D={$v.province_code}&{URLTracker::parse()}">{$v.area}</a>
