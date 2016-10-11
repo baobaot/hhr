@@ -2,7 +2,7 @@
 {include_core file="admin/lib/header.html" title="影院周简报"}
 <div class="page-header border-bottom clearfix">
     <h2 class="left">影院周简报</h2>
-    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
+    <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("is_excel", 1)}")}" target="_blank" style="margin-top:5px; display:block; float:right;" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
 
 <section id="month_map" style="height: 400px;"></section>
@@ -55,16 +55,15 @@
         <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
         {/if} -->
         <th>序号</th>
-        <th>后台id</th>
+        <th>store_id</th>
         <th>专资编码</th>
         <th style="min-width: 100px;">影院名称</th>
         <th style="min-width: 70px;">签约时间</th>
-        <th style="min-width: 50px;">类型</th>
         <th style="min-width: 50px;">省市区</th>
-        <th>{$search_filter['month']}<br>票房/元</th>
-        <th>{$search_filter['month']}<br>观影人次</th>
-        <th>{$search_filter['month']}<br>进货金额</th>
-        <th>{$search_filter['month']}<br>SPP</th>
+        <th>票房/元</th>
+        <th>观影人次</th>
+        <th>进货金额</th>
+        <th>SPP</th>
         <th>操作</th>
     </tr></thead>
     <tbody>
@@ -74,11 +73,10 @@
       <td><input type="checkbox" class="listSelect"></td>
     {/if} -->
     <td>{$k+1}</td>
-    <td>{$v.id}</td>
+    <td>{$v.store_id}</td>
     <td>{$v.zzb_id}</td>
-    <td data_id="{$v.id}">{$v.cinema_name}</td>
+    <td data_id="{$v.store_id}">{$v.cinema_name}</td>
     <td>{time_format($v.add_time)}</td>
-    <td>{if $v.type_name == 100}电影院{else}私人影吧{/if}</td>
     <td>{$v.province}<br>{$v.city}<br>{$v.county}</td>
     <td>{$v.box_office}</td>
     <td>{$v.viewers}</td>
@@ -100,7 +98,7 @@
               {/if}
     </td>
     <td>
-        <a href="{AnUrl("cinema/admin/cinema_manage/show?id={$v.id}")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>查看详情</a>
+        <a href="{AnUrl("cinema/admin/cinema_manage/show?id={$v.store_id}")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>查看详情</a>
     </td>
     </tr>
     {foreachelse}
@@ -160,8 +158,6 @@
         var layerDetail = $('.list_detail_pop');
         var layerDetailContent = $('.list_detail_pop table tbody td');
 
-
-
         $(document.body).on('mouseover', function(e){
             var tar = e.target;
             while (true){
@@ -217,27 +213,6 @@
             );
         });
 
-//        $('.cinema_list').on('mouseout', function(e){
-//            var tar = e.target;
-//            while (true){
-//                console.log(tar);
-//                if (tar.nodeName == 'TR') {
-//                    break;
-//                }
-//                if (tar.nodeName == "BODY"){
-//                    layerDetail.hide();
-//                    return;
-//                }
-//                tar = tar.parentNode;
-//            }
-//
-//            if($(tar).attr('data_id') == data_id){
-//                return;
-//            } else {
-//                layerDetail.hide();
-//            }
-//        });
-
         // 基于准备好的dom，初始化echarts实例
         var myChart = echarts.init(document.getElementById('month_map'));
         var option = {
@@ -248,7 +223,7 @@
                 trigger: 'axis'
             },
             legend: {
-                data:['邮件营销','联盟广告','视频广告','直接访问','搜索引擎']
+                data:["北京市","天津市","河北省","山西省","内蒙古自治区","辽宁省","吉林省","黑龙江省","上海市","江苏省","浙江省","安徽省","福建省","江西省","山东省","河南省","湖北省","湖南省","广东省","广西壮族自治区","海南省","重庆市","四川省","贵州省","云南省","西藏自治区","陕西省","甘肃省","青海省","宁夏回族自治区","新疆维吾尔自治区","台湾省","香港特别行政区","澳门特别行政区","110000"]
             },
             toolbox: {
                 feature: {
@@ -261,60 +236,43 @@
                 bottom: '3%',
                 containLabel: true
             },
-            xAxis : [
-                {
-                    type : 'category',
-                    boundaryGap : false,
-                    data : ['周一','周二','周三','周四','周五','周六','周日']
-                }
-            ],
+            xAxis : {
+                type : 'category',
+                boundaryGap : false,
+                data : []
+            },
             yAxis : [
                 {
                     type : 'value'
                 }
             ],
-            series : [
-                {
-                    name:'邮件营销',
-                    type:'line',
-                    stack: '总量',
-                    data:[120, 132, 101, 134, 90, 230, 210]
-                },
-                {
-                    name:'联盟广告',
-                    type:'line',
-                    stack: '总量',
-                    data:[220, 182, 191, 234, 290, 330, 310]
-                },
-                {
-                    name:'视频广告',
-                    type:'line',
-                    stack: '总量',
-                    data:[150, 232, 201, 154, 190, 330, 410]
-                },
-                {
-                    name:'直接访问',
-                    type:'line',
-                    stack: '总量',
-                    data:[320, 332, 301, 334, 390, 330, 320]
-                },
-                {
-                    name:'搜索引擎',
-                    type:'line',
-                    stack: '总量',
-                    label: {
-                        normal: {
-                            show: true,
-                            position: 'top'
-                        }
-                    },
-                    data:[820, 932, 901, 934, 1290, 1330, 1320]
-                }
-            ]
+            series : []
         };
 
-        // 使用刚指定的配置项和数据显示图表。
-        myChart.setOption(option);
+        $.ajax({
+            url : 'cinema/admin/cinema_daily_brief/chart',
+            type : 'get',
+            dataType : 'json',
+            success : function(cinema_money) {
+                if(cinema_money.flag == 1){
+                    option.xAxis.data = cinema_money.message.six_weeks;
+                    option.legend.data = cinema_money.message.line_name;
+                    var money_list = cinema_money.message.money_list;
+                    for(var i = 0; i < money_list.length; i++){
+                        option.series.push({
+                            name:cinema_money.message.line_name[i],
+                            type:'line',
+                            stack: '总计',
+                            data:money_list[i]
+                        });
+                    }
+
+                    setTimeout(function(){
+                        myChart.setOption(option);
+                    }, 1000);
+                }
+            }
+        });
     });
 </script>
 {include_core file="admin/lib/footer.html"}

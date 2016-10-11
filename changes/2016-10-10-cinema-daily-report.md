@@ -6,7 +6,7 @@
 CREATE TABLE `baobaotang`.`cinema_daily_box_office` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `zzb_code` int(12) NOT NULL DEFAULT '0' COMMENT '专资办编码',
-  `box_office` int(16) NOT NULL DEFAULT '0' COMMENT '当天票房',
+  `box_office` decimal(10,2) NOT NULL DEFAULT '0' COMMENT '当天票房',
   `audience` int(11) NOT NULL COMMENT '观影人数',
   `countshow` int(11) NOT NULL COMMENT '场次',
   `box_office_date` date DEFAULT NULL COMMENT '票房所属日期',
@@ -19,7 +19,7 @@ CREATE TABLE `baobaotang`.`cinema_daily_report` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `store_id` int(11) NOT NULL,
   `date` date NOT NULL COMMENT '日期',
-  `box_office` int(11) default NULL COMMENT '票房',
+  `box_office` decimal(10,2) default NULL COMMENT '票房',
   `viewers` int(11) default NULL COMMENT '观影人数',
   `order_money` decimal(10,2) NOT NULL COMMENT '进货金额',
   `spp` float default NULL,
