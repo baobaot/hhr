@@ -1525,7 +1525,7 @@ fieldset[disabled] .btn-link:focus {
 }
 
 .search-f-map label input[type="checkbox"],
-.search-f-map label input[type="radio"]{
+.search-f-map label input[type="radio"] {
     margin-right: 10px;
     cursor: pointer;
 }
@@ -1709,6 +1709,25 @@ fieldset[disabled] .btn-link:focus {
     font-weight: 700;
     padding: 0 5px;
     color: #009600;
+}
+
+.list-table th.highlight {
+    background: #faea58 !important;
+    border: 1px solid #b2a73d !important;
+}
+
+.list-table td.highlight {
+    background: #ffffa0 !important;
+    border: 1px solid #d1c448 !important;
+}
+
+.list-table th.left-border,
+.list-table td.left-border {
+    border-left-width: 3px !important;
+}
+
+.list-table thead tr th.border {
+    border: 1px solid #e0e0e0;
 }
 
 select {
