@@ -1,11 +1,11 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院简报"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">影院简报</h2>
+    <h2 class="left">影院月简报</h2>
       <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
   </div>
 
-<section id="month_map" style="height: 800px;"></section>
+<section id="month_map" style="height: 600px;"></section>
 
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
@@ -222,7 +222,7 @@
         // 指定图表的配置项和数据
         var option = {
             title: {
-                text: '近半年影院进货金额'
+                text: ''
             },
             tooltip: {
                 trigger: 'axis'
