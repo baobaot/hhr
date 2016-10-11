@@ -126,7 +126,7 @@ class Action
         krsort($numweekdata);
         $six_weeks = array();
         foreach ($numweekdata as $k => $v) {
-            $six_weeks[] = $v['start'] . ' - ' . $v['end'];
+            $six_weeks[] = substr($v['start'], -5) . ' - ' . substr($v['end'], -5);
         }
 
         //获取所有省
@@ -165,15 +165,18 @@ class Action
      * 获取指定日期之间的各个周
      */
     public function get_weeks_by_start_end_date($sdate, $edate) {
+        $oldsdate = $sdate;
         $range_arr = array();
         do {
             $weekinfo = $this->get_weekinfo_by_date($sdate);
             $start = $weekinfo['week_start_day'];
             $end = $weekinfo['week_end_day'];
-            $range_arr[] = array('start' => $start, 'end' => $end);
+            if (date('Y-m-d', strtotime($start)) >= date('Y-m-d', strtotime($oldsdate))) {
+                $range_arr[] = array('start' => $start, 'end' => $end);
+            }
             $sdate = date('Y-m-d', strtotime($sdate) + 7 * 86400);
-        //} while (date('Y-m-d', strtotime($end) + 7 * 86400) <= $edate);
-        } while ($end <= $edate);
+        } while (date('Y-m-d', strtotime($end) + 7 * 86400) <= $edate);
+        //} while ($end <= $edate);
         return $range_arr;
     }
 
@@ -188,9 +191,11 @@ class Action
             $weekinfo = $this->get_weekinfo_by_date($sdate);
             $start = $weekinfo['week_start_day'];
             $end = $weekinfo['week_end_day'];
-            $range_arr[] = array('start' => $start, 'end' => $end);
+            if (date('Y-m-d') >= date('Y-m-d', strtotime($end))) {
+                $range_arr[] = array('start' => $start, 'end' => $end);
+                $i++;
+            }
             $sdate = date('Y-m-d', strtotime($sdate) - 7 * 86400);
-            $i++;
         } while ($i < $num);
         return $range_arr;
     }

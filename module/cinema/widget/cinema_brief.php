@@ -45,7 +45,7 @@ class cinema_brief_widget{
     //生成每天的报表数据
     public function cinema_daily_order($date) {
         if (!$date) {
-            $date = strtotime('-1 day');
+            $date = strtotime('-2 day'); //前2天的数据
         }
         $date = date('Y-m-d', $date);
         //判断是否已经有数据了
