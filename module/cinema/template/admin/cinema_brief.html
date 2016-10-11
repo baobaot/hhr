@@ -5,7 +5,7 @@
       <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
   </div>
 
-<section id="month_map" style="height: 400px;"></section>
+<section id="month_map" style="height: 800px;"></section>
 
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
@@ -217,34 +217,8 @@
             );
         });
 
-//        $('.cinema_list').on('mouseout', function(e){
-//            var tar = e.target;
-//            while (true){
-//                console.log(tar);
-//                if (tar.nodeName == 'TR') {
-//                    break;
-//                }
-//                if (tar.nodeName == "BODY"){
-//                    layerDetail.hide();
-//                    return;
-//                }
-//                tar = tar.parentNode;
-//            }
-//
-//            if($(tar).attr('data_id') == data_id){
-//                return;
-//            } else {
-//                layerDetail.hide();
-//            }
-//        });
-
-
-        //
-        var xAxisData = [{join(',', $recent_half_year_date_list)}];
-        var seriesData = [{join(',', $recent_half_year_money_list)}];
         // 基于准备好的dom，初始化echarts实例
         var myChart = echarts.init(document.getElementById('month_map'));
-
         // 指定图表的配置项和数据
         var option = {
             title: {
@@ -254,7 +228,7 @@
                 trigger: 'axis'
             },
             legend: {
-                data:['北京']
+                data:[]
             },
             toolbox: {
                 feature: {
@@ -270,26 +244,46 @@
             xAxis: {
                 type: 'category',
                 boundaryGap: false,
-                data: xAxisData
+                data: []
             },
             yAxis: {
                 type: 'value'
             },
-            series: [{
-                name:'月进货金额',
-                type:'line',
-                stack: '总计',
-                label: {
-                    normal: {
-                        show: true,
-                        position: 'top'
-                    }
-                },
-                data:seriesData
-            }]
+            series: []
         };
-        // 使用刚指定的配置项和数据显示图表。
-        myChart.setOption(option);
+        $.ajax({
+                    url : '{AnUrl("cinema/admin/cinema_brief/chart")}',
+                    type : 'get',
+                    dataType : 'json',
+        {literal}
+                    success : function(cinema_money) {
+                        if(cinema_money.flag == 1){
+                            option.xAxis.data = cinema_money.message.recent_years;
+                            option.legend.data = cinema_money.message.line_name;
+                            var money_list = cinema_money.message.money_list;
+                            for(var i = 0; i < money_list.length; i++){
+                                option.series.push({ 
+                                            name:cinema_money.message.line_name[i],
+                                            type:'line', 
+                                            stack: '总计',
+                                            label: {
+                                                normal: {
+                                                    show: true,
+                                                    position: 'top'
+                                                } 
+                                            },
+                                            data:money_list[i]
+                                         });
+                            }
+
+                            setTimeout(function(){
+                                myChart.setOption(option);
+                            }, 1000);
+                        }
+                    }
+                }
+        {/literal}
+        );
     });
 </script>
 {include_core file="admin/lib/footer.html"}
