@@ -11,7 +11,7 @@
             {if !isset($AGENCY_LIST)}
             {$AGENCY_LIST = user_helper::get_all_dealers_info()}
             {/if}
-            <select placeholder="合伙人" class="add-f-ipt1" id="suggest_agency" name="search_filter[agency_id]">
+            <select placeholder="请选择合伙人" class="add-f-ipt1" id="suggest_agency" name="search_filter[agency_id]">
                 <option value="0" {if $agency_id== 0} selected="selected" {/if}>请选择合伙人</option>
                 {foreach $AGENCY_LIST as $k => $v}
                 <option value="{$v.id}" {if $v.id== $agency_id} selected="selected" {/if}>{$v.realname}({$v.mobile})</option>

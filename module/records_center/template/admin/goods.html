@@ -1,0 +1,110 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="全国/分省 数据统计"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">全国/分省 数据统计<span>搜索查看对应时间段全国所有省相关信息</span></h2>
+</div>
+<div class="search-form js_advancedForm">
+    <form action="{AnUrl('records_center/admin/goods')}" method="get">
+        <p>
+            <label for="" class="search-f-label">品类：</label>
+        </p>
+        <div class="search-f-map">
+            {if !isset($CATEGORY_LIST)}
+            {$CATEGORY_LIST = goods_config::goods_category()}
+            {/if}
+            {if !isset($search_filter)}
+            {$search_filter = URLTracker::val('search_filter')}
+            {/if}
+            {foreach $CATEGORY_LIST as $code => $item}
+            <label class="label label-normal"><input value="{$code}" name="search_filter[category_id][]" type="checkbox"
+                                                     {if in_array($code, $search_filter.category_id)}
+                                                     checked="checked" {/if}>{$item.title}</label>
+            {/foreach}
+        </div>
+        <p>
+            <label for="" class="search-f-label">卖品：</label>
+        </p>
+        <div class="search-f-map">
+            {if !isset($GOODS_LIST)}
+            {$GOODS_LIST = goods_config::goods_list()}
+            {/if}
+            {if !isset($search_filter)}
+            {$search_filter = URLTracker::val('search_filter')}
+            {/if}
+            {foreach $GOODS_LIST as $code => $item}
+            <label class="label label-normal"><input value="{$code}" name="search_filter[goods_id][]" type="checkbox"
+                                                     {if in_array($code, $search_filter.goods_id)}
+                                                     checked="checked" {/if}>{$item.title}</label>
+            {/foreach}
+        </div>
+        <p>
+            <label for="" class="search-f-label">地区：</label>
+        </p>
+        <div class="search-f-map">
+            {if !isset($PROVINCE_INDEX)}
+            {$PROVINCE_INDEX = area_helper::province_index()}
+            {/if}
+            {if !isset($search_filter)}
+            {$search_filter = URLTracker::val('search_filter')}
+            {/if}
+            {foreach $PROVINCE_INDEX as $code => $item}
+            <label class="label label-normal"><input value="{$code}" name="search_filter[province_id][]" type="checkbox"
+                                                     {if in_array($code, $search_filter.province_id)}
+                                                     checked="checked" {/if}>{$item.shortname}</label>
+            {/foreach}
+        </div>
+        <p style="margin-bottom: 10px;">
+            <label for="" class="search-f-label">合伙人：</label>
+            {$agency_id = URLTracker::val('search_filter', 'agency_id')}
+            {if !isset($AGENCY_LIST)}
+            {$AGENCY_LIST = user_helper::get_all_dealers_info()}
+            {/if}
+            <select placeholder="请选择合伙人" class="add-f-ipt1" id="suggest_agency" name="search_filter[agency_id]">
+                <option value="0" {if $agency_id== 0} selected="selected" {/if}>请选择合伙人</option>
+                {foreach $AGENCY_LIST as $k => $v}
+                <option value="{$v.id}" {if $v.id== $agency_id} selected="selected" {/if}>{$v.realname}({$v.mobile})</option>
+                {/foreach}
+            </select>
+        </p>
+        <p class="js-time-range-check">
+            <label for="" class="search-f-label">时间：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-start-time"
+                   name="search_filter[start_date]"
+                   value="{URLTracker::val('search_filter', 'start_date')}">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-end-time"
+                   name="search_filter[end_date]"
+                   value="{URLTracker::val('search_filter', 'end_date')}">
+        </p>
+        <p>
+            <label for="" class="search-f-label"></label>
+            <button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button>
+        </p>
+    </form>
+</div>
+<!--start:列表-->
+<table class="list-table">
+    <thead>
+    <tr>
+        <th>品类/卖品</th>
+        <th style="text-align: right">出货量</th>
+        <th style="text-align: right">销售额</th>
+    </tr>
+    </thead>
+    <tbody>
+    {foreach $data as $k => $v}
+    <td>{$v.name}</td>
+    <td style="text-align: right">{$v.sum_num}</td>
+    <td style="text-align: right">{$v.sum_price}</td>
+    </tr>
+    {foreachelse}
+    <tr>
+        <td class="txtleft" colspan="3">暂无数据</td>
+    </tr>
+    {/foreach}
+    </tbody>
+</table>
+<!--end:列表-->
+{include_core file="module/suggestion.html" id="suggest_agency"}
+{include_core file="module/search_timepicker.html"}
+{include_core file="admin/lib/footer.html"}
