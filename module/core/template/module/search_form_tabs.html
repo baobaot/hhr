@@ -1,10 +1,12 @@
-<!-- 通用选择器 -->
-{load_css file='js/jquery/jquery-editable-select.min.css'}
-{load_js file='jquery/jquery-editable-select.js'}
+<!-- 搜索表单TAB -->
 <script>
-    $('#{$id}').editableSelect({
-        effects: 'slide',
-        additional: true
-    });
+    (function ($) {
+        $('.search-form-tabs').tabs({
+            select: function (event, ui) {
+                var el = $(this);
+                el.find('> input.search-form-tabs-current-index').val(ui.index);
+            }
+        });
+    })(jQuery);
 </script>
-<!-- /通用选择器 -->
+<!-- /搜索表单TAB -->
