@@ -55,7 +55,10 @@ class area_helper
     }
 
     /**
-     * @param int $depth
+     * 获取省编码索引的省份列表
+     *
+     * @return array
+     * @throws AnException
      */
     public static function province_index() {
         $filter = array();
