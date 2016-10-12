@@ -1141,20 +1141,21 @@ class store_helper
         return $store_ids;
     }
 
-    public static function get_half_year_order_by_store_id($store_id) {
+    public static function get_half_year_order_by_store_id($store_ids) {
         $data = array();
         $half_year_list = self::recent_half_year();
 
-        $filter['store_id'] = $store_id;
+        $filter['store_id'] = $store_ids;
         $filter['status'] = 1;
         $filter['progress !='] = 15;
+        $filter['is_enable'] = 1;
         foreach($half_year_list as $k => $v) {
             $filter['receiver_time >='] = $v[0];
             $filter['receiver_time <='] = $v[1];
-            $amount = _model('order')->getFields('price', $filter);
+            $amount = _model('order')->getFields('price', enable_filter($filter));
             $count = count($amount);
             $amount = $amount ? format_money(array_sum($amount)) : "0.00";
-            $data[] = array('month' => $k, 'price_sum' => $amount, 'order_sum' => $count);
+            $data[] = array('month' => $k, 'price_sum' => $amount, 'order_sum' => (string)$count);
         }
         return $data;
     }
