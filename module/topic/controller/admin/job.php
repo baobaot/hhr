@@ -78,7 +78,7 @@ class action
             $filter = array('id' => $id);
             $info = _model('topic_job')->read($filter);
             $info['term'] = json_decode($info['term'], true);
-            if (!empty($info['term']['agency_ids'])) {
+            if (isset($info['term']['agency_ids'])) {
                 $info['term']['agency_ids'] = join("\n", $info['term']['agency_ids']);
             }
         }
