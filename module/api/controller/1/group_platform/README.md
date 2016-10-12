@@ -58,6 +58,32 @@ Response
 }
 ```
 
+### 核销记录总数
+
+API
+```
+api/1/group_platform/verification_record_count
+```
+Method
+- post
+
+Request
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "count": "9"
+  }
+}
+```
+
 ### 核销记录列表
 
 API

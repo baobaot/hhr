@@ -150,6 +150,26 @@ class Action
     }
 
     /**
+     * 核销记录总数
+     * @author xiaolin
+     * @date   2016-10-12
+     * @return json
+     */
+    public function verification_record_count() {
+        //加密参数
+        $sign_param = array();
+
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //查询条件
+        $filter['user_id'] = $this->user_id;
+        $count = _model('verification_record')->getTotal($filter);
+
+        api_helper::return_data(0, 'success', array('count' => $count), $this->api_stat_id);
+    }
+
+    /**
      * 核销记录列表
      * @author xiaolin
      * @date   2016-09-30
