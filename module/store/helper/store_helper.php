@@ -42,7 +42,7 @@ class store_helper
      * 分店是否绑定过设备
      * @param unknown_type $store_id
      */
-    private static function is_store_bind_device($store_id) {
+    public static function is_store_bind_device($store_id) {
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
         return _model('store_device_relation')->getTotal($filter);
@@ -1139,5 +1139,43 @@ class store_helper
         }
 
         return $store_ids;
+    }
+
+    public static function get_half_year_order_by_store_id($store_id) {
+        $data = array();
+        $half_year_list = self::recent_half_year();
+
+        $filter['store_id'] = $store_id;
+        $filter['status'] = 1;
+        $filter['progress !='] = 15;
+        foreach($half_year_list as $k => $v) {
+            $filter['receiver_time >='] = $v[0];
+            $filter['receiver_time <='] = $v[1];
+            $amount = _model('order')->getFields('price', $filter);
+            $count = count($amount);
+            $amount = $amount ? format_money(array_sum($amount)) : "0.00";
+            $data[] = array('month' => $k, 'price_sum' => $amount, 'order_sum' => $count);
+        }
+        return $data;
+    }
+
+    private static function recent_half_year($givenMonth = null) {
+        $now = date('Y-m-d');
+        if($givenMonth){
+            $now = $givenMonth;
+        }
+        $month_list = array();
+        for ($i = 5; $i >= 0; $i--) {
+            $oldday = date('Y-m-d', strtotime("$now - $i month"));
+            $oldmonth = date('Y-m', strtotime("$now - $i month"));
+            $month_list[$oldmonth] = self::getTheMonth($oldday);
+        }
+        return $month_list;
+    }
+
+    private static function getTheMonth($date) {//获取指定日期所在月的第一天和最后一天
+        $firstday = date("Y-m-01 00:00:00", strtotime($date));
+        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
+        return array($firstday, $lastday);
     }
 }

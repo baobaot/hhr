@@ -538,12 +538,18 @@ class Action
             'is_allow_credit' => $store['is_allow_credit'],  //xdq add 2017-07-12
             // 门店类型
             'store_type' => $store['type'],
+            'device_num' => store_helper::is_store_bind_device($store_id), //设备数量
+            'deliver_order_num' => order_helper::get_order_num_by_progress(array(5), $type = 5, array('store_id' => $store_id)), //配送中订单总数
+            'receiver_order_num' => order_helper::get_order_num_by_progress(array(10), $type = 5, array('store_id' => $store_id)), //已收货订单总数
+            'cancel_order_num' => order_helper::get_order_num_by_progress(array(15), $type = 5, array('store_id' => $store_id)), //撤销订单总数
+            'all_order_num' => order_helper::get_order_num_by_progress(array(1,3,5,10,15), $type = 5, array('store_id' => $store_id)), //所有订单总数
+            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_id),
         );
 
         // 添加登陆记录
         user_helper::create_login_record($this->user_info);
 
-        api_helper::return_data(0, 'success', $ret);
+        api_helper::return_data(0, 'success', $ret, $api_stat_id);
     }
 
     /**
