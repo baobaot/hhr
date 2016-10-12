@@ -4,11 +4,10 @@
 class area_helper
 {
     /**
-    * 根据地区id获取地区名称
-    * 废弃方法
-    */
-    public static function get_area($area_id)
-    {
+     * 根据地区id获取地区名称
+     * 废弃方法
+     */
+    public static function get_area($area_id) {
         if (!$area_id) {
             return false;
         }
@@ -28,27 +27,25 @@ class area_helper
     /**
      * 通过行政地区代码获取地区信息
      */
-    public static function get_area_info($area_code)
-    {
+    public static function get_area_info($area_code) {
         if (!$area_code) {
             return array();
         }
-        
-        return _uri('region', array('area_code'=>$area_code));
+
+        return _uri('region', array('area_code' => $area_code));
     }
 
-    
+
     /**
      * 根据地区名称获取地区编码
      * @param unknown $area 地区名称
      * @param unknown $depth 1=>省 2=>市 3=>1区
      */
-    public static function get_area_code_by_area($area, $depth)
-    {
+    public static function get_area_code_by_area($area, $depth) {
         $filter = array();
-        $filter['`area` LIKE '] = '%'.$area.'%';
+        $filter['`area` LIKE '] = '%' . $area . '%';
         $filter['depth'] = $depth;
-        
+
         $area_info = _uri('region', $filter);
         if ($area_info) {
             return $area_info['area_code'];
@@ -56,5 +53,22 @@ class area_helper
             return 0;
         }
     }
+
+    /**
+     * 获取省编码索引的省份列表
+     *
+     * @return array
+     * @throws AnException
+     */
+    public static function province_index() {
+        $filter = array();
+        $filter['depth'] = 1;
+        $area = _model('region')->getList($filter);
+
+        $province = array_to_filelds_assoc('area_code', $area);
+
+        return $province;
+    }
 }
+
 ?>
