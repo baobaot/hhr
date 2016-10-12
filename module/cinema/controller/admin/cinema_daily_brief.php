@@ -102,7 +102,11 @@ class Action
                 $cinema_week_report[$k]['province'] = $areaList[$v['province_id']];
                 $cinema_week_report[$k]['city'] = $areaList[$v['city_id']];
                 $cinema_week_report[$k]['county'] = $areaList[$v['district_id']];
-                $cinema_week_report[$k]['spp'] = ($cinema_week_report[$k]['order_money'] > 0) ? ((float)$cinema_week_report[$k]['order_money'] / ((float)$cinema_week_report[$k]['viewers'])) : null;
+                if ($cinema_week_report[$k]['viewers'] > 0 && $cinema_week_report[$k]['order_money'] > 0) {
+                    $cinema_week_report[$k]['spp'] = (float)$cinema_week_report[$k]['order_money'] / ((float)$cinema_week_report[$k]['viewers']);
+                } else {
+                    $cinema_week_report[$k]['spp'] = null;
+                }
             }
         }
 
