@@ -1470,6 +1470,51 @@ fieldset[disabled] .btn-link:focus {
     padding-bottom: 7px;
 }
 
+.search-form .search-form-tabs {
+    margin-bottom: 10px;
+}
+
+.search-form .ui-corner-all {
+    padding: 0;
+    zoom: 1;
+    border: 0 none;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    border-radius: 0;
+    line-height: 1;
+    background: none;
+}
+
+.search-form .ui-corner-top {
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    border: 0 none;
+    top: 0;
+    line-height: 1;
+    background: #e8e8e8;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    border-radius: 0;
+}
+
+.search-form .ui-corner-bottom {
+    padding: 5px 5px 0;
+    background: #cccccc;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    border-radius: 0;
+}
+
+.search-form .ui-corner-bottom .search-f-map {
+    margin: 0;
+    padding: 0;
+}
+
+.search-form .ui-state-active {
+    background-color: #cccccc;
+}
+
 .search-f-label {
     display: inline-block;
     width: 105px;
@@ -1513,7 +1558,6 @@ fieldset[disabled] .btn-link:focus {
     display: inline-block;
     text-align: left;
     color: #555555;
-    /*width: 5em;*/
     line-height: 1.6em;
     margin-bottom: 5px;
     border: #e9e9e9 1px solid;
@@ -1528,6 +1572,10 @@ fieldset[disabled] .btn-link:focus {
 .search-f-map label input[type="radio"] {
     margin-right: 10px;
     cursor: pointer;
+}
+
+.search-f-map.search-f-map-province label {
+    width: 5em;
 }
 
 /*搜索结果为0时*/
@@ -1791,6 +1839,10 @@ select {
     padding: 4px 2px;
     background: #fff;
     border: 1px solid #cecece;
+}
+
+.add-f-ipt1.es-input {
+    background-color: #fff;
 }
 
 .add-f-slt1 {
