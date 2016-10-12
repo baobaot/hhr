@@ -116,7 +116,7 @@ class URLTracker extends Request
     }
 
     /**
-     * set current value to default
+     * set current value to default, if it is exist
      */
     public static function del() {
         $args = func_get_args();
