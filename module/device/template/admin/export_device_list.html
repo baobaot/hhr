@@ -27,7 +27,7 @@
         {$device_res_list = device_config::id_index()}
         <span class="label label-info">按类型</span>
         {foreach $device_res_list as $k => $v}
-        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("res_name", $k)}")}' {if $res_name == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", $k)}")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
 </div>
@@ -60,7 +60,7 @@
           {/if}
           </td>
           <td>{$v.realname} </td>
-          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}&res_name={$res_name}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
+          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.dev_id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
 
         </tr>
       {foreachelse}

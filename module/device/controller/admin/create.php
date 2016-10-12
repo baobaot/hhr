@@ -32,8 +32,6 @@ class Action
             if ($TYPE && $NUM > 0 && $_SESSION['SB_ID'] == $SB_ID) {
                 // 生成
                 $_type = $TYPES[$TYPE];
-                $table = !empty($_type['table']) ? $_type['table'] : 'device';
-                $field = $_type['table'] !== 'device' ? $table . '_no' : 'code';
                 $FINDER = $_type['prefix'];
 
                 $VALUES = array();
@@ -47,9 +45,7 @@ class Action
                     }
                 }
 
-                $existList = _model($table)->getFields($field, array(
-                    "$field LIKE " => $FINDER . '%'
-                ));
+                $existList = _model('device')->getFields('code', array("code LIKE " => $FINDER . '%'));
 
                 $newList = array();
 
@@ -71,16 +67,9 @@ class Action
                 file_put_contents($last_file, join("\n", $newList));
                 file_put_contents($unquire_file, join("\n", $newList));
 
-                // TODO 写入数据库
-                if ($_type['table'] !== 'device') {
-                    foreach ($newList as $code) {
-                        _model($table)->create(array("$field" => $code));
-                    }
-                } else {
-                    $dt = datetime();
-                    foreach ($newList as $code) {
-                        _model($table)->create(array("type" => $_type['prefix'], 'code' => $code, 'add_time' => $dt));
-                    }
+                $dt = datetime();
+                foreach ($newList as $code) {
+                    _model('device')->create(array("type" => $_type['prefix'], 'code' => $code, 'add_time' => $dt));
                 }
 
                 $data = $newList;

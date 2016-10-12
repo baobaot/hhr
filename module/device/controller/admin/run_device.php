@@ -20,9 +20,7 @@ class Action
      */
     public function import_device(){
         $renew_type = Request::getParam('device_type', 0);
-        if ($_FILES["device_file"]["error"] > 0){
-            echo '上传文件失败';
-        } else {
+        if ($_FILES){
 //            echo strtolower($_FILES["device_file"]["type"]);
 //            exit();
             if(strtolower($_FILES["device_file"]["type"]) != 'text/csv'){
@@ -35,23 +33,19 @@ class Action
                 $line = fgetcsv($file)[0];
                 if($line){
                     $prefix = strtoupper(substr($line, 0, 2));
-                    $db_name = machine_config::$device_prefix[$prefix];
-
-                    if(!$db_name){
-                        $db_name = 'device';
-                    }
-
-                    $device = _model($db_name) -> read(array($db_name.'_no' => $line));
+                    $device = _model('device') -> read(array('code' => $line));
                     if($device){
-                        _model($db_name)->update(array($db_name.'_no' => $line), array('status'=>$renew_type));
+                        _model('device')->update(array('code' => $line),array('type'=>$prefix), array('status'=>$renew_type));
                     } else {
-                        _model($db_name)->create(array($db_name.'_no' => $line), array('status'=>$renew_type));
+                        _model('device')->create(array('code' => $line),array('type'=>$prefix), array('status'=>$renew_type));
                     }
                 }
             }
             fclose($file);
 
             Response::redirect(AnUrl('device/admin/index'));
+        }else{
+                    return '请选择文件';
         }
     }
 }
