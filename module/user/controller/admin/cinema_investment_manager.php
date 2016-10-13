@@ -12,13 +12,11 @@ class Action
     {
         $id = Request::Get('id', 0);
         if ($id) {
-
-            $user_info          = _uri('user', $id);
-
+            $user_info = _uri('user', $id);
             Response::assign('info', $user_info);
         }
 
-        Response::assign('role', '院线管理员');
+        Response::assign('role', user_config::$role_arr[user_config::CINEMA_INVESTMENT_MANAGER]);
         Response::assign('role_id', user_config::CINEMA_INVESTMENT_MANAGER);
 
         Response::display('admin/add_cinema_manager.html');
