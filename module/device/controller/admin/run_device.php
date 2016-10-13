@@ -35,10 +35,14 @@ class Action
                     $prefix = strtoupper(substr($line, 0, 2));
                     $device = _model('device') -> read(array('code' => $line));
                     if($device){
-                        _model('device')->update(array('code' => $line),array('type'=>$prefix), array('status'=>$renew_type));
+                        _model('device')->update(array('code' => $line), array('type'=>$prefix, 'status'=>$renew_type));
+                        $new_device = $device['id'];
                     } else {
-                        _model('device')->create(array('code' => $line),array('type'=>$prefix), array('status'=>$renew_type));
+                        $new_device = _model('device')->create(array('code' => $line, 'type'=>$prefix, 'status'=>$renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
                     }
+
+                    // 将修改历史插入设备历史中
+                    _model('store_device_record')->create(array('store_id' => '' ,'type'=>$prefix, 'dev_id' => $new_device, 'status' => $renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
                 }
             }
             fclose($file);
