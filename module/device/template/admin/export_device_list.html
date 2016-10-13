@@ -1,7 +1,7 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="设备列表"}
+{include_core file="admin/lib/header.html" title="已绑定设备列表"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">设备列表<span>在所有终端设备列表</span></h2>
+    <h2 class="left">已绑定设备列表</h2>
       <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
   </div>
 
@@ -57,8 +57,8 @@
           <br/>&nbsp;&nbsp;详细地址：{$v.store_info.address}
           {/if}
           </td>
-          <td>{$v.realname} </td>
-          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.dev_id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
+          <td>{$v.realname} | {$v.agency_id}</td>
+          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.dev_id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>绑定历史</a></td>
 
         </tr>
       {foreachelse}
