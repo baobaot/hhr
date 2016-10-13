@@ -64,33 +64,6 @@ class Action
             $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
-//        $device_list = get_data_list('device', $relation, 'order by `id` asc', $page_no, 50);
-//
-//        foreach ($device_list as $k => $item) {
-//            $device_list[$k]['agency_id'] = '';
-//            $device_list[$k]['agency_name'] = '';
-//            $device_list[$k]['store_info'] = array();
-//
-//            $relation_info = _model('store_device_relation')->read(array('dev_id' => $item['code']), 'order by `id` desc');
-//            if ($relation_info) {
-//                $device_list[$k]['agency_id'] = $relation_info['agency_id'];
-//                $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($relation_info['agency_id']);
-//
-//                $store_info = store_helper::get_store($relation_info[$k]['store_id']);
-//                $province_info = area_helper::get_area_info(@$store_info['province_id']);
-//                $city_info = area_helper::get_area_info(@$store_info['city_id']);
-//                $county_info = area_helper::get_area_info(@$store_info['district_id']);
-//                $store_info['province'] = @$province_info['area'];
-//                $store_info['city'] = @$city_info['area'];
-//                $store_info['county'] = @$county_info['area'];
-//                $device_list[$k]['store_info'] = $store_info;
-//            else {
-////                $device_record = _model('')->read();
-//                }
-//            }
-//        }
-//        exit();
-
         $relation_count = _model('store_device_relation')->getTotal($relation);
         if ($relation_count) {
             $pager = new Pager($this->per_page);
