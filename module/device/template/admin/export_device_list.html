@@ -22,7 +22,7 @@
   <!--start:列表-->
 <div class="list-table-filters">
     <p>
-        {$device_res_list = device_config::id_index()}
+        {$device_res_list = device_config::$TYPES}
         <span class="label label-info">按类型</span>
         {foreach $device_res_list as $k => $v}
         <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", $k)}")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
