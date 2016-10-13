@@ -41,7 +41,7 @@ class Action
             $filter['status >= '] = '0';
         }
 
-        $device_type_list = device_config::id_index();
+        $device_type_list = device_config::$TYPES;
 
         if (isset($search_filter['device_no']) && $search_filter['device_no']) {
             $filter["code LIKE "] ='%'. $search_filter['device_no'] . '%';

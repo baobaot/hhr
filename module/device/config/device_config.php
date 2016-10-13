@@ -192,7 +192,7 @@ UPDATE `store_device_relation` as sd, `store_device_record` as sr SET sd.type = 
     }
 
     public static function id_index() {
-        return api_helper::array_to_filelds_assoc('prefix', self::$TYPES);
+        return api_helper::array_to_filelds_assoc('id', self::$TYPES);
     }
 
     public static function prefix_index() {

@@ -39,7 +39,7 @@ class Action
         } else {
             $relation['status >= '] = '0';
         }
-        $device_type_list = device_config::id_index();
+        $device_type_list = device_config::$TYPES;
         if (!$type) {
             return '请选择设备类型';
         } else {

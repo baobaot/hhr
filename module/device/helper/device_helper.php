@@ -83,6 +83,7 @@ class device_helper
         $gtype = $res_index[$type]['prefix'];
         return self::get_code_by_type_id($id, $gtype);
     }
+
     public static function get_code_by_res_id($id, $res_name) {
         $res_index = device_config::res_index();
         $type = $res_index[$res_name]['prefix'];
@@ -127,14 +128,14 @@ class device_helper
         }
 
         $rname = array(
-        	'ZX' =>array('id'=>'old_machine','type'=>'ZX'),
-        	'MX' =>array('id'=>'machine','type'=>'MX'),
-        	'FX' =>array('id'=>'warmer_IV','type'=>'FX'),
-        	'AD' =>array('id'=>'adbox','type'=>'AD'),
-        	'TA' =>array('id'=>'game_table','type'=>'TA'),
-        	'OS' =>array('id'=>'ibeacon','type'=>'OS'),
-        	'CS' =>array('id'=>'TMS','type'=>'CS')
-		);
+            'ZX' => array('id' => 'old_machine', 'type' => 'ZX'),
+            'MX' => array('id' => 'machine', 'type' => 'MX'),
+            'FX' => array('id' => 'warmer_IV', 'type' => 'FX'),
+            'AD' => array('id' => 'adbox', 'type' => 'AD'),
+            'TA' => array('id' => 'game_table', 'type' => 'TA'),
+            'OS' => array('id' => 'ibeacon', 'type' => 'OS'),
+            'CS' => array('id' => 'TMS', 'type' => 'CS')
+        );
         // $store_info = store_helper::get_store_info($store_id);
         $type = self::get_device_type_by_code($device_no);
         $gtype = device_config::$TYPES[$type]['prefix']; // 标识
@@ -240,7 +241,7 @@ class device_helper
      * @return mixed
      * @throws AnException
      */
-    public static function save_user_device_record($store_id, $dev_id,$type, $status, $unbind_reason = '', $extra = '') {
+    public static function save_user_device_record($store_id, $dev_id, $type, $status, $unbind_reason = '', $extra = '') {
         $data['store_id'] = $store_id;
         $data['type'] = $type;
         $data['dev_id'] = $dev_id;
@@ -276,7 +277,7 @@ class device_helper
             $device_num = _model('store_device_relation')->getTotal($filter);
 
             array_push($list, array(
-                'type' => $type,
+                'res_name' => $item['id'],
                 'device_num' => $device_num,
                 'device_num_str' => '已绑定设备：' . $device_num . '台',
                 'allow_bind' => $item['bindable'],
@@ -369,19 +370,19 @@ class device_helper
      * @return array
      * @throws AnException
      */
-    public static function get_store_typed_device_by_store_id($store_id, $type) {
+    public static function get_store_typed_device_by_store_id($store_id, $res_name) {
         if (!$store_id) {
             return array();
         }
 
         $RES = device_config::res_index();
-        $gtype = $RES[$type]['prefix'];
+        $type = $RES[$res_name]['prefix'];
 
         if (!array_key_exists($type, device_config::$TYPES)) {
             return array();
         }
         $filter = array();
-        $filter['type'] = $gtype;
+        $filter['type'] = $type;
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
         $device_relation_list = _model('store_device_relation')->getList($filter);
