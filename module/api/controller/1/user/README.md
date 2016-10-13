@@ -31,8 +31,7 @@ Response
     "account_bank": "和",
     "marketing_realname": "哦孙舟子",
     "marketing_mobile": "18888888888",
-    "store_level": 6,
-    "store_score": "354437",
+    "store_level": 6, //等级
     "store_id": "307",
     "title": "三里屯电影院",
     "title_branch": "孙与晨国际影城",
@@ -48,6 +47,7 @@ Response
     "bbcoin": "99857955.00", //抱抱币
     "user_money": "9663692.00", //用户余额
     "unread_msg_num": "95", //消息数
+    "store_score": "354437", //积分
     "is_bbcoin_enable": "1", //是否打开抱抱币
     "device_num": "2", //设备数量
     "deliver_order_num": "1", //配送中订单
@@ -113,6 +113,7 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
+    "store_num": 2, //店铺总数
     "purchase_num": "145",
     "purchase_money": "354497.2",
     "goods_category": "10",
@@ -120,6 +121,7 @@ Response
     "bbcoin": "99859653.00",
     "user_money": "10125692.00",
     "unread_msg_num": "95",
+    "store_score": "354437",
     "is_bbcoin_enable": "1",
     "device_num": "9",
     "deliver_order_num": "1",
@@ -162,11 +164,11 @@ Response
 }
 ```
 
-### 修改总店用户信息(总店账号设置)
+### 修改用户信息(账号设置)
 
 API
 ```
-api/1/user/udpate_main_store_user_info
+api/1/user/update_user_info
 ```
 Method
 - post

@@ -444,18 +444,15 @@ class Action
             api_helper::return_data(1, '身份不对');
         }
 
-        // 积分和店铺等级
-        $score = 0;
-        $level = 1;
-        $user_info = _uri('user', $store['user_id']);
-        $score = $user_info['score'];
-        $level = score_record_helper::get_user_score_level($score);
-        $agency_user_info = user_helper::get_user_info($store['agency_id']);
+        $res = $this->get_store_common_sum_info(array($store['id']), array($store['user_id']));
 
+        // 积分和店铺等级
+        $level = 1;
+        $level = score_record_helper::get_user_score_level($res['store_score']);
+
+        $agency_user_info = user_helper::get_user_info($store['agency_id']);
         //获取门店市场人员的用户信息
         $marketing_user_info = user_helper::get_user_info($store['marketing_id']);
-
-        $res = $this->get_store_common_sum_info($store_id);
 
         $other_info = array(
             'agency_realname' => $agency_user_info['realname'],
@@ -466,7 +463,6 @@ class Action
             'marketing_realname' => $marketing_user_info['realname'], //市场人员姓名
             'marketing_mobile' => $marketing_user_info['mobile'], //市场人员手机号
             'store_level' => $level, //店铺等级
-            'store_score' => $score, //积分数
             'store_id' => $store['id'], //店铺ID
             'title' => $store['title'],
             'title_branch' => $store['title_branch'],
@@ -504,7 +500,15 @@ class Action
             push_helper::save_user_reg_id($this->user_id, $device_id, $source_list[$source]);
         }
 
-        $res = $this->get_store_common_sum_info();
+        $store_ids = array();
+        $user_ids = array();
+        $filter['owner_id'] = $this->user_id;
+        $store_data = _model('store')->field('id', 'user_id')->getList($filter);
+        $store_ids = array_column($store_data, 'id');
+        $user_ids = array_column($store_data, 'user_id');
+
+        $res = $this->get_store_common_sum_info($store_ids, $user_ids);
+        $res = array_merge(array('store_num' => count($store_data)), $res);
 
         // 添加登陆记录
         user_helper::create_login_record($this->user_info);
@@ -512,32 +516,28 @@ class Action
         api_helper::return_data(0, 'success', $res, $api_stat_id);
     }
 
-    private function get_store_common_sum_info($store_id = null) {
-        $store_ids = array();
-
-        if (!$store_id) { //总店首页
-            $filter['owner_id'] = $this->user_id;
-        } else { //分店首页
-            $filter['id'] = $store_id;
-        }
-        $store_data = _model('store')->field('id', 'user_id')->getList($filter);
-        $store_ids = array_column($store_data, 'id');
-
+    private function get_store_common_sum_info($store_ids, $user_ids) {
         $goods_category_num = 0;
         $vocher_num = 0;
         $bbcoin_num = 0;
         $user_money_num = 0;
+        $score = 0;
 
         //累计进货数
         $all_box_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'box');
         //累计进货额度
         $all_money_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'price');
 
-        foreach ($store_data as $k => $v) {
-            $goods_category_num += stat_helper::get_manager_goods_category_num($v['id']);
+        foreach ($store_ids as $k => $v) {
+            $goods_category_num += stat_helper::get_manager_goods_category_num($v);
             //$vocher_num = store_verify_vocher_record_helper::get_store_verify_vocher_num($store['user_id']);
-            $bbcoin_num += bbcoin_helper::get_bbcoin_by_user_id($v['user_id']);
-            $user_money_num += _uri('user', $v['user_id'], 'user_money');
+        }
+
+        $user_list = _model('user')->field('user_money', 'bbcoin', 'score')->getList(array('id' => $user_ids));
+        foreach ($user_list as $k => $v) {
+            $bbcoin_num += $v['bbcoin'];
+            $user_money_num += $v['user_money'];
+            $score += $v['score'];
         }
 
         $device_num = store_helper::is_store_bind_device($store_ids);
@@ -557,6 +557,7 @@ class Action
             'bbcoin' => format_money($bbcoin_num), //抱抱币
             'user_money' => format_money($user_money_num), //用户余额
             'unread_msg_num' => (string)$unread_msg_num, //消息数
+            'store_score' => (string)$score, //积分数
             'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id), //是否打开抱抱币
             'device_num' => $device_num, //设备数量
             'deliver_order_num' => $deliver_order_num, //配送中订单总数
@@ -569,8 +570,8 @@ class Action
         return $ret;
     }
 
-    //修改总店用户信息
-    public function udpate_main_store_user_info() {
+    //修改用户信息
+    public function update_user_info() {
         $realname = an_request('realname');
         $mobile= an_request('mobile');
         $weixin = an_request('weixin');
@@ -585,7 +586,7 @@ class Action
             'confirm_password' => $confirm_password
         );
 
-        $this->validation_update_uer_info($check_params);
+        $this->validation_update_user_info($check_params);
 
         $api_stat_id = api_helper::check_sign($check_params, 1);
 
@@ -613,7 +614,7 @@ class Action
         api_helper::return_data(0, 'success', array(), $api_stat_id);
     }
 
-    private function validation_update_uer_info($params) {
+    private function validation_update_user_info($params) {
         if (!$params['realname']) {
             api_helper::return_data(1, '姓名必填');
         }
@@ -631,8 +632,8 @@ class Action
                 api_helper::return_data(1, '确认密码不正确');
             }
         }
-
     }
+
     /**
      * 找回密码
      */
