@@ -58,20 +58,16 @@ class Action
         	$filter['type'] = $type;
 		}
 
-        $device_list = get_data_list('device', $filter, 'ORDER BY id DESC', $page_no);
+        $device_list = get_data_list('device', $filter, 'ORDER BY id DESC', $page_no, $this->per_page);
         if ($device_list) {
             foreach ($device_list as $k => $v) {
                 $device_list[$k]['device_no'] = $v['code'];
-                if ($v['status'] == 2) {
-                    $relation = array(
-                        'dev_id' => $v['id'],
-                        'type' => $type,
-                    );
-                    $relation_info = _uri('store_device_relation', $relation);
+                $relation_info = _model('store_device_relation')->read(array('dev_id' => $v['id']), 'order by `id` desc');
+                $store_info = array();
                     if ($relation_info) {
                         $store_info = store_helper::get_store($relation_info['store_id']);
                         $device_list[$k]['agency_id'] = $store_info['agency_id'];
-                        $device_list[$k]['realname'] = user_helper::get_realname_by_id($store_info['agency_id']);
+                        $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($store_info['agency_id']);
                         if ($store_info) {
                             $province_info = area_helper::get_area_info(@$store_info['province_id']);
                             $city_info = area_helper::get_area_info(@$store_info['city_id']);
@@ -79,16 +75,9 @@ class Action
                             $store_info['province'] = @$province_info['area'];
                             $store_info['city'] = @$city_info['area'];
                             $store_info['county'] = @$county_info['area'];
-                        } else {
-                            $store_info['province'] = '';
-                            $store_info['city'] = '';
-                            $store_info['county'] = '';
                         }
-                    } else {
-                        $store_info = array();
                     }
-                    $device_list[$k]['store_info'] = $store_info;
-                }
+                $device_list[$k]['store_info'] = $store_info;
             }
         }
 
