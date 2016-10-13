@@ -568,6 +568,71 @@ class Action
 
         return $ret;
     }
+
+    //修改用户信息
+    public function udpate_user_info() {
+        $realname = an_request('realname');
+        $mobile= an_request('mobile');
+        $weixin = an_request('weixin');
+        $password = an_request('password');
+        $confirm_password = an_request('confirm_password');
+
+        $check_params = array(
+            'realname' => $realname,
+            'mobile' => $mobile,
+            'weixin' => $weixin,
+            'password' => $password,
+            'confirm_password' => $confirm_password
+        );
+
+        $this->validation_update_uer_info($check_params);
+
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        $info = array(
+            'realname' => $realname,
+            'mobile' => $mobile,
+            'weixin' => $weixin,
+        );
+
+        if ($password) {
+            $new_password = user_helper::md5_password($password, $this->user_info['hash']);
+            if ($this->user_info['password'] == $new_password) {
+                api_helper::return_data(1, '不能和原密码一致');
+            }
+            $info = array_merge($info, array('password' => $new_password));
+        }
+
+        $res = _model('user')->update($this->user_id, $info);
+
+        if ($res && $password) {
+            $new_token = user_helper::create_token($this->user_id, $this->user_info['hash']);
+            update_res_field('user', $this->user_id, array('token' => $new_token));
+        }
+
+        api_helper::return_data(0, 'success', array(), $api_stat_id);
+    }
+
+    private function validation_update_uer_info($params) {
+        if (!$params['realname']) {
+            api_helper::return_data(1, '姓名必填');
+        }
+        if (!$params['mobile']) {
+            api_helper::return_data(1, '手机号必填');
+        }
+        if (!preg_match('/^1[3|4|5|7|8]\d{9}$/', $params['mobile'])) {
+            api_helper::return_data(1, '手机号格式不正确');
+        }
+        if ($params['password']) {
+            if (strlen($params['password']) < 6) {
+                api_helper::return_data(1, '密码至少6位');
+            }
+            if ($params['password'] != $params['confirm_password']) {
+                api_helper::return_data(1, '确认密码不正确');
+            }
+        }
+
+    }
     /**
      * 找回密码
      */

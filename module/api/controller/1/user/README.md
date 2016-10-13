@@ -161,3 +161,32 @@ Response
   }
 }
 ```
+
+### 修改用户信息(账号设置)
+
+API
+```
+api/1/user/udpate_user_info
+```
+Method
+- post
+
+Request
+- realname \[\(必\)\(密\)\] **姓名**
+- mobile \[\(必\)\(密\)\] **手机号**
+- weixin \(密\)\] **微信号**
+- password \(密\)\] **密码**
+- confirm_password \(密\)\] **确认密码**
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+
+```
+{
+  "flag": 0,
+  "message": "success"
+}
+```
