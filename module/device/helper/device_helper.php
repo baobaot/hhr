@@ -240,7 +240,7 @@ class device_helper
      * @return mixed
      * @throws AnException
      */
-    public static function save_user_device_record($store_id, $type, $dev_id, $status, $unbind_reason = '', $extra = '') {
+    public static function save_user_device_record($store_id, $dev_id,$type, $status, $unbind_reason = '', $extra = '') {
         $data['store_id'] = $store_id;
         $data['type'] = $type;
         $data['dev_id'] = $dev_id;
@@ -269,14 +269,14 @@ class device_helper
             if (!$item['bindable']) {
                 continue;
             }
-            $type = $item['id'];
-            $filter['res_name'] = $type;
+            $type = $item['prefix'];
+            $filter['type'] = $type;
             // 统计每种类型的设备数量
             //             if ('machine' != $type) {
             $device_num = _model('store_device_relation')->getTotal($filter);
 
             array_push($list, array(
-                'res_name' => $type,
+                'type' => $type,
                 'device_num' => $device_num,
                 'device_num_str' => '已绑定设备：' . $device_num . '台',
                 'allow_bind' => $item['bindable'],
@@ -302,13 +302,13 @@ class device_helper
             //                    }
             //                }
             //                array_push($list, array(
-            //                    'res_name' => 'old_' . $type,
+            //                    'type' => 'old_' . $type,
             //                    'device_num' => $old_num,
             //                    'device_num_str' => '已绑定设备：' . $old_num . '台',
             //                    'allow_bind' => $item['bindable'],
             //                ));
             //                array_push($list, array(
-            //                    'res_name' => $type,
+            //                    'type' => $type,
             //                    'device_num' => $new_num,
             //                    'device_num_str' => '已绑定设备：' . $new_num . '台',
             //                    'allow_bind' => $item['bindable'],
@@ -343,11 +343,11 @@ class device_helper
         }
 
         foreach ($device_relation_list as $item) {
-            $all_device_list[$item['res_name']][] = array(
+            $all_device_list[$item['type']][] = array(
                 'id' => $item['dev_id'],
-                'device_no' => self::get_code_by_dev_id($item['dev_id'], $item['res_name']),
-                'res_name' => $item['res_name'],
-                'res_name_str' => $res_index[$item['res_name']]['name'],
+                'device_no' => self::get_code_by_dev_id($item['dev_id'], $item['type']),
+                'type' => $item['type'],
+                'res_name_str' => $res_index[$item['type']]['name'],
             );
         }
 

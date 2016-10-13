@@ -152,46 +152,46 @@ class bulletin_helper
 
     //合伙人设备简报
     public static function get_device_data_list($time){
-        $relation['res_name'] = array('old_machine', 'machine', 'ibeacon','device','warmer_IV');
+        $relation['type'] = array('MX', 'ZX', 'FX','AD','TA','OS','CS');
         $relation['status'] = 2;
         $device_by = ' ORDER BY `id` DESC ';
         $relation_info = _model('store_device_relation')->getList($relation, $device_by);
         foreach ($relation_info as $k => $v) {
-            $relation_info[$k]['device_no'] = device_helper::get_code_by_res_id($v['res_id'], $v['res_name']);
+            $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
         }
-        //zx绑定数量
-        $zx_machine_num = array();
-        //mx绑定数量
-        $mx_machine_num = array();
-        //fx绑定数量
-        $fx_machine_num = array();
-        //os绑定数量
-        $os_machine_num = array();
         foreach($relation_info as $k => $v){
-            if($relation_info[$k]['res_name'] == 'old_machine'){
+            if($relation_info[$k]['type'] == 'MX'){
+                $mx_machine_num[] = $v;
+            }
+            if($relation_info[$k]['type'] == 'ZX'){
                 $zx_machine_num[] = $v;
             }
-            if($relation_info[$k]['res_name'] == 'machine'){
-                if(strstr($relation_info[$k]['device_no'], 'MX')){
-                    $mx_machine_num[] = $v;
-                }
+            if($relation_info[$k]['type'] == 'FX'){
+                $fx_machine_num[] = $v;
             }
-            if($relation_info[$k]['res_name'] == 'warmer_IV'){
-                if(strstr($relation_info[$k]['device_no'], 'FX')){
-                    $fx_machine_num[] = $v;
-                }
+            if($relation_info[$k]['type'] == 'AD'){
+                $ad_machine_num[] = $v;
             }
-            if($relation_info[$k]['res_name'] == 'ibeacon'){
+            if($relation_info[$k]['type'] == 'TA'){
+                $ta_machine_num[] = $v;
+            }
+            if($relation_info[$k]['type'] == 'OS'){
                 $os_machine_num[] = $v;
+            }
+            if($relation_info[$k]['type'] == 'CS'){
+                $cs_machine_num[] = $v;
             }
         }
 
         $device_data = array();
-        $device_data['zx_machine_num'] = count($zx_machine_num);
         $device_data['mx_machine_num'] = count($mx_machine_num);
+        $device_data['zx_machine_num'] = count($zx_machine_num);
         $device_data['fx_machine_num'] = count($fx_machine_num);
+        $device_data['ad_machine_num'] = count($ad_machine_num);
+        $device_data['ta_machine_num'] = count($ta_machine_num);
         $device_data['os_machine_num'] = count($os_machine_num);
-        $device_data['all_machine_num'] = count($zx_machine_num) + count($os_machine_num) + count($mx_machine_num) + count($fx_machine_num);
+        $device_data['cs_machine_num'] = count($cs_machine_num);
+        $device_data['all_machine_num'] = count($relation_info);
 
         return $device_data;
     }
