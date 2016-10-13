@@ -569,8 +569,8 @@ class Action
         return $ret;
     }
 
-    //修改用户信息
-    public function udpate_user_info() {
+    //修改总店用户信息
+    public function udpate_main_store_user_info() {
         $realname = an_request('realname');
         $mobile= an_request('mobile');
         $weixin = an_request('weixin');

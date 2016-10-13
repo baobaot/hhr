@@ -162,11 +162,11 @@ Response
 }
 ```
 
-### 修改用户信息(账号设置)
+### 修改总店用户信息(总店账号设置)
 
 API
 ```
-api/1/user/udpate_user_info
+api/1/user/udpate_main_store_user_info
 ```
 Method
 - post
