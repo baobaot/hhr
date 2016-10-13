@@ -444,8 +444,6 @@ class Action
             api_helper::return_data(1, '身份不对');
         }
 
-        $ret = $this->get_info($store_id);
-
         // 积分和店铺等级
         $score = 0;
         $level = 1;
@@ -453,38 +451,37 @@ class Action
         $score = $user_info['score'];
         $level = score_record_helper::get_user_score_level($score);
         $agency_user_info = user_helper::get_user_info($store['agency_id']);
-        if ($agency_user_info) {
-            $dealer_account_bank = $agency_user_info['account_bank'];
-        } else {
-            $dealer_account_bank = '';
-        }
 
         //获取门店市场人员的用户信息
         $marketing_user_info = user_helper::get_user_info($store['marketing_id']);
+
+        $res = $this->get_store_common_sum_info($store_id);
 
         $other_info = array(
             'agency_realname' => $agency_user_info['realname'],
             'agency_mobile' => $agency_user_info['mobile'], //合伙人手机号
             'agency_bank_name' => $agency_user_info['bank_name'], //合伙人银行
             'agency_bank_code' => $agency_user_info['bank_code'], //合伙人银行号
-            'marketing_realname' => $marketing_user_info['realname'],
-            'marketing_mobile' => $marketing_user_info['mobile'],
-            'store_address' => $store['address'],
-            'account_bank' => $dealer_account_bank,
-            'store_id' => $store['id'], //店铺ID
-            'store_status' => $store['status'], //店铺状态
+            'account_bank' => $agency_user_info['account_bank'], //开户行
+            'marketing_realname' => $marketing_user_info['realname'], //市场人员姓名
+            'marketing_mobile' => $marketing_user_info['mobile'], //市场人员手机号
             'store_level' => $level, //店铺等级
             'store_score' => $score, //积分数
-            'is_allow_credit' => $store['is_allow_credit'], //xdq add 2016-07-12
+            'store_id' => $store['id'], //店铺ID
+            'title' => $store['title'],
+            'title_branch' => $store['title_branch'],
+            'store_address' => $store['address'],
             'store_type' => $store['type'], //门店类型
-            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
+            'is_allow_credit' => $store['is_allow_credit'],
+            'store_status' => $store['status'], //店铺状态
+            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'], //下单奖励
         );
 
-        $ret = array_merge($ret , $other_info);
+        $res = array_merge($other_info, $res);
         // 添加登陆记录
         user_helper::create_login_record($this->user_info);
 
-        api_helper::return_data(0, 'success', $ret, $api_stat_id);
+        api_helper::return_data(0, 'success', $res, $api_stat_id);
     }
 
     //总店首页
@@ -507,20 +504,20 @@ class Action
             push_helper::save_user_reg_id($this->user_id, $device_id, $source_list[$source]);
         }
 
-        $ret = $this->get_info();
+        $res = $this->get_store_common_sum_info();
 
         // 添加登陆记录
         user_helper::create_login_record($this->user_info);
 
-        api_helper::return_data(0, 'success', $ret, $api_stat_id);
+        api_helper::return_data(0, 'success', $res, $api_stat_id);
     }
 
-    private function get_info($store_id = null) {
+    private function get_store_common_sum_info($store_id = null) {
         $store_ids = array();
 
-        if (!$store_id) {
+        if (!$store_id) { //总店首页
             $filter['owner_id'] = $this->user_id;
-        } else {
+        } else { //分店首页
             $filter['id'] = $store_id;
         }
         $store_data = _model('store')->field('id', 'user_id')->getList($filter);
@@ -556,17 +553,17 @@ class Action
             'purchase_num' => (string)$all_box_num, //累计进货总箱数
             'purchase_money' => (string)$all_money_num, //累计进货总金额
             'goods_category' => (string)$goods_category_num, //商品种类
-            'vocher_num' => $vocher_num, //核销数量
-            'bbcoin' => $bbcoin_num, //抱抱币
-            'user_money' => $user_money_num, //用户余额
+            'vocher_num' => (string)$vocher_num, //核销数量
+            'bbcoin' => format_money($bbcoin_num), //抱抱币
+            'user_money' => format_money($user_money_num), //用户余额
             'unread_msg_num' => (string)$unread_msg_num, //消息数
-            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id),
+            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id), //是否打开抱抱币
             'device_num' => $device_num, //设备数量
             'deliver_order_num' => $deliver_order_num, //配送中订单总数
             'receiver_order_num' => $receiver_order_num, //已收货订单总数
             'cancel_order_num' => $cancel_order_num, //撤销订单总数
             'all_order_num' => $all_order_num, //所有订单总数
-            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_ids),
+            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_ids), //近半年的进货金额与订单数量
         );
 
         return $ret;
