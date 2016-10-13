@@ -2682,4 +2682,38 @@ class Action
         api_helper::return_data(0, 'success', $list);
     }
 
+    public function get_store_and_user_info() {
+        $store_id = an_request('store_id');
+
+        if (!$store_id) {
+            api_helper::return_data(1, '请选择一个店铺');
+        }
+
+        $check_params = array(
+            'store_id' => $store_id,
+        );
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        $store = store_helper::get_store_info($store_id);
+        $store_user = user_helper::get_user_info($store['user_id']);
+
+        $probince = area_helper::get_area_info($store['province_id']);
+        $probince = $probince ? $probince['area'] : '';
+        $city = area_helper::get_area_info($store['city_id']);
+        $city = $city ? $city['area'] : '';
+        $district = area_helper::get_area_info($store['district_id']);
+        $district = $district ? $district['area'] : '';
+
+        $data = array(
+            'realname' => $store_user['realname'],
+            'mobile' => $store_user['mobile'],
+            'weixin' => $store_user['weixin'],
+            'province' => $probince,
+            'city' => $city,
+            'district' => $district,
+            'address' => $store['address'],
+        );
+
+        api_helper::return_data(0, 'success', $data, $api_stat_id);
+    }
 }
