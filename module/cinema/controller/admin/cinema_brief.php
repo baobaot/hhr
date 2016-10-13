@@ -220,6 +220,12 @@ class Action
 
     // 影院月报表图表
     public function chart(){
+        $province_ids = Request::getParam('province_ids', '0');
+        $province_query = array();
+        if($province_ids){
+            $province_query = explode(',',$province_ids);
+        }
+
         //近半年
         $recent_half_year_list = $this->recent_half_year(date('Y-m-d',strtotime(date('Y',time()).'-'.(date('m',time())-1).'-30')));
         $recent_half_year_date_list = array();
@@ -230,7 +236,7 @@ class Action
         }
 
         //获取省
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('area')->getList(array('status' => 1, 'area_code' => $province_query));
         $province_code_list = array();
         $province_name_list = array();
         foreach($area as $k => $v){

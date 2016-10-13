@@ -1,4 +1,4 @@
-<?php 
+<?php
 /**
  * alltosun.com 清楚设备
  * ============================================================================
@@ -21,18 +21,18 @@ class Action
     public function test_clear_device()
     {
         $device_no = Request::getParam('device_no', '');
-        $res_name = machine_helper::get_device_type($device_no);
-        $device_info = _uri($res_name, array($res_name.'_no'=>$device_no));
+        $type = machine_helper::get_device_type($device_no);
+        $device_info = _uri('device', array('code'=>$device_no));
         if (!$device_info) {
         	echo '此设备码不存在';
         }
         $device_id = $device_info['id'];
-        
-        _model('store_device_record')->delete(array('res_id'=>$device_id, 'res_name'=>$res_name));
-        _model('store_device_relation')->delete(array('res_id'=>$device_id, 'res_name'=>$res_name));
-        
-        echo _model($res_name)->update($device_id, array('status'=>0));
-        
+
+        _model('store_device_record')->delete(array('dev_id'=>$device_id, 'type'=>$type));
+        _model('store_device_relation')->delete(array('dev_id'=>$device_id, 'type'=>$type));
+
+        echo _model('device')->update($device_id, array('status'=>0));
+
     }
 
 

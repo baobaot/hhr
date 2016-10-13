@@ -218,22 +218,19 @@ class machine_widget
         }
 
         $store_info = store_helper::get_store_info($store_id);
-        $res_name = machine_helper::get_device_type($device_no);
+        $res_name = machine_helper::get_device_resname($device_no);
+        $type = machine_helper::get_device_type($device_no);
 
-        $device_id = machine_helper::get_device_id($device_no, $res_name);
-        if ('machine' == $res_name) {
-            // 判断新老设备
-            $is_old_machine = machine_helper::is_old_machine($device_no);
-        }
+        $device_id = machine_helper::get_device_id($device_no,'device');
 
-        if (isset($is_old_machine) && $is_old_machine && !$device_id) {
-            $device_id = _model('machine')->create(array('machine_no' => $device_no, 'status' => $status));
+        if (!$device_id) {
+            $device_id = _model('device')->create(array('code' => $device_no, 'status' => $status));
         } elseif (!$device_id) {
             return array('flag' => 'error', 'info' => '设备序列号不存在');
         }
 
-        $device_relation_info = _uri('store_device_relation', array('res_id' => $device_id, 'res_name' => $res_name));
-        $store_device_info = _uri('store_device_relation', array('store_id' => $store_id, 'res_name' => $res_name));
+        $device_relation_info = _uri('store_device_relation', array('dev_id' => $device_id, 'type' => $type));
+        $store_device_info = _uri('store_device_relation', array('store_id' => $store_id, 'type' => $type));
 
         // 防止多设备绑定
         //         if ($store_device_info) {
@@ -264,19 +261,19 @@ class machine_widget
                 'store_id' => $store_id
             ));
         } else {
-            adbox_helper::save_store_device_relation($store_id, $res_name, $device_id, $status);
+            adbox_helper::save_store_device_relation($store_id,$device_id,$type, $res_name, $device_id, $status);
         }
 
         // 增加设备绑定记录
         // 停用,解除绑定
         if (1 == $status) {
-            adbox_helper::save_user_device_record($store_id, $res_name, $device_id, $status, $unbind_reason, $extra);
+            adbox_helper::save_user_device_record($store_id,$device_id,$type, $res_name, $device_id, $status, $unbind_reason, $extra);
         } else {
-            adbox_helper::save_user_device_record($store_id, $res_name, $device_id, $status);
+            adbox_helper::save_user_device_record($store_id,$device_id,$type, $res_name, $device_id, $status);
         }
 
         // 修改设备码状态
-        machine_helper::update_device_status($device_no, $res_name, $status);
+        machine_helper::update_device_status($device_no, 'device', $status);
 
         return array('flag' => 'success', 'info' => 'success');
 

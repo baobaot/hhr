@@ -1,4 +1,4 @@
-<?php 
+<?php
 /**
  * alltosun.com 清除用户
  * ============================================================================
@@ -31,26 +31,25 @@ class Action
             $store_id = $store_info['id'];
             _model('store')->delete(array('user_id'=>$user_id));
             _model('user_store')->delete(array('user_id'=>$user_id));
-            
+
             // 删除设备绑定
             $relation_list = _model('store_device_relation')->getList(array('store_id'=>$store_id));
             if ($relation_list) {
                 foreach ($relation_list as $k=>$v) {
-                    $res_name = $v['res_name'];
-                    $device_info = _uri($res_name, $v['res_id']);
-                    $device_no = $device_info[$res_name.'_no'];
+                    $device_info = _uri('device', $v['dev_id']);
+                    $device_no = $device_info['code'];
                     // AnCurl::exec('http://app.baobaot.com/api/test/device/test_clear_device', 'GET', array('device_no'=>$device_no));
                 }
             } else {
                 _model('store_device_record')->delete(array('store_id'=>$store_id));
             }
-            
+
         }
-        
+
         _model('role_user')->delete(array('user_id'=>$user_id));
         _model('user')->delete(array('user_id'=>$user_id));
-        
-        
+
+
     }
 }
 

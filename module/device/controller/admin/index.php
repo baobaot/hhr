@@ -120,6 +120,18 @@ class Action
         return 'ok';
     }
 
+    /**
+     * 返现
+     */
+    public function return_money_binding() {
+        $id = Request::getParam('id', 0);
+        $device_no = Request::getParam('device_no', '');
+        if (!$id || !$device_no) {
+            return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
+        }
+        $record_list =  get_data_list('store_device_relation', array('dev_id' => $id));
+    }
+
 
     /**
      * 获取设备好记录列表

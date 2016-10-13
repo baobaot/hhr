@@ -17,26 +17,26 @@ class machine_helper
     /**
      * 获取某门店下的某种类型的设备绑定数量 (第二个参数为空则获取总数)
      * @param unknown $store_id
-     * @param string $res_name
+     * @param string $type
      * @param unknown $filter
      */
-    public static function get_device_num_by_store_id($store_id, $res_name = '', $filter = array())
+    public static function get_device_num_by_store_id($store_id, $type = '', $filter = array())
     {
         if (!$store_id) {
             return 0;
         }
-        
+
         $filter['store_id'] = $store_id;
         if (!isset($filter['status'])) {
             $filter['status'] = 2;
         }
-        if ($res_name) {
-            $filter['res_name'] = $res_name;
+        if ($type) {
+            $filter['type'] = $type;
         }
         return _model('store_device_relation')->getTotal($filter);
-        
+
     }
-    
+
     /**
      * 通过总店id获取总店下所有的设备数量
      */
@@ -45,13 +45,13 @@ class machine_helper
         if (!$owner_id) {
             return 0;
         }
-        
+
         if ($store_filter) {
             $store_list = store_helper::get_store_list_by_owner_id($owner_id, $store_filter);
         } else {
             $store_list = store_helper::get_store_list_by_owner_id($owner_id);
         }
-        
+
         if (!$store_list) {
             return $owner_id;
         }
@@ -61,10 +61,10 @@ class machine_helper
             $device_filter['status']   = 2;
             $device_num += _model('store_device_relation')->getTotal($device_filter);
         }
-        
+
         return $device_num;
     }
-    
+
     /**
      * 返回广告机信息
      * @param unknown_type $adbox_no
@@ -74,17 +74,13 @@ class machine_helper
     {
         return _model('machine')->update(array('machine_no'=>$machine_no), array('status'=>$status));
     }
-    
+
     /**
      * 修改设备码状态
      */
     public static function update_device_status($device_no, $res_name, $status = 2)
     {
-        if (!in_array($res_name, machine_config::$type_list)) {
-            return false;
-        }
-        
-        return _model($res_name)->update(array($res_name.'_no'=>$device_no), array('status' => $status));
+        return _model($res_name)->update(array('code'=>$device_no), array('status' => $status));
     }
 
     /**
@@ -105,17 +101,13 @@ class machine_helper
             return false;
         }
     }
-    
+
     /**
      * 获取设备id
      */
     public static function get_device_id($device_no, $res_name)
     {
-        if (!in_array($res_name, machine_config::$type_list)) {
-            return false;
-        }
-        
-        $device_info = _uri($res_name, array($res_name.'_no'=>$device_no));
+        $device_info = _uri($res_name, array('code'=>$device_no));
         if ($device_info) {
             return $device_info['id'];
         } else {
@@ -131,10 +123,10 @@ class machine_helper
         if (!in_array($res_name, machine_config::$type_list) || !$device_id) {
             return array();
         }
-        
-        return _uri($res_name, $device_id, $res_name.'_no');
+
+        return _uri($res_name, $device_id, 'code');
     }
-    
+
     /**
      * 通过设备id获取设备码信息
      */
@@ -143,10 +135,10 @@ class machine_helper
         if (!in_array($res_name, machine_config::$type_list) || !$device_id) {
             return array();
         }
-        
+
         return _uri($res_name, $device_id);
     }
-    
+
     /**
      * 获取设备类型
      */
@@ -155,9 +147,17 @@ class machine_helper
         if (!$device_no) {
             return false;
         }
+        $sign = substr($device_no, 0, 2);
+		return $sign;
+    }
+    public static function get_device_resname($device_no)
+    {
+        if (!$device_no) {
+            return false;
+        }
 
         $sign = substr($device_no, 0, 2);
-        
+
         if (strtoupper('ad') == strtoupper($sign)) {
             return 'adbox';
         } elseif (strtoupper('os') == strtoupper($sign)) {
@@ -170,7 +170,6 @@ class machine_helper
             return 'machine';
         }
     }
-
     /**
      * 判断是否是老的保温箱
      */
@@ -196,7 +195,7 @@ class machine_helper
         }
         return _model($type)->getList(array('status' => $status));
     }
-    
+
     /**
      * 获取设备绑定关系
      */
@@ -205,7 +204,7 @@ class machine_helper
         if (!in_array($device_type, machine_config::$type_list)) {
             return array();
         }
-        return _uri('store_device_relation', array('res_id'=>$device_id, 'res_name'=>$device_type));
+        return _uri('store_device_relation', array('dev_id'=>$device_id, 'type'=>$device_type));
     }
 
     /**
@@ -223,6 +222,6 @@ class machine_helper
             return false;
         }
     }
-    
+
 
 }
