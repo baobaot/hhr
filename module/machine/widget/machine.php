@@ -25,72 +25,45 @@ class machine_widget
 
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
-
         $list = array();
-        foreach (machine_config::$type_list as $k => $v) {
-            if (!in_array($v, machine_config::$allow_type_list)) {
-                continue;
-            }
-            $filter['res_name'] = $v;
-            // 统计每种类型的设备数量
-            if ('machine' != $v) {
-                $device_num = _model('store_device_relation')->getTotal($filter);
-                $list_arr = array(
-                    'res_name' => $v,
-                    'device_num' => $device_num,
-                    'device_num_str' => '已绑定设备：' . $device_num . '台',
-                    'allow_bind' => machine_config::$allow_bind_list[$v]
-                );
-                array_push($list, $list_arr);
-            } else {
-                /**
-                 * TODO device 我就日你大爷了! 能区分类型的还他妈用一样的!
-                 */
-                $machine_list = _model('store_device_relation')->getList($filter);
-                if ($machine_list) {
-                    $old_num = 0;
-                    $new_num = 0;
-                    foreach ($machine_list as $key => $val) {
-                        $machine_info = _uri($v, $val['res_id']);
-                        $is_old = machine_helper::is_old_machine($machine_info[$v . '_no']);
-                        if ($is_old) {
-                            $old_num++;
-                        } else {
-                            $new_num++;
-                        }
-                    }
-                    $list_arr = array(
-                        'res_name' => 'old_' . $v,
-                        'device_num' => $old_num,
-                        'device_num_str' => '已绑定设备：' . $old_num . '台',
-                        'allow_bind' => machine_config::$allow_bind_list['old_' . $v]
-                    );
-                    array_push($list, $list_arr);
-                    $list_arr = array(
-                        'res_name' => $v,
-                        'device_num' => $new_num,
-                        'device_num_str' => '已绑定设备：' . $new_num . '台',
-                        'allow_bind' => machine_config::$allow_bind_list[$v]
-                    );
-                    array_push($list, $list_arr);
-                } else {
-                    $list_arr = array(
-                        'res_name' => 'old_' . $v,
-                        'device_num' => 0,
-                        'device_num_str' => '已绑定设备：0台',
-                        'allow_bind' => machine_config::$allow_bind_list['old_' . $v]
-                    );
-                    array_push($list, $list_arr);
-                    $list_arr = array(
-                        'res_name' => $v,
-                        'device_num' => 0,
-                        'device_num_str' => '已绑定设备：0台',
-                        'allow_bind' => machine_config::$allow_bind_list[$v]
-                    );
-                    array_push($list, $list_arr);
-                }
+        $device_count = array(
+            'MX' => 0,
+            'ZX' => 0,
+            'FX' => 0,
+            'AD' => 0,
+            'TA' => 0,
+            'OS' => 0,
+            'CS' => 0,
+            );
+
+        $device_num = _model('store_device_relation')->getTotal($filter);
+
+        foreach($device_num as $v1){
+            if($v1['type'] == 'MX'){
+                $device_count['MX'] ++;
+            } elseif($v1['type'] == 'ZX'){
+                $device_count['ZX'] ++;
+            } elseif($v1['type'] == 'FX'){
+                $device_count['FX'] ++;
+            } elseif($v1['type'] == 'AD'){
+                $device_count['AD'] ++;
+            } elseif($v1['type'] == 'TA'){
+                $device_count['TA'] ++;
+            } elseif($v1['type'] == 'OS'){
+                $device_count['OS'] ++;
+            } elseif($v1['type'] == 'CS'){
+                $device_count['CS'] ++;
             }
         }
+		foreach($device_count as $k=>$devt){
+	        $list_arr = array(
+	            'type' => $type['type'],
+	            'device_num' => $devt[$type['type']],
+	            'device_num_str' => '已绑定设备：' . $devt[$type['type']] . '台',
+	            'allow_bind' => 1
+	        );
+	        array_push($list, $list_arr);
+		}
 
         return $list;
 
@@ -106,14 +79,6 @@ class machine_widget
         }
 
         $all_device_list = array();
-        foreach (machine_config::$res_name_str_list as $res_name => $res_name_str) {
-            if ('old_machine' == $res_name) {
-                $real_res_name = 'machine';
-            } else {
-                $real_res_name = $res_name;
-            }
-
-            $filter['res_name'] = $real_res_name;
             $filter['store_id'] = $store_id;
             $filter['status'] = 2;
             $device_relation_list = _model('store_device_relation')->getList($filter);
@@ -123,34 +88,20 @@ class machine_widget
 
             $device_list = array();
             foreach ($device_relation_list as $k => $v) {
-                $device_info = _uri($real_res_name, $v['res_id']);
+                $device_info = _uri('device', $v['dev_id']);
                 if (!$device_info) {
                     continue;
                 }
                 $info['id'] = $device_info['id'];
-                $info['device_no'] = $device_info[$real_res_name . '_no'];
-                if ('machine' == $real_res_name) {
-                    $is_old = machine_helper::is_old_machine($device_info[$real_res_name . '_no']);
-                    if ($is_old && 'old_machine' == $res_name) {
-                        $info['res_name'] = 'old_machine';
-                        $info['res_name_str'] = machine_config::$res_name_str_list['old_machine'];
-                        array_push($device_list, $info);
-                    } elseif (!$is_old && 'machine' == $res_name) {
-                        $info['res_name'] = $res_name;
-                        $info['res_name_str'] = machine_config::$res_name_str_list[$res_name];
-                        array_push($device_list, $info);
-                    }
-                } else {
-                    $info['res_name'] = $res_name;
-                    $info['res_name_str'] = machine_config::$res_name_str_list[$res_name];
-                    array_push($device_list, $info);
-                }
+                $info['device_no'] = $device_info['code'];
+                $info['res_name'] = $device_info['type'];
+                $info['res_name_str'] = device_config::$TYPES[$device_info['type']]['name'];
+                array_push($device_list, $info);
             }
 
             if ($device_list) {
                 array_push($all_device_list, $device_list);
             }
-        }
 
         return $all_device_list;
     }
@@ -160,21 +111,16 @@ class machine_widget
      *
      * 获取门店具体某一类型的绑定设备列表
      */
-    public function get_store_device_list($store_id, $res_name) {
+    public function get_store_device_list($store_id, $type) {
         if (!$store_id) {
             return array();
         }
 
-        if (!in_array($res_name, machine_config::$res_name_list)) {
+        if (!in_array($type, device_config::$TYPES)) {
             return array();
         }
-        if ('old_machine' == $res_name) {
-            $real_res_name = 'machine';
-        } else {
-            $real_res_name = $res_name;
-        }
 
-        $filter['res_name'] = $real_res_name;
+        $filter['type'] = $type;
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
         $device_relation_list = _model('store_device_relation')->getList($filter);
@@ -184,22 +130,12 @@ class machine_widget
 
         $device_list = array();
         foreach ($device_relation_list as $k => $v) {
-            $device_info = _uri($real_res_name, $v['res_id']);
+            $device_info = _uri('device', $v['dev_id']);
             $info['id'] = $device_info['id'];
-            $info['device_no'] = $device_info[$real_res_name . '_no'];
-            if ('machine' == $real_res_name) {
-                $is_old = machine_helper::is_old_machine($device_info[$real_res_name . '_no']);
-                if ($is_old && 'old_machine' == $res_name) {
-                    array_push($device_list, $info);
-                } elseif (!$is_old && 'machine' == $res_name) {
-                    array_push($device_list, $info);
-                }
-            } else {
-                array_push($device_list, $info);
-            }
+            $info['device_no'] = $device_info['code'];
+            array_push($device_list, $info);
 
         }
-
         return $device_list;
     }
 

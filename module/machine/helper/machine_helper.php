@@ -201,10 +201,7 @@ class machine_helper
      */
     public static function get_store_device_relation($device_id, $device_type = 'machine')
     {
-        if (!in_array($device_type, machine_config::$type_list)) {
-            return array();
-        }
-        return _uri('store_device_relation', array('dev_id'=>$device_id, 'type'=>$device_type));
+        return _uri('store_device_relation', array('dev_id'=>$device_id));
     }
 
     /**
