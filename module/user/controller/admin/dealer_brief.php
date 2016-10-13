@@ -74,23 +74,32 @@ class Action
 
             //获取绑定数量
             $device_count = array(
-                'machine' => 0,
-                'adbox' => 0,
-                'ibeacon' => 0,
-                'game_table' => 0,
+                'MX' => 0,
+                'ZX' => 0,
+                'FX' => 0,
+                'AD' => 0,
+                'TA' => 0,
+                'OS' => 0,
+                'CS' => 0,
                 );
 
             foreach($store_list as $k1=>$item){
                 $relation_info = _model('store_device_relation')->getList(array('store_id' => $item['id'], 'status' => 2));
                 foreach($relation_info as $k2 => $v1){
-                    if($v1['res_name'] == 'machine'){
-                        $device_count['machine'] ++;
-                    } elseif($v1['res_name'] == 'adbox'){
-                        $device_count['adbox'] ++;
-                    } elseif($v1['res_name'] == 'ibeacon'){
-                        $device_count['ibeacon'] ++;
-                    } elseif($v1['res_name'] == 'game_table'){
-                        $device_count['game_table'] ++;
+                    if($v1['type'] == 'MX'){
+                        $device_count['MX'] ++;
+                    } elseif($v1['type'] == 'ZX'){
+                        $device_count['ZX'] ++;
+                    } elseif($v1['type'] == 'FX'){
+                        $device_count['FX'] ++;
+                    } elseif($v1['type'] == 'AD'){
+                        $device_count['AD'] ++;
+                    } elseif($v1['type'] == 'TA'){
+                        $device_count['TA'] ++;
+                    } elseif($v1['type'] == 'OS'){
+                        $device_count['OS'] ++;
+                    } elseif($v1['type'] == 'CS'){
+                        $device_count['CS'] ++;
                     }
                 }
             }

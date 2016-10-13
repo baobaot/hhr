@@ -21,18 +21,17 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $search_filter = $res_name = $is_excel = null;
+        $page_no = $status = $search_filter = $type = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
-            'status' => 2,
+            'status' => -1,
             'search_filter' => array(),
-            'res_name' => 'old_machine',
+            'type' => 'ALL',
             'is_excel' => 0,
         )));
 
         // 拼装搜索条件
-        $is_empty = 0;
         $relation = array();
 
         if (-1 != $status) {
@@ -40,23 +39,23 @@ class Action
         } else {
             $relation['status >= '] = '0';
         }
-
         $device_type_list = device_config::id_index();
-
-        if (!$res_name) {
+        if (!$type) {
             return '请选择设备类型';
         } else {
-            if (!array_key_exists($res_name, $device_type_list)) {
+            if (!array_key_exists($type, $device_type_list)) {
                 return '设备类型不存在';
             }
         }
-
-        // 合伙人ID的过滤
-        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-            $relation['agency_id'] = user_helper::get_user_ids_by_realname($search_filter['user_name']);
+		if($type != 'ALL'){
+        	$relation['type'] = $type;
+		}
+        	$relation['id >'] = 0;
+        // 合伙人ID的过滤 待会儿实现
+        if (isset($search_filter['mobile']) && $search_filter['mobile']) {
+            $relation['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
         }
 
-        $relation['res_name'] = $res_name;
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
@@ -64,6 +63,33 @@ class Action
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
             $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
+
+//        $device_list = get_data_list('device', $relation, 'order by `id` asc', $page_no, 50);
+//
+//        foreach ($device_list as $k => $item) {
+//            $device_list[$k]['agency_id'] = '';
+//            $device_list[$k]['agency_name'] = '';
+//            $device_list[$k]['store_info'] = array();
+//
+//            $relation_info = _model('store_device_relation')->read(array('dev_id' => $item['code']), 'order by `id` desc');
+//            if ($relation_info) {
+//                $device_list[$k]['agency_id'] = $relation_info['agency_id'];
+//                $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($relation_info['agency_id']);
+//
+//                $store_info = store_helper::get_store($relation_info[$k]['store_id']);
+//                $province_info = area_helper::get_area_info(@$store_info['province_id']);
+//                $city_info = area_helper::get_area_info(@$store_info['city_id']);
+//                $county_info = area_helper::get_area_info(@$store_info['district_id']);
+//                $store_info['province'] = @$province_info['area'];
+//                $store_info['city'] = @$city_info['area'];
+//                $store_info['county'] = @$county_info['area'];
+//                $device_list[$k]['store_info'] = $store_info;
+//            else {
+////                $device_record = _model('')->read();
+//                }
+//            }
+//        }
+//        exit();
 
         $relation_count = _model('store_device_relation')->getTotal($relation);
         if ($relation_count) {
@@ -77,7 +103,7 @@ class Action
             }
             $relation_info = _model('store_device_relation')->getList($relation, $device_by);
             foreach ($relation_info as $k => $v) {
-                $relation_info[$k]['device_no'] = device_helper::get_code_by_res_id($v['res_id'], $v['res_name']);
+                $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
                 if ($relation_info[$k]) {
                     $store_info = store_helper::get_store($relation_info[$k]['store_id']);
                     $relation_info[$k]['agency_id'] = $store_info['agency_id'];
@@ -109,7 +135,7 @@ class Action
             $relation_info = array();
         }
         Response::assign('device_list', $relation_info);
-        Response::assign('res_name', $res_name);
+        Response::assign('type', $type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
@@ -143,7 +169,6 @@ class Action
     public function get_device_no_record() {
         $id = Request::getParam('id', 0);
         $device_no = Request::getParam('device_no', '');
-        $res_name = Request::getParam('res_name', 'machine');
         if (!$id || !$device_no) {
             return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
         }
@@ -170,7 +195,7 @@ class Action
             }
         }
 
-        Response::assign('res_name', $res_name);
+        Response::assign('type', $type);
         Response::assign('record_list', $record_list);
         Response::assign('device_no', $device_no);
         Response::display('admin/export_device_no_record.html');

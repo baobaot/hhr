@@ -1,17 +1,15 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="终端设备导出"}
+{include_core file="admin/lib/header.html" title="设备列表"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">设备导出管理<span>在这里对已绑定终端设备进行导出管理</span></h2>
+    <h2 class="left">设备列表<span>在所有终端设备列表</span></h2>
       <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
   </div>
 
   <div class="search-form js_advancedForm">
     <form action="device/admin/export_device" method="get" class="js_focusSearchForm">
-      <input type="hidden" name="is_advenced" value="1">
-      <input type="hidden" name="status" value="{$status}">
       <p>
-        <label for="" class="search-f-label">合伙人：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        <label for="" class="search-f-label">合伙人手机号：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[mobile]" value="{$search_filter.mobile}">
       <p>
       <label for="" class="search-f-label">添加时间：</label>
         <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
@@ -27,7 +25,7 @@
         {$device_res_list = device_config::id_index()}
         <span class="label label-info">按类型</span>
         {foreach $device_res_list as $k => $v}
-        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("res_name", $k)}")}' {if $res_name == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", $k)}")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
 </div>
@@ -60,7 +58,7 @@
           {/if}
           </td>
           <td>{$v.realname} </td>
-          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}&res_name={$res_name}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
+          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.dev_id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
 
         </tr>
       {foreachelse}

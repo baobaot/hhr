@@ -711,41 +711,38 @@ class store_helper
         $device_list = _model('store_device_relation')->getList(array('store_id' => $store_id, 'status' => 2));
 
         $store_device_list = array();
-        $store_device_list['old_machine'] = array('status' => '', 'device_no' => '');
-        $store_device_list['machine'] = array('status' => '', 'device_no' => '');
-        $store_device_list['adbox'] = array('status' => '', 'device_no' => '');
-        $store_device_list['ibeacon'] = array('status' => '', 'device_no' => '');
-        $store_device_list['game_table'] = array('status' => '', 'device_no' => '');
+        $store_device_list['MX'] = array('status' => '', 'device_no' => '');
+        $store_device_list['ZX'] = array('status' => '', 'device_no' => '');
+        $store_device_list['FX'] = array('status' => '', 'device_no' => '');
+        $store_device_list['AD'] = array('status' => '', 'device_no' => '');
+        $store_device_list['TA'] = array('status' => '', 'device_no' => '');
+        $store_device_list['OS'] = array('status' => '', 'device_no' => '');
+        $store_device_list['CS'] = array('status' => '', 'device_no' => '');
         $store_device_list['device_list'] = array(
-            'old_machine' => array(),
-            'machine' => array(),
-            'adbox' => array(),
-            'ibeacon' => array(),
-            'game_table' => array(),
-
+	        'MX' => array(),
+	        'ZX' => array(),
+	        'FX' => array(),
+	        'AD' => array(),
+	        'TA' => array(),
+	        'OS' => array(),
+	        'CS' => array(),
         );
         if ($device_list) {
             foreach ($device_list as $k => $v) {
-                $device_id = $v['res_id'];
-                $res_name = $v['res_name'];
-                $device_info = _uri($res_name, $device_id);
+                $device_id = $v['dev_id'];
+                $type = $v['type'];
+                $device_info = _uri('device', $device_id);
                 if ($device_info) {
-                    $device_no = $device_info[$res_name . '_no'];
+                    $device_no = $device_info['code'];
                     $status = $device_info['status'] . '';
 
-                    $pre_sign = '';
-                    if ('machine' == $res_name) {
-                        if (machine_helper::is_old_machine($device_no)) {
-                            $pre_sign = 'old_';
-                        }
-                    }
-                    $store_device_list[$pre_sign . $res_name]['status'] = $status;
-                    $store_device_list[$pre_sign . $res_name]['device_no'] = $device_no;
+                    $store_device_list[$type]['status'] = $status;
+                    $store_device_list[$type]['device_no'] = $device_no;
 
                     $store_device_info = array();
                     $store_device_info['status'] = $status;
                     $store_device_info['device_no'] = $device_no;
-                    array_push($store_device_list['device_list'][$pre_sign . $res_name], $store_device_info);
+                    array_push($store_device_list['device_list'][$type], $store_device_info);
                 }
             }
             return $store_device_list;
@@ -809,13 +806,12 @@ class store_helper
         $record_list = _model('store_device_record')->getList(array('store_id' => $store_id));
         if ($record_list) {
             foreach ($record_list as $k => $v) {
-                $res_name = $v['res_name'];
-                $device_info = _uri($res_name, $v['res_id']);
-                $record_list[$k]['device_no'] = $device_info[$res_name . '_no'];
-                if ('adbox' == $res_name) {
+                $device_info = _uri('device', $v['dev_id']);
+                $record_list[$k]['device_no'] = $device_info['code'];
+                if ('AD' == $type) {
                     $record_list[$k]['device_name'] = '广告机';
                 } else {
-                    if (machine_helper::is_old_machine($device_info[$res_name . '_no'])) {
+                    if (machine_helper::is_old_machine($device_info['code'])) {
                         $record_list[$k]['device_name'] = '一代保温箱';
                     } else {
                         $record_list[$k]['device_name'] = '二代保温箱';
@@ -875,15 +871,11 @@ class store_helper
 
         if ($relation_list) {
             foreach ($relation_list as $k => $v) {
-                $res_name = $v['res_name'];
-                $device_id = $v['res_id'];
-                if ('adbox' == $res_name || 'machine' == $res_name) {
-                    $device_info = _uri($res_name, $device_id);
-                    $device_no = $device_info[$res_name . '_no'];
-                    _widget('machine')->bind_store_device($store_id, $device_no, 1, '停业撤店', '');
-                } else {
-                    continue;
-                }
+                $device_id = $v['dev_id'];
+                $device_info = _uri('device', $device_id);
+                $device_no = $device_info['code'];
+                _widget('machine')->bind_store_device($store_id, $device_no, 1, '停业撤店', '');
+
             }
         }
         return true;

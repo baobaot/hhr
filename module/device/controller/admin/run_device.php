@@ -20,38 +20,57 @@ class Action
      */
     public function import_device(){
         $renew_type = Request::getParam('device_type', 0);
-        if ($_FILES["device_file"]["error"] > 0){
-            echo '上传文件失败';
-        } else {
+        $device_ids = Request::getParam('device_ids', '');
+        if ($device_ids){
 //            echo strtolower($_FILES["device_file"]["type"]);
 //            exit();
-            if(strtolower($_FILES["device_file"]["type"]) != 'text/csv'){
-                echo '上传文件类型错误';
-                exit();
-            }
+//            if(strtolower($_FILES["device_file"]["type"]) != 'text/csv'){
+//                echo '上传文件类型错误';
+//                exit();
+//            }
 
-            $file = fopen($_FILES["device_file"]["tmp_name"],"r");
-            while(! feof($file)){
-                $line = fgetcsv($file)[0];
+//            $file = fopen($_FILES["device_file"]["tmp_name"],"r");
+//            while(! feof($file)){
+//                $line = fgetcsv($file)[0];
+//                if($line){
+//                    $prefix = strtoupper(substr($line, 0, 2));
+//                    $device = _model('device') -> read(array('code' => $line));
+//                    if($device){
+//                        _model('device')->update(array('code' => $line), array('type'=>$prefix, 'status'=>$renew_type));
+//                        $new_device = $device['id'];
+//                    } else {
+//                        $new_device = _model('device')->create(array('code' => $line, 'type'=>$prefix, 'status'=>$renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
+//                    }
+//
+//                    // 将修改历史插入设备历史中
+//                    _model('store_device_record')->create(array('store_id' => '' ,'type'=>$prefix, 'dev_id' => $new_device, 'status' => $renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
+//                }
+//            }
+//            fclose($file);
+
+            $device_list = explode(PHP_EOL, $device_ids);
+//            var_dump($device_list);
+//            exit();
+            foreach($device_list as $k => $v){
+                $line = trim($v);
                 if($line){
                     $prefix = strtoupper(substr($line, 0, 2));
-                    $db_name = machine_config::$device_prefix[$prefix];
-
-                    if(!$db_name){
-                        $db_name = 'device';
-                    }
-
-                    $device = _model($db_name) -> read(array($db_name.'_no' => $line));
+                    $device = _model('device') -> read(array('code' => $line));
                     if($device){
-                        _model($db_name)->update(array($db_name.'_no' => $line), array('status'=>$renew_type));
+                        _model('device')->update(array('code' => $line), array('type'=>$prefix, 'status'=>$renew_type));
+                        $new_device = $device['id'];
                     } else {
-                        _model($db_name)->create(array($db_name.'_no' => $line), array('status'=>$renew_type));
+                        $new_device = _model('device')->create(array('code' => $line, 'type'=>$prefix, 'status'=>$renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
                     }
+
+                    // 将修改历史插入设备历史中
+                    _model('store_device_record')->create(array('store_id' => '' ,'type'=>$prefix, 'dev_id' => $new_device, 'status' => $renew_type, 'add_time' => date('Y-m-d H:i:s', time())));
                 }
             }
-            fclose($file);
 
             Response::redirect(AnUrl('device/admin/index'));
+        }else{
+                    return '请选择文件';
         }
     }
 }

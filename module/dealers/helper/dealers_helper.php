@@ -475,6 +475,13 @@ class dealers_helper
         }
     }
 
+    /**
+     * 获取合伙人的地区信息
+     *
+     * @param null $dealer_ids
+     * @return array
+     * @throws AnException
+     */
     public static function get_dealers_location($dealer_ids = null) {
 
         $filter = array();

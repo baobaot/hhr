@@ -21,16 +21,16 @@ class Action
      */
     public function index() {
 
-        $page_no = $status = $search_filter = $res_name = $is_excel = null;
+        $page_no = $status = $search_filter = $type = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
             'status' => -1,
             'search_filter' => array(),
-            'res_name' => 'old_machine',
+            'type' => 'ALL',
             'is_excel' => 0,
         )));
-
+		//os设备添加状态。创建表做奖励记录。不重复奖励。
         // 拼装搜索条件
         $is_empty = 0;
         $filter = array();
@@ -44,57 +44,30 @@ class Action
         $device_type_list = device_config::id_index();
 
         if (isset($search_filter['device_no']) && $search_filter['device_no']) {
-            $type = device_helper::get_device_type_by_code($search_filter['device_no']);
-            $table = device_config::$TYPES[$type]['table'];
-            if($type === 'MX' || $type === 'FX'){
-                $res_name = 'machine';
-            }
-            $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
-            if ($type === 'ZX') {
-                $field = 'machine_no';
-            }
-            $filter[$field] = $search_filter['device_no'];
-            $res_name = device_config::$TYPES[$type]['id'];
+            $filter["code LIKE "] ='%'. $search_filter['device_no'] . '%';
         } else {
-            if (!$res_name) {
+            if (!$type) {
                 return '请选择设备类型';
             } else {
-                if (!array_key_exists($res_name, $device_type_list)) {
+                if (!array_key_exists($type, $device_type_list)) {
                     return '设备类型不存在';
                 }
             }
-
-            $type = $device_type_list[$res_name]['prefix'];
-            $table = $device_type_list[$res_name]['table'];
-            $field = $table === 'device' ? 'code' : $device_type_list[$res_name]['id'] . '_no';
-
-            switch ($table) {
-                case 'machine':
-                    if ($type === 'ZX') {
-                        $field = 'machine_no';
-                    }
-                    $filter["$field LIKE "] = $type . '%';
-                    break;
-                case 'device':
-                    $filter['type'] = $type;
-                    break;
-            }
         }
+		if($type != 'ALL'){
+        	$filter['type'] = $type;
+		}
 
-        $device_list = get_data_list($table, $filter, 'ORDER BY id DESC', $page_no);
+        $device_list = get_data_list('device', $filter, 'ORDER BY id DESC', $page_no, $this->per_page);
         if ($device_list) {
             foreach ($device_list as $k => $v) {
-                $device_list[$k]['device_no'] = $v[$field];
-                if ($v['status'] == 2) {
-                    $relation = array(
-                        'res_id' => $v['id'],
-                        'res_name' => $res_name,
-                    );
-                    $relation_info = _uri('store_device_relation', $relation);
+                $device_list[$k]['device_no'] = $v['code'];
+                $relation_info = _model('store_device_relation')->read(array('dev_id' => $v['id']), 'order by `id` desc');
+                $store_info = array();
                     if ($relation_info) {
                         $store_info = store_helper::get_store($relation_info['store_id']);
                         $device_list[$k]['agency_id'] = $store_info['agency_id'];
-                        $device_list[$k]['realname'] = user_helper::get_realname_by_id($store_info['agency_id']);
+                        $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($store_info['agency_id']);
                         if ($store_info) {
                             $province_info = area_helper::get_area_info(@$store_info['province_id']);
                             $city_info = area_helper::get_area_info(@$store_info['city_id']);
@@ -102,21 +75,14 @@ class Action
                             $store_info['province'] = @$province_info['area'];
                             $store_info['city'] = @$city_info['area'];
                             $store_info['county'] = @$county_info['area'];
-                        } else {
-                            $store_info['province'] = '';
-                            $store_info['city'] = '';
-                            $store_info['county'] = '';
                         }
-                    } else {
-                        $store_info = array();
                     }
-                    $device_list[$k]['store_info'] = $store_info;
-                }
+                $device_list[$k]['store_info'] = $store_info;
             }
         }
 
         Response::assign('device_list', $device_list);
-        Response::assign('res_name', $res_name);
+        Response::assign('type', $type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
@@ -143,6 +109,18 @@ class Action
         return 'ok';
     }
 
+    /**
+     * 返现
+     */
+    public function return_money_binding() {
+        $id = Request::getParam('id', 0);
+        $device_no = Request::getParam('device_no', '');
+        if (!$id || !$device_no) {
+            return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
+        }
+        $record_list =  get_data_list('store_device_relation', array('dev_id' => $id));
+    }
+
 
     /**
      * 获取设备好记录列表
@@ -150,35 +128,60 @@ class Action
     public function get_device_no_record() {
         $id = Request::getParam('id', 0);
         $device_no = Request::getParam('device_no', '');
-        $res_name = Request::getParam('res_name', 'machine');
         if (!$id || !$device_no) {
             return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
         }
 
-        $record_list = array();
-        $record_list = _widget('store')->get_device_no_record($id, $device_no);
-        if ($record_list) {
-            foreach ($record_list as $k => $v) {
-                $store_info = store_helper::get_store($v['store_id']);
-                if ($store_info) {
-                    $province_info = area_helper::get_area_info(@$store_info['province_id']);
-                    $city_info = area_helper::get_area_info(@$store_info['city_id']);
-                    $county_info = area_helper::get_area_info(@$store_info['district_id']);
-                    $store_info['province'] = @$province_info['area'];
-                    $store_info['city'] = @$city_info['area'];
-                    $store_info['county'] = @$county_info['area'];
-                } else {
-                    $store_info['province'] = '';
-                    $store_info['city'] = '';
-                    $store_info['county'] = '';
+        $device_id = _model('device')->read(array('code' => $device_no));
+        $device_history = _model('store_device_record')->getList(array('dev_id' => $device_id['id']));
+//        $record_list =  get_data_list('store_device_relation', array('dev_id' => $id));
+
+        if($device_history){
+            foreach ($device_history as $k => $v) {
+                $store_info = array(
+                    'province' => '',
+                    'city' => '',
+                    'county' => '',
+                );
+
+                if($v['store_id']){
+                    $store_info = store_helper::get_store($v['store_id']);
+                    if ($store_info) {
+                        $province_info = area_helper::get_area_info(@$store_info['province_id']);
+                        $city_info = area_helper::get_area_info(@$store_info['city_id']);
+                        $county_info = area_helper::get_area_info(@$store_info['district_id']);
+                        $store_info['province'] = @$province_info['area'];
+                        $store_info['city'] = @$city_info['area'];
+                        $store_info['county'] = @$county_info['area'];
+                    }
                 }
 
-                $record_list[$k]['store_info'] = $store_info;
+                $device_history[$k]['store_info'] = $store_info;
             }
         }
 
-        Response::assign('res_name', $res_name);
-        Response::assign('record_list', $record_list);
+//        if ($record_list) {
+//        	foreach ($record_list as $k => $v) {
+//                $store_info = store_helper::get_store($v['store_id']);
+//                if ($store_info) {
+//                    $province_info = area_helper::get_area_info(@$store_info['province_id']);
+//                    $city_info = area_helper::get_area_info(@$store_info['city_id']);
+//                    $county_info = area_helper::get_area_info(@$store_info['district_id']);
+//                    $store_info['province'] = @$province_info['area'];
+//                    $store_info['city'] = @$city_info['area'];
+//                    $store_info['county'] = @$county_info['area'];
+//                } else {
+//                    $store_info['province'] = '';
+//                    $store_info['city'] = '';
+//                    $store_info['county'] = '';
+//                }
+//
+//                $record_list[$k]['store_info'] = $store_info;
+//            }
+//        }
+
+//        Response::assign('record_list', $record_list);
+        Response::assign('device_history', $device_history);
         Response::assign('device_no', $device_no);
         Response::display('admin/device_no_record.html');
 
