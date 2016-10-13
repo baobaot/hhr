@@ -89,6 +89,7 @@ class Action
             'avatar' => $user_info['avatar'],
             'bank_code' => $user_info['bank_code'],
             'bank_name' => $user_info['bank_name'],
+            'user_name' => $user_info['user_name'],
             'mobile' => $user_info['mobile'],
             'qq' => $user_info['qq'],
             'weixin' => $user_info['weixin'],

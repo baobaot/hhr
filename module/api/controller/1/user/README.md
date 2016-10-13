@@ -192,3 +192,40 @@ Response
   "message": "success"
 }
 ```
+
+### 获取用户信息
+
+API
+```
+api/1/user/get_user_info
+```
+Method
+- post
+
+Request
+- token \[\(必\)\(密\)\]
+- time \[\(必\)\]
+- source \[\(必\)\]
+- sign \[\(必\)\]
+
+Response
+
+```
+{
+  "flag": 0,
+  "message": "success",
+  "response": {
+    "avatar": "http://2.dev.app.baobaot.com/images/checkin_default.jpg",
+    "bank_code": "",
+    "bank_name": "",
+    "user_name": "18609898585", //登录名
+    "mobile": "18609898585",
+    "qq": "",
+    "weixin": "11111",
+    "realname": "孙宇晨11", //姓名
+    "role_name": "终端总店用户",
+    "store_house": "",
+    "is_last_7day_init_stock": ""
+  }
+}
+```
