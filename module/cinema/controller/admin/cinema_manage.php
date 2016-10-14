@@ -383,6 +383,7 @@ class Action
         $info = _uri('store', $id);
 
         $zzb_info = array();
+        $store_device_list = array();
         if ($info) {
             // 获取分店店长,总店店长和签约人员姓名
             $user_info = _uri('user', $info['owner_id']);
@@ -398,7 +399,17 @@ class Action
 
             $info['store_type'] = store_config::$type_arr[$info['type']];
 
-            $store_device_list = device_helper::get_store_typed_device_by_store_id($id);
+            foreach (device_config::$TYPES as $k => $v) {
+                $list = device_helper::get_store_typed_device_by_store_id($id, $v['id']);
+                if ($list) {
+                    $store_device_list[$k]['res_name'] = $v['id'];
+                    $store_device_list[$k]['res_name_str'] = $v['name'];
+                    $store_device_list[$k]['device_list'] = $list;
+                }
+            }
+
+            $info['store_device_list'] = $store_device_list;
+
             //专资办数据
             $zzb_info = _uri('cinema_zzb', array('zzb_code' => $info['zzb_id']));
         }
@@ -491,7 +502,7 @@ class Action
         }
 
         $store_info = _uri('store', $id);
-        
+
         $record_list = device_helper::get_store_typed_device_by_store_id($id);
 
         Response::assign('store_type', $store_type);
