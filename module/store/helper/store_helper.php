@@ -719,13 +719,13 @@ class store_helper
         $store_device_list['OS'] = array('status' => '', 'device_no' => '');
         $store_device_list['CS'] = array('status' => '', 'device_no' => '');
         $store_device_list['device_list'] = array(
-	        'MX' => array(),
-	        'ZX' => array(),
-	        'FX' => array(),
-	        'AD' => array(),
-	        'TA' => array(),
-	        'OS' => array(),
-	        'CS' => array(),
+            'MX' => array(),
+            'ZX' => array(),
+            'FX' => array(),
+            'AD' => array(),
+            'TA' => array(),
+            'OS' => array(),
+            'CS' => array(),
         );
         if ($device_list) {
             foreach ($device_list as $k => $v) {
@@ -794,29 +794,22 @@ class store_helper
 
     /**
      * 查看门店的设备绑定记录
+     *
+     * @param $store_id
+     * @return bool
+     * @throws AnException
      */
     public static function get_store_device_record($store_id) {
         if (!$store_id) {
             return false;
         }
 
-        $store_info = _uri('store', $store_id);
-
-        $record_list = array();
         $record_list = _model('store_device_record')->getList(array('store_id' => $store_id));
         if ($record_list) {
             foreach ($record_list as $k => $v) {
                 $device_info = _uri('device', $v['dev_id']);
                 $record_list[$k]['device_no'] = $device_info['code'];
-                if ('AD' == $type) {
-                    $record_list[$k]['device_name'] = '广告机';
-                } else {
-                    if (machine_helper::is_old_machine($device_info['code'])) {
-                        $record_list[$k]['device_name'] = '一代保温箱';
-                    } else {
-                        $record_list[$k]['device_name'] = '二代保温箱';
-                    }
-                }
+                $record_list[$k]['device_name'] = device_config::$TYPES[$v['type']]['name'];
             }
         }
 
