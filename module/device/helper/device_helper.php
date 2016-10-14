@@ -112,7 +112,7 @@ class device_helper
                 $device_id = _model('device')->create(array("code" => $device_no, 'status' => $status));
             }
         }
-        
+
         // 再没有的话 报错吧, amen
         if (!$device_id) {
             return array('flag' => 'error', 'info' => '设备序列号不存在');
@@ -203,7 +203,7 @@ class device_helper
      * @return mixed
      * @throws AnException
      */
-    public static function save_user_device_record($store_id, $dev_id, $type, $status, $unbind_reason = '', $extra = '') {
+    public static function save_user_device_record($store_id, $type, $dev_id, $status, $unbind_reason = '', $extra = '') {
         $data['store_id'] = $store_id;
         $data['type'] = $type;
         $data['dev_id'] = $dev_id;
