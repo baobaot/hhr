@@ -20,25 +20,29 @@ class adbox_helper
      * @param unknown_type $res_id    设备ID
      * @param unknown_type $desc      0 =>出厂，1=>停用，2=>绑定， 3=>损坏
      */
-    public static function save_user_device_record($store_id, $res_name, $res_id, $status, $unbind_reason = '', $extra = '')
+    public static function save_user_device_record($store_id,$devid,$type, $res_name, $res_id, $status, $unbind_reason = '', $extra = '')
     {
         $data['store_id'] = $store_id;
+        $data['dev_id'] = $devid;
+        $data['type']   = $type;
         $data['res_name'] = $res_name;
         $data['res_id']   = $res_id;
         $data['status']   = $status;
         $data['add_time'] = date('Y-m-d H:i:s');
         $data['unbind_reason'] = $unbind_reason;
         $data['extra'] = substr($extra, 0, 200);
-        
+
         return _model('store_device_record')->create($data);
     }
-    
+
     /**
      * 保存设备店铺的绑定关系
      */
-    public static function save_store_device_relation($store_id, $res_name, $res_id, $status)
+    public static function save_store_device_relation($store_id,$devid,$type, $res_name, $res_id, $status)
     {
         $data['store_id'] = $store_id;
+        $data['dev_id'] = $devid;
+        $data['type']   = $type;
         $data['res_name'] = $res_name;
         $data['res_id']   = $res_id;
         $data['status']   = $status;
@@ -53,7 +57,7 @@ class adbox_helper
     */
    public static function update_status($adbox_no, $status)
    {
-       return _model('adbox')->update(array('adbox_no'=>$adbox_no), array('status'=>$status));
+       return _model('device')->update(array('type'=>'AD'), array('status'=>$status));
    }
 
    /**
@@ -65,7 +69,7 @@ class adbox_helper
             return false;
        }
 
-       $adbox_info = _uri('adbox', array('adbox_no'=>$adbox_no));
+       $adbox_info = _uri('device')->update(array('type'=>'AD'));
        if ($adbox_info) {
        	    return $adbox_info['id'];
        } else {

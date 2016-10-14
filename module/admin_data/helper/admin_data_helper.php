@@ -51,7 +51,7 @@ class admin_data_helper
 
         if ($long_list) {
             foreach ($long_list as $k => $v) {
-                $long_store_device_relation = machine_helper::get_store_device_relation($v['id'], $long_type);
+                $long_store_device_relation = machine_helper::get_store_device_relation($v['id']);
                 if (!$long_store_device_relation) {
                     // 如果找不到设备绑定信息跳出
                     //unset($long_list[$k]);
@@ -100,7 +100,7 @@ class admin_data_helper
 
         if ($short_list) {
             foreach ($short_list as $k => $v) {
-                $short_store_device_relation = machine_helper::get_store_device_relation($short_list[$k]['id'], $short_type);
+                $short_store_device_relation = machine_helper::get_store_device_relation($short_list[$k]['id']);
 
                 if(empty($short_store_device_relation)){
                     continue;

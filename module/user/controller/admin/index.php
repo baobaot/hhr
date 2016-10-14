@@ -35,15 +35,6 @@ class Action
             'search_filter' => array()
         )));
 
-        //        $page_no = Request::Get('page_no', 1);
-        //        $status = Request::Get('status', 1);
-        //        $only_dealer = Request::Get('only_dealer', 0);
-        //        $dealer_level = Request::Get('dealer_level', 0);
-        //        $assistant_user_id = Request::Get('assistant_user_id', 0);
-        //        // $role_id = Request::Get('role_id', 0);
-        //        $is_advenced = Request::getParam('is_advenced', 0);
-        //        $search_filter = Request::getParam('search_filter', array());
-
         // 拼装搜索条件
         $filter = array();
 
@@ -175,7 +166,6 @@ class Action
                 $role_arr = user_config::$role_arr;
                 $user_list[$k]['role_id'] = $role_id;
                 $role_info = user_helper::get_user_role_info($role_id);
-                $user_list[$k]['role_id'] = $role_id;
                 $user_list[$k]['role_type'] = @$role_info['title'];
 
                 if ($role_id == user_config::MARKETING) {
@@ -209,6 +199,121 @@ class Action
         Response::assign('query_string', base64_encode($query_string));
         Response::assign('is_advenced', $is_advenced);
         Response::display('admin/user_list.html');
+    }
+
+    /**
+     * 显示用户列表
+     */
+    public function dealer() {
+
+        $page_no = $status = $only_dealer = $dealer_level = $assistant_user_id = $test = $role_id = $role_type = $is_advenced = $search_filter = $is_bbcoin_enable = $is_invoice = null;
+
+        extract(URLTracker::init(array(
+            'page' => 1,
+            'status' => 1,
+            'role_type' => -1,
+            'assistant_user_id' => 0,
+            'is_bbcoin_enable' => -1,
+            'is_invoice' => -1,
+            'search_filter' => array()
+        )));
+
+        // 拼装搜索条件
+        $filter = array();
+
+        // 拼装查询条件
+        $query_string = 'page_no=' .
+            $page_no .
+            '&status=' .
+            $status .
+            '&only_dealer=' .
+            $only_dealer .
+            '&dealer_level=' .
+            $dealer_level;
+
+        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $query_string .= '&search_filter[start_date]=' . $search_filter['start_date'];
+        }
+        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $query_string .= '&search_filter[end_date]=' . $search_filter['end_date'];
+        }
+
+        if (isset($search_filter['realname']) && $search_filter['realname']) {
+            $filter['realname'] = $search_filter['realname'];
+            $query_string .= '&search_filter[realname]=' . $search_filter['realname'];
+        }
+
+        // 角色过滤
+        if ($is_invoice > -1) {
+            $filter['is_invoice'] = $is_invoice;
+        }
+
+        $filter['is_enable'] = 1;
+        $filter['dealer_level > '] = 0;
+
+        // 强制合伙人
+        if ($is_bbcoin_enable > -1) {
+            $filter['is_bbcoin_enable'] = $is_bbcoin_enable == 1 ? 1 : 0;
+        }
+
+        switch ($role_type) {
+            case 0:
+                // 只看合伙人
+                $filter['dealer_level > '] = 0;
+                break;
+            case 1:
+                // 一级合伙人
+                $filter['dealer_level'] = 1;
+                break;
+            case 2:
+                // 二级合伙人
+                $filter['dealer_level'] = 2;
+                break;
+        }
+
+        $filter['status'] = $status;
+
+        $user_list = array();
+        $user_count = _model('user')->getTotal(enable_filter($filter));
+        if ($user_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($user_count)) {
+                Response::assign('pager', $pager);
+            }
+
+            $user_list = _model('user')->getList(enable_filter($filter), ' ORDER BY `id` DESC ' .
+                $pager->getLimit($page_no));
+        }
+
+        if ($user_list) {
+            foreach ($user_list as $k => $v) {
+                if ($v['parent_id'] > 0) {
+                    $parent_user_info = _uri('user', $v['parent_id']);
+                    $user_list[$k]['parent_user_name'] = $parent_user_info['user_name'];
+                }
+
+                // 获取用户的角色id
+                if($v['dealer_level'] == 1){
+                    $user_list[$k]['role_type'] = '1级合伙人';
+                }
+                if($v['dealer_level'] == 2){
+                    $user_list[$k]['role_type'] = '2级合伙人';
+                }
+
+                $user_list[$k]['role_id'] = user_config::AGENCY;
+            }
+        }
+
+        Response::assign('assistant_user_id', $assistant_user_id);
+        Response::assign('only_dealer', $only_dealer);
+        Response::assign('dealer_level', $dealer_level);
+        Response::assign('user_list', $user_list);
+        Response::assign('status', $status);
+        Response::assign('search_filter', $search_filter);
+        Response::assign('query_string', base64_encode($query_string));
+        Response::display('admin/dealer_list.html');
     }
 
     /**

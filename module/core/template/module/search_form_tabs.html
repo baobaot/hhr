@@ -1,0 +1,12 @@
+<!-- 搜索表单TAB -->
+<script>
+    (function ($) {
+        $('.search-form-tabs').tabs({
+            select: function (event, ui) {
+                var el = $(this);
+                el.find('> input.search-form-tabs-current-index').val(ui.index);
+            }
+        });
+    })(jQuery);
+</script>
+<!-- /搜索表单TAB -->

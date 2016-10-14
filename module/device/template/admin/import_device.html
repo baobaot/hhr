@@ -7,13 +7,9 @@
   <div>
     <form action="device/admin/run_device/import_device" method="post" enctype="multipart/form-data">
       <div class="clearfix">
-        <div class="btn-upload left">
-          <a href="javascript:void(0);"><i class="icon-upload"></i>设备文件</a>
-          <input type="file" class="js_upFile" name="device_file">
-        </div>
-        <span class="tips left">&nbsp;&nbsp;&nbsp;文件为.csv格式</span>
+          <textarea name="device_ids" class="add-f-area js_intro" style="height: 300px;"></textarea>
       </div>
-      <div>
+      <div style="margin-top: 10px;">
         {foreach machine_config::$status_list as $k => $v}
         <input type="radio" value="{$k}" name="device_type"> {$v}&nbsp;&nbsp;
         {/foreach}
@@ -24,7 +20,7 @@
 <table class="list-table" style="margin-top: 40px;">
   <tr>
     <td>
-      <p>说明:导入文件只有一列,选择终端状态即可更新这些设备状态.</p>
+      <p>说明:导入设备按照换行分割</p>
       <p>可以多个设备合在一起导入</p>
     </td>
   </tr>
