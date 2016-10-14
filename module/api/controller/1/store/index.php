@@ -2574,9 +2574,7 @@ class Action
             'extra' => $extra
         );
         api_helper::check_sign($check_params, 1);
-
-        // $res = _widget('machine')->bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
-        // $res = device_helper::bind_store_device($check_params);
+        
         $res = device_helper::bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
 
         if ($res['flag'] == 'success') {

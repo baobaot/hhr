@@ -867,8 +867,7 @@ class store_helper
                 $device_id = $v['dev_id'];
                 $device_info = _uri('device', $device_id);
                 $device_no = $device_info['code'];
-                _widget('machine')->bind_store_device($store_id, $device_no, 1, '停业撤店', '');
-
+                device_helper::bind_store_device($store_id, $device_no, 1, '停业撤店', '');
             }
         }
         return true;
