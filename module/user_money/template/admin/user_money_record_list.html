@@ -41,9 +41,6 @@
   <!--start:列表-->
   <table class="list-table">
     <thead><tr>
-      {if $status == 1}
-      <th style="width:20px;"><input type="checkbox" style="padding:6px;border:1px solid #999;background-color:white;border-radius:2px;" class="selectAll"></th>
-      {/if}
       <th style="min-width:100px;" colspan="2">变更</th>
       <th style="min-width:120px;">余额</th>
       <th style="min-width:120px;">来源</th>
@@ -54,9 +51,6 @@
     <tbody>
       {foreach $user_money_list as $k => $v}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
-          {if $status == 1}
-            <td><input type="checkbox" style="padding:6px;border:1px solid #999;background-color:white;border-radius:2px;" class="js_listSelect" /></td>
-          {/if}
           <td>{$v.user_name}</td>
           <td>{$v.realname}</td>
           <td>{$v.user_money}</td>

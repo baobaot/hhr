@@ -1,27 +1,66 @@
 <?php
 
 /**
- * alltosun.com 订单配置 order_config.php
- * ============================================================================
- * 版权所有 (C) 2009-2014 北京互动阳光科技有限公司，并保留所有权利。
- * 网站地址:   http://www.alltosun.com
- * ----------------------------------------------------------------------------
- * 许可声明：这是一个开源程序，未经许可不得将本软件的整体或任何部分用于商业用途及再发布。
- * ============================================================================
- * $Author: 李维 (liw@alltosun.com) $
- * $Date: 2014-11-13 下午3:20:36 $
- * $Id$
+ *
  */
 class order_config
 {
     // 合伙人订单状态
-    public static $progress = array(
+    public static $progress = [
+        //旧流程
         '1' => '待收款',
         '3' => '等待配送',
         '5' => '配送中',
         '10' => '配送完成',
+        // 新流程
         '15' => '订单取消',
+
+        '20' => '待收款',
+        '21' => '待扣款',
+        '30' => '待确认',
+        '41' => '待打印',
+        '42' => '已打印',
+        '50' => '待发货',
+        '51' => '已发货',
+        '52' => '配送中',
+        '60' => '配送完成',
+    ];
+
+    // 合伙人订单类型掩码
+    const DEALER_CANCEL = 15; //'取消'
+    const DEALER_WAIT_MONEY = 20; //'待收款'
+    const DEALER_WAIT_PAY = 21; //'待扣款'
+    const DEALER_WAIT_CONFIRM = 30; //'待确认'
+    const DEALER_WAIT_PRINT = 41; //'待打印'
+    const DEALER_HAD_PRINT = 42; //'已打印'
+    const DEALER_WAIT_SEND = 50; //'待发货'
+    const DEALER_HAD_SEND = 51; //'已发货'
+    const DEALER_SENDING = 52; //'配送中'
+    const DEALER_DONE = 60; //'配送完成'
+
+    // 合伙人订单操作定义
+    public static $dealer_order_action = array(
+        '1' => '创建订单',
+        '10' => '订单扣款',
+        '20' => '附加赠品',
+        '30' => '确认订单',
+        '40' => '打印订单',
+        '50' => '仓库备货',
+        '60' => '发送物流',
+        '70' => '填写快递单号',
+        '80' => '确认收货',
     );
+
+    // 合伙人订单操作掩码
+    const DEALER_ACTION_CREATE = 1;
+    const DEALER_ACTION_MINUS = 10;
+    const DEALER_ACTION_ADD_GOODS = 20;
+    const DEALER_ACTION_CONFIRM = 30;
+    const DEALER_ACTION_PRINT = 40;
+    const DEALER_ACTION_PREPARE = 50;
+    const DEALER_ACTION_SEND = 60;
+    const DEALER_ACTION_FILL_NUMBER = 70;
+    const DEALER_ACTION_DONE = 80;
 
     // 门店订单状态
     public static $store_progress = array(

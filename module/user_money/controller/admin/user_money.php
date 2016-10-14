@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 30;
 
     /**
      * 为用户添加余额
