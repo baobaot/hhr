@@ -2696,6 +2696,7 @@ class Action
 
         $store = store_helper::get_store_info($store_id);
         $store_user = user_helper::get_user_info($store['user_id']);
+        $agency_user_info = user_helper::get_user_info($store['agency_id']);
 
         $probince = area_helper::get_area_info($store['province_id']);
         $probince = $probince ? $probince['area'] : '';
@@ -2705,13 +2706,25 @@ class Action
         $district = $district ? $district['area'] : '';
 
         $data = array(
+            'cover' => store_helper::cover($store['cover']),
+            'title' => $store['title'],
+            'title_branch' => $store['title_branch'],
             'realname' => $store_user['realname'],
             'mobile' => $store_user['mobile'],
             'weixin' => $store_user['weixin'],
+            'type' => $store_user['type'],
+            'is_allow_credit' => $store_user['is_allow_credit'],
             'province' => $probince,
             'city' => $city,
             'district' => $district,
             'address' => $store['address'],
+            'status' => $store['status'],
+            'bbcoin' => format_money($store_user['bbcoin']),
+            'user_money' => format_money($store_user['user_money']),
+            'store_score' => (string)$store_user['score'],
+            'device_num' => store_helper::is_store_bind_device($store_id),
+            'agency_realname' => $agency_user_info['realname'],
+            'agency_mobile' => $agency_user_info['mobile'],
         );
 
         api_helper::return_data(0, 'success', $data, $api_stat_id);
