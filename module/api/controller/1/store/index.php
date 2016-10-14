@@ -2574,9 +2574,7 @@ class Action
             'extra' => $extra
         );
         api_helper::check_sign($check_params, 1);
-
-        // $res = _widget('machine')->bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
-        // $res = device_helper::bind_store_device($check_params);
+        
         $res = device_helper::bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
 
         if ($res['flag'] == 'success') {
@@ -2658,11 +2656,11 @@ class Action
      */
     public function get_store_device_list() {
         $store_id = Request::post('store_id', 0);
-        $type = Request::Post('type', '');
+        $res_name = Request::Post('res_name', '');
 
         $check_params = array(
             'store_id' => $store_id,
-            'type' => $type,
+            'res_name' => $res_name,
         );
         api_helper::check_sign($check_params, 1);
 
@@ -2673,11 +2671,11 @@ class Action
 
         $RES = device_config::res_index();
 
-        if (!array_key_exists($type, $RES)) {
+        if (!array_key_exists($res_name, $RES)) {
             api_helper::return_data(1, '设备类型不存在');
         }
 
-        $list = device_helper::get_store_typed_device_by_store_id($store_id, $type);
+        $list = device_helper::get_store_typed_device_by_store_id($store_id, $res_name);
 
         api_helper::return_data(0, 'success', $list);
     }

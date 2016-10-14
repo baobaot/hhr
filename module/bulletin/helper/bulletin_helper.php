@@ -157,7 +157,7 @@ class bulletin_helper
         $device_by = ' ORDER BY `id` DESC ';
         $relation_info = _model('store_device_relation')->getList($relation, $device_by);
         foreach ($relation_info as $k => $v) {
-            $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
+            $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
         }
         foreach($relation_info as $k => $v){
             if($relation_info[$k]['type'] == 'MX'){

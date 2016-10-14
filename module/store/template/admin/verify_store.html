@@ -112,13 +112,13 @@
     </tr></thead>
     <tbody>
     <tr>
-        <td style="min-width:60px;font-weight:bold"">设备类型</td>
-        <td style="min-width:60px;font-weight:bold"">设备序列号</td>
+        <td style="min-width:60px;font-weight:bold">设备类型</td>
+        <td style="min-width:60px;font-weight:bold">设备序列号</td>
     </tr>
-      {foreach $store_info['store_device_list'] as $k=>$v}
-        {foreach $v['device_list'] as $key=>$val}
-        <tr {if $key%2 == 1} class="bg-gray"{/if}">
-          <td>{$v.res_name_str}</td>
+      {foreach $store_info['store_device_list'] as $dtype}
+        {foreach $dtype as $val}
+        <tr class="bg-gray">
+          <td>{$val.res_name_str}</td>
           <td>{$val.device_no}</td>
         </tr>
         {/foreach}

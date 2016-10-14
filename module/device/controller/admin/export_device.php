@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 10;
+    private $per_page = 30;
 
     /**
      * 显示列表
@@ -39,18 +39,10 @@ class Action
         } else {
             $relation['status >= '] = '0';
         }
-        $device_type_list = device_config::id_index();
-        if (!$type) {
-            return '请选择设备类型';
-        } else {
-            if (!array_key_exists($type, $device_type_list)) {
-                return '设备类型不存在';
-            }
+        if ($type != 'ALL') {
+            $relation['type'] = $type;
         }
-		if($type != 'ALL'){
-        	$relation['type'] = $type;
-		}
-        	$relation['id >'] = 0;
+        $relation['id >'] = 0;
         // 合伙人ID的过滤 待会儿实现
         if (isset($search_filter['mobile']) && $search_filter['mobile']) {
             $relation['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
@@ -76,7 +68,7 @@ class Action
             }
             $relation_info = _model('store_device_relation')->getList($relation, $device_by);
             foreach ($relation_info as $k => $v) {
-                $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
+                $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
                 if ($relation_info[$k]) {
                     $store_info = store_helper::get_store($relation_info[$k]['store_id']);
                     $relation_info[$k]['agency_id'] = $store_info['agency_id'];
@@ -108,7 +100,6 @@ class Action
             $relation_info = array();
         }
         Response::assign('device_list', $relation_info);
-        Response::assign('type', $type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
@@ -227,7 +218,7 @@ class Action
             } else {
                 $device_list[$k]['store_id'] = $v['store_id'];
             }
-            $device_list[$k]['store_name'] = $v['store_info']['title'].'('.$v['store_info']['title_branch'].')';
+            $device_list[$k]['store_name'] = $v['store_info']['title'] . '(' . $v['store_info']['title_branch'] . ')';
         }
         $device_lists = array();
         foreach ($device_list as $k => $v) {
