@@ -72,6 +72,54 @@ class device_helper
     }
 
     /**
+     * 根据合伙人id和相关状态获取绑定设备总数
+     *
+     * @param $id
+     * @return bool
+     */
+    public static function get_bind_device_type_count_by_store_id($store_id, $type = '', $filter = array()) {
+        if (!$store_id) {
+            return 0;
+        }
+        $filter['store_id'] = $store_id;
+        if (!isset($filter['status'])) {
+            $filter['status'] = 2;
+        }
+        if ($type) {
+            $filter['type'] = $type;
+        }
+        return _model('store_device_relation')->getTotal($filter);
+    }
+
+
+    /**
+     * 通过总店id获取总店下所有的设备数量
+     */
+    public static function get_bind_device_count_by_owner_id($owner_id, $store_filter = array(), $device_filter = array()) {
+        if (!$owner_id) {
+            return 0;
+        }
+
+        if ($store_filter) {
+            $store_list = store_helper::get_store_list_by_owner_id($owner_id, $store_filter);
+        } else {
+            $store_list = store_helper::get_store_list_by_owner_id($owner_id);
+        }
+
+        if (!$store_list) {
+            return $owner_id;
+        }
+        $device_num = 0;
+        foreach ($store_list as $k => $v) {
+            $device_filter['store_id'] = $v['id'];
+            $device_filter['status'] = 2;
+            $device_num += _model('store_device_relation')->getTotal($device_filter);
+        }
+
+        return $device_num;
+    }
+
+    /**
      * 获取设备id
      *
      * @param {integer} $id
@@ -264,12 +312,12 @@ class device_helper
             return array();
         }
 
-        $device_list = array();
+        $all_device_list = array();
         foreach ($device_relation_list as $item) {
-            if (!isset($device_list[$item['type']])) {
-                $device_list[$item['type']] = array();
+            if (!isset($all_device_list[$item['type']])) {
+                $all_device_list[$item['type']] = array();
             }
-            $device_list[$item['type']][] = array(
+            $all_device_list[$item['type']][] = array(
                 'id' => $item['dev_id'],
                 'device_no' => self::get_device_code_by_id($item['dev_id']),
                 'type' => $item['type'],
@@ -277,6 +325,13 @@ class device_helper
                 'res_name_str' => device_config::$TYPES[$item['type']]['name'],
                 'name' => device_config::$TYPES[$item['type']]['name'],
             );
+        }
+
+        $device_list = array();
+        foreach ($all_device_list as $item) {
+            if (!empty($item)) {
+                array_push($device_list, $item);
+            }
         }
 
         return $device_list;
