@@ -313,16 +313,7 @@ class Action
                 'is_delete' => $info['is_delete']
             );
 
-            $store_device_list = array();
-            foreach (machine_config::$res_name_list as $k => $v) {
-                $list = _widget('machine')->get_store_device_list($id, $v);
-                if ($list) {
-                    $store_device_list[$k]['res_name'] = $v;
-                    $store_device_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                    $store_device_list[$k]['device_list'] = $list;
-                }
-            }
-            $store_info['store_device_list'] = $store_device_list;
+            $store_info['store_device_list'] = device_helper::get_store_all_device_list_by_store_id($id);
         }
 
         Response::assign('store_type', $store_type);
@@ -447,15 +438,6 @@ class Action
         }
 
         if ($area_code) {
-            //             if (substr($area_code, 0, 2) != '00') {
-            //                 $store_info['province_id'] = substr($area_code, 0, 2).'0000';
-            //                 if (substr($area_code, 2, 2) != '00') {
-            //                     $store_info['city_id'] = substr($area_code, 0, 4).'00';
-            //                     if (substr($area_code, 4, 2) != '00') {
-            //                         $store_info['district_id'] = $area_code;
-            //                     }
-            //                 }
-            //             }
             if (substr($area_code, 4, 2) != '00') {
                 $store_info['district_id'] = $area_code;
                 $store_info['city_id'] = substr($area_code, 0, 4) . '00';
@@ -469,11 +451,6 @@ class Action
                 $store_info['city_id'] = 0;
                 $store_info['province_id'] = substr($area_code, 0, 2) . '0000';
             }
-        } else {
-            // 如果都是空,相当于没有做修改
-            //                 $store_info['district_id'] = 0;
-            //                 $store_info['city_id']     = 0;
-            //                 $store_info['province_id'] = 0;
         }
 
         $k = 'cover';
@@ -534,17 +511,7 @@ class Action
 
         $store_info = _uri('store', $id);
 
-        //         $record_list = store_helper::get_store_device_list($id);
-
-        $record_list = array();
-        foreach (machine_config::$res_name_list as $k => $v) {
-            $list = _widget('machine')->get_store_device_list($id, $v);
-            if ($list) {
-                $record_list[$k]['res_name'] = $v;
-                $record_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                $record_list[$k]['device_list'] = $list;
-            }
-        }
+        $record_list = device_helper::get_store_all_device_list_by_store_id($id);
 
         Response::assign('store_type', $store_type);
         Response::assign('is_delete', $is_delete);

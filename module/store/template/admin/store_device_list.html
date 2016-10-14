@@ -46,10 +46,10 @@
       <th style="min-width:60px;">设备序列号</th>
     </tr></thead>
     <tbody>
-      {foreach $record_list as $k=>$v}
-        {foreach $v['device_list'] as $key=>$val}
-        <tr {if $key%2 == 1} class="bg-gray"{/if}">
-          <td>{$v.res_name_str}</td>
+      {foreach $record_list as $dtype}
+        {foreach $dtype as $val}
+        <tr>
+          <td>{$val.res_name_str}</td>
           <td>{$val.device_no}</td>
         </tr>
         {/foreach}
