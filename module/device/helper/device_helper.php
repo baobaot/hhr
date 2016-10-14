@@ -104,17 +104,15 @@ class device_helper
         }
 
         $type = self::get_device_type_by_code($device_no);
-        $res_name = device_config::$TYPES[$type]['id']; // 标识
-
         $device_id = self::get_device_id_by_code($device_no);
 
-        // 老设备
+        // 老设备 ZX
         if (!$device_id) {
             if ($type === 'ZX') {
                 $device_id = _model('device')->create(array("code" => $device_no, 'status' => $status));
             }
         }
-
+        
         // 再没有的话 报错吧, amen
         if (!$device_id) {
             return array('flag' => 'error', 'info' => '设备序列号不存在');
@@ -140,7 +138,7 @@ class device_helper
                 'dev_id' => $device_id,
                 'type' => $type,
                 'res_id' => $device_id,
-                'res_name' => $res_name,
+                'res_name' => device_config::$TYPES[$type]['id'],
                 'status' => $status,
                 'agency_id' => store_helper::get_agency_id_by_store_id($store_id),
                 'add_time' => datetime()
@@ -237,7 +235,6 @@ class device_helper
             $type = $item['prefix'];
             $filter['type'] = $type;
             // 统计每种类型的设备数量
-            //             if ('machine' != $type) {
             $device_num = _model('store_device_relation')->getTotal($filter);
 
             array_push($list, array(
@@ -246,39 +243,6 @@ class device_helper
                 'device_num_str' => '已绑定设备：' . $device_num . '台',
                 'allow_bind' => $item['bindable'],
             ));
-            //            } else {
-            //                /**
-            //                 * TODO device 我就日你大爷了! 能区分类型的还他妈用一样的!
-            //                 */
-            //                $machine_list = _model('store_device_relation')->getList($filter);
-            //                $old_num = 0;
-            //                $new_num = 0;
-            //                if ($machine_list) {
-            //                    $old_num = 0;
-            //                    $new_num = 0;
-            //                    foreach ($machine_list as $key => $val) {
-            //                        $machine_info = _uri($type, $val['dev_id']);
-            //                        $is_old = machine_helper::is_old_machine($machine_info[$type . '_no']);
-            //                        if ($is_old) {
-            //                            $old_num++;
-            //                        } else {
-            //                            $new_num++;
-            //                        }
-            //                    }
-            //                }
-            //                array_push($list, array(
-            //                    'type' => 'old_' . $type,
-            //                    'device_num' => $old_num,
-            //                    'device_num_str' => '已绑定设备：' . $old_num . '台',
-            //                    'allow_bind' => $item['bindable'],
-            //                ));
-            //                array_push($list, array(
-            //                    'type' => $type,
-            //                    'device_num' => $new_num,
-            //                    'device_num_str' => '已绑定设备：' . $new_num . '台',
-            //                    'allow_bind' => $item['bindable'],
-            //                ));
-            //            }
         }
 
         return $list;
