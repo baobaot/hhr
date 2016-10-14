@@ -626,8 +626,8 @@ class Action
             api_helper::return_data(1, '手机号格式不正确');
         }
         if ($params['password']) {
-            if (strlen($params['password']) < 6) {
-                api_helper::return_data(1, '密码至少6位');
+            if (!preg_match('/\d+/', $params['password'])) {
+                api_helper::return_data(1, '密码必须为数字');
             }
             if ($params['password'] != $params['confirm_password']) {
                 api_helper::return_data(1, '确认密码不正确');
