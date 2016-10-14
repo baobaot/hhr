@@ -208,7 +208,7 @@ class device_helper
         $data['type'] = $type;
         $data['dev_id'] = $dev_id;
         $data['status'] = $status;
-        $data['add_time'] = date('Y-m-d H:i:s');
+        $data['add_time'] = datetime();
         $data['unbind_reason'] = $unbind_reason;
         $data['extra'] = substr($extra, 0, 200);
 
