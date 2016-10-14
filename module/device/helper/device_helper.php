@@ -120,6 +120,50 @@ class device_helper
     }
 
     /**
+     * 获取指定类型的设备码
+     *
+     * @param string $type
+     * @param int $status
+     * @return array
+     * @throws AnException
+     */
+    public static function get_device_no_list_by_type($type = 'machine', $status = 2) {
+        if (!in_array($type, device_config::$TYPES)) {
+            return array();
+        }
+        return _model($type)->getList(array('status' => $status));
+    }
+
+    /**
+     * 获取设备绑定关系
+     *
+     * @param $device_id
+     * @return array
+     */
+    public static function get_store_device_relation($device_id) {
+        return _uri('store_device_relation', array('dev_id' => $device_id));
+    }
+
+    /**
+     * 判断店铺是否绑定设备
+     *
+     * @param $store_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function is_bind_device($store_id) {
+        if (!$store_id) {
+            return false;
+        }
+        $res = _model('store_device_relation')->getList(array('store_id' => $store_id, 'status' => 2));
+        if ($res) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
      * 获取设备id
      *
      * @param {integer} $id
@@ -215,7 +259,6 @@ class device_helper
      * @throws AnException
      */
     public static function update_device_status($code, $status = 2) {
-
         $type = self::get_device_type_by_code($code);
 
         // 设备前缀不符
@@ -223,20 +266,6 @@ class device_helper
             return false;
         }
         return _model('device')->update(array("code" => $code), array('status' => $status));
-    }
-
-    /**
-     * TODO 废弃 保存设备店铺的绑定关系
-     *
-     * 然并卵
-     */
-    public static function save_store_device_relation($store_id, $type, $dev_id, $status) {
-        $data['store_id'] = $store_id;
-        $data['type'] = $type;
-        $data['dev_id'] = $dev_id;
-        $data['status'] = $status;
-        $data['add_time'] = date('Y-m-d H:i:s');
-        return _model('store_device_relation')->create($data);
     }
 
     /**

@@ -105,7 +105,7 @@ class bulletin_helper
             }
 
             // 是否绑定设备
-            $is_bind_device = machine_helper::is_bind_device($v['id']);
+            $is_bind_device = device_helper::is_bind_device($v['id']);
             if (!$is_bind_device) {
                 $unstock_device_num[] = '否';
             }

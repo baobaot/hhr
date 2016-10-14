@@ -1706,7 +1706,7 @@ class Action
                     'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
                     'machine_num' => $arr['machine_num'],
-                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'device_num' => device_helper::get_bind_device_count_by_owner_id($owner_id),
                     'add_time' => $arr['add_time'],
 
 
@@ -1946,7 +1946,7 @@ class Action
                     'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
                     'machine_num' => $arr['machine_num'],
-                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'device_num' => device_helper::get_bind_device_count_by_owner_id($owner_id),
                     'add_time' => $arr['add_time'],
 
 
@@ -2182,7 +2182,7 @@ class Action
                     'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
                     'machine_num' => $arr['machine_num'],
-                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'device_num' => device_helper::get_bind_device_count_by_owner_id($owner_id),
                     'add_time' => $arr['add_time'],
 
 
@@ -2393,7 +2393,7 @@ class Action
                     'store_num' => $arr['store_num'],
                     'stop_store_num' => $stop_store_num,
                     'machine_num' => $arr['machine_num'],
-                    'device_num' => machine_helper::get_device_num_by_owner_id($owner_id),
+                    'device_num' => device_helper::get_bind_device_count_by_owner_id($owner_id),
                     'add_time' => $arr['add_time'],
 
 
@@ -2510,7 +2510,7 @@ class Action
                 'name' => $user['realname'],
                 'mobile' => $user['mobile'],
                 'status' => $store['status'],
-                'device_num' => machine_helper::get_device_num_by_store_id($store['id'])
+                'device_num' => device_helper::get_bind_device_type_count_by_store_id($store['id'])
             );
 
         }
@@ -2521,7 +2521,7 @@ class Action
                 'agency_id' => $user_store['agency_id'],
                 'store_num' => $user_store['store_num'],
                 'machine_num' => $user_store['machine_num'],
-                'device_num' => machine_helper::get_device_num_by_owner_id($user_store['user_id']),
+                'device_num' => device_helper::get_bind_device_count_by_owner_id($user_store['user_id']),
                 'add_time' => $user_store['add_time'],
             ),
             'stores' => $stores
@@ -2644,7 +2644,6 @@ class Action
             api_helper::return_data(1, '这家店铺不存在');
         }
 
-        // $list = _widget('machine')->get_store_device_info_list($store_id);
         $list = device_helper::get_store_device_list_by_store_id($store_id);
 
         api_helper::return_data(0, 'success', $list);
