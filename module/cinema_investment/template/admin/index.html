@@ -1,0 +1,99 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="影投报表"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">影投报表</h2>
+</div>
+
+<table class="list-table" style="margin-bottom: 15px;">
+    <thead>
+    <tr>
+        <th>影院数量</th>
+        <th>总进货金额</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>{$data.store_num}</td>
+            <td>{$data.purchase_money}元</td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="list-table" style="margin-bottom: 20px;">
+    <thead>
+    <tr>
+        <th>总订单</th>
+        <th>已收货</th>
+        <th>配送中</th>
+        <th>撤销</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td><a href="cinema_investment/admin/order_list">{$data.all_order_num}</a></td>
+        <td><a href="cinema_investment/admin/order_list?progress=10">{$data.receiver_order_num}</a></td>
+        <td><a href="cinema_investment/admin/order_list?progress=5">{$data.deliver_order_num}</a></td>
+        <td><a href="cinema_investment/admin/order_list?progress=15">{$data.cancel_order_num}</a></td>
+    </tr>
+    </tbody>
+</table>
+
+<section id="month_map" style="height: 400px;"></section>
+{load_js file='echarts/echarts.min.js'}
+<script>
+    var myChart = echarts.init(document.getElementById('month_map'));
+    var option = {
+        title: {
+            text: '近半年进货金额/订单'
+        },
+        tooltip : {
+            trigger: 'axis'
+        },
+        legend: {
+            data:['进货金额','订单']
+        },
+        toolbox: {
+            feature: {
+                saveAsImage: {}
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis : [
+            {
+                type : 'category',
+                boundaryGap : false,
+                data : ['2016-04','2016-05','2016-06','2016-07','2016-08','2016-09','2016-10']
+            }
+        ],
+        yAxis : [
+            {
+                type : 'value',
+            },
+            {
+                type : 'value',
+            }
+        ],
+        series : [
+            {
+                name:'进货金额',
+                type:'line',
+                data:[120, 132, 101, 134, 90, 230, 210]
+            },
+            {
+                name:'订单',
+                type:'line',
+                yAxisIndex:1,
+                data:[1, 2, 3, 4, 5, 6, 7],
+            }
+        ]
+    };
+
+    myChart.setOption(option);
+</script>
+<!--end:列表-->
+{include_core file="admin/lib/footer.html"}

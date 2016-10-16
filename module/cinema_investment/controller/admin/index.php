@@ -1,194 +1,146 @@
 <?php
 /**
- * 冰川时代5海报任务后台管理
+ * 影投管理
  */
 class Action
 {
     private $per_page = 20;
 
     /**
-     * 海报列表
-     * @return Response
+     * 影投报表
+     * @author xiaolin
+     * @date   2016-10-16
+     * @return
      */
     public function index() {
-        $page_no = $status = $search_filter = null;
+        $store_ids = array(307, 312);
+        $deliver_order_num = order_helper::get_order_num_by_progress(array(5), $type = 5, array('store_id' => $store_ids));
+        $receiver_order_num = order_helper::get_order_num_by_progress(array(10), $type = 5, array('store_id' => $store_ids));
+        $cancel_order_num = order_helper::get_order_num_by_progress(array(15), $type = 5, array('store_id' => $store_ids));
+        $all_order_num = order_helper::get_order_num_by_progress(array(1,3,5,10,15), $type = 5, array('store_id' => $store_ids));
+        $all_money_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'price');
+        
+        $res = array(
+            'store_num' => count($store_ids),
+            'purchase_money' => $all_money_num, //累计进货总金额
+            'deliver_order_num' => $deliver_order_num, //配送中订单总数
+            'receiver_order_num' => $receiver_order_num, //已收货订单总数
+            'cancel_order_num' => $cancel_order_num, //撤销订单总数
+            'all_order_num' => $all_order_num, //所有订单总数
+            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_ids), //近半年的进货金额与订单数量
+        );
 
-        //给变量初始化一个值,如果获取到了其get值则重新赋值
+        Response::assign('data', $res);
+        Response::display('admin/index.html');
+    }
+
+    /**
+     * 订单列表
+     * @author xiaolin
+     * @date   2016-10-16
+     * @return
+     */
+    public function order_list() {
+        $page_no = $progress = $search_filter = null;
+
         extract(URLTracker::init(array(
             'page_no' => 1,
-            'status' => -1,
-            'search_filter' => array()
+            'progress' => '-1',
+            'search_filter' => array(),
         )));
 
-        $where = '';
-        if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $where .= ' and u.realname like "%' . $search_filter['realname'] . '%"';
-        }
-        if (isset($search_filter['title']) && $search_filter['title']) {
-            $where .= ' and s.title like "%' . $search_filter['title'] . '%"';
-        }
-        if (isset($search_filter['province_id']) && $search_filter['province_id']) {
-            $where .= ' and s.province_id =' . $search_filter['province_id'];
-        }
-        if (isset($search_filter['city_id']) && $search_filter['city_id']) {
-            $where .= ' and s.city_id =' . $search_filter['city_id'];
-        }
-        if (isset($search_filter['district_id']) && $search_filter['district_id']) {
-            $where .= ' and s.district_id =' . $search_filter['district_id'];
-        }
-        if ($status != -1) {
-            $where .= ' and t.status = ' . $status;
+        // 拼装搜索条件
+        $filter['is_enable'] = 1;
+        $filter['status'] = 1;
+
+        if ($progress != -1) {
+            $filter['progress'] = $progress;
         }
 
-        if (!ONDEV) {
-            $where .= ' and u.is_enable = 1';
-            $where .= ' and s.is_enable = 1';
+        if (isset($search_filter['order_code']) && $search_filter['order_code']) {
+            $decoded_id = order_helper::order_id_decode($search_filter['order_code']);
+            $filter['id'] = $decoded_id ? $decoded_id : -1;
         }
 
-        $count_sql = 'select count(t.id) as num from topic_glacial_era t left join `user` u on t.parent_id = u.id  left join store s on t.store_id = s.id where u.status = 1 and s.status != 0 and s.is_delete = 1 ' . $where;
-        $photo_count = _model('topic_glacial_era')->getAll($count_sql)[0]['num'];
-
-        //分页配置
-        $pager = new Pager($this->per_page);
-        if ($pager->generate($photo_count)) {
-            Response::assign('pager', $pager);
+        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
+            $user_info = user_helper::get_user_info_by_username($search_filter['user_name']);
+            $filter['user_id'] = $user_info ? $user_info['id'] : -1;
         }
 
-        $sql = 'select t.*, u.realname, s.cover, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.parent_id = u.id  left join store s on t.store_id = s.id where u.status = 1 and s.status != 0 and s.is_delete = 1 ' . $where . ' order by t.id desc ' . $pager->getLimit($page_no);
-        $photo_list = _model('topic_glacial_era')->getAll($sql);
-
-        foreach ($photo_list as $key => $value) {
-            $photo_list[$key]['src'] = $this->format_image($value['src']);
-            $photo_list[$key]['cover'] = $this->format_image($value['cover']);
+        // 下单时间
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
+        }
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
 
-        Response::assign('status', $status);
-        Response::assign('photo_list', $photo_list);
-        Response::assign('search_filter', $search_filter);
-        Response::display('admin/list.html');
-    }
+        $order_list = array();
+        $order_count = _model('order')->getTotal(enable_filter($filter));
+        if ($order_count) {
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($order_count)) {
+                Response::assign('pager', $pager);
+            }
 
-    /**
-     * 修改状态
-     * @return json
-     */
-    public function change_status() {
-        $id = an_request('id', 0);
-        $status = an_request('status', 0);
+            $order_list = _model('order')->getList(enable_filter($filter), ' ORDER BY `id` DESC ');
+            foreach ($order_list as $k => $v) {
+                // 获取订单分支表信息
+                $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
+                if (!empty($order_branch_info)) {
+                    $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
+                    if (1 == $order_branch_info['receiver_type']) {
+                        $order_list[$k]['receiver_extra'] = '合伙人确认到货';
+                    } elseif (3 == $order_branch_info['receiver_type']) {
+                        $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
+                    } elseif (2 == $order_branch_info['receiver_type']) {
+                        $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                    } else {
+                        $order_list[$k]['receiver_extra'] = '';
+                    }
+                } else {
+                    $order_list[$k]['receiver_type'] = 0;
+                    $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
+                }
 
-        //数据必填及其他校验
-        $this->change_status_validation($id, $status);
-
-        _model('topic_glacial_era')->update($id, array('status' => $status));
-        return_data(0, 'success');
-    }
-
-    /**
-     * 导出海报任务
-     * @return file
-     */
-    public function export() {
-        $export_start_date = an_request('export_start_date', '');
-        $export_end_date = an_request('export_end_date', '');
-
-        $where = '1 = 1 ';
-        if ($export_start_date) {
-            $where .= 'and t. upload_time >= "' . $export_start_date . '"';
-        }
-        if ($export_end_date) {
-            $where .= 'and t. upload_time <= "' . $export_end_date . '"';
-        }
-
-        $count_sql = 'select count(t.id) as num from topic_glacial_era t where '. $where;
-        $count = _model('topic_glacial_era')->getALL($count_sql)[0]['num'];
-        if ($count > 2000) {
-            header('content-type:text/html;charset=utf-8');
-            exit('导出数据过多，请按时间段导出');
-        }
-
-        $row[] = '海报任务ID, 合伙人, 商铺ID, 商铺名称, 上传时间, 状态';
-
-        if (!ONDEV) {
-            $where .= ' and u.is_enable = 1';
-            $where .= ' and s.is_enable = 1';
-        }
-        $sql = 'select t.*, u.realname, s.id as store_id, s.title, s.title_branch from topic_glacial_era t left join `user` u on t.parent_id = u.id  left join store s on t.store_id = s.id where ' . $where . ' and u.status = 1 and s.status != 0 and s.is_delete = 1';
-        $photo_list = _model('topic_glacial_era')->getALL($sql);
-        if ($photo_list) {
-            foreach ($photo_list as $value) {
-                $row[] = join(', ', array(
-                    $value['id'],
-                    $value['realname'],
-                    $value['store_id'],
-                    $value['title'] . '-' . $value['title_branch'],
-                    $value['upload_time'],
-                    glacial_era_config::$status[$value['status']]
+                $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
+                    'order_id' => $v['id'],
+                    'status' => 1
                 ));
+                $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+
+                $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                    'order_id' => $v['id'],
+                    'status' => 1
+                ));
+                $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+
+                $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
+                    $order_list[$k]['order_exchange_relation_count'];
+
+                $order_list[$k]['pay_time_long'] = '';
+                $order_list[$k]['deliver_time_long'] = '';
+                if ($v['pay_time'] != '0000-00-00 00:00:00') {
+                    $add_time_tmp = strtotime($v['add_time']);
+                    $pay_time_tmp = strtotime($v['pay_time']);
+                    $pay_time_long = $pay_time_tmp - $add_time_tmp;
+                    $order_list[$k]['pay_time_long'] = order_helper::time_format($pay_time_long);
+                    if ($v['deliver_time']) {
+                        $deliver_time_tmp = strtotime($v['deliver_time']);
+                        if ($deliver_time_tmp) {
+                            $deliver_time_long = $deliver_time_tmp - $pay_time_tmp;
+                            $order_list[$k]['deliver_time_long'] = order_helper::time_format($deliver_time_long);
+                        }
+                    }
+                }
+
             }
         }
-        echo iconv('UTF-8', 'GBK//IGNORE', join("\n", $row));
-        $this->export_csv('冰川时代5海报任务列表'. time() . '.csv', 0);
-    }
 
-    /**
-     * 图片打包下载
-     * @return file
-     */
-    public function download() {
-        $topic_name = an_request('topic_name', '');
-        if (empty($topic_name) || !in_array($topic_name, topic_config::$TOPIC)) {
-            return false;
-        }
+        Response::assign('order_list', $order_list);
+        Response::assign('progress', $progress);
+        Response::assign('search_filter', $search_filter);
 
-        return _widget('topic.data')->download($topic_name);
-    }
-
-    private function export_csv($filename, $data) {
-        $file_hwnd = fopen('' . $filename, "w");
-        header("Content-type:text/csv");
-        header("Content-Disposition:attachment;filename=" . $filename);
-        header('Cache-Control:must-revalidate,post-check=0,pre-check=0');
-        header('Expires:0');
-        header('Pragma:public');
-        fwrite($file_hwnd, $data);
-        fclose($file_hwnd);
-    }
-
-    /**
-     * 格式化图片路径
-     * @param string $src 图片路径
-     * @return string
-     */
-    private function format_image($src) {
-        if ($src) {
-            return _image($src);
-        } else {
-            return store_helper::cover($src);
-        }
-    }
-
-    /**
-     * 改变状态必填及其他校验
-     * @param int $id 海报任务id
-     * @param int $staus 要更改的状态
-     * @return json
-     */
-    private function change_status_validation($id, $status) {
-        if (!$id) {
-            api_helper::return_data(1, '请选择要更改的记录');
-        }
-        if (!$status) {
-            api_helper::return_data(1, '请选择要更改的状态');
-        }
-        if (!in_array($status, array(1, 2))) {
-            api_helper::return_data(1, '状态不合法');
-        }
-        $res = _model('topic_glacial_era')->field('id', 'status')->read($id);
-        if (!$res) {
-            api_helper::return_data(1, '该条记录不存在');
-        }
-        if ($status == $res['status']) {
-            api_helper::return_data(1, '您要修改的状态和当前状态一致');
-        }
+        Response::display('admin/order_list.html');
     }
 }
