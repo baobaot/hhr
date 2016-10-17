@@ -1369,6 +1369,7 @@ class order_helper
                 'res_id' => user_money_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
                 'user_money' => 1 * $order_info['pay_user_money'],
                 'extra' => $reason,
+                'order_id' => $order_id,
             ));
         }
 
@@ -1378,6 +1379,7 @@ class order_helper
                 'res_id' => bbcoin_config::RES_TYPE_CANCEL_ORDER_SENDBACK, // 取消订单
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
+                'order_id' => $order_id,
             ));
         }
 
@@ -1411,6 +1413,7 @@ class order_helper
                 'res_id' => bbcoin_config::RES_TYPE_EXCHANGE_SEND_DEALER, // 终端进货支付至经销商
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
+                'order_id' => $order_id,
             ));
         }
 
@@ -1432,6 +1435,7 @@ class order_helper
                 'res_id' => $res_id, // 终端进货支付至经销商
                 'bbcoin' => 1 * $order_branch['bbcoin'],
                 'extra' => $reason,
+                'order_id' => $order_id,
             ));
         }
 

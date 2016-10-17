@@ -748,7 +748,8 @@ class Action
             if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {
                 user_money_helper::change_user_money(array(
                     'user_id' => $user_info['id'],
-                    'user_money' => -1 * $info['pay_user_money']
+                    'user_money' => -1 * $info['pay_user_money'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
             }
@@ -758,7 +759,8 @@ class Action
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
                     'res_id' => bbcoin_config::RES_TYPE_EXCHANGE,
-                    'bbcoin' => -1 * $info['pay_bbcoin']
+                    'bbcoin' => -1 * $info['pay_bbcoin'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
             }
