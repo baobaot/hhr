@@ -185,38 +185,39 @@
                   </td>
                   {$order_progress_list = order_config::$progress}
                   <td rowspan="{$v.sku_count}">
-                    {if $v.progress == 15}
+                    {if $v.progress == order_config::DEALER_CANCEL}
                       <span class="label label-default">{$order_progress_list[$v.progress]}</span>
-                    {elseif $v.progress == 20 || $v.progress == 21}
+                    {elseif $v.progress == order_config::DEALER_WAIT_MONEY || $v.progress == order_config::DEALER_WAIT_PAY}
                       <span class="label label-danger">{$order_progress_list[$v.progress]}</span>
-                    {elseif $v.progress > 21 || $v.progress < 60}
+                    {elseif $v.progress > order_config::DEALER_WAIT_PAY || $v.progress < order_config::DEALER_DONE}
                       <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
-                    {elseif $v.progress == 60}
+                    {elseif $v.progress == order_config::DEALER_DONE}
                       <span class="label label-success">{$order_progress_list[$v.progress]}</span>
                     {/if}
 
 
-                    {if $v.status != 0}
-                      {if $v.progress == 20}
+                    {if $v.status}
+                      <hr>
+                      {if $v.progress == order_config::DEALER_WAIT_MONEY}
                             <a class="btn btn-xs btn-primary js_cancelOrderBtn" data-order_id="{$v.id}">取消订单</a>
                       {/if}
-                      {if $v.progress == 21}
+                      {if $v.progress == order_config::DEALER_WAIT_PAY}
                           <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认扣款</a>
                       {/if}
-                      {if $v.progress == 30}
+                      {if $v.progress == order_config::DEALER_WAIT_CONFIRM}
                           <a class="btn btn-xs btn-danger js_noteBtn" data-order_id="{$v.id}">添加备注</a>
                           <a class="btn btn-xs btn-danger js_confirmBtn" data-order_id="{$v.id}">确认订单</a>
                       {/if}
-                      {if $v.progress == 41}
+                      {if $v.progress == order_config::DEALER_WAIT_PRINT}
                           <a class="btn btn-xs btn-danger js_printBtn" data-order_id="{$v.id}">打印订单</a>
                       {/if}
-                      {if $v.progress == 50}
+                      {if $v.progress == order_config::DEALER_WAIT_SEND}
                           <a class="btn btn-xs btn-danger js_sendBtn" data-order_id="{$v.id}">确认发货</a>
                       {/if}
-                      {if $v.progress == 51}
+                      {if $v.progress == order_config::DEALER_HAD_SEND}
                           <a class="btn btn-xs btn-danger js_deliveryBtn" data-order_id="{$v.id}">填运单号</a>
                       {/if}
-                      {if $v.progress == 52}
+                      {if $v.progress == order_config::DEALER_SENDING}
                           <a class="btn btn-xs btn-danger js_finishDealerOrder" data-order_id="{$v.id}">确认到货</a>
                       {/if}
                         <!--<a class="btn btn-xs btn-info js_confirmPayoff" id="{$v.id}" payoff-person="{$v.payoff_person}" payoff-time="{$v.payoff_time}" payoff-extra="{$v.payoff_extra}" payoff-money="{$v.payoff_money}">确认订单</a>-->
