@@ -2715,7 +2715,12 @@ END;
 
     //检查角色是否有权限查看全部(订单,店铺)
     public static function is_all_can_show($role_id) {
-        $list = array(user_config::ADMIN, user_config::FINANCIAL_MANAGEMENT, user_config::OPERATOR);
+        $list = array(
+            user_config::ADMIN,
+            user_config::FINANCIAL_MANAGEMENT,
+            user_config::OPERATOR,
+            user_config::DIRECTOR,
+        );
         return in_array(intval($role_id), $list);
     }
 
