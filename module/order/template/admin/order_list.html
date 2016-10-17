@@ -160,8 +160,6 @@
                     {/if}
                     <hr/>
                     <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
-                      <hr/>
-                      <span class="label label-success">合伙人余额 {num_keep_two_round($dealer_money_list[$v['user_id']])}</span>
                   </td>
                   <td rowspan="{$v.sku_count}">
                     {if $v.pay_time != '0000-00-00 00:00:00'}
