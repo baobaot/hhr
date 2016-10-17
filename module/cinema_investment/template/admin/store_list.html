@@ -1,0 +1,50 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="店铺列表"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">店铺列表</h2>
+</div>
+
+{include_core file="admin/lib/pager.html"}
+<table class="list-table">
+    <thead><tr>
+        <th style="min-width:60px;">店铺id</th>
+        <th style="min-width:60px;">店铺头图</th>
+        <th style="min-width:200px;">店铺信息</th>
+        <th style="min-width:60px;" >掌柜门店类型</th>
+        <th style="min-width:60px;">添加时间</th>
+        <th style="min-width:60px;">掌柜门店状态</th>
+    </tr></thead>
+    <tbody>
+    {foreach $store_list as $k=>$v}
+    <tr id="dataList{$v.id}" data-id="{$v.id}">
+    <td>{$v.id}</td>
+    <td>
+        <a href="{$v.cover}" target="_blank"><img width="100" src="{$v.cover}" /></a>
+    </td>
+    <td>
+        店铺名称：{$v.title}{$v.title_branch}<br/>
+        店长手机号：{$v.mobile}<br/>
+        合伙人：{$v.dealer_name}<br/>
+        合伙人手机号：{$v.dealer_mobile}<br/>
+        店铺地址：{$v.address}
+    </td>
+    <td>{$v.type_name}</td>
+    <td>{time_format($v.add_time)}</td>
+    <td>
+        {if $v.status == 1}
+        <span class="label label-warning">未审核</span>
+        {elseif $v.status == 2}
+        <span class="label label-success">正常</span>
+        {else}
+        <span class="label label-danger">撤店</span>
+        {/if}
+    </td>
+    </tr>
+    {foreachelse}
+    <tr><td class="txtleft" colspan="6">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
+{include_core file="admin/lib/pager.html"}
+
+{include_core file="admin/lib/footer.html"}

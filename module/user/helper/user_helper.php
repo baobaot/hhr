@@ -2584,6 +2584,25 @@ END;
     }
 
     /**
+     * 获取指定角色的用户
+     * @param $role_id 权限id
+     */
+    public static function get_users_by_role_id($role_id = 0, $filter = array()) {
+        $user_ids = array();
+        $user_ids = _model('role_user')->getFields('user_id', array('role_id' => $role_id));
+
+        if ($user_ids) {
+            $filter['id'] = $user_ids;
+            $filter['status'] = 1;
+            $filter['is_enable'] = 1;
+            return _model('user')->getList($filter, ' order BY `id` DESC ');
+        } else {
+            return null;
+        }
+
+    }
+
+    /**
      * 用户数量格式化
      */
     public static function get_format_user_num($user_num = 0) {

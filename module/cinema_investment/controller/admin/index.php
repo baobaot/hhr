@@ -13,7 +13,8 @@ class Action
      * @return
      */
     public function index() {
-        $store_ids = array(307, 312);
+        $store_ids = $this->get_store_ids();
+
         $deliver_order_num = order_helper::get_order_num_by_progress(array(5), $type = 5, array('store_id' => $store_ids));
         $receiver_order_num = order_helper::get_order_num_by_progress(array(10), $type = 5, array('store_id' => $store_ids));
         $cancel_order_num = order_helper::get_order_num_by_progress(array(15), $type = 5, array('store_id' => $store_ids));
@@ -48,11 +49,12 @@ class Action
             'progress' => '-1',
             'search_filter' => array(),
         )));
-
+        
         // 拼装搜索条件
         $filter['is_enable'] = 1;
         $filter['status'] = 1;
-
+        $filter['id'] = $this->get_store_ids();
+        
         if ($progress != -1) {
             $filter['progress'] = $progress;
         }
@@ -85,6 +87,20 @@ class Action
 
             $order_list = _model('order')->getList(enable_filter($filter), ' ORDER BY `id` DESC ');
             foreach ($order_list as $k => $v) {
+                $order_list[$k]['order_code'] = order_helper::order_id_encode($v['id']);
+                $order_list[$k]['task_user_name'] = $v['task_user_id'] ? user_helper::display_name($v['task_user_id']) : '';
+                $order_list[$k]['user_info'] = user_helper::get_user_info($v['user_id']);
+                $store_info = store_helper::get_store($v['store_id']);
+                $order_list[$k]['store_info'] = $store_info;
+                $order_list[$k]['user_role_id'] = user_helper::get_user_role_id($v['user_id']);
+
+                $province_info = $store_info ? area_helper::get_area_info($store_info['province_id']) : '';
+                $city_info = $store_info ? area_helper::get_area_info($store_info['city_id']): '';
+                $county_info = $store_info ? area_helper::get_area_info($store_info['district_id']) : '';
+                $order_list[$k]['province_info'] = $province_info ? $province_info['area'] : '';
+                $order_list[$k]['city_info'] = $city_info ? $city_info['area'] : '';
+                $order_list[$k]['county_info'] = $county_info ? $county_info['area'] : '';
+
                 // 获取订单分支表信息
                 $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
                 if (!empty($order_branch_info)) {
@@ -103,16 +119,34 @@ class Action
                     $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
                 }
 
-                $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
+                $order_relation = _model('order_relation')->getList(array(
                     'order_id' => $v['id'],
                     'status' => 1
                 ));
+                if ($order_relation) {
+                    foreach ($order_relation as $key => $orv) {
+                        $relation_goods_info = goods_helper::get_goods_info($orv['goods_id']);
+                        $relation_goods_info['category_title'] = _uri('category', $relation_goods_info['category_id'], 'title');
+                        $order_relation[$key]['relation_goods_info'] = $relation_goods_info;
+                    }
+                }
+                $order_list[$k]['order_relation']  = $order_relation;
+
                 $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
 
-                $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                $order_exchange_relation = _model('order_exchange_relation')->getList(array(
                     'order_id' => $v['id'],
                     'status' => 1
                 ));
+                if ($order_exchange_relation) {
+                    foreach ($order_exchange_relation as $key => $oerv) {
+                        $relation_goods_info = goods_helper::get_goods_info($oerv['goods_id']);
+                        $relation_goods_info['category_title'] = _uri('category', $relation_goods_info['category_id'], 'title');
+                        $order_exchange_relation[$key]['relation_goods_info'] = $relation_goods_info;
+                    }
+                }
+                $order_list[$k]['order_exchange_relation']  = $order_exchange_relation;
+
                 $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
 
                 $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
@@ -142,5 +176,80 @@ class Action
         Response::assign('search_filter', $search_filter);
 
         Response::display('admin/order_list.html');
+    }
+    
+    public function cinema_list() {
+        $page_no = null;
+
+        extract(URLTracker::init(array(
+            'page_no' => 1,
+        )));
+
+        $filter['id'] = $this->get_store_ids();
+        $store_list = get_data_list('store', enable_filter($filter), ' order BY `id` DESC ', $page_no, $this->per_page);
+
+        if ($store_list) {
+            $type_arr = store_config::$type_arr;
+            foreach ($store_list as $k => $v) {
+                if ($v['owner_id'] > 0) {
+                    $user_info = _uri('user', $v['owner_id']);
+                    if ($user_info) {
+                        $store_list[$k]['user_name'] = $user_info['user_name'];
+                        $store_list[$k]['mobile'] = $user_info['mobile'];
+                    }
+                }
+                if (isset($type_arr[$v['type']])) {
+                    $store_list[$k]['type_name'] = $type_arr[$v['type']];
+                }
+                if ($v['agency_id']) {
+                    $dealer_info = _uri('user', $v['agency_id']);
+                    if ($dealer_info) {
+                        $store_list[$k]['dealer_name'] = $dealer_info['realname'];
+                        $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
+                    }
+                }
+                if ($v['cover']) {
+                    $store_list[$k]['cover'] = _image($v['cover']);
+                } else {
+                    $store_list[$k]['cover'] = store_helper::cover($v['cover']);
+                }
+            }
+        }
+
+        Response::assign('store_list', $store_list);
+        Response::display('admin/store_list.html');
+    }
+
+    public function save_assigned() {
+        $cinema_investment_id = an_request('cinema_investment_id');
+        $user_store_id = an_request('user_store_id');
+
+        if (!$cinema_investment_id) {
+            return_data(1, '请选择影投管理员');
+        }
+        if (!$user_store_id) {
+            return_data(1, '请选择总店');
+        }
+
+        $info['cinema_investment_id'] = $cinema_investment_id;
+        $info['user_store_id'] = $user_store_id;
+
+        $total = _model('cinema_investment_user_store_relation')->getTotal($info);
+        if ($total) {
+            return_data(1, '该总店已经属于该影投管理员,请重新选择');
+        }
+        $info['add_time'] = datetime();
+        _model('cinema_investment_user_store_relation')->create($info);
+        return_data(0, 'success');
+    }
+
+    private function get_store_ids() {
+        $filter_store['type'] = array(100, 105);
+        $filter_store['status !='] = 0;
+        $filter_store['is_delete'] = 1;
+        $filter_store['is_enable'] = 1;
+        $filter_store['cinema_manager_id'] = $_SESSION['user_id'];
+        $store_ids = _model('store')->getFields('id', enable_filter($filter_store));
+        return $store_ids;
     }
 }

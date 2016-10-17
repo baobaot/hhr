@@ -2698,6 +2698,10 @@ class Action
         $store_user = user_helper::get_user_info($store['user_id']);
         $agency_user_info = user_helper::get_user_info($store['agency_id']);
 
+        $province_info = area_helper::get_area_info($store['province_id']);
+        $city_info = area_helper::get_area_info($store['city_id']);
+        $district_info = area_helper::get_area_info($store['district_id']);
+
         $data = array(
             'cover' => store_helper::cover($store['cover']),
             'title' => $store['title'],
@@ -2710,6 +2714,9 @@ class Action
             'province_code' => $store['province_id'],
             'city_code' => $store['city_id'],
             'district_code' => $store['district_id'],
+            'province' => $province_info ? $province_info['area'] : '',
+            'city' => $city_info ? $city_info['area'] : '',
+            'district' => $district_info ? $district_info['area'] : '',
             'address' => $store['address'],
             'status' => $store['status'],
             'bbcoin' => format_money($store_user['bbcoin']),
