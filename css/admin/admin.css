@@ -1465,6 +1465,23 @@ fieldset[disabled] .btn-link:focus {
     margin-bottom: 15px;
 }
 
+.search-form fieldset {
+    background-color: #f9f9f9;
+    padding: 5px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+}
+
+.search-form fieldset legend {
+    background-color: #f9f9f9;
+    padding: 2px 5px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+}
+
 .search-form p {
     height: 22px;
     padding-bottom: 7px;

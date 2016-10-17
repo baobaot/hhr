@@ -24,8 +24,9 @@
     <p>
         {$device_res_list = device_config::$TYPES}
         <span class="label label-info">按类型</span>
+        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", "ALL")}")}' {if URLTracker::val("type") == "ALL"} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach $device_res_list as $k => $v}
-        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", $k)}")}' {if $type == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("device/admin/export_device?{URLTracker::set("type", $k)}")}' {if URLTracker::val("type") == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
 </div>

@@ -30,7 +30,7 @@ class Action
         }
 
         if (isset($search_filter['device_no']) && $search_filter['device_no']) {
-            $type = machine_helper::get_device_type($search_filter['device_no']);
+            $type = device_helper::get_device_type_by_code($search_filter['device_no']);
             $filter['code'] = $search_filter['device_no'];
         }
             $filter['type'] = $type;

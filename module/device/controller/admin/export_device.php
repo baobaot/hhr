@@ -32,39 +32,31 @@ class Action
         )));
 
         // 拼装搜索条件
-        $relation = array();
+        $filter = array();
 
         if (-1 != $status) {
-            $relation['status'] = $status;
+            $filter['status'] = $status;
         } else {
-            $relation['status >= '] = '0';
+            $filter['status >= '] = '0';
         }
-        $device_type_list = device_config::$TYPES;
-        if (!$type) {
-            return '请选择设备类型';
-        } else {
-            if (!array_key_exists($type, $device_type_list)) {
-                return '设备类型不存在';
-            }
+        if ($type != 'ALL') {
+            $filter['type'] = $type;
         }
-		if($type != 'ALL'){
-        	$relation['type'] = $type;
-		}
-        	$relation['id >'] = 0;
+        $filter['id >'] = 0;
         // 合伙人ID的过滤 待会儿实现
         if (isset($search_filter['mobile']) && $search_filter['mobile']) {
-            $relation['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
+            $filter['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
 
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
-        $relation_count = _model('store_device_relation')->getTotal($relation);
+        $relation_count = _model('store_device_relation')->getTotal($filter);
         if ($relation_count) {
             $pager = new Pager($this->per_page);
             if ($pager->generate($relation_count)) {
@@ -74,9 +66,9 @@ class Action
             if ($is_excel != 1) {
                 $device_by .= $pager->getLimit($page_no);
             }
-            $relation_info = _model('store_device_relation')->getList($relation, $device_by);
+            $relation_info = _model('store_device_relation')->getList($filter, $device_by);
             foreach ($relation_info as $k => $v) {
-                $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
+                $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
                 if ($relation_info[$k]) {
                     $store_info = store_helper::get_store($relation_info[$k]['store_id']);
                     $relation_info[$k]['agency_id'] = $store_info['agency_id'];
@@ -108,7 +100,6 @@ class Action
             $relation_info = array();
         }
         Response::assign('device_list', $relation_info);
-        Response::assign('type', $type);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
 
@@ -227,7 +218,7 @@ class Action
             } else {
                 $device_list[$k]['store_id'] = $v['store_id'];
             }
-            $device_list[$k]['store_name'] = $v['store_info']['title'].'('.$v['store_info']['title_branch'].')';
+            $device_list[$k]['store_name'] = $v['store_info']['title'] . '(' . $v['store_info']['title_branch'] . ')';
         }
         $device_lists = array();
         foreach ($device_list as $k => $v) {

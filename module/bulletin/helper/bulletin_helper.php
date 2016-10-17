@@ -105,7 +105,7 @@ class bulletin_helper
             }
 
             // 是否绑定设备
-            $is_bind_device = machine_helper::is_bind_device($v['id']);
+            $is_bind_device = device_helper::is_bind_device($v['id']);
             if (!$is_bind_device) {
                 $unstock_device_num[] = '否';
             }
@@ -157,7 +157,7 @@ class bulletin_helper
         $device_by = ' ORDER BY `id` DESC ';
         $relation_info = _model('store_device_relation')->getList($relation, $device_by);
         foreach ($relation_info as $k => $v) {
-            $relation_info[$k]['device_no'] = device_helper::get_code_by_dev_id($v['dev_id'], $v['type']);
+            $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
         }
         foreach($relation_info as $k => $v){
             if($relation_info[$k]['type'] == 'MX'){
