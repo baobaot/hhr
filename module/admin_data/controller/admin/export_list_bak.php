@@ -506,7 +506,7 @@ class Action
                 $store_list[$k]['dealer_name'] = $dealer_user_info['realname'];
 
                 // 是否绑定设备
-                $is_bind_device = machine_helper::is_bind_device($v['id']);
+                $is_bind_device = device_helper::is_bind_device($v['id']);
                 if ($is_bind_device) {
                     $store_list[$k]['is_bind_device'] = '是';
                 } else {
@@ -543,8 +543,8 @@ class Action
     public function get_device_record_list()
     {
         // 获取所有已经绑定的保温箱码和广告机码
-        $machine_no_list = machine_helper::get_device_no_list_by_type('machine');
-        $adbox_no_list   = machine_helper::get_device_no_list_by_type('adbox');
+        $machine_no_list = device_helper::get_device_no_list_by_type('MX');
+        $adbox_no_list   = device_helper::get_device_no_list_by_type('AD');
 
         $long_list  = array();
         $short_list = array();
@@ -565,7 +565,7 @@ class Action
         $device_list = array();
         if ($long_list) {
             foreach ($long_list as $k => $v) {
-                $long_store_device_relation = machine_helper::get_store_device_relation($v['id']);
+                $long_store_device_relation = device_helper::get_store_device_relation($v['id']);
                 if (!$long_store_device_relation) {
                     // 如果找不到设备绑定信息跳出
                     unset($long_list[$k]);
@@ -603,7 +603,7 @@ class Action
         }
         if ($short_list) {
             foreach ($short_list as $k => $v) {
-                $short_store_device_relation = machine_helper::get_store_device_relation($short_list[$k]['id']);
+                $short_store_device_relation = device_helper::get_store_device_relation($short_list[$k]['id']);
                 $short_store_info = store_helper::get_store($short_store_device_relation['store_id']);
                 $short_dealer_info = user_helper::get_user_info($short_store_info['agency_id']);
 

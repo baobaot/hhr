@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 /**
  * alltosun.com 查看经销商旗下门店的设备绑定情况
  * ============================================================================
@@ -11,26 +12,24 @@
  * $Date: 2016-4-21 下午12:15:18 $
  * $Id: $
  */
-
 class Action
 {
     /**
      * 查看经销商旗下门店的设备绑定情况
      */
-    public function index()
-    {
-        $mobile  = Request::getParam('mobile', '');
+    public function index() {
+        $mobile = Request::getParam('mobile', '');
         $page_no = Request::getParam('page_no', 1);
-        $status  = Request::getParam('status', -1);
-        
+        $status = Request::getParam('status', -1);
+
         $store_list = array();
         if (!$mobile) {
             Response::assign('mobile', $mobile);
             Response::assign('store_list', $store_list);
             Response::display('admin/dealer_store_device.html');
-            return ;
+            return;
         }
-        
+
         $dealer_info = user_helper::get_user_info_by_mobile($mobile);
         if ($dealer_info) {
             $filter['agency_id'] = $dealer_info['id'];
@@ -44,10 +43,10 @@ class Action
                     $user_info = _uri('user', @$v['owner_id']);
                     if ($user_info) {
                         $store_list[$k]['user_name'] = $user_info['user_name'];
-                        $store_list[$k]['mobile']    = $user_info['mobile'];
+                        $store_list[$k]['mobile'] = $user_info['mobile'];
                     }
                     if (isset($type_arr[$v['type']])) {
-                        $store_list[$k]['type_name']  = $type_arr[$v['type']];
+                        $store_list[$k]['type_name'] = $type_arr[$v['type']];
                     }
                     if ($v['agency_id']) {
                         $dealer_info = _uri('user', $v['agency_id']);
@@ -56,23 +55,19 @@ class Action
                             $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
                         }
                     }
-                    
+
                     // 统计设备绑定关系
-                    $device_list = array();
-                    foreach (machine_config::$res_name_list as $res_name) {
-                        $device_list[$res_name] = array();
-                        $device_list[$res_name] = _widget('machine')->get_store_device_list($v['id'], $res_name);
-                    }
+                    $device_list = device_helper::get_store_typed_device_by_store_id($v['id']);
                     $store_list[$k]['device_list'] = $device_list;
                 }
             }
         }
-        
+
         Response::assign('mobile', $mobile);
         Response::assign('status', $status);
         Response::assign('store_list', $store_list);
         Response::display('admin/dealer_store_device.html');
-        
+
     }
 }
 

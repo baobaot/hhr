@@ -155,7 +155,7 @@ class machine_widget
 
         $store_info = store_helper::get_store_info($store_id);
         $res_name = machine_helper::get_device_resname($device_no);
-        $type = machine_helper::get_device_type($device_no);
+        $type = device_helper::get_device_type_by_code($device_no);
 
         $device_id = machine_helper::get_device_id($device_no,'device');
 

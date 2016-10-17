@@ -1971,7 +1971,8 @@ class Action
             if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {
                 user_money_helper::change_user_money(array(
                     'user_id' => $user_info['id'],
-                    'user_money' => -1 * $info['pay_user_money']
+                    'user_money' => -1 * $info['pay_user_money'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
             }
@@ -1981,7 +1982,8 @@ class Action
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
                     'res_id' => bbcoin_config::RES_TYPE_EXCHANGE,
-                    'bbcoin' => -1 * $info['pay_bbcoin']
+                    'bbcoin' => -1 * $info['pay_bbcoin'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
             }
@@ -2195,7 +2197,7 @@ class Action
         if (!$is_invoice) {
             api_helper::return_data(1, '您还没有开票权限,请联系客服申请开通');
         }
-        
+
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
@@ -2207,7 +2209,7 @@ class Action
         //5,订单状态为配送完成(确认到货)的
         //6,没开过开票的订单make_invoice_status为0
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
-        
+
         //$filter_store['is_allow_credit'] = 1;
         //$filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;

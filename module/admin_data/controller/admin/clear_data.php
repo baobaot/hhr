@@ -21,7 +21,7 @@ class Action
         if (!$device_no) {
             exit('设备号是空');
         }
-        $type = machine_helper::get_device_type($device_no);
+        $type = device_helper::get_device_type_by_code($device_no);
         $device_info = _uri('device', array('code'=>$device_no));
         if ($device_info) {
             _model('device')->update(array('code'=>$device_no), array('status'=>0));

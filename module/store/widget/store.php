@@ -1011,7 +1011,7 @@ EOT;
         if (!$device_id) {
             return false;
         }
-        $type = machine_helper::get_device_type($device_no);
+        $type = device_helper::get_device_type_by_code($device_no);
         $record_list = _model('store_device_record')->getList(array('dev_id'=>$device_id, 'type'=>$type));
 
         if ($record_list) {

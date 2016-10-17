@@ -45,13 +45,6 @@ UPDATE `store_device_record` as s, `device` as d SET s.type='CS', s.dev_id = d.i
 UPDATE `store_device_relation` as sd, `store_device_record` as sr SET sd.type = sr.type, sd.dev_id = sr.dev_id WHERE sd.res_name = sr.res_name AND sd.res_id = sr.res_id
 	  */
     public static $TYPES = array(
-        'ALL' => array(
-            'prefix' => 'ALL',
-            'id' => 'ALL',
-            'class' => 'ALL',
-            'name' => '全部',
-            'bindable' => 1,
-        ),
         'ZX' => array(
             'prefix' => 'ZX',
             'id' => 'old_machine',
