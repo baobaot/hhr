@@ -60,7 +60,7 @@ class Action
         }
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $filter['realname'] = $search_filter['realname'];
+            $filter['`realname` LIKE '] = '%' . $search_filter['realname'] . '%';
             $query_string .= '&search_filter[realname]=' . $search_filter['realname'];
         }
 
