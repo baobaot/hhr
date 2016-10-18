@@ -32,31 +32,31 @@ class Action
         )));
 
         // 拼装搜索条件
-        $relation = array();
+        $filter = array();
 
         if (-1 != $status) {
-            $relation['status'] = $status;
+            $filter['status'] = $status;
         } else {
-            $relation['status >= '] = '0';
+            $filter['status >= '] = '0';
         }
         if ($type != 'ALL') {
-            $relation['type'] = $type;
+            $filter['type'] = $type;
         }
-        $relation['id >'] = 0;
+        $filter['id >'] = 0;
         // 合伙人ID的过滤 待会儿实现
         if (isset($search_filter['mobile']) && $search_filter['mobile']) {
-            $relation['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
+            $filter['agency_id'] = user_helper::get_user_ids_by_mobile($search_filter['mobile']);
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
-            $relation['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
 
         if (isset($search_filter['end_date']) && $search_filter['end_date']) {
-            $relation['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
 
-        $relation_count = _model('store_device_relation')->getTotal($relation);
+        $relation_count = _model('store_device_relation')->getTotal($filter);
         if ($relation_count) {
             $pager = new Pager($this->per_page);
             if ($pager->generate($relation_count)) {
@@ -66,7 +66,7 @@ class Action
             if ($is_excel != 1) {
                 $device_by .= $pager->getLimit($page_no);
             }
-            $relation_info = _model('store_device_relation')->getList($relation, $device_by);
+            $relation_info = _model('store_device_relation')->getList($filter, $device_by);
             foreach ($relation_info as $k => $v) {
                 $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
                 if ($relation_info[$k]) {

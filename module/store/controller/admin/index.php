@@ -312,8 +312,18 @@ class Action
                 'status' => $info['status'], // 门店状态  1=>试运营 2=>正常 3=>撤店
                 'is_delete' => $info['is_delete']
             );
+            
+            $store_device_list = array();
+            foreach (device_config::$TYPES as $k => $v) {
+                $list = device_helper::get_store_typed_device_by_store_id($id, $v['id']);
+                if ($list) {
+                    $store_device_list[$k]['res_name'] = $v['id'];
+                    $store_device_list[$k]['res_name_str'] = $v['name'];
+                    $store_device_list[$k]['device_list'] = $list;
+                }
+            }
 
-            $store_info['store_device_list'] = device_helper::get_store_all_device_list_by_store_id($id);
+            $store_info['store_device_list'] = $store_device_list;
         }
 
         Response::assign('store_type', $store_type);

@@ -23,6 +23,9 @@ class Action
         $SQL = 'SELECT ' .
                join(',', array(
                    'o.`id`',
+                   'o.`store_id`',
+                   'o.`agency_id`',
+                   'o.`type`',
                    'o.`type`',
                    'o.`progress`',
                    'o.`price`',
@@ -88,6 +91,8 @@ class Action
             $order_list[$k] = parse_param(array_fill_keys(array(
                 'order_number',
                 'id',
+                'store_id',
+                'agency_id',
                 'type',
                 'progress',
                 'goods_num',
@@ -116,6 +121,8 @@ class Action
         array_unshift($order_list, array(
             '订单号',
             '订单id',
+            '门店ID',
+            '合伙人ID',
             '订单类型',
             '订单状态',
             '商品数量',
