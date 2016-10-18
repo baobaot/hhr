@@ -56,6 +56,28 @@ class order_helper
         return _model('order_branch')->create($data_order_branch);
     }
 
+    // 保存状态变化
+    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra){
+        if(!$order_id){
+            return false;
+        }
+        $info = array(
+            'order_id' => $order_id,
+            'order_cur_progress' => $order_cur_progress,
+            'action' => $action,
+            'extra' => $extra,
+            'add_time' => date('Y-m-d H:i:s', time()),
+        );
+
+        $order = _model('order')->read(array('id' => $order_id));
+        if($order){
+            $info['order_pre_progress'] = $order['progress'];
+        }
+
+        _model('order_operation')->create($info);
+        return true;
+    }
+
     /**
      * 经销商向总部进货订单列表
      * @param unknown_type $agency_id

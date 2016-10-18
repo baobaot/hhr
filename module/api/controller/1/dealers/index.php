@@ -1954,6 +1954,7 @@ class Action
             $order_price_sum = floatval($order_price_sum);
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
             // $pay_cash = $order_price_sum - $pay_user_money;
+            $info['progress'] = $order_price_sum >= $real_user_money ? order_config::DEALER_WAIT_MONEY : order_config::DEALER_WAIT_PAY;
             $info['pay_user_money'] = $pay_user_money;
         }
 
@@ -1963,6 +1964,8 @@ class Action
         }
 
         if ($order_id) {
+            // 订单行为记录
+            order_helper::record_dealer_order_operation($order_id, $info['progress'],order_config::DEALER_ACTION_CREATE, '');
 
             // 成功再扣余额
             if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {
@@ -2009,6 +2012,9 @@ class Action
             if ($order_bulk_goods_num) {
                 cup_helper::save_cup_record($order_id, $store_id, $cup_num_data);
             }
+
+            // 保存状态变化
+
 
             // 更新合伙人默认仓库地址
             store_helper::update_dealer_default_address($dealer_address_id, $order_id);
@@ -2217,7 +2223,7 @@ class Action
         $filter_order['status'] = 1;
         $filter_order['type'] = 5;
         $filter_order['agency_id'] = $this->user_id;
-        $filter_order['progress'] = 10;
+        $filter_order['progress'] = order_config::DEALER_DONE;
         $filter_order['make_invoice_status'] = 0;
         $filter_order['add_time >='] = $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');
