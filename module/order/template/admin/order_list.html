@@ -1,15 +1,5 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单列表"}
-<style type="text/css">
-  .textarea_box{
-    width: 300px;
-    height: 100px;
-    resize: none;
-  }
-  .list-table tbody tr td .btn{
-      font-size: 14px;
-  }
-</style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">订单管理</h2>
     <a href="{AnUrl('order/admin?status=1')}" class="btn btn-default btn-sm right">&lt; 返回订单列表</a>
@@ -31,15 +21,6 @@
         <label for="" class="search-f-label">合伙人姓名：</label>
         <input type="text" class="search-f-ipt1" name="search_filter[realname]" value="{$search_filter.realname}">
       </p>
-      {*<p>
-        <label for="" class="search-f-label">订单状态：</label>
-        <select class="search-f-slt1" name="search_filter[progress]">
-          <option value="-1" {if $search_filter.progress == '-1'}selected{/if}>全部</option>
-          {foreach order_config::$progress as $k=>$v}
-            <option value="{$k}" {if $search_filter.progress && $search_filter.progress == $k}selected{/if}>{$v}</option>
-          {/foreach}
-        </select>
-      </p>*}
       <p class="js-time-range-check">
         <label for="" class="search-f-label">下单时间：</label>
         <input type="text" class="search-f-ipt1 search-f-ipt2 js-date-picker js-start-time" name="search_filter[start_date_add]" value="{URLTracker::val('search_filter', 'start_date_add')}">
@@ -61,37 +42,40 @@
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
   </div>
-  <!--start:列表-->
-  <div class="list-table-filters">
+
+<!-- 筛选 -->
+<div class="list-table-filters">
     <p>
-      <span class="label label-info">按状态</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("progress", "-1")}")}' {if URLTracker::val('progress') == -1 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      {foreach order_config::$progress as $k => $v}
-      <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if URLTracker::val('progress') == $k && URLTracker::val('status') == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
-      {/foreach}
+        <span class="label label-info">按状态</span>
+        <a href='{AnUrl("order/admin?{URLTracker::set("progress", "-1")}")}' {if URLTracker::val('progress') == -1 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach order_config::$progress as $k => $v}
+        <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if URLTracker::val('progress') == $k && URLTracker::val('status') == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
         <a href='{AnUrl("order/admin?{URLTracker::set("progress", "24")}")}' {if URLTracker::val('progress') == "24" && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超24小时订单</a>
         <a href='{AnUrl("order/admin?{URLTracker::set("progress", "48")}")}' {if URLTracker::val('progress') == "48" && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超48小时订单</a>
     </p>
     <p>
-      <span class="label label-info">按类型</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "-1")}")}' {if URLTracker::val('task_user_id') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "1")}")}' {if URLTracker::val('task_user_id') == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "0")}")}' {if URLTracker::val('task_user_id') == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
+        <span class="label label-info">按类型</span>
+        <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "-1")}")}' {if URLTracker::val('task_user_id') == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "1")}")}' {if URLTracker::val('task_user_id') == 1} class="label label-primary" {else} class="label label-default" {/if}>代理下单</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("task_user_id", "0")}")}' {if URLTracker::val('task_user_id') == 0} class="label label-primary" {else} class="label label-default" {/if}>合伙人下单</a>
     </p>
     <p>
-      <span class="label label-info">按兑换</span>
-      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "")}")}' {if URLTracker::val('exchange_type') == ''} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
-      <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
+        <span class="label label-info">按兑换</span>
+        <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "")}")}' {if URLTracker::val('exchange_type') == ''} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
     </p>
-      <p>
-          <span class="label label-info">确认凭证</span>
-          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "-1")}")}' {if URLTracker::val('is_payoff') == -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
-          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "1")}")}' {if  URLTracker::val('is_payoff') == 1} class="label label-primary" {else} class="label label-default" {/if}>已确认</a>
-          <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "0")}")}' {if  URLTracker::val('is_payoff') == 0} class="label label-primary" {else} class="label label-default" {/if}>未确认</a>
-      </p>
-  </div>
+    <p>
+        <span class="label label-info">确认凭证</span>
+        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "-1")}")}' {if URLTracker::val('is_payoff') == -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "1")}")}' {if  URLTracker::val('is_payoff') == 1} class="label label-primary" {else} class="label label-default" {/if}>已确认</a>
+        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "0")}")}' {if  URLTracker::val('is_payoff') == 0} class="label label-primary" {else} class="label label-default" {/if}>未确认</a>
+    </p>
+</div>
+<!-- /筛选 -->
 
+<!-- 列表 -->
 {include_core file="admin/lib/pager.html"}
   <table class="list-table goods-table">
     <thead>
@@ -291,480 +275,14 @@
       {/foreach}
     </tbody>
   </table>
-  <div class="js_expressDiv" style="display:none;">
-    <div style="padding:20px;line-height:30px;">
-      {foreach  $express_list as $k=>$v}
-      <div class="js_expressTitle" data-id="{$v.id}">物流公司：{$v.title}</div>
-      {/foreach}
-      <div>物流单号：<input type="text" class="js_expressInp"></div>
-    </div>
-  </div>
   {include_core file="admin/lib/pager.html"}
-<!--end:列表-->
-<script>
-$(function(){
-
-  /* $('#payoffDate').datepicker({
-      dateFormat: 'yy-mm-dd',
-      showButtonPanel: true,
-      yearRange: '1900:'+new Date().getFullYear(),
-      changeYear:true,
-      changeMonth:true,
-      maxDate: new Date(),
-      yearSuffix: ''
-    }); */
-
-  //弹层取消操作
-  $('.js_cancel').click(function(){
-    $('.float-confirm').hide();
-  })
-
-  //触发发货事件
-  $('.js_deliveryBtn').click(function(){
-    var order_id = $(this).closest('tr').data('id');
-    showConfirmDiv($('.js_recommendDiv'), order_id);
-  })
-
-  // 确认支付凭证
-  $('#js_confirmPayoffBtn').click(function(){
-      var id = $('.js_confirmPayoffDiv').data('id');
-      var payoff_person = $.trim($('input[name="payoff_person"]').val());
-      var payoff_money = $.trim($('input[name="payoff_money"]').val());
-      var payoff_time   = $.trim($('input[name="payoff_time"]').val());
-      var payoff_extra  = $.trim($('textarea[name="payoff_extra"]').val());
-
-      if (!payoff_person ||!payoff_time || payoff_time == '0000-00-00' || payoff_time == '0000-00-00 00:00:00' || !payoff_money) {
-          showMsg('支付凭证信息不完整');
-          return false;
-      }
-      {literal}
-      var reg = /^\d{4}-\d{2}-\d{2}( \d{2}(:\d{2}(:\d{2})?)?)?$/;
-      {/literal}
-      if (!reg.test(payoff_time)) {
-          showMsg('日期格式不正确');
-          return false;
-      }
-
-      if (isNaN(payoff_money)) {
-          showMsg('付款金额格式不正确');
-          return false;
-      }
-
-      showMask('正在提交中...', 1);
-
-      $.ajax({
-          url : "{AnUrl('order/admin/create_payoff')}",
-          data : { id:id, payoff_person:payoff_person, payoff_money:payoff_money, payoff_time:payoff_time, payoff_extra:payoff_extra },
-          success : function (res) {
-              if (res.info == 'ok') {
-                  location.href = location.href;
-              } else {
-                  showMsg(res.info);
-              }
-          },
-          type : 'post',
-          dataType : 'json',
-          async : false
-      });
-
-  });
-
-
-  //触发显示支付凭证事件
-  $('.js_confirmPayoff').click(function(){
-    var order_id = $(this).closest('tr').data('id');
-    showConfirmDiv($('.js_confirmPayoffDiv'), order_id);
-    var payoff_person = $(this).attr('payoff-person');
-    var payoff_money = $(this).attr('payoff-money');
-    var payoff_time   = $(this).attr('payoff-time');
-    var payoff_extra  = $(this).attr('payoff-extra');
-    if (payoff_time == '0000-00-00 00:00:00' || payoff_time == '0000-00-00') {
-        payoff_time = '';
-    }
-
-    /* if (payoff_person != '' && payoff_time != '') {
-        $('.js_confirmPayoffDiv').find('input[name="payoff_person"]').attr('disabled', 'true').val(payoff_person);
-        $('.js_confirmPayoffDiv').find('input[name="payoff_time"]').attr('disabled', 'true').val(payoff_time);
-        $('.js_confirmPayoffDiv').find('textarea[name="payoff_extra"]').attr('disabled', 'true').val(payoff_extra);
-        $('#js_confirmPayoffBtn').css('display','none');
-    } else {
-        $('#js_confirmPayoffBtn').css('display','');
-        $('.js_confirmPayoffDiv').find('input[name="payoff_person"]').attr('disabled', false).val(payoff_person);
-        $('.js_confirmPayoffDiv').find('input[name="payoff_time"]').attr('disabled', false).val(payoff_time);
-        $('.js_confirmPayoffDiv').find('textarea[name="payoff_extra"]').attr('disabled', false).val(payoff_extra);
-    } */
-    $('input[name="payoff_person"]').val(payoff_person);
-    $('input[name="payoff_money"]').val(payoff_money);
-    $('input[name="payoff_time"]').val(payoff_time);
-    $('textarea[name="payoff_extra"]').val(payoff_extra);
-  })
-
-  // 同意发货操作
-  $('#js_allow').click(function(){
-    var express_name = $.trim($('.js_express_name').val());
-    var express_no = $.trim($('.js_express_no').val());
-    var express_note = $.trim($('.js_express_note').val());
-    var id = $('.js_recommendDiv').data('id');
-
-/*     if (!express_name || express_name == '') {
-      showMsg('请填写物流公司名称');
-      return false;
-    }
-    if (!express_no) {
-      showMsg('请填写物流单号');
-      return false;
-    } */
-
-    showMask('正在提交中...', 1);
-    $.post(
-      "{AnUrl('order/admin/shipping')}",
-      { express_no:express_no, express_name:express_name, express_note:express_note, id:id },
-      function (data){
-        if (data.info != 'ok') {
-          showMsg(data.info);
-        }
-        location.href = location.href;
-      },
-      'json'
-    );
-  });
-
-  //触发收款按钮事件
-  $('.js_payBtn').click(function(){
-    var order_id = $(this).closest('tr').data('id');
-    showConfirmDiv($('.js_confirm_moneyDiv'), order_id);
-  });
-
-  // 确认收款操作
-  $('#js_confirm_moneyAllow').click(function(){
-    var confirm_money_note = $.trim($('.js_confirm_money_note').val());
-    var confirm_money_name = $.trim($('.js_confirm_money_name').val());
-    var confirm_money_time = $.trim($('.js_confirm_money_time').val());
-
-    var id = $('.js_confirm_moneyDiv').data('id');
-    var params = {};
-    params.id = id;
-
-    if (!confirm_money_name) {
-        alert('请填写收款人姓名!');
-        return;
-    }
-    params.confirm_money_name = confirm_money_name;
-
-    if (!confirm_money_time) {
-        alert('请填写收款时间!');
-        return;
-    }
-    params.confirm_money_time = confirm_money_time;
-
-    if (confirm_money_note) {
-        params.confirm_money_note = confirm_money_note;
-    }
-    showMask('正在提交中...', 1);
-    $.post(
-      "{AnUrl('order/admin/confirm_pay')}",
-      params,
-      function (data){
-        if (data.info != 'ok') {
-          showMsg(data.info);
-        }
-        location.href = location.href;
-      },
-      'json'
-    );
-  });
-
-    // 确认到货显示
-    $('.js_finishDealerOrder').click(function(){
-      var order_id = $(this).closest('tr').data('id');
-      showConfirmDiv($('.js_finishDealerOrderDiv'), order_id);
-    });
-
- // 确认到货操作
-    $('#js_finishDealerOrderBtn').click(function(){
-      var receiver_extra = $.trim($('.js_receiverExtra').val());
-
-      var id = $('.js_finishDealerOrderDiv').data('id');
-      var params = {};
-      params.id = id;
-
-      if (!receiver_extra) {
-          alert('确认到货备注不能为空!');
-          return;
-      }
-      params.receiver_extra = receiver_extra;
-
-      showMask('正在提交中...', 1);
-      $.post(
-        "{AnUrl('order/admin/finish_dealer_order')}",
-        params,
-        function (data){
-          if (data.info != 'ok') {
-            showMsg(data.info);
-          }
-          location.href = location.href;
-        },
-        'json'
-      );
-    });
-
-  // added by ninghx 2012-07-31 将页面中的时间插件转移到公用的js中
-/*   $('#js_confirm_money_time').datepicker({
-    dateFormat: 'yy-mm-dd',
-    showButtonPanel: true,
-    yearRange: '1900:'+new Date().getFullYear(),
-    changeYear:true,
-    changeMonth:true,
-    maxDate: new Date(),
-    yearSuffix: ''
-  }); */
-
-  //取消订单事件
-  $('.js_cancelOrderBtn').click(function(){
-    var order_id = $(this).closest('tr').data('id');
-    showConfirmDiv($('.js_cancelOrderDiv'), order_id);
-  });
-
-  //同意取消订单操作
-  $('#js_cancelOrderAllow').click(function(){
-    var order_reason = $.trim($('.js_cancelOrderReason').val());
-    var id = $('.js_cancelOrderDiv').data('id');
-
-    if (!order_reason || order_reason == '') {
-      showMsg('请填写取消订单的理由');
-      return false;
-    }
-
-    showMask('正在提交中...', 1);
-
-    $.post(
-      "{AnUrl('order/admin/cancel_order')}",
-      { order_reason:order_reason, id:id },
-      function (data){
-        if (data.info != 'ok') {
-          showMsg(data.info);
-        }
-        location.href = location.href;
-      },
-      'json'
-    );
-  });
-
-  // 单个订单删除
-  $(".js_deleteOrder,.js_changeStatus").live('click',function(e){
-    e.preventDefault();
-    e.stopPropagation();
-    var selectId = $(this).closest("tr").attr("id");
-    var roleId = $(this).closest("tr").data("id");
-    if (!selectId) {
-      alert('请选择要操作记录');
-    }
-
-    var clickObj = $(this);
-    var url = clickObj.attr("href");
-    var cardListBox = clickObj.closest('.cardListBox');
-    var lines = $(this).parent().attr('rowspan');
-    var notice = {if $status == 1}'确定要删除此订单吗？'{else}'确定执行此操作吗?'{/if};
-    showConfirm(notice, 1, function(){
-      $.post(url, {  'id':selectId }, function(json){
-        if (json.info != 'ok') {
-          alert(json.info);
-        } else {
-          clickObj.closest("tr").fadeOut(function(){
-            if (lines) {
-              for (var i = 1; i < lines; i++) {
-                $(this).next().remove();
-              }
-            };
-            $(this).remove();
-            interLineColor();
-            {if $status == 1}
-            showMsg('删除成功!被删除订单可在回收站还原.', 1);
-            {/if}
-            if (cardListBox) {
-              var trNum = cardListBox.find('.deleteOne').length;
-              var level_total = cardListBox.attr('data-level_total');
-              consoleLog(trNum);
-              consoleLog(level_total);
-              if (trNum < level_total) {
-                $('.addCard').show();
-              }
-            }
-            location.href = location.href;
-
-          });
-        }
-      }, 'json');
-    });
-    return false;
-  });
-
-  function showConfirmDiv(obj, id) {
-    var width = $(window).width();
-    var height = $(window).height();
-    var divWidth = parseInt(obj.css('width'));
-    var divHeight = parseInt(obj.css('height'));
-    var leftWidth = (width - divWidth) / 2;
-    var topHeight = $(window).scrollTop()+(height - divHeight) / 2;
-    obj.css({ left:leftWidth+'px', top:topHeight+'px' }).attr('data-id', id).show();
-  }
-});
-</script>
-
-<div class="float-confirm js_recommendDiv" style="z-index: 20000;display: none; width:auto;">
-  <div class="float-confirm-con">
-    <p style="font-size:18px;color:#23a18b;">输入物流编号发货</p>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div style="width:500px;height:auto;margin-bottom:15px;">
-      <table style="line-height:50px;" class="js_expressTable">
-        <tr>
-          <td><span style="color:red;"></span>物流公司：</td>
-          <td style="min-width:400px;">
-            {*<select class="js_express_code">
-              <option value="0">请选物流递公司</option>
-              {foreach $express_list as $v}
-              <option value="{$v.id}">{$v.title}</option>
-              {/foreach}
-            </select>*}
-            <input type="text" name="express_name" class="js_express_name" value="抱抱堂物流中心">
-          </td>
-        </tr>
-        <tr>
-          <td><span style="color:red;"></span>物流编号：</td>
-          <td style="min-width:400px;">
-            <input type="text" name="express_no" class="js_express_no" value="请留意短信通知">
-          </td>
-        </tr>
-        <tr>
-          <td>备注：</td>
-          <td style="min-width:400px;">
-            <textarea name="express_note" class="textarea_box add-f-area js_express_note"></textarea>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div class="float-confirm-btns" style="padding-bottom:30px;">
-      <a id="js_allow" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
-      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
-    </div>
-  </div>
-</div>
-<div class="float-confirm js_confirm_moneyDiv" style="z-index: 20000;display: none; width:auto;">
-  <div class="float-confirm-con">
-    <p style="font-size:18px;color:#23a18b;">输入收款备注</p>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div style="width:500px;height:auto;margin-bottom:15px;">
-      <table style="line-height:50px;" class="js_expressTable">
-      <tr>
-          <td><span style="color:red;">*</span>收款人：</td>
-          <td style="min-width:400px;">
-            <input type="text" class="search-f-ipt1 js_confirm_money_name" name="" value="">
-          </td>
-        </tr>
-         <tr>
-          <td><span style="color:red;">*</span>收款时间：</td>
-          <td style="min-width:400px;">
-             <input type="text" class="search-f-ipt1 js_confirm_money_time" id="js_confirm_money_time" name=""   value="">
-          </td>
-        </tr>
-        <tr>
-          <td>备注：</td>
-          <td style="min-width:400px;">
-            <textarea name="confirm_money_note" class="textarea_box add-f-area js_confirm_money_note"></textarea>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div class="float-confirm-btns" style="padding-bottom:30px;">
-      <a id="js_confirm_moneyAllow" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
-      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
-    </div>
-  </div>
-</div>
-<div class="float-confirm js_cancelOrderDiv" style="z-index: 20000;display: none; width:auto;">
-  <div class="float-confirm-con">
-    <p style="font-size:18px;color:#23a18b;">取消订单理由</p>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div style="width:500px;height:auto;margin-bottom:15px;">
-      <table style="line-height:50px;" class="js_expressTable">
-        <tr>
-          <td>理由：</td>
-          <td style="min-width:400px;">
-            <textarea name="reason" class="textarea_box add-f-area js_cancelOrderReason"></textarea>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div class="float-confirm-btns" style="padding-bottom:30px;">
-      <a id="js_cancelOrderAllow" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
-      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
-    </div>
-  </div>
-</div>
-<div class="float-confirm js_confirmPayoffDiv" style="z-index: 20000;display: none; width:auto;">
-  <div class="float-confirm-con">
-    <p style="font-size:18px;color:#23a18b;">确认支付凭证</p>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div style="width:500px;height:auto;margin-bottom:15px;">
-      <table style="line-height:50px;" class="js_payoffTable">
-        <tr>
-          <td><span style="color:red;">*</span>付款户名：</td>
-          <td style="min-width:400px;">
-            <input type="text" class="search-f-ipt1 js_payoffPerson" name="payoff_person" value="">
-          </td>
-        </tr>
-        <tr>
-          <td><span style="color:red;">*</span>付款金额：</td>
-          <td style="min-width:400px;">
-            <input type="text" class="search-f-ipt1 js_payoffMoney" name="payoff_money" value="">
-          </td>
-        </tr>
-        <tr>
-          <td><p><span style="color:red;">*</span>付款时间：</p><p>&nbsp;</p></td>
-          <td style="min-width:400px;">
-             <p><input id="payoffDate" type="text" class="search-f-ipt1 js_payoffTime" name="payoff_time"   value=""></p>
-             <p><span style="color:red;">*填写付款时间,如: '2016-06-11' 或 '2016-06-22 08:09:33'</span></p>
-          </td>
-        </tr>
-        <tr>
-          <td>备注：</td>
-          <td style="min-width:400px;">
-            <textarea name="payoff_extra" class="textarea_box add-f-area js_payoffExtra"></textarea>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div class="float-confirm-btns" style="padding-bottom:30px;">
-      <a id="js_confirmPayoffBtn" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
-      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
-    </div>
-  </div>
-</div>
-<div class="float-confirm js_finishDealerOrderDiv" style="z-index: 20000;display: none; width:auto;">
-  <div class="float-confirm-con">
-    <p style="font-size:18px;color:#23a18b;">请填写确认到货备注</p>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div style="width:500px;height:auto;margin-bottom:15px;">
-      <table style="line-height:50px;" class="js_expressTable">
-        <tr>
-          <td>确认到货备注(必填)：</td>
-          <td style="min-width:400px;">
-            <textarea name="receiver_extra" class="textarea_box add-f-area js_receiverExtra"></textarea>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
-    <div class="float-confirm-btns" style="padding-bottom:30px;">
-      <a id="js_finishDealerOrderBtn" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
-      <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
-    </div>
-  </div>
-</div>
+<!-- /列表 -->
 <div class="float-bg" style="z-index: 19999; display: none"></div>
+{include_core file="module/dealer_order_money.html"}
+{include_core file="module/dealer_order_payoff.html"}
+{include_core file="module/dealer_order_recommend.html"}
+{include_core file="module/dealer_order_finish.html"}
+{include_core file="module/order_cancel.html"}
+{include_core file="module/order_delete.html"}
 {include_core file="module/search_timepicker.html"}
 {include_core file="admin/lib/footer.html"}

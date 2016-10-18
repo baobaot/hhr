@@ -1607,3 +1607,38 @@ function cutStr(str, n) {
     }
     return str;
 }
+
+function showConfirmDiv(obj, id) {
+    var width = $(window).width();
+    var height = $(window).height();
+    var divWidth = parseInt(obj.css('width'));
+    var divHeight = parseInt(obj.css('height'));
+    var leftWidth = (width - divWidth) / 2;
+    var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
+    obj.css({
+        left: leftWidth + 'px',
+        top: topHeight + 'px'
+    }).attr('data-id', id).show();
+}
+
+var showConfirmDiv = (function ($) {
+
+    $(document).on('click', '.js_cancel', function () {
+        $('.float-confirm').hide();
+    });
+
+    return showConfirmDiv(obj, id)
+    {
+        var width = $(window).width();
+        var height = $(window).height();
+        var divWidth = parseInt(obj.css('width'));
+        var divHeight = parseInt(obj.css('height'));
+        var leftWidth = (width - divWidth) / 2;
+        var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
+        obj.css({
+            left: leftWidth + 'px',
+            top: topHeight + 'px'
+        }).attr('data-id', id).show();
+    }
+})(jQuery);
+

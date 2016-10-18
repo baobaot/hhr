@@ -1722,6 +1722,7 @@ fieldset[disabled] .btn-link:focus {
 
 .list-table tbody tr td .btn {
     margin: 0 0 2px;
+    /*font-size: 14px;*/
 }
 
 .list-table tbody tr td.hr {
@@ -6185,4 +6186,10 @@ a:hover {
 .label-btn-group .btn:last-child {
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
+}
+
+.textarea_box {
+    width: 300px;
+    height: 100px;
+    resize: none;
 }
