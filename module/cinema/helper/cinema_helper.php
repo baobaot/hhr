@@ -7,10 +7,10 @@ class cinema_helper
     /**
      * 根据专资办获取影院信息
      */
-    public static function get_cinema_info_by_id($zzb_id)
+    public static function get_cinema_info_by_id($id)
     {
-        if($zzb_id){
-            return _model('cinema_zzb')->read(array('zzb_code' => $zzb_id));
+        if($id){
+            return _model('store')->read(array('id' => $id));
         }
         return array();
     }
@@ -49,7 +49,7 @@ class cinema_helper
         if($agency_name){
             $users = _model('user')->getFields('id', array('realname LIKE' => '%'.$agency_name.'%'));
             if($users){
-                return _model('store')->getFields('id', array('cinema_assistant_id' => $users, 'type' => array(100, 105)));
+                return _model('store')->getFields('id', array('cinema_assistant_id' => $users, 'type' => array(100)));
             }
         }
         return array();
