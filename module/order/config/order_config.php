@@ -6,7 +6,7 @@
 class order_config
 {
     // 合伙人订单状态
-    public static $progress = [
+    public static $progress = array(
         //旧流程
         '1' => '待收款',
         '3' => '等待配送',
@@ -24,7 +24,7 @@ class order_config
         '51' => '已发货',
         '52' => '配送中',
         '60' => '配送完成',
-    ];
+    );
 
     // 合伙人订单类型掩码
     const DEALER_CANCEL = 15; //'取消'
