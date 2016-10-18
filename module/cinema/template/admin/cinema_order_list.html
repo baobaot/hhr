@@ -170,7 +170,7 @@
                     {$user_role_id = user_helper::get_user_role_id($v.user_id)}
                       {if $user_role_id == user_config::STORE_MANAGER || $user_role_id == user_config::STORE_OWNER}
                         {$store_info = store_helper::get_store($v.store_id)}
-                        {$cinema_info = cinema_helper::get_cinema_info_by_id($store_info.zzb_id)}
+                        {$cinema_info = cinema_helper::get_cinema_info_by_id($store_info['id'])}
                         {if $cinema_info.cinema_name}{$cinema_info.title}{else}{$store_info.title}{/if}
                       {/if}
 

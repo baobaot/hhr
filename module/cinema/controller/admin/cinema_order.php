@@ -24,8 +24,9 @@ class Action
 
         // 拼装搜索条件
         $is_empty = 0;
-        $filter = array();
-        $filter['store_id'] = array();
+        $filter = array(
+            'store_id' => array(),
+        );
 
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
@@ -41,24 +42,54 @@ class Action
             if ($search_attach_filter['cinema_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_name($search_attach_filter['cinema_name']);
                 if ($ids) {
-                    $filter['store_id'] = array_intersect($ids, $filter['store_id']);
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                } else {
+                    $filter['store_id'] = -1;
                 }
             }
             //筛选合伙人
             if ($search_attach_filter['agency_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_agency_name($search_attach_filter['agency_name']);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                if ($ids) {
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                }else {
+                    $filter['store_id'] = -1;
+                }
             }
             //影院销售
             if ($search_attach_filter['cinema_assistant_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_cinema_assistant($search_attach_filter['cinema_assistant_name']);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                if ($ids) {
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                }else {
+                    $filter['store_id'] = -1;
+                }
             }
 
             //获取省市
             if ($search_attach_filter['province_id']) {
                 $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                if ($ids) {
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                }else {
+                    $filter['store_id'] = -1;
+                }
             }
         }
 
