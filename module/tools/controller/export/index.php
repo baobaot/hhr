@@ -68,7 +68,7 @@ class Action
             $v['order_number'] = order_helper::order_id_encode($v['id']);
             $v['status_info'] = $v['status'] ? order_config::$delivery_status[$v['status']] : '';
             $v['type'] = order_config::$order_type[$v['type']];
-            $v['progress'] = order_config::$progress[$v['progress']];
+            $v['progress'] = order_config::$dealer_progress[$v['progress']];
 
             $v['title'] = str_replace("\n", '', $v['title']);
 
@@ -348,7 +348,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$dealer_progress;
             $store_info = store_helper::get_store($v['store_id']);
             $zzb_info = array();
 

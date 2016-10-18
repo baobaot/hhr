@@ -629,7 +629,7 @@ class Action
                     }
                     $value .= '下单用户：'.user_helper::get_nick_name($v['user_id']);
                 } elseif ($col_content == 'progress') {
-                    $value = order_config::$progress[$order_info['progress']];
+                    $value = order_config::$dealer_progress[$order_info['progress']];
                 } elseif ($col_content == 'real_price') {
                     $value = ' '.$v['real_price'];
                 } elseif ($col_content == 'note') {

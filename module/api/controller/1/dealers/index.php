@@ -1209,7 +1209,7 @@ class Action
             }
         }
 
-        $progress_list = order_config::$progress;
+        $progress_list = order_config::$dealer_progress;
         if ($progress) {
             $progress_arr = explode(',', $progress);
             foreach ($progress_arr as $key => $value) {

@@ -120,7 +120,7 @@
     <td><span class="label {if $v.refund_status == 1}label-warning{elseif $v.refund_status == 5}label-primary{elseif $v.refund_status == 10}label-success{elseif $v.refund_status == 15}label-info{elseif $v.refund_status == 20}label-default{/if}">{$refund_status_list.{$v.refund_status}}</span></td>
     <td>{order_helper::order_id_encode($v.order_id)}</td>
     {$order_status = order_helper::get_order_status($v.order_id)}
-    <td>{order_config::$progress.$order_status}</td>
+    <td>{order_config::$dealer_progress.$order_status}</td>
     {$user_nick_name = user_helper::get_nick_name($v.user_id)}
     <td>{$user_nick_name}</td>
     <td class="js_refundTotalPrice_{$v.id}">

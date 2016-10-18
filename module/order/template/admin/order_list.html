@@ -48,7 +48,7 @@
     <p>
         <span class="label label-info">按状态</span>
         <a href='{AnUrl("order/admin?{URLTracker::set("progress", "-1")}")}' {if URLTracker::val('progress') == -1 && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        {foreach order_config::$progress as $k => $v}
+        {foreach order_config::$dealer_progress as $k => $v}
         <a href='{AnUrl("order/admin?{URLTracker::set("progress", $k)}")}' {if URLTracker::val('progress') == $k && URLTracker::val('status') == 1} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
         <a href='{AnUrl("order/admin?{URLTracker::set("progress", "24")}")}' {if URLTracker::val('progress') == "24" && URLTracker::val('status') == 1 } class="label label-primary" {else} class="label label-default" {/if}>超24小时订单</a>
@@ -196,7 +196,7 @@
                     <p style="color:red">付款时间：<span class="js_payoffTimeContent">{if $v.payoff_time != '0000-00-00 00:00:00'}{$v.payoff_time}{else}暂无{/if}</span></p>
                     <p style="color:red">支付凭证备注信息：<span class="js_payoffExtraContent">{if $v.payoff_extra}{$v.payoff_extra}{else}暂无{/if}</span></p>
                   </td>
-                  {$order_progress_list = order_config::$progress}
+                  {$order_progress_list = order_config::$dealer_progress}
                   <td rowspan="{$v.sku_count}">
                     {if $v.progress == 1}
                       <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
@@ -214,7 +214,7 @@
                           {if $v.progress == 1}
                             {if $role_id == user_config::FINANCIAL_MANAGEMENT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}
                                 {if $v.is_payoff}
-                                  <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认收款</a>
+                                  <a class="btn btn-xs btn-danger js_payBtn" data-order_id="{$v.id}">确认扣款</a>
                                 {/if}
                             {/if}
                             {if $role_id == user_config::ASSISTANT || $role_id == user_config::ADMIN || $role_id == user_config::MULTIPLE_DIVISION}

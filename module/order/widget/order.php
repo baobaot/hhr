@@ -350,7 +350,7 @@ class order_widget
         $agency_store_info = _uri('store', array('user_id' => $store_info['agency_id']));
         $agency_user_store_info = _uri('user_store', array('user_id' => $store_info['agency_id']));
 
-        $progress_list = order_config::$progress;
+        $progress_list = order_config::$dealer_progress;
         if (!$progress || !$progress_list[$progress]) {
             return array('flag' => false, 'info' => '状态值无效');
         }

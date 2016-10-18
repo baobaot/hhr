@@ -14,8 +14,39 @@
  */
 class order_config
 {
+
+    /**
+     * 合伙人
+     * 下单后默认状态
+     */
+    const DEALER_P_DEAL = '1';
+
+    /**
+     * 合伙人
+     * 已支付, 等待配送
+     */
+    const DEALER_P_PAYOFF = '3';
+
+    /**
+     * 合伙人
+     * 配送中
+     */
+    const DEALER_P_ONDELIVERY = '5';
+
+    /**
+     * 合伙人
+     * 确认收货, 订单完成
+     */
+    const DEALER_P_COMPLETE = '10';
+
+    /**
+     * 合伙人
+     * 订单取消
+     */
+    const DEALER_P_CANCEL = '15';
+
     // 合伙人订单状态
-    public static $progress = array(
+    public static $dealer_progress = array(
         '1' => '待收款',
         '3' => '等待配送',
         '5' => '配送中',

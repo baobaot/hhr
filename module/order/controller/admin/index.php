@@ -973,7 +973,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$dealer_progress;
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2 => $v2) {
                 $place = $v2 . $key;
