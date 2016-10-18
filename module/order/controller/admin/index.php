@@ -161,6 +161,13 @@ class Action
             $filter['type'] = $type;
         }
 
+        // 获取所有合伙人余额
+        $all_dealer = _model('user')->getList(array('dealer_level > ' => 0));
+        $dealer_money_list = array();
+        foreach($all_dealer as $k => $v){
+            $dealer_money_list[$v['id']] = $v['user_money'];
+        }
+        // 获取订单
         $order_list = array();
         if (!$is_empty) {
             $order_count = _model('order')->getTotal(enable_filter($filter));
@@ -244,6 +251,7 @@ class Action
 
         Response::assign('type', $type);
         Response::assign('search_filter', $search_filter);
+        Response::assign('dealer_money_list', $dealer_money_list);
 
         Response::display('admin/order_list.html');
     }

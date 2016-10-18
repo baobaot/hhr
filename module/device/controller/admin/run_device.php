@@ -10,48 +10,46 @@ class Action
     /**
      * 显示列表
      */
-    public function index()
-    {
+    public function index() {
         Response::display('admin/import_device.html');
     }
 
     /**
      * 修改状态
      */
-    public function import_device(){
+    public function import_device() {
         $renew_type = Request::getParam('device_type', 0);
-        if ($_FILES["device_file"]["error"] > 0){
-            echo '上传文件失败';
-        } else {
-//            echo strtolower($_FILES["device_file"]["type"]);
-//            exit();
-            if(strtolower($_FILES["device_file"]["type"]) != 'text/csv'){
-                echo '上传文件类型错误';
-                exit();
-            }
-
-            $file = fopen($_FILES["device_file"]["tmp_name"],"r");
-            while(! feof($file)){
-                $line = fgetcsv($file)[0];
-                if($line){
-                    $prefix = strtoupper(substr($line, 0, 2));
-                    $db_name = machine_config::$device_prefix[$prefix];
-
-                    if(!$db_name){
-                        $db_name = 'device';
-                    }
-
-                    $device = _model($db_name) -> read(array($db_name.'_no' => $line));
-                    if($device){
-                        _model($db_name)->update(array($db_name.'_no' => $line), array('status'=>$renew_type));
+        $device_ids = Request::getParam('device_ids', '');
+        if ($device_ids) {
+            $device_list = explode(PHP_EOL, $device_ids);
+            foreach ($device_list as $k => $v) {
+                $code = trim($v);
+                if ($code) {
+                    $code = strtoupper($code);
+                    $type = device_helper::get_device_type_by_code($code);
+                    $device = _model('device')->read(array('code' => $code));
+                    if ($device) {
+                        _model('device')->update(array('code' => $code), array(
+                            'type' => $type,
+                            'status' => $renew_type
+                        ));
+                        $dev_id = $device['id'];
                     } else {
-                        _model($db_name)->create(array($db_name.'_no' => $line), array('status'=>$renew_type));
+                        $dev_id = _model('device')->create(array(
+                            'code' => $code,
+                            'type' => $type,
+                            'status' => $renew_type,
+                            'add_time' => datetime(),
+                        ));
                     }
+
+                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type);
                 }
             }
-            fclose($file);
 
             Response::redirect(AnUrl('device/admin/index'));
+        } else {
+            return '请选择文件';
         }
     }
 }

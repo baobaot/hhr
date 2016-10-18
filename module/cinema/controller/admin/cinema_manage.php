@@ -276,11 +276,7 @@ class Action
 
 
         // 获取合伙人列表
-        $agency_ids = user_helper::get_role_user_ids(user_config::AGENCY, 'ORDER BY `id` DESC');
-        $agency_list = array();
-        if ($agency_ids) {
-            $agency_list = _model('user')->getList(array('id' => $agency_ids));
-        }
+        $agency_list = user_helper::get_all_dealers_info();
 
         // 市场人员列表
         $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);
@@ -386,8 +382,8 @@ class Action
 
         $info = _uri('store', $id);
 
-        $store_device_list = array();
         $zzb_info = array();
+        $store_device_list = array();
         if ($info) {
             // 获取分店店长,总店店长和签约人员姓名
             $user_info = _uri('user', $info['owner_id']);
@@ -403,14 +399,17 @@ class Action
 
             $info['store_type'] = store_config::$type_arr[$info['type']];
 
-            foreach (machine_config::$res_name_list as $k => $v) {
-                $list = _widget('machine')->get_store_device_list($id, $v);
+            foreach (device_config::$TYPES as $k => $v) {
+                $list = device_helper::get_store_typed_device_by_store_id($id, $v['id']);
                 if ($list) {
-                    $store_device_list[$k]['res_name'] = $v;
-                    $store_device_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
+                    $store_device_list[$k]['res_name'] = $v['id'];
+                    $store_device_list[$k]['res_name_str'] = $v['name'];
                     $store_device_list[$k]['device_list'] = $list;
                 }
             }
+
+            $info['store_device_list'] = $store_device_list;
+
             //专资办数据
             $zzb_info = _uri('cinema_zzb', array('zzb_code' => $info['zzb_id']));
         }
@@ -504,17 +503,7 @@ class Action
 
         $store_info = _uri('store', $id);
 
-        //         $record_list = store_helper::get_store_device_list($id);
-
-        $record_list = array();
-        foreach (machine_config::$res_name_list as $k => $v) {
-            $list = _widget('machine')->get_store_device_list($id, $v);
-            if ($list) {
-                $record_list[$k]['res_name'] = $v;
-                $record_list[$k]['res_name_str'] = machine_config::$res_name_str_list[$v];
-                $record_list[$k]['device_list'] = $list;
-            }
-        }
+        $record_list = device_helper::get_store_typed_device_by_store_id($id);
 
         Response::assign('store_type', $store_type);
         Response::assign('is_delete', $is_delete);

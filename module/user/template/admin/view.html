@@ -10,26 +10,29 @@
     <input type="hidden" name="info[id]" value="{$user_info.id}">
     <input type="hidden" name="dealer_address_id" value="{$dealer_address_id}">
     <input type="hidden" name="query_string" value="{$query_string}">
-    
-
     <table class="table" cellpadding="0" cellspacing="0">
-      {if $user_info.parent_id > 0}
-      <tr>
-        <th><label for="" class="add-f-label">父级合伙人：</label></th>
-        <td>
-          <input style="width:490px;" type="hidden" name="info['parent_id']" class="add-f-ipt1 js_parentId" value="{$user_info.parent_id}" >
-          <input style="width:490px;" type="text" name="parent_user_name" class="add-f-ipt1 js_parentUserName" value="{$user_info.parent_user_name}" >
-        </td>
-      </tr>
-      <tr>
+      {if $role_id == user_config::AGENCY}
+      <tr class="js_agency_level">
         <th><label for="" class="add-f-label">合伙人等级：</label></th>
         <td>
-          <label><input type="radio" name="dealer_level" value="1">&nbsp;1级&nbsp;</label>&nbsp;&nbsp;
-          <label><input type="radio" name="dealer_level" value="2" checked >&nbsp;2级&nbsp;</label>
+          <label><input type="radio" name="info[dealer_level]" value="1"{if $user_info.parent_id==0} checked="checked"{/if}>&nbsp;1级&nbsp;</label>&nbsp;&nbsp;
+          <label><input type="radio" name="info[dealer_level]" value="2"{if $user_info.parent_id>0} checked="checked"{/if}>&nbsp;2级&nbsp;</label>
         </td>
       </tr>
-      {/if}
-      {if $role_id}
+        <tr class="js_parent_agency"{if $user_info.parent_id == 0} style="display:none"{/if}>
+            <th><label for="" class="add-f-label">父级合伙人：</label></th>
+            <td>
+                {if !isset($PARENT_AGENCY_LIST)}
+                {$PARENT_AGENCY_LIST = user_helper::get_dealers_level_info(1)}
+                {/if}
+                <select placeholder="请选择父级合伙人" class="add-f-ipt1" id="suggest_parent_agency" name="info[parent_id]">
+                    <option value="0" {if $user_info.parent_id == 0} selected="selected" {/if}>请选择父级合伙人</option>
+                    {foreach $PARENT_AGENCY_LIST as $k => $v}
+                    <option value="{$v.id}" {if $v.id== $user_info.parent_id} selected="selected" {/if}>{$v.realname}({$v.mobile})</option>
+                    {/foreach}
+                </select>
+            </td>
+        </tr>
       <tr class="js_aboutDealer" style="display:none;">
         <th><label for="" class="add-f-label">合伙人属性：</label></th>
         <td>
@@ -59,13 +62,6 @@
           <div class="tips">输入手机号码</div>
         </td>
       </tr>
-      {* <tr>
-        <th><label for="" class="add-f-label">密码：</label></th>
-        <td>
-          <input style="width:490px;" type="text" class="add-f-ipt1 js_password" >
-          <div class="tips">如不修改，则不用填写</div>
-        </td>
-      </tr> *}
       <tr>
         <th><label for="" class="add-f-label">密码：</label></th>
         <td>
@@ -94,27 +90,6 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入微信号码</div>
         </td>
       </tr>
-      {* <tr class="js_aboutDealer" style="display:none">
-        <th><label for="" class="add-f-label">默认仓库地址：</label></th>
-        <td>
-          <select name="province" class="js_provinceList" style="width:150px;">
-              <option value="000000">请选择省份</option>
-          </select>
-          <select name="city" class="js_cityList" style="width:150px;display:none">
-              <option value="000000">请选择城市</option>
-          </select>
-          <select name="county" class="js_countyList" style="width:150px;display:none">
-              <option value="000000">请选择地区</option>
-          </select>
-        </td>
-      </tr>
-      <tr class="js_aboutDealer" style="display:none">
-        <th><label for="" class="add-f-label">详细仓库地址:</label></th>
-        <td>
-          <input name="info[store_house]" style="width:490px;" type="text" value="{$user_info.store_house}" class="add-f-ipt1">
-          <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入仓库地址</div>
-        </td>
-      </tr> *}
       <tr class="js_aboutDealer" style="display:none">
         <th><label for="" class="add-f-label">银行名称：</label></th>
         <td>
@@ -150,30 +125,6 @@
           <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>输入银行卡号</div>
         </td>
       </tr>
-      {* <tr class="js_aboutDealer" style="display:none">
-        <th><label for="" class="add-f-label">选择默认助理：</label></th>
-        <td>
-          <select class="add-f-slt1" name="info[assistant_user_id]" style="width:200px;">
-            <option value="0" selected>请选择默认助理</option>
-            {foreach $assistant_list as $k=>$v}
-              <option value="{$v.id}" {if $user_info.assistant_user_id == $v.id}selected{/if} >{$v.realname}---------{$v.mobile}</option>
-            {/foreach}
-          </select>
-          <div class="tips">请选择默认助理</div>
-        </td>
-      </tr>
-        <tr class="js_aboutDealer" style="display:none">
-            <th><label for="" class="add-f-label">选择大区经理：</label></th>
-            <td>
-                <select class="add-f-slt1" name="info[area_manager_id]" style="width:200px;">
-                    <option value="0" selected>请选择大区经理</option>
-                    {foreach $area_manager_list as $k=>$v}
-                    <option value="{$v.id}"{if $user_info.area_manager_id == $v.id}selected{/if}>{$v.realname}---------{$v.mobile}</option>
-                    {/foreach}
-                </select>
-                <div class="tips">选择大区经理</div>
-            </td>
-        </tr> *}
       <tr class="js_aboutDealer" style="display:none">
         <th><label for="" class="add-f-label">是否打开抱抱币:</label></th>
         <td>
@@ -185,7 +136,6 @@
         {/if}
         </td>
       </tr>
-      
       <tr class="js_aboutDealer" style="display:none">
         <th valign="top"><label class="add-f-label" for="">上传身份证正面照：</label></th>
         <td class="perUpOuter">
@@ -279,7 +229,7 @@ $(function(){
     } else {
         $('.js_aboutDealer').slideUp();
     }
-    
+
 /*   //初始化省份列表
     $.ajax({
       url : 'area/admin/ajax_get_provinces',
@@ -287,28 +237,28 @@ $(function(){
       dataType : 'json',
       success : function(province_list){
         for (var i in province_list) {
-          
+
           var opt = $('<option value="'+province_list[i]['area_code']+'">'+province_list[i]['area']+'</option>');
           $('.js_provinceList').append(opt);
         }
 
         {if $area['province_info']}
           $('select[name="province"]').val("{$area.province_info.area_code}");
-          
+
           $('.js_provinceList').change();
-          
+
         {/if}
 
         {if $area['city_info']}
           $('.js_provinceList').val("{$area.province_info.area_code}");
-          
+
           $('.js_cityList').val("{$area.city_info.area_code}");
           $('.js_cityList').change();
           $('.js_countyList').val("{$area['county_info']['area_code']}");
         {/if}
       }
     });
-    
+
     $('.js_provinceList').change(function(){
         //获取值
         if($(this).val() !== '000000'){
@@ -321,7 +271,7 @@ $(function(){
           $('.js_cityList').val('000000');
           $('.js_countyList').fadeOut();
           $('.js_countyList').val('000000');
-          
+
           return false;
         }
         $('.js_cityList').empty();
@@ -386,12 +336,12 @@ $(function(){
             {/if}
           }
         });
-        
+
       }); */
-    
-    
+
+
   // 提交验证
-  $('.js_submit').click(function(e){
+$('.js_submit').click(function(e){
     e.preventDefault();
     var password         = $.trim($('input[name="info[password]"]').val());
     var email            = $.trim($('.js_email').val());
@@ -402,7 +352,8 @@ $(function(){
     var bank_code        = $.trim($('input[name="info[bank_code]"]').val());
     var store_house      = $.trim($('input[name="info[store_house]"]').val());
     var province         = $('.js_provinceList').val();
-    
+    var level            = $('.js_agency_level').find(':checked').val();
+
     if(password){
       if(is_pwd_null(password)) {
         showMsg('密码内不能存在空字符');
@@ -412,23 +363,23 @@ $(function(){
         showMsg('密码不能少于6个字符');
         return;
       }
-      
+
     }
-    
+
     if(mobile) {
       if(!checkStr(mobile, 'mobile')) {
         showMsg('手机号码格式不正确');
         return;
       }
     }
-    
+
 //    if (!nickname) {
 //        showMsg('昵称不能为空!');
 //        return false;
 //    }
-    
+
     if ("{user_config::AGENCY}" == "{$role_id}") {
-        
+
         if (!weixin) {
             showMsg('微信号不能为空!');
             return false;
@@ -456,49 +407,34 @@ $(function(){
                 return false;
             }
         }
-        
-        
+
+
         {/if}
     }
-    
-    {if $user_info.parent_id > 0}
-    
-    var parent_exist = false;
-    var parent_user_name = $('input[name="parent_user_name"]').val();
-    // 验证填写的父级合伙人是否存在
-    $.ajax({
-        url  : 'user/admin/check_parent_dealer_exist?parent_user_name='+parent_user_name,
-        type : "GET",
-        async : false,
-        success : function(res){
-            if (res != 'ok') {
-                parent_exist = false;
-            } else {
-                parent_exist = true;
-            }
+
+    if(level != null){
+        var parent_agency_id = $('#suggest_parent_agency').val();
+        if(level == 2 && parent_agency_id == 0){
+            showMsg('请指定父级合伙人!');
+            return false;
         }
-    });
-	
-    if (!parent_exist) {
-        showMsg('父级合伙人不存在!');
-        return false;
     }
-    {/if}
+
     $('.js_creatForm').submit();
-  });
-  
+});
+
 //上传图片预览
   $(".js_upFile").each(function(i){
     $(this).change(function(e){
       handleFileSelect($(this), 270);
     });
   });
-  
+
   $('#js_btnAllowBBcoinOpen').click(function(){
       isAllowBBcoinOpen = true;
       $('.js_creatForm').submit();
   });
-  
+
   $('#js_btnCancelBBcoinOpen').click(function(){
       $('.js_confirmBBcoinOpenDiv').css('display', 'none');
       $('.float-bg').css('display', 'none');
@@ -507,24 +443,35 @@ $(function(){
       // $('input[name="info[is_bbcoin_enable]"]').val(0);
       isAllowBBcoinOpen = false;
   });
-  
+
 });
-if ("{$user_info['dealer_level']}" > 0) {
-    $('.js_parentDealerList').slideDown('fast');
-    $('selected[name="info[parent_id]"]').val("{$user_info.parent_id}");
-    $('selected[name="info[parent_id]"]').find('option[value="{$user_info.parent_id}"]').attr('selected', 'selected');
-    
-}
+
+//if ("{$user_info['dealer_level']}" > 0) {
+//    $('.js_parentDealerList').slideDown('fast');
+//    $('selected[name="info[parent_id]"]').val("{$user_info.parent_id}");
+//    $('selected[name="info[parent_id]"]').find('option[value="{$user_info.parent_id}"]').attr('selected', 'selected');
+//}
+
+$('.js_agency_level').on('click', 'input[type="radio"]', function () {
+    var level = $(this).val();
+    if(level == 1){
+        $('.js_parent_agency').hide();
+    } else if(level ==2){
+        $('.js_parent_agency').show();
+    }
+})
 
 </script>
 <div class="float-confirm js_confirmBBcoinOpenDiv" style="top: 45%; z-index: 20000; left: 45%; position:fixed;margin-left: 0px; margin-top: 0px; display:none">
-    <div class="float-confirm-con">                        
-    <p>确定要打开抱抱币吗?</p>                        
-    <div class="float-confirm-btns">                          
-        <a class="btn btn-success btn-sm" id="js_btnAllowBBcoinOpen" href="javascript:void(0);">确定</a>                          
-        <a class="btn btn-default btn-sm" id="js_btnCancelBBcoinOpen" href="javascript:void(0);">取消</a>       
+    <div class="float-confirm-con">
+    <p>确定要打开抱抱币吗?</p>
+    <div class="float-confirm-btns">
+        <a class="btn btn-success btn-sm" id="js_btnAllowBBcoinOpen" href="javascript:void(0);">确定</a>
+        <a class="btn btn-default btn-sm" id="js_btnCancelBBcoinOpen" href="javascript:void(0);">取消</a>
         </div>
     </div>
 </div>
 <div class="float-bg" style="z-index: 19999;display:none;"></div>
+
+{include_core file="module/suggestion.html" id="suggest_parent_agency"}
 {include_core file="admin/lib/footer.html"}

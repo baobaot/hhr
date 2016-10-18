@@ -23,6 +23,9 @@ class Action
         $SQL = 'SELECT ' .
                join(',', array(
                    'o.`id`',
+                   'o.`store_id`',
+                   'o.`agency_id`',
+                   'o.`type`',
                    'o.`type`',
                    'o.`progress`',
                    'o.`price`',
@@ -88,6 +91,8 @@ class Action
             $order_list[$k] = parse_param(array_fill_keys(array(
                 'order_number',
                 'id',
+                'store_id',
+                'agency_id',
                 'type',
                 'progress',
                 'goods_num',
@@ -116,6 +121,8 @@ class Action
         array_unshift($order_list, array(
             '订单号',
             '订单id',
+            '门店ID',
+            '合伙人ID',
             '订单类型',
             '订单状态',
             '商品数量',
@@ -153,12 +160,13 @@ class Action
 
     public function device_order() {
 
-        $from = $to = $type = null;
+        $from = $to = $type = $pay_user_money = null;
 
         extract(URLTracker::init(array(
             'from' => null,
             'to' => null,
             'type' => null,
+            'pay_user_money' => 0,
         )));
 
         if ($from) {
@@ -179,6 +187,7 @@ class Action
                ' LEFT JOIN `order_relation` ore ON ore.`order_id`= o.`id`' .
                ' WHERE 1' .
                ' AND o.`progress` < 15' .
+               ($pay_user_money ? ' AND o.`pay_user_money` > 0' : '') .
                ($type ? ' AND o.`type` = ' . $type : '') .
                ($from ? ' AND o.`add_time` >= \'' . $from . '\'' : '') .
                ($to ? ' AND o.`add_time` <= \'' . $to . '\'' : '') .
@@ -193,6 +202,9 @@ class Action
         foreach ($res as $v) {
             $order_ids[] = $v['id'];
         }
+
+        $res = null;
+        unset($res);
 
         $filter = array();
         // 有效的
@@ -252,6 +264,7 @@ class Action
             '订单类型',
             '订单状态',
             '支付方式',
+            '余额支付',
             '门店',
             '门店ID',
             '省',
@@ -271,6 +284,7 @@ class Action
             'order_type',
             'progress',
             'pay_type',
+            'pay_user_money',
             'store_name',
             'store_id',
             'province',
@@ -428,6 +442,10 @@ class Action
                             $value = $zzb_info['county'];
                         }
                     }
+                }
+
+                if ($col_content == 'pay_user_money') {
+                    $value = $v['pay_user_money'];
                 }
 
                 $objActSheet->setCellValue($place, $value);

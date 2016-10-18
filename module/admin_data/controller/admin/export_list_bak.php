@@ -1,4 +1,4 @@
-<?php 
+<?php
 /**
  * alltosun.com 导出Excel
  * ============================================================================
@@ -27,7 +27,7 @@ class Action
         set_time_limit(60);
         $this->enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
         $this->enable_store_ids = _model('store')->getFields('id', array('is_enable' => 1, 'is_delete' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
-        
+
         $file_name = Request::getParam('file_name', '统计数据');
         $worksheet_list = array(
             '合伙人&掌柜版订单统计',
@@ -171,7 +171,7 @@ class Action
                 )
             )
         );
-        
+
         // 数据列表
         $data_list = array(
             array(
@@ -187,12 +187,12 @@ class Action
                 'data' => $this->get_device_record_list(),
             ),
         );
-        
+
         // 执行导出execl
         $this->exec_export($file_name, $worksheet_list, $title_list, $data_list);
-        
+
     }
-    
+
     /**
      * 获取指定一天的统计数据
      * @param unknown $time 时间戳
@@ -201,68 +201,68 @@ class Action
     public function get_admin_data($time = '')
     {
         if (!$time)  $time = time();
-        
+
         $admin_data_list = array();
-        
+
         // 经销商相关数据
         // 经销商数量
         $admin_data_list['dealer_num'] = user_helper::get_user_num_by_role_id(user_config::AGENCY, array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
-        
+
         // 今日新增：多少人增长率多少
         $today_add_dealer_num = user_helper::get_user_num_by_role_id(user_config::AGENCY, array('`add_time` LIKE '=>date('Y-m-d', $time).'%'));
         $before_dealer_num    = user_helper::get_user_num_by_role_id(user_config::AGENCY, array('`add_time` < '=>date('Y-m-d', $time).' 00:00:00'));
-        
+
         $admin_data_list['today_add_dealer_num'] = $today_add_dealer_num;
         if ($before_dealer_num) {
             $admin_data_list['dealer_growth_rate']   = round(($today_add_dealer_num / $before_dealer_num) * 100, 2);
         } else {
             $admin_data_list['dealer_growth_rate']   = 100;
         }
-        
+
         // new 今日新增加的订单
         $admin_data_list['today_dealer_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10), 1, array('is_enable'=>1, 'status'=>1, '`add_time` LIKE '=>date('Y-m-d', $time).'%'));
-        
+
         // 成交订单数/已收到款项
         $admin_data_list['dealer_order_num']   = order_helper::get_order_num_by_progress(array(3,5, 10), 1, array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
         $admin_data_list['dealer_order_money'] = order_helper::get_order_money_by_progress(array(3,5, 10), 1,  array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
-        
+
         // new 今日订单总数(包括已经撤销的订单)
         $admin_data_list['today_dealer_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 1, array('is_enable' => 1, 'status' => 1, '`add_time` LIKE ' => date('Y-m-d', $time).'%'));
-        
+
         // new 今日撤销订单数
         $admin_data_list['today_dealer_cancel_order_num'] = order_helper::get_order_num_by_progress(15, 1, array('is_enable' => 1, 'status' => 1, '`add_time` LIKE ' => date('Y-m-d', $time).'%'));
-        
+
         // new 已成功出货的订单数
         $admin_data_list['delivery_order_num'] = order_helper::get_order_num_by_progress(array(5, 10), 1, array('is_enable' => 1, 'status' => 1, '`add_time` <= ' => date('Y-m-d', $time).' 23:59:59', '`deliver_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
         // 已成功出货：多少箱 (总部向合伙人发货)
         $admin_data_list['delivery_goods_num'] = order_helper::get_order_goods_num(array(5, 10), 1, array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', '`deliver_time` <= '=>date('Y-m-d', $time).' 23:59:59')).'箱';
-        
+
         // 待收款订单/等待收款项：订单数量/（未成交金额）多少元  @FIXME
         $admin_data_list['prepare_dealer_order_num']   = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 1, array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' , '(`confirm_money_time` > '=>date('Y-m-d', $time).' 23:59:59', ' OR `confirm_money_time`)'=>'0000-00-00 00:00:00'));
         $admin_data_list['prepare_dealer_order_money'] = order_helper::get_order_money_by_progress(array(1, 3, 5, 10, 15), 1, array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' , '(`confirm_money_time` > '=>date('Y-m-d', $time).' 23:59:59', ' OR `confirm_money_time`)'=>'0000-00-00 00:00:00'));
-        
+
         // 等待发货：多少箱 (只要提交订单就算是) @FIXME(名字不对 原来是prepare_delivery_order_num)
         $admin_data_list['prepare_delivery_goods_num'] = order_helper::get_order_goods_num(
-            array(1, 3, 5, 10, 15), 1, 
+            array(1, 3, 5, 10, 15), 1,
             array(
-                  'is_enable'=>1, 
-                'status'=>1, 
-                '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 
-                ' and (`deliver_time` > '=>date('Y-m-d', $time).' 23:59:59', 
+                  'is_enable'=>1,
+                'status'=>1,
+                '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59',
+                ' and (`deliver_time` > '=>date('Y-m-d', $time).' 23:59:59',
                 ' OR `deliver_time`'=>'0000-00-00 00:00:00',
                 ') and 1' => 1
         )).'箱';
         // new 等待发货的订单数
         $admin_data_list['prepare_delivery_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 1, array('is_enable'=>1, 'status'=>1, '`add_time` <= ' => date('Y-m-d', $time).' 23:59:59', '(`deliver_time` > '=>date('Y-m-d', $time).' 23:59:59', ' OR `deliver_time`)'=>'0000-00-00 00:00:00', ' `deliver_time` !='=>''));
-        
+
         // @TODO (未)创建库存人数
         $admin_data_list['is_create_stock_person_num'] = '无';
         $admin_data_list['not_create_stock_person_num'] = '无';
-        
+
         // 合伙人总库存：多少箱
         $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '' , array('is_enable'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
         $admin_data_list['all_dealer_stock'] = dealers_helper::get_dealer_stock($dealer_ids).'箱';
-        
+
         // 合伙人总员工：多少人 (市场人员的总数量)
         $store_list = store_helper::get_store_list_by_dealer_id($dealer_ids, array('is_enable'=>1, 'is_delete'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' ));
         $marketing_ids = array();
@@ -273,24 +273,24 @@ class Action
                 }
             }
         }
-        
+
         $enable_user_ids = _model('user')->getFields('id', array('is_enable' => 1, 'status' => 1, '`add_time` <= '=>date('Y-m-d H:i:s').' 23:59:59'));
         // $admin_data_list['marketing_num'] = count(array_unique($marketing_ids));
         $admin_data_list['marketing_num'] = _model('user_marketing')->getTotal(array('agency_id' => $dealer_ids, '`marketing_id`'=>$enable_user_ids, '`add_time` <= ' => date('Y-m-d H:i:s').' 23:59:59'));
-        
+
         // 终端店铺相关数据(分店)
         $admin_data_list['store_num'] = store_helper::get_all_store_num(array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 'is_enable' => 1, 'is_delete' => 1));
         // 今日新增：多少门店增长率多少
         $today_add_store_num = user_helper::get_user_num_by_role_id(user_config::STORE_MANAGER, array('`add_time` LIKE '=>date('Y-m-d', $time).'%'));
         $admin_data_list['today_add_store_num'] = $today_add_store_num;
         $before_store_num = user_helper::get_user_num_by_role_id(user_config::STORE_MANAGER, array('`add_time` < '=>date('Y-m-d', $time).' 00:00:00'));
-        
+
 //         if ($before_store_num) {
 //             $admin_data_list['store_growth_rate'] = round($today_add_store_num / $before_store_num * 100, 2);
 //         } else {
 //             $admin_data_list['store_growth_rate'] = 100;
 //         }
-        
+
         // 已进货门店数量：(必须是确认收货的门店)
         $admin_data_list['is_stock_store_num'] = user_helper::get_user_num_by_role_id(user_config::STORE_MANAGER, array('`score` > '=>0, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
         // 未进货门店数量：(其他)
@@ -300,12 +300,12 @@ class Action
         // 今日新增订单量：(统计处在配送中的订单,不会撤销的订单)
         $admin_data_list['store_new_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10), 5, array('status'=>1, 'is_enable'=>1, '`add_time` LIKE '=>date('Y-m-d', $time).'%'));
         $admin_data_list['add_time'] = date('Y-m-d', $time);
-        
+
         // new 当天撤销的订单数
         $admin_data_list['today_store_cancel_order_num'] = order_helper::get_order_num_by_progress(15, 5, array('status'=>1, 'is_enable'=>1, '`add_time` LIKE '=>date('Y-m-d', $time).'%'));
         // new 当天的订单总数
         $admin_data_list['today_store_order_num'] = order_helper::get_order_num_by_progress(array(1, 3, 5, 10, 15), 5, array('status' => 1, 'is_enable' => 1, '`add_time` LIKE ' => date('Y-m-d', $time).'%'));
-        
+
         // new 合伙人签约的门店数量
         // 获取所有有效的经销商id
         $dealer_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable'=>1, 'status'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59'));
@@ -320,10 +320,10 @@ class Action
         $admin_data_list['normal_store_num'] = store_helper::get_all_store_num(array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 'status'=>2));
         // new 已撤店门店数
         $admin_data_list['stop_store_num'] = store_helper::get_all_store_num(array('`add_time` <= '=>date('Y-m-d', $time).' 23:59:59', 'status'=>3));
-        
+
         return $admin_data_list;
     }
-    
+
     /**
      * 获取合伙人明细
      */
@@ -334,7 +334,7 @@ class Action
         if (!$dealer_ids) {
             return array();
         }
-        
+
         $dealer_list = array();
         foreach ($dealer_ids as $k => $v) {
             $cur_dealer_info = user_helper::get_user_info($v);
@@ -357,7 +357,7 @@ class Action
             // 是否创建掌柜
             if ($store_list) {
                 $dealer_list[$k]['is_sign_store'] = '是';
-                
+
                 $bind_device_num = 0;
                 $marketing_list  = array();
                 $marketing_num   = 0;
@@ -380,7 +380,7 @@ class Action
                     }
                     $bind_device_num += $cur_device_num;
                 }
-                
+
                 // 员工数量
                 $dealer_list[$k]['marketing_num'] = _model('user_marketing')->getTotal(array('agency_id'=>$v, 'marketing_id'=>$this->enable_user_ids));
                 if ($dealer_list[$k]['marketing_num']) {
@@ -390,7 +390,7 @@ class Action
                 }
                 // 是否创建员工
                 $dealer_list[$k]['is_sign_marketing'] = $is_sign_marketing;
-                
+
                 // 绑定设备数量
                 $dealer_list[$k]['bind_device_num'] = $bind_device_num;
             } else {
@@ -402,8 +402,8 @@ class Action
                 // 绑定设备数量
                 $dealer_list[$k]['bind_device_num'] = '0';
             }
-            
-            // 下单数量 (是要是收款的订单就算) 
+
+            // 下单数量 (是要是收款的订单就算)
             $dealer_list[$k]['dealer_order_num'] = order_helper::get_order_num_by_progress(array(3, 5, 10) , 1, array('user_id' => $cur_dealer_info['id'], 'is_enable' => 1, 'status' => 1));
             // 是否下单
             if ($dealer_list[$k]['dealer_order_num']) {
@@ -411,7 +411,7 @@ class Action
             } else {
                 $dealer_list[$k]['is_ever_order_goods'] = '否';
             }
-            
+
             // 待收款
             $dealer_list[$k]['prepare_pay_order_num']      = order_helper::get_order_num_by_progress(1 , 1, array('user_id' => $cur_dealer_info['id'], 'is_enable' => 1, 'status' => 1));;
             // 待配送
@@ -423,21 +423,21 @@ class Action
             // 撤销订单
             $dealer_list[$k]['dealer_cancel_order_num']    = order_helper::get_order_num_by_progress(15 , 1, array('user_id' => $cur_dealer_info['id'], 'is_enable' => 1, 'status' => 1));;
         }
-        
+
         return $dealer_list;
     }
-    
+
     /**
      * 获取商家明细
      */
     public function get_store_data_list()
     {
         $store_list = array();
-        
+
         $filter['is_enable'] = 1;
         $filter['is_delete'] = 1;
         $filter['`agency_id` != '] = 0;
-        
+
         $store_list = _model('store')->getList($filter, ' ORDER BY `id` DESC');
         if ($store_list) {
             $type_arr = store_config::$type_arr;
@@ -453,14 +453,14 @@ class Action
                     // 如果找不到签约人,则默认使用经销商的信息
                     $sign_user_info = $dealer_user_info;
                 }
-                
+
                 if (!$dealer_user_info) {
                     // unset($store_list[$k]);
                     continue;
                 }
-                
+
                 $user_info = _uri('user', @$v['owner_id']);
-                
+
                 if ($user_info) {
                     $store_list[$k]['user_name'] = $user_info['user_name'];
                     $store_list[$k]['mobile']    = $user_info['mobile'];
@@ -475,12 +475,12 @@ class Action
                         $store_list[$k]['dealer_mobile'] = $dealer_info['mobile'];
                     }
                 }
-                
+
                 $store_list[$k]['sign_user_type'] = user_config::$role_arr[$sign_user_role_id];
                 $store_list[$k]['sign_user_role_id'] = user_config::$role_arr[$sign_user_role_id];
                 $store_list[$k]['sign_user_info'] = $sign_user_info;
                 $store_list[$k]['sign_user'] = $sign_user_info['realname'].'（'.$store_list[$k]['sign_user_type'].'）';
-                
+
                 // 是否进货及进货额度
                 $store_list[$k]['is_ever_stock'] = store_helper::get_store_stock_money($v['id'], 10);
                 $store_list[$k]['stock_num']     = 0;
@@ -501,24 +501,24 @@ class Action
                 } else {
                     $store_list[$k]['store_status'] = '已撤店';
                 }
-                
+
                 // 所属合伙人
                 $store_list[$k]['dealer_name'] = $dealer_user_info['realname'];
-                
+
                 // 是否绑定设备
-                $is_bind_device = machine_helper::is_bind_device($v['id']);
+                $is_bind_device = device_helper::is_bind_device($v['id']);
                 if ($is_bind_device) {
                     $store_list[$k]['is_bind_device'] = '是';
                 } else {
                     $store_list[$k]['is_bind_device'] = '否';
                 }
-                
+
             }
         }
-        
+
         return $store_list;
     }
-    
+
     /**
      * 获取经销商订单信息
      */
@@ -535,22 +535,22 @@ class Action
         }
         return $data_list;
     }
-    
-    
+
+
     /**
      * 获取设备绑定信息
      */
     public function get_device_record_list()
     {
         // 获取所有已经绑定的保温箱码和广告机码
-        $machine_no_list = machine_helper::get_device_no_list_by_type('machine');
-        $adbox_no_list   = machine_helper::get_device_no_list_by_type('adbox');
-        
+        $machine_no_list = device_helper::get_device_no_list_by_type('MX');
+        $adbox_no_list   = device_helper::get_device_no_list_by_type('AD');
+
         $long_list  = array();
         $short_list = array();
         $long_type  = '';
         $short_type = '';
-        
+
         if (count($machine_no_list) >= count($adbox_no_list)) {
             $long_list  = $machine_no_list;
             $short_list = $adbox_no_list;
@@ -565,7 +565,7 @@ class Action
         $device_list = array();
         if ($long_list) {
             foreach ($long_list as $k => $v) {
-                $long_store_device_relation = machine_helper::get_store_device_relation($v['id'], $long_type);
+                $long_store_device_relation = device_helper::get_store_device_relation($v['id']);
                 if (!$long_store_device_relation) {
                     // 如果找不到设备绑定信息跳出
                     unset($long_list[$k]);
@@ -578,14 +578,14 @@ class Action
                     continue;
                 }
                 $long_dealer_info = user_helper::get_user_info($long_store_info['agency_id']);
-            
+
                 if (1 == $long_store_info['is_enable'] && 1 == $long_store_info['is_delete'] && 1 == $long_dealer_info['is_enable'] && 1 == $long_dealer_info['status']) {
                     if (!$long_store_device_relation || !$long_store_info || !$long_dealer_info) {
                         // 如果找不到商店信息可能是商店被删除了
                         unset($long_list[$k]);
                         continue;
                     }
-                    
+
                     $device_list[$k][$long_type.'_add_time']   = substr($long_store_device_relation['add_time'], 0, 10);
                     $device_list[$k][$long_type.'_device_no']  = $v[$long_type.'_no'];
                     $device_list[$k][$long_type.'_status']     = '已绑定';
@@ -603,17 +603,17 @@ class Action
         }
         if ($short_list) {
             foreach ($short_list as $k => $v) {
-                $short_store_device_relation = machine_helper::get_store_device_relation($short_list[$k]['id'], $short_type);
+                $short_store_device_relation = device_helper::get_store_device_relation($short_list[$k]['id']);
                 $short_store_info = store_helper::get_store($short_store_device_relation['store_id']);
                 $short_dealer_info = user_helper::get_user_info($short_store_info['agency_id']);
-            
+
                 if (1 == $long_store_info['is_enable'] && 1 == $long_store_info['is_delete'] && 1 == $long_dealer_info['is_enable'] && 1 == $long_dealer_info['status']) {
                     if (!$short_store_device_relation || !$short_store_info || !$short_dealer_info) {
                         // 如果找不到商店信息可能是商店被删除了
                         unset($short_list[$k]);
                         continue;
                     }
-                
+
                     $device_list[$k][$short_type.'_add_time']    = $short_store_device_relation['add_time'];
                     $device_list[$k][$short_type.'_device_no']   = $short_list[$k][$short_type.'_no'];
                     $device_list[$k][$short_type.'_status']      = '已绑定';
@@ -623,11 +623,11 @@ class Action
                 }
             }
         }
-        
+
         return $device_list;
-        
+
     }
-    
+
     /**
      * 执行导出execl
      * @param $file_name 文件名
@@ -638,16 +638,16 @@ class Action
         if (!$file_name || !$worksheet_list || !$title_list || !$data_list) {
             return false;
         }
-        
+
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
-        
+
         $objPHPExcel->getDefaultStyle()->getFont()->setName('宋体');
         // 建立循环索引
         $k = 0;
         foreach ($worksheet_list as $worksheet) {
-            
+
             if ($k) {
                 //添加一个新的worksheet
                 $objPHPExcel->createSheet();
@@ -664,9 +664,9 @@ class Action
                     if ($kk == 'property') {
                         continue ;
                     }
-                    
+
                     $col_num += count($title_list[$k][$kk]['content']) - 1;
-                    
+
                     array_push($col_title_alias_arr, array_slice(array_keys($v['content']), 1));
                     foreach ($v['content'] as $kkk => $vv) {
                         if ($kkk == 'property') {
@@ -676,7 +676,7 @@ class Action
                     }
                 }
                 $start_row = 2;
-                
+
             } else {
                 $col_num = count($title_list[$k][0]) - 1;
                 $col_title_alias_arr = array_slice(array_keys($title_list[$k][0]), 1);
@@ -689,15 +689,15 @@ class Action
                 $start_row = 1;
             }
             $col_arr = array_slice($this->col_arr, 0, $col_num);
-            
+
             // 设置单元格属性
             if ($start_row == 2 && 0 == $k) {
                 // 合并单元格
                 $objPHPExcel->getSheet($k)->mergeCells("A1:L1");
                 $objPHPExcel->getSheet($k)->mergeCells("M1:X1");
-                
+
                 // 设置单元格的高度
-                $objPHPExcel->getSheet($k)->getRowDimension(1)->setRowHeight(35);                
+                $objPHPExcel->getSheet($k)->getRowDimension(1)->setRowHeight(35);
                 //设置单位格内容
                 $objPHPExcel->getSheet($k)->setCellValue('A1', $title_list[0]['dealer']['title']);
                 $objPHPExcel->getSheet($k)->setCellValue('M1', $title_list[0]['store']['title']);
@@ -719,19 +719,19 @@ class Action
                 $objPHPExcel->getSheet($k)->getStyle('M1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('M1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-                
+
                 // 设置填充颜色
                 //设置填充颜色
                 $objPHPExcel->getSheet($k)->getStyle('M1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('M1')->getFill()->getStartColor()->setARGB('FF00B0F0');
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->getStartColor()->setARGB('FF92D050');
-                
+
             } elseif (3 == $k) {
                 // 合并单元格
                 $objPHPExcel->getSheet($k)->mergeCells("A1:F1");
                 $objPHPExcel->getSheet($k)->mergeCells("G1:L1");
-                
+
                 // 设置单元格的高度
                 $objPHPExcel->getSheet($k)->getRowDimension(1)->setRowHeight(35);
                 //设置单位格内容
@@ -755,7 +755,7 @@ class Action
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-                
+
                 // 设置填充颜色
                 //设置填充颜色
                 $objPHPExcel->getSheet($k)->getStyle('G1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
@@ -763,7 +763,7 @@ class Action
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
                 $objPHPExcel->getSheet($k)->getStyle('A1')->getFill()->getStartColor()->setARGB('FF00B0F0');
             }
-            
+
             $i = 0;
             // 设置文档属性
             foreach ($col_arr as $key => $val) {
@@ -803,7 +803,7 @@ class Action
                         $objPHPExcel->getSheet($k)->getColumnDimension($val)->setWidth(22);
                     }
                 }
-                
+
                 // $objPHPExcel->getSheet($k)->getColumnDimension($val)->setWidth(12);
                 //自动设置单元格宽度   例：
                 // $objPHPExcel->getSheet($k)->getColumnDimension($val)->setAutoSize(true);
@@ -820,7 +820,7 @@ class Action
                 $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-                
+
                 // 设置边框
                 if ($k == 0) {
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
@@ -828,7 +828,7 @@ class Action
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getLeft()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                     $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getBorders()->getRight()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                 }
-                
+
                 $i++;
                 if ($start_row == 2) {
                     // 设置背景色
@@ -837,7 +837,7 @@ class Action
 //                         $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID);
 //                         $objPHPExcel->getSheet($k)->getStyle($val.$start_row)->getFill()->getStartColor()->setARGB('FF92D050');
 //                     }
-                    
+
                     // 设置完成后冻结行(冻结前两行则设置为A3(只冻结行))
                     $objPHPExcel->getSheet($k)->freezePane('A3');
                 } else {
@@ -846,7 +846,7 @@ class Action
                 }
             }
             $start_row ++;
-            
+
             if (isset($col_title_alias_arr[1]) && is_array($col_title_alias_arr[1])) {
                 $col_title_alias_arr = array_merge($col_title_alias_arr[0], $col_title_alias_arr[1]);
             }
@@ -854,32 +854,32 @@ class Action
                 foreach ($col_arr as $col_key => $col) {
                     $place = $col.$start_row;
                     $col_content = $col_title_arr[$col_key];
-                    
+
                     $value = '';
-                    
+
                     $val_keys = array_keys($val);
                     if (in_array($col_title_alias_arr[$col_key], $val_keys)) {
                         $value = $val[$col_title_alias_arr[$col_key]];
                     }
-                    
+
                     $objPHPExcel->getSheet($k)->setCellValue($place, $value);
-                    
+
                 }
                 $start_row++;
             }
-            
+
             $k++;
         }
         //设置当前的sheet索引
         $objPHPExcel->setActiveSheetIndex(0);
-        
+
         //设置页面类型
         header("Content-Type: application/vnd.ms-excel");
         //用于下载的文件头
         header("Content-Type: application/force-download");
         header("Content-Type: application/download");
         header("Content-Type: application/octet-stream");
-        
+
         $title = trim($file_name).date('YmdHis').".xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
@@ -896,7 +896,7 @@ class Action
         header("Pragma: public");
         $objWriter->save('php://output');
         exit;
-        
+
     }
 }
 

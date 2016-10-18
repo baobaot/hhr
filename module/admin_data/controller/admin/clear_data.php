@@ -21,15 +21,14 @@ class Action
         if (!$device_no) {
             exit('设备号是空');
         }
-        $res_name = machine_helper::get_device_type($device_no);
-        
-        $device_info = _uri($res_name, array($res_name.'_no'=>$device_no));
+        $type = device_helper::get_device_type_by_code($device_no);
+        $device_info = _uri('device', array('code'=>$device_no));
         if ($device_info) {
-            _model($res_name)->update(array($res_name.'_no'=>$device_no), array('status'=>0));
-            _model('store_device_relation')->update(array('res_id'=>$device_info['id'], 'res_name'=>$res_name), array('status'=>0));
+            _model('device')->update(array('code'=>$device_no), array('status'=>0));
+            _model('store_device_relation')->update(array('dev_id'=>$device_info['id'], 'type'=>$type), array('status'=>0));
         }
     }
-    
+
     public function clear_data()
     {
 //         $new_test_mobile = Request::getParam('mobile', '');
@@ -53,7 +52,7 @@ class Action
 //                     }
 //                 }
 //                 if (user_config::AGENCY == $role_id) {
-                    
+
 //                     // 更新门店
 //                     _model('store')->update(array('agency_id'=>$v), array('is_enable'=>0));
 //                     // 更新订单
@@ -68,7 +67,7 @@ class Action
 //         echo '成功';
 
     }
-    
+
     public function recover_data()
     {
 //         $mobile =Request::getParam('mobile', '');
@@ -82,12 +81,12 @@ class Action
 //             _model('order')->update(array('user_id'=>$user_id), array('is_enable'=>1));
 //             // 更新用户
 //             _model('user')->update(array('id'=>$user_id), array('is_enable'=>1));
-            
+
 //             echo '成功';
 //         } else {
 //             echo '此用户不存在啊';
 //         }
-        
+
     }
 
     public function clear_data_table()
@@ -99,7 +98,7 @@ class Action
 //         _model('admin_store_data_week')->delete(array('`id` > '=>0));
 //         _model('admin_store_data_month')->delete(array('`id` > '=>0));
     }
-    
+
 }
 
 

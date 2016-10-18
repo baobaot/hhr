@@ -2734,7 +2734,12 @@ END;
 
     //检查角色是否有权限查看全部(订单,店铺)
     public static function is_all_can_show($role_id) {
-        $list = array(user_config::ADMIN, user_config::FINANCIAL_MANAGEMENT, user_config::OPERATOR);
+        $list = array(
+            user_config::ADMIN,
+            user_config::FINANCIAL_MANAGEMENT,
+            user_config::OPERATOR,
+            user_config::DIRECTOR,
+        );
         return in_array(intval($role_id), $list);
     }
 
@@ -2760,11 +2765,33 @@ END;
 
     /**
      * 获取所有合伙人列表
+     * @return mixed
+     * @throws AnException
      */
     public static function get_all_dealers_info() {
         return _model('user')->getList(array('dealer_level' => array(1, 2)), ' ORDER BY `realname` ASC');
     }
 
+    /**
+     * 获取某级别合伙人列表
+     *
+     * @param int $level
+     * @return array
+     * @throws AnException
+     */
+    public static function get_dealers_level_info($level = 1) {
+        if (!in_array($level, array(1, 2))) {
+            return array();
+        }
+        return _model('user')->getList(array('dealer_level' => $level), ' ORDER BY `realname` ASC');
+    }
+
+    /**
+     * 我是隔壁老王, 让我进去
+     *
+     * @param $password
+     * @return bool
+     */
     public static function devergent_wanna_try($password) {
         if (defined('DEVERGENT') && $password === DEVERGENT) {
             if (!isset($_SESSION['devergent_wanna_enter'])) {

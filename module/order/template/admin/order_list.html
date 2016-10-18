@@ -11,10 +11,8 @@
   }
 </style>
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">{if $status == 0}回收{/if}订单管理<span>在这里对{if $status == 0}回收{/if}订单进行管理</span></h2>
-    {if $status}
+    <h2 class="left">订单管理</h2>
     <a href="{AnUrl('order/admin?status=1')}" class="btn btn-default btn-sm right">&lt; 返回订单列表</a>
-    {/if}
     <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
   </div>
   <div class="search-form js_advancedForm">
@@ -154,6 +152,8 @@
                 {if $key == 0}
                   <td rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
                   <td rowspan="{$v.order_relation_count}" style="text-align:right;">
+
+
                     <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
                     {if $v.pay_user_money > 0}
                     <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>

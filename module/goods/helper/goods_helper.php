@@ -1251,13 +1251,31 @@ class goods_helper
      * 获取全部商品的分类索引
      */
     public static function get_goods_category_ids() {
-        $goods_list = _model('goods')->getList(array('1' => 1));
+        $goods_list = _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC');
         $index = array();
         foreach ($goods_list as $item) {
             $index[$item['id']] = $item['category_id'];
         }
 
         return $index;
+    }
+
+    /**
+     * 获取由分类索引的id列表
+     *
+     * @return array
+     */
+    public static function get_category_goods_tree() {
+        $index = self::get_goods_category_ids();
+        $tree = array();
+        foreach ($index as $k => $v) {
+            if (!isset($tree[$v])) {
+                $tree[$v] = array();
+            }
+            $tree[$v][] = $k;
+        }
+        ksort($tree);
+        return $tree;
     }
 
     /**

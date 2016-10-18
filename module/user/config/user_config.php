@@ -78,10 +78,15 @@ class user_config
      */
     const CINEMA_ASSISTANT = 34;
     /**
-     * 影院销售
+     * 院线管理员
      * @var unknown_type
      */
     const CINEMA_MANAGER = 35;
+    /**
+     * 影投管理员
+     * @var unknown_type
+     */
+    const CINEMA_INVESTMENT_MANAGER = 36;
 
     /**
      * 影投管理员
@@ -123,7 +128,7 @@ class user_config
                                 '33'  => '大区经理',
                                 '34'  => '影院销售',
                                 '35'  => '院线管理员',
-//                                '36'  => '影投管理员',
+                                '36'  => '影投管理员',
                                 );
 
     // 银行类型

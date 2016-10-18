@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <?php
 
 /**
@@ -1141,6 +1142,15 @@ class store_helper
         return $store_ids;
     }
 
+    /**
+     * 根据店铺的id集合,获取这些店铺近半年的进货金额及订单数量
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param array $store_ids 店铺的id集合
+     * @return array
+     * @throws AnException
+     */
     public static function get_half_year_order_by_store_id($store_ids) {
         $data = array();
         $half_year_list = self::recent_half_year();
@@ -1160,7 +1170,15 @@ class store_helper
         return $data;
     }
 
-    public static function recent_half_year($givenMonth = null) {
+    /**
+     * 获取当前日期之前半年里每个月的第一天和最后一天
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param date $givenMonth
+     * @return array
+     */
+    private static function recent_half_year($givenMonth = null) {
         $now = date('Y-m-d');
         if($givenMonth){
             $now = $givenMonth;
@@ -1174,9 +1192,17 @@ class store_helper
         return $month_list;
     }
 
-    private static function getTheMonth($date) {//获取指定日期所在月的第一天和最后一天
+    /**
+     * 获取指定日期所在月的第一天和最后一天
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param date $date
+     * @return array
+     */
+    private static function getTheMonth($date){
         $firstday = date("Y-m-01 00:00:00", strtotime($date));
         $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
-        return array($firstday, $lastday);
+        return array($firstday,$lastday);
     }
 }

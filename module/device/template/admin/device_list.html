@@ -1,33 +1,23 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="终端设备展示"}
+{include_core file="admin/lib/header.html" title="终端设备"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">终端管理<span>在这里对终端设备进行管理</span></h2>
+    <h2 class="left">设备管理</h2>
     <a href="{AnUrl('device/admin/create')}" class="btn btn-success btn-sm right"><i class="icon-add"></i>批量创建</a>
   </div>
-
-  <div class="search-level1 clearfix" {if $is_advenced == 1}style="display:none;"{/if}>
+  <div class="search-level1 clearfix">
     <form action="device/admin" method="get">
-      <input type="hidden" name="is_advenced" value="0">
-      <input type="hidden" name="status" value="{$status}">
       <input type="text" class="left" name="search_filter[device_no]" value="{$search_filter.device_no}" placeholder="序列号">
       <button type="submit" class="btn btn-success btn-sm left">搜索</button>
-    </form>
-  </div>
-
-  <div class="search-form js_advancedForm" {if $is_advenced == 0}style="display:none;"{/if}>
-    <form action="device/admin" method="get" class="js_focusSearchForm">
-      <input type="hidden" name="is_advenced" value="1">
-      <input type="hidden" name="status" value="{$status}">
-      <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
   </div>
   <!--start:列表-->
 <div class="list-table-filters">
     <p>
-        {$device_res_list = device_config::id_index()}
+        {$device_res_list = device_config::$TYPES}
         <span class="label label-info">按类型</span>
+        <a href='{AnUrl("device/admin?{URLTracker::set("type", "ALL")}")}' {if URLTracker::val("type") == "ALL"} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
         {foreach $device_res_list as $k => $v}
-        <a href='{AnUrl("device/admin?{URLTracker::set("res_name", $k)}")}' {if $res_name == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
+        <a href='{AnUrl("device/admin?{URLTracker::set("type", $k)}")}' {if URLTracker::val("type") == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v.name}</a>
         {/foreach}
     </p>
     <p>
@@ -42,11 +32,11 @@
   <table class="list-table">
     <thead>
       <tr>
-        <th style="min-width:60px;">序列号</th>
-        <th style="min-width:60px;">状态</th>
-        <th style="min-width:60px;">最新绑定信息</th>
-        <th style="min-width:60px;">合伙人</th>
-        <th style="min-width:60px;">操作</th>
+        <th style="width:60px;">序列号</th>
+        <th style="width:60px;">状态</th>
+        <th>最新绑定信息</th>
+        <th>合伙人</th>
+        <th style="width:60px;">操作</th>
       </tr>
     </thead>
     <tbody>
@@ -57,17 +47,18 @@
             {machine_config::$status_list[$v.status]}
           </td>
           <td>
-          {if $v.status == 2}
-          店铺名：{$v.store_info.title}({$v.store_info.title_branch})<br/>
-          店铺地址：
-          <br/>&nbsp;&nbsp;省：{$v.store_info.province}
-          <br/>&nbsp;&nbsp;市：{$v.store_info.city}
-          <br/>&nbsp;&nbsp;区：{$v.store_info.county}
-          <br/>&nbsp;&nbsp;详细地址：{$v.store_info.address}
-          {/if}
+            {if $v['store_info']}
+          <h3 style="font-size:1.2em;">{$v.store_info.title}({$v.store_info.title_branch})</h3>
+          <p style="color: #666">{$v.store_info.province}, {$v.store_info.city}, {$v.store_info.county}</p>
+          <p style="color: #666">{$v.store_info.address}</p>
+            {/if}
           </td>
-          <td>{$v.realname} </td>
-          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}&res_name={$res_name}")}" class="btn btn-info btn-xs js_storeDeviceRecord"><i class="icon-trash icon-white"></i>查看序列号绑定记录</a></td>
+          <td>{$v['agency_id']} {$v['agency_name']}</td>
+          <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord">设备历史</a>
+          <!--{if $v.type == 'ZX' && $v.status == 2}
+          <a href="{AnUrl("device/admin/return_money_binding?id={$v.id}&device_no={$v.device_no}")}" class="btn btn-primary btn-xs"><i class="icon-trash icon-white"></i>返现</a>
+          {/if}-->
+          </td>
 
         </tr>
       {foreachelse}
@@ -75,28 +66,6 @@
       {/foreach}
     </tbody>
   </table>
-  <script type="text/javascript">
-  $(function(){
-    // 高级搜索
-    $('.js_advanced').click(function(e){
-      e.preventDefault();
-      var thisObj = $(this);
-      var outBox  = thisObj.closest('form');
-      if (thisObj.hasClass('js_isOpen')) {
-        thisObj.removeClass('js_isOpen open');
-        outBox.find('input').show();
-        outBox.find('button').show();
-        $('.js_advancedForm').hide();
-      } else {
-        thisObj.addClass('js_isOpen open');
-        outBox.find('input').hide();
-        outBox.find('button').hide();
-        $('.js_advancedForm').show();
-      }
-    });
-
-  });
-  </script>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
