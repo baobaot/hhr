@@ -1124,4 +1124,68 @@ class store_helper
 
         return $store_ids;
     }
+
+    /**
+     * 根据店铺的id集合,获取这些店铺近半年的进货金额及订单数量
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param array $store_ids 店铺的id集合
+     * @return array
+     * @throws AnException
+     */
+    public static function get_half_year_order_by_store_id($store_ids) {
+        $data = array();
+        $half_year_list = self::recent_half_year();
+
+        $filter['store_id'] = $store_ids;
+        $filter['status'] = 1;
+        $filter['progress !='] = 15;
+        $filter['is_enable'] = 1;
+        foreach($half_year_list as $k => $v) {
+            $filter['receiver_time >='] = $v[0];
+            $filter['receiver_time <='] = $v[1];
+            $amount = _model('order')->getFields('price', enable_filter($filter));
+            $count = count($amount);
+            $amount = $amount ? format_money(array_sum($amount)) : "0.00";
+            $data[] = array('month' => $k, 'price_sum' => $amount, 'order_sum' => (string)$count);
+        }
+        return $data;
+    }
+
+    /**
+     * 获取当前日期之前半年里每个月的第一天和最后一天
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param date $givenMonth
+     * @return array
+     */
+    private static function recent_half_year($givenMonth = null) {
+        $now = date('Y-m-d');
+        if($givenMonth){
+            $now = $givenMonth;
+        }
+        $month_list = array();
+        for ($i = 5; $i >= 0; $i--) {
+            $oldday = date('Y-m-d', strtotime("$now - $i month"));
+            $oldmonth = date('Y-m', strtotime("$now - $i month"));
+            $month_list[$oldmonth] = self::getTheMonth($oldday);
+        }
+        return $month_list;
+    }
+
+    /**
+     * 获取指定日期所在月的第一天和最后一天
+     *
+     * @author xiaolin
+     * @date   2016-10-18
+     * @param date $date
+     * @return array
+     */
+    private static function getTheMonth($date){
+        $firstday = date("Y-m-01 00:00:00", strtotime($date));
+        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
+        return array($firstday,$lastday);
+    }
 }

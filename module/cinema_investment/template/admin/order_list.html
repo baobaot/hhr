@@ -1,0 +1,173 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="订单列表"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">订单列表</h2>
+</div>
+
+<!--search-->
+<div class="search-form js_advancedForm" >
+    <form action="invoice/admin" method="get" class="js_focusSearchForm">
+        <p>
+            <label for="" class="search-f-label">订单编号：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[order_code]"  value="{$search_filter.order_code}">
+        </p>
+        <p>
+            <label for="" class="search-f-label">掌柜手机号：</label>
+            <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        </p>
+        <p>
+            <label for="" class="search-f-label">下单时间：</label>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date_add]" value="{$search_filter.start_date_add}" id="startDate">
+            <span class="search-f-line"></span>
+            <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date_add]" value="{$search_filter.end_date_add}" id="stopDate">
+        </p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+    </form>
+</div>
+
+<!--按状态检索-->
+<div class="list-table-filters">
+    <p>
+        <span class="label label-info">按状态</span>
+        <a href="{AnUrl("cinema_investment/admin/order_list?{URLTracker::set("progress", -1)}")}" {if $progress == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        {foreach order_config::$progress as $k => $v}
+        <a href="{AnUrl("cinema_investment/admin/order_list?{URLTracker::set("progress", $k)}")}" {if $progress == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
+        {/foreach}
+    </p>
+</div>
+
+{include_core file="admin/lib/pager.html"}
+
+<table class="list-table goods-table">
+    <thead>
+    <tr>
+        <th style="width:15%;">订单编号</th>
+        <th style="width:1em">&nbsp;</th>
+        <th style="width:15%;">商品</th>
+        <th style="width:2%;">单价</th>
+        <th style="width:2%;">数量</th>
+        <th style="width:2%;">单项汇总</th>
+        <th style="width:3%;">总量</th>
+        <th style="min-width:100px;text-align:right">价格汇总</th>
+        <th style="width:20%;">商家信息</th>
+        <th style="width:3%;">交易状态</th>
+    </tr>
+    </thead>
+    <tbody>
+    {foreach $order_list as $k=>$v}
+        <tr><td colspan="10" class="hr">&nbsp;</td></tr>
+        {if $v.order_relation_count}
+            {foreach $v.order_relation as $key => $order_relation_info}
+            <tr data-id="{$v.id}" id="dataList{$v.id}">
+                {if $key == 0}
+                    <td rowspan="{$v.sku_count}">
+                        {if $v.is_diff_price > 0}<span class="label label-danger">二</span>{/if}
+                        {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
+                        {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
+                        {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
+                        {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0}<br />{/if}
+                        订单号：<br />{$v.order_code}<br />
+                        下单时间：<br />{$v.add_time}<br /><br />
+                        {if $v.task_user_id}代理下单：<br>{$v.task_user_name}<br /><br />{/if}
+                        {if $v.task_desc}代理备注：<br>{$v.task_desc}<br /><br />{/if}
+                        {if $v.transaction_id}
+                        交易号:<br /><br/>{$v.transaction_id}
+                        {/if}
+                        {if $v.pay_time == '0000-00-00 00:00:00'}
+                        <p style="color:#2A7FB8">确认收款时间：<br/>{if $v.pay_time=='0000-00-00 00:00:00'}暂无{else}{$v.pay_time}{/if}</p>
+                        <p style="color:#2A7FB8">确认收款时长：<br/>{if !$v.pay_time_long}暂无{else}{$v.pay_time_long}{/if}</p>
+                        <p style="color:#2A7FB8">确认发货时间：<br/>{if $v.deliver_time=='0000-00-00 00:00:00' || !$v.deliver_time}暂无{else}{$v.deliver_time}{/if}</p>
+                        <p style="color:#2A7FB8">确认发货时长：<br/>{if !$v.deliver_time_long}暂无{else}{$v.deliver_time_long}{/if}</p>
+                        {/if}
+                    </td>
+                    <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
+                {/if}
+                <td style="overflow:hidden;">
+                    <span class="label label-default">{$order_relation_info.relation_goods_info.title}</span><br/>
+                    分类：{$order_relation_info.relation_goods_info.category_title}<br/>
+                    商品简介：<br/><p class="">{$order_relation_info.relation_goods_info.intro}</p>
+                </td>
+                <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)} 元</span></td>
+                <td>{$order_relation_info.goods_num}</td>
+                <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)} 元</span></td>
+                {if $key == 0}
+                    <td rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
+                    <td rowspan="{$v.order_relation_count}" style="text-align:right;">
+                        <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                        {if $v.pay_user_money > 0}
+                        <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
+                        {/if}
+                        <hr/>
+                        <span class="label label-info">需付 {num_keep_two_round($v.price - $v.pay_user_money)}</span>
+                    </td>
+                    <td rowspan="{$v.sku_count}">
+                        {if $v.pay_time != '0000-00-00 00:00:00'}
+                        <p>付款时间：{$v.pay_time}</p>
+                        <p>　</p>
+                        {/if}
+                        <p>合伙人：{$v.user_info.realname}</p>
+                        <p>合伙人电话：{$v.user_info.mobile}</p>
+                        {if $v.user_role_id == user_config::STORE_MANAGER || $v.user_role_id == user_config::STORE_OWNER}
+                        <br>
+                        <p>掌柜名：{$v.user_info.realname}</p>
+                        <p>店铺名：{$v.store_info.title}({$v.store_info.title_branch})</p>
+                        <p>掌柜电话：{$v.user_info.mobile}</p>
+                        <p>店铺地址：
+                            <br/>省：{$v.province_info}
+                            <br/>市：{$v.city_info}
+                            <br/>区：{$v.county_info}
+                            <br/>详细地址：{$v.store_info.address}</p>
+                        {/if}
+                        <br/>
+                        <p>收货人：<span> {if $v.receiver} {$v.receiver} {else} {$v.user_info.realname} {/if}</span></p>
+                        <p>收货人电话：<span> {if $v.mobile} {$v.mobile} {else} {$v.user_info.mobile}  {/if}</span></p>
+                        <p>收货地址：<span> <br>{if $v.dealer_address}{$v.dealer_address}{else}{$v.user_info.store_house}{/if}</span></p>
+                    </td>
+                    {$order_progress_list = order_config::$progress}
+                    <td rowspan="{$v.sku_count}">
+                        {if $v.progress == 1}
+                        <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
+                        {elseif $v.progress == 10}
+                        <span class="label label-success">{$order_progress_list[$v.progress]}</span>
+                        {elseif $v.progress == 15}
+                        <span class="label label-default">{$order_progress_list[$v.progress]}</span>
+                        {else}
+                        <span class="label label-info">{$order_progress_list[$v.progress]}</span>
+                        {/if}
+                    </td>
+                {/if}
+            </tr>
+            {/foreach}
+        {/if}
+        {if $v.order_exchange_relation_count}
+            {foreach $v.order_exchange_relation as $key => $order_exchange_relation_info}
+                <tr style="background-color:#fffeec">
+                    {if $key == 0}
+                    <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}"> 兑 换</td>
+                    {/if}
+                    <td style="overflow:hidden;">
+                        <span class="label label-default">{$order_exchange_relation_info.relation_goods_info.title}</span><br/>
+                        分类：{$order_exchange_relation_info.relation_goods_info.category_title}<br/>
+                        商品简介：<br/><p class="">{$order_exchange_relation_info.relation_goods_info.intro}</p>
+                    </td>
+                    <td><span class="label label-warning">{intval($order_exchange_relation_info.goods_price)} 币</span></td>
+                    <td>{$order_exchange_relation_info.goods_num}</td>
+                    <td><span class="label label-warning">{intval($order_exchange_relation_info.real_price)} 币</span></td>
+                    {if $key == 0}
+                    <td rowspan="{$v.order_exchange_relation_count}" style="text-align:right;">
+                        <span class="label label-warning">抱币总计 {intval($v.pay_bbcoin)}</span>
+                    </td>
+                    {/if}
+                </tr>
+            {/foreach}
+        {/if}
+    {foreachelse}
+        <tr><td class="txtleft" colspan="10">暂无数据</td></tr>
+    {/foreach}
+    </tbody>
+</table>
+
+
+{include_core file="admin/lib/pager.html"}
+<!--end:列表-->
+{include_core file="admin/lib/footer.html"}
