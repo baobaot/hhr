@@ -41,7 +41,7 @@ Response
     "store_status": "2", //店铺状态
     "goods_baobaob_num": 5, //下单奖励
     "purchase_num": "144", //累计进货总箱数
-    "purchase_money": "354437.2", //累计进货总金额
+    "purchase_money": "354437.20", //累计进货总金额
     "goods_category": "9", //商品种类
     "vocher_num": "0", //核销数量
     "bbcoin": "99857955.00", //抱抱币

@@ -552,7 +552,7 @@ class Action
 
         $ret = array(
             'purchase_num' => (string)$all_box_num, //累计进货总箱数
-            'purchase_money' => (string)$all_money_num, //累计进货总金额
+            'purchase_money' => format_money($all_money_num), //累计进货总金额
             'goods_category' => (string)$goods_category_num, //商品种类
             'vocher_num' => (string)$vocher_num, //核销数量
             'bbcoin' => format_money($bbcoin_num), //抱抱币

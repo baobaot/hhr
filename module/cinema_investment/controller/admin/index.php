@@ -25,7 +25,7 @@ class Action
 
         $res = array(
             'store_num' => $store_ids != -1 ? count($store_ids) : 0,
-            'purchase_money' => $all_money_num, //累计进货总金额
+            'purchase_money' => format_money($all_money_num), //累计进货总金额
             'deliver_order_num' => $deliver_order_num, //配送中订单总数
             'receiver_order_num' => $receiver_order_num, //已收货订单总数
             'cancel_order_num' => $cancel_order_num, //撤销订单总数
@@ -57,7 +57,8 @@ class Action
         // 拼装搜索条件
         $filter['is_enable'] = 1;
         $filter['status'] = 1;
-        $filter['id'] = $this->get_store_ids();
+        $filter['type'] = 5;
+        $filter['store_id'] = $this->get_store_ids();
         
         if ($progress != -1) {
             $filter['progress'] = $progress;
@@ -241,7 +242,7 @@ class Action
         $filter_store['status !='] = 0;
         $filter_store['is_delete'] = 1;
         $filter_store['is_enable'] = 1;
-        $filter_store['cinema_manager_id'] = $_SESSION['user_id'];
+        $filter_store['cinema_investment_manager_id'] = $_SESSION['user_id'];
         $store_ids = _model('store')->getFields('id', enable_filter($filter_store));
         if (!$store_ids) {
             return -1;

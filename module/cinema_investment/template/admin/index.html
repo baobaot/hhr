@@ -13,7 +13,7 @@
     </thead>
     <tbody>
         <tr>
-            <td>{$data.store_num}</td>
+            <td>{if $data.store_num != 0}<a href="cinema_investment/admin/cinema_list">{$data.store_num}</a>{else}0{/if}</td>
             <td>{$data.purchase_money}元</td>
         </tr>
     </tbody>
@@ -30,10 +30,10 @@
     </thead>
     <tbody>
     <tr>
-        <td><a href="cinema_investment/admin/order_list">{$data.all_order_num}</a></td>
-        <td><a href="cinema_investment/admin/order_list?progress=10">{$data.receiver_order_num}</a></td>
-        <td><a href="cinema_investment/admin/order_list?progress=5">{$data.deliver_order_num}</a></td>
-        <td><a href="cinema_investment/admin/order_list?progress=15">{$data.cancel_order_num}</a></td>
+        <td>{if $data.all_order_num != 0}<a href="cinema_investment/admin/order_list">{$data.all_order_num}</a>{else}0{/if}</td>
+        <td>{if $data.receiver_order_num != 0}<a href="cinema_investment/admin/order_list?progress=10">{$data.receiver_order_num}</a>{else}0{/if}</td>
+        <td>{if $data.deliver_order_num != 0}<a href="cinema_investment/admin/order_list?progress=5">{$data.deliver_order_num}</a>{else}0{/if}</td>
+        <td>{if $data.cancel_order_num != 0}<a href="cinema_investment/admin/order_list?progress=15">{$data.cancel_order_num}</a>{else}0{/if}</td>
     </tr>
     </tbody>
 </table>
