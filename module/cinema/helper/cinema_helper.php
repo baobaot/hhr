@@ -5,12 +5,24 @@
 class cinema_helper
 {
     /**
-     * 根据专资办获取影院信息
+     * 根据id获取影院信息
      */
     public static function get_cinema_info_by_id($id)
     {
         if($id){
             return _model('store')->read(array('id' => $id));
+        }
+        return array();
+    }
+
+    // 通过姓名获取影院销售管理的区域
+    public static function get_cinema_assistant_province_by_name($assistant){
+        if($assistant) {
+            $users = _model('user')->getFields('id', array('realname' => $assistant));
+            if ($users) {
+                $area_list = _model('multiple_area')->getFields('province_code', array('id' => $users));
+                return $area_list;
+            }
         }
         return array();
     }
@@ -22,7 +34,7 @@ class cinema_helper
     {
         if($cinema_name){
             //先按照这个方式,等洗完数据了就可以做专资办数据筛选了
-            return _model('store')->getFields('id', array('title LIKE' => '%'.$cinema_name.'%', 'type' => array(100, 105)));
+            return _model('store')->getFields('id', array('title LIKE' => '%'.$cinema_name.'%', 'type' => 100));
         }
         return array();
     }
@@ -33,9 +45,9 @@ class cinema_helper
     public static function get_cinema_ids_by_agency_name($agency_name)
     {
         if($agency_name){
-            $users = _model('user')->getFields('id', array('realname LIKE ' => '%'.$agency_name.'%', '' => array()));
+            $users = _model('user')->getFields('id', array('realname LIKE ' => '%'.$agency_name.'%'));
             if($users){
-                return _model('store')->getFields('id', array('agency_id' => $users, 'type' => array(100, 105)));
+                return _model('store')->getFields('id', array('agency_id' => $users, 'type' => 100));
             }
         }
         return array();
@@ -49,7 +61,7 @@ class cinema_helper
         if($agency_name){
             $users = _model('user')->getFields('id', array('realname LIKE' => '%'.$agency_name.'%'));
             if($users){
-                return _model('store')->getFields('id', array('cinema_assistant_id' => $users, 'type' => array(100)));
+                return _model('store')->getFields('id', array('cinema_assistant_id' => $users, 'type' => 100));
             }
         }
         return array();
