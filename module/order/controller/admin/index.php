@@ -164,7 +164,7 @@ class Action
         // 获取所有合伙人余额
         $all_dealer = _model('user')->getList(array('dealer_level > ' => 0));
         $dealer_money_list = array();
-        foreach($all_dealer as $k => $v){
+        foreach ($all_dealer as $k => $v) {
             $dealer_money_list[$v['id']] = $v['user_money'];
         }
         // 获取订单
@@ -204,16 +204,25 @@ class Action
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+
                     $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
 
                     $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
+
                     $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
 
                     $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
                                                    $order_list[$k]['order_exchange_relation_count'];
+
+                    // 扣完了余额还要付多少
+                    $order_list[$k]['need_to_pay'] = $order_list[$k]['price'] - $order_list[$k]['pay_user_money'];
+
+                    // 够不够扣的
+                    $order_list[$k]['enough_to_pay'] = $order_list[$k]['need_to_pay'] >
+                                                       $dealer_money_list[$v['user_id']] ? false : true;
 
                     $order_list[$k]['pay_time_long'] = '';
                     $order_list[$k]['deliver_time_long'] = '';
@@ -230,7 +239,6 @@ class Action
                             }
                         }
                     }
-
                 }
 
                 if ($is_excel) {
@@ -240,10 +248,10 @@ class Action
             }
         }
 
-        $express_list = _model('express')->getList(array('status' => 1));
+        // $express_list = _model('express')->getList(array('status' => 1));
 
         Response::assign('role_id', $role_id);
-        Response::assign('express_list', $express_list);
+        // Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
         Response::assign('status', $status);
         // Response::assign('progress', $progress);

@@ -57,8 +57,8 @@ class order_helper
     }
 
     // 保存状态变化
-    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra){
-        if(!$order_id){
+    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra) {
+        if (!$order_id) {
             return false;
         }
         $info = array(
@@ -66,11 +66,11 @@ class order_helper
             'order_cur_progress' => $order_cur_progress,
             'action' => $action,
             'extra' => $extra,
-            'add_time' => date('Y-m-d H:i:s', time()),
+            'add_time' => datetime(),
         );
 
         $order = _model('order')->read(array('id' => $order_id));
-        if($order){
+        if ($order) {
             $info['order_pre_progress'] = $order['progress'];
         }
 

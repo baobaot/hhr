@@ -1953,8 +1953,11 @@ class Action
             $real_user_money = floatval($user_info['user_money']);
             $order_price_sum = floatval($order_price_sum);
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
-            // $pay_cash = $order_price_sum - $pay_user_money;
-            $info['progress'] = $order_price_sum >= $real_user_money ? order_config::DEALER_WAIT_MONEY : order_config::DEALER_WAIT_PAY;
+
+            // 余额付不清: order_config::DEALER_WAIT_PAY
+            // 余额足矣付清: order_config::DEALER_WAIT_CONFIRM
+            $info['progress'] = $order_price_sum > $pay_user_money ? order_config::DEALER_WAIT_PAY
+                : order_config::DEALER_WAIT_CONFIRM;
             $info['pay_user_money'] = $pay_user_money;
         }
 
@@ -1965,7 +1968,7 @@ class Action
 
         if ($order_id) {
             // 订单行为记录
-            order_helper::record_dealer_order_operation($order_id, $info['progress'],order_config::DEALER_ACTION_CREATE, '');
+            order_helper::record_dealer_order_operation($order_id, $info['progress'], order_config::DEALER_ACTION_CREATE, '');
 
             // 成功再扣余额
             if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {

@@ -15,8 +15,7 @@ class order_config
         // 新流程
         '15' => '订单取消',
 
-        '20' => '待收款',
-        '21' => '待扣款',
+        '20' => '待扣款',
         '30' => '待确认',
         '41' => '待打印',
         '42' => '已打印',
@@ -26,16 +25,20 @@ class order_config
         '60' => '配送完成',
     );
 
+    const DEALER_WAIT_PAY_OLD = 1;
+    const DEALER_WAIT_SEND_OLD = 3;
+    const DEALER_SENDING_OLD = 5;
+    const DEALER_DONE_OLD = 10;
+
     // 合伙人订单类型掩码
     const DEALER_CANCEL = 15; //'取消'
-    const DEALER_WAIT_MONEY = 20; //'待收款'
-    const DEALER_WAIT_PAY = 21; //'待扣款'
+    const DEALER_WAIT_PAY = 20; //'待扣款'
     const DEALER_WAIT_CONFIRM = 30; //'待确认'
     const DEALER_WAIT_PRINT = 41; //'待打印'
     const DEALER_HAD_PRINT = 42; //'已打印'
     const DEALER_WAIT_SEND = 50; //'待发货'
-    const DEALER_HAD_SEND = 51; //'已发货'
-    const DEALER_SENDING = 52; //'配送中'
+    const DEALER_HAD_SEND = 51; //'已发货(未填送货单号)'
+    const DEALER_SENDING = 52; //'配送中(已填送货单号)'
     const DEALER_DONE = 60; //'配送完成'
 
     // 合伙人订单操作定义
@@ -45,6 +48,7 @@ class order_config
         '20' => '附加赠品',
         '30' => '确认订单',
         '40' => '打印订单',
+        '41' => '再次打印订单',
         '50' => '仓库备货',
         '60' => '发送物流',
         '70' => '填写快递单号',
