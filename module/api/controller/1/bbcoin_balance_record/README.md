@@ -10,7 +10,9 @@ Method
 - post
 
 Request
-- page_no **当前页数,起始为1**
+- page_no \[\(密\)\] **当前页数,起始为1**
+- store_id \[\(必\)\(密\)\] **店铺id**
+- time_condition\[\(必\)\(密\)\] **时间筛选\(1:最近1个月,2:最近3个月,3:最近半年,4:半年前,'':全部\)**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -73,7 +75,8 @@ Response
       "bbcoin": "5800",
       "add_time": "2016-09-09 17:57:48",
       "extra": "白条自动返还，数量 5800;",
-      "res_name": "白条支付返还"
+      "res_name": "白条支付返还",
+      "order_code": ""
     }
   }
 }
@@ -89,7 +92,9 @@ Method
 - post
 
 Request
-- page_no **当前页数,起始为1**
+- page_no \[\(密\)\] **当前页数,起始为1**
+- store_id \[\(必\)\(密\)\] **店铺id**
+- time_condition\[\(必\)\(密\)\] **时间筛选\(1:最近1个月,2:最近3个月,3:最近半年,4:半年前,'':全部\)**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -147,12 +152,14 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
-    "balance_record": {
-      "id": "144",
-      "user_money": "200.00",
-      "add_time": "2016-09-09 17:54:34",
-      "extra": "白条支付返还，金额 200.00;",
-      "res_name": "白条支付返还"
+    "bbcoin_record": {
+      "id": "169",
+      "bbcoin": "12555",
+      "order_id": "1030",
+      "add_time": "2016-08-06 11:11:23",
+      "extra": "白条自动返还，数量 12; 变更为: 12555; 变更备注: ererer",
+      "res_name": "白条支付返还",
+      "order_code": "2016080411030"
     }
   }
 }
