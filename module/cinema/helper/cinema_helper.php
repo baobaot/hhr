@@ -40,7 +40,7 @@ class cinema_helper
     }
 
     /**
-     * 根据关键字获取合伙人下的影院
+     * 根据关键字获取合伙人下的影院 (销售按照区域拆分了,这个方法废弃)
      */
     public static function get_cinema_ids_by_agency_name($agency_name)
     {

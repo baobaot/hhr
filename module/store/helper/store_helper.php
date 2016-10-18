@@ -1069,7 +1069,7 @@ class store_helper
      * 根据区域获取下面的店
      * 有问题,废弃
      */
-    public static function get_store_ids_by_area($province_id, $city_id, $district_id, $types = array()) {
+    public static function get_store_ids_by_area($province_id, $city_id = array(), $district_id = array(), $types = array()) {
         $sql = array();
         if ($province_id) {
             $sql['province_id'] = $province_id;
