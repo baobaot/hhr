@@ -20,15 +20,19 @@ class Action
         $cancel_order_num = order_helper::get_order_num_by_progress(array(15), $type = 5, array('store_id' => $store_ids));
         $all_order_num = order_helper::get_order_num_by_progress(array(1,3,5,10,15), $type = 5, array('store_id' => $store_ids));
         $all_money_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'price');
-        
+
+        $store_half_year_order_data = store_helper::get_half_year_order_by_store_id($store_ids);
+
         $res = array(
-            'store_num' => count($store_ids),
+            'store_num' => $store_ids != -1 ? count($store_ids) : 0,
             'purchase_money' => $all_money_num, //累计进货总金额
             'deliver_order_num' => $deliver_order_num, //配送中订单总数
             'receiver_order_num' => $receiver_order_num, //已收货订单总数
             'cancel_order_num' => $cancel_order_num, //撤销订单总数
             'all_order_num' => $all_order_num, //所有订单总数
-            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_ids), //近半年的进货金额与订单数量
+            'half_year' => json_encode(array_column($store_half_year_order_data, 'month')),
+            'price_sum' => json_encode(array_column($store_half_year_order_data, 'price_sum')),
+            'order_sum' => json_encode(array_column($store_half_year_order_data, 'order_sum'))
         );
 
         Response::assign('data', $res);
@@ -177,7 +181,13 @@ class Action
 
         Response::display('admin/order_list.html');
     }
-    
+
+    /**
+     * 影投管理的影院列表
+     * @author xiaolin
+     * @date   2016-10-17
+     * @return
+     */
     public function cinema_list() {
         $page_no = null;
 
@@ -220,29 +230,12 @@ class Action
         Response::display('admin/store_list.html');
     }
 
-    public function save_assigned() {
-        $cinema_investment_id = an_request('cinema_investment_id');
-        $user_store_id = an_request('user_store_id');
-
-        if (!$cinema_investment_id) {
-            return_data(1, '请选择影投管理员');
-        }
-        if (!$user_store_id) {
-            return_data(1, '请选择总店');
-        }
-
-        $info['cinema_investment_id'] = $cinema_investment_id;
-        $info['user_store_id'] = $user_store_id;
-
-        $total = _model('cinema_investment_user_store_relation')->getTotal($info);
-        if ($total) {
-            return_data(1, '该总店已经属于该影投管理员,请重新选择');
-        }
-        $info['add_time'] = datetime();
-        _model('cinema_investment_user_store_relation')->create($info);
-        return_data(0, 'success');
-    }
-
+    /**
+     * 获取登录的影投管理员对应的影院id
+     * @author xiaolin
+     * @date   2016-10-17
+     * @return array
+     */
     private function get_store_ids() {
         $filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;
@@ -250,6 +243,9 @@ class Action
         $filter_store['is_enable'] = 1;
         $filter_store['cinema_manager_id'] = $_SESSION['user_id'];
         $store_ids = _model('store')->getFields('id', enable_filter($filter_store));
+        if (!$store_ids) {
+            return -1;
+        }
         return $store_ids;
     }
 }

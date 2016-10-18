@@ -1160,7 +1160,7 @@ class store_helper
         return $data;
     }
 
-    private static function recent_half_year($givenMonth = null) {
+    public static function recent_half_year($givenMonth = null) {
         $now = date('Y-m-d');
         if($givenMonth){
             $now = $givenMonth;
@@ -1178,11 +1178,5 @@ class store_helper
         $firstday = date("Y-m-01 00:00:00", strtotime($date));
         $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
         return array($firstday, $lastday);
-    }
-
-    public static function get_stores_by_cinema_investment_id($cinema_investment_id) {
-        $user_store_ids = _model('cinema_investment_user_store_relation')->getFields('user_store_id', array('cinema_investment_id' => $cinema_investment_id));
-        $stores = self::get_owner_stores($user_store_ids);
-        return $stores;
     }
 }
