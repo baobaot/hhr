@@ -26,7 +26,7 @@
   </tr>
   <tr>
     <td>订单状态</td>
-    <td>{order_config::$progress[$order_info.progress]}</td>
+    <td><span class="label label-default">{order_config::$progress[$order_info.progress]}</span></td>
   </tr>
   <tr>
     <td>订单总金额/元</td>
@@ -34,14 +34,23 @@
   </tr>
   <tr>
     <td>商品总数量/箱</td>
-    <td>{$order_info['goods_num']}</td>
+    <td>{$order_count}</td>
   </tr>
   <tr>
-    {$user_info = user_helper::get_user_info($order_info['user_id'])}
-    <td>商家信息</td>
+    <td>收货人</td>
     <td>
-      <p>收货人：{$user_info.realname}</p>
-      <p>电话：{$user_info.mobile}</p>
+      {$order_info.receiver}
+    </td>
+  </tr>
+  <tr>
+    <td>收货人电话</td>
+    <td>{$order_info.mobile}
+    </td>
+  </tr>
+  <tr>
+    <td>收货地址</td>
+    <td>
+      {$order_info.dealer_address}
     </td>
   </tr>
   {$relation_count = count($order_relation_list)}

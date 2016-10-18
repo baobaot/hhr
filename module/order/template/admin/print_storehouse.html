@@ -30,13 +30,12 @@
     <div>订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
 </div>
 <table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
-    {$user_info = user_helper::get_user_info($order_info['user_id'])}
     <tr>
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
         <!--<th>订单总金额/元</th>-->
-        <td>商品总数量/箱: {$order_info['goods_num']}</td>
-        <td>收货人: {$user_info.realname}</td>
-        <td>电话: {$user_info.mobile}</td>
+        <td>商品总数量/箱: {$order_count}</td>
+        <td>收货人: {$order_info.receiver}</td>
+        <td>电话: {$order_info.mobile}</td>
     </tr>
     <tr>
         <td colspan="3">收货地址: {$order_info.dealer_address}</td>

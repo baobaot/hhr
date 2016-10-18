@@ -272,6 +272,8 @@ class Action
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
+        $order_count =  $order_info['goods_num'] + $order_info['exchange_num'];
+
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -281,6 +283,7 @@ class Action
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('order_count', $order_count);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
         Response::display('admin/order_detail.html');
@@ -303,6 +306,7 @@ class Action
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
+        $order_count =  $order_info['goods_num'] + $order_info['exchange_num'];
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -311,6 +315,7 @@ class Action
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('order_count', $order_count);
         Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
