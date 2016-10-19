@@ -40,7 +40,7 @@ class Action
         } else {
             $filter['status >= '] = '0';
         }
-        
+
         if (isset($search_filter['device_no']) && $search_filter['device_no']) {
             $filter["code LIKE "] = '%' . $search_filter['device_no'] . '%';
         }
@@ -57,6 +57,15 @@ class Action
                 $store_info = array();
                 if ($relation_info) {
                     $store_info = store_helper::get_store($relation_info['store_id']);
+					if($v['type'] = 'OS'){
+						$bind = $cash_info = array();
+						$bind['dev_id'] =$v['id'];
+						$bind['agency_id'] =$store_info['agency_id'];
+		                $cash_info = _model('bind_device_cash')->read($bind, 'order by `id` desc');
+		                if($cash_info){
+		                	$device_list[$k]['cash_time'] = $cash_info['add_time'];
+		                }
+					}
                     $device_list[$k]['agency_id'] = $store_info['agency_id'];
                     $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($store_info['agency_id']);
                     if ($store_info) {
@@ -71,7 +80,6 @@ class Action
                 $device_list[$k]['store_info'] = $store_info;
             }
         }
-
         Response::assign('device_list', $device_list);
         Response::assign('type', $type);
         Response::assign('status', $status);
@@ -105,11 +113,34 @@ class Action
      */
     public function return_money_binding() {
         $id = Request::getParam('id', 0);
-        $device_no = Request::getParam('device_no', '');
-        if (!$id || !$device_no) {
-            return array('没有设备id或设备号', 'error', AnUrl('device/admin'));
+        $agency_id = Request::getParam('agency_id', '');
+        if (!$id || !$agency_id) {
+            return array('没有设备id或合伙人信息', 'error', AnUrl('device/admin'));
         }
-        $record_list = get_data_list('store_device_relation', array('dev_id' => $id));
+		$bind['dev_id'] =$id;
+		$bind['agency_id'] =$agency_id;
+        $relation_info = get_data_list('bind_device_cash', $bind);
+		if($relation_info){
+            return array('此设备已通过审核并返现', 'error', AnUrl('device/admin'));
+		}else{
+	        $data = array();
+	        $data['user_id'] = $agency_id;
+	        $data['admin_id'] = user_helper::get_user_id();
+	        $data['user_money'] = 100;
+	        $data['res_id'] = 20;
+	        $data['extra'] = '绑定设备返现金￥100';
+	        $user_info = _uri('user', $data['user_id']);
+	        if ($user_info) {
+	            $ret = user_money_helper::change_user_money($data);
+	            if (!$ret) {
+	                return '返现失败!';
+	            }
+	        	$record_list = _model('bind_device_cash')->create(array('dev_id' => $id,'agency_id' =>$agency_id,'amount'=>100));
+	        	return '此设备已成功返现';
+	        } else {
+	            return '未找到此用户信息!';
+	        }
+		}
     }
 
 
