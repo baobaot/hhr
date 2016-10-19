@@ -41,7 +41,7 @@ class action
             ));
 
             // 创建记录
-            order_helper::record_dealer_order_operation($order_info['id'], $info['progress'], order_config::DEALER_ACTION_MINUS);
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_CONFIRM, order_config::DEALER_ACTION_MINUS);
 
             return_data(0, '扣款成功');
         }
@@ -76,10 +76,72 @@ class action
         if ($ret) {
             // 创建记录
             order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_CONFIRM, order_config::DEALER_ACTION_ADD_GOODS, json_encode(array(
-                $order_info,
-                $info
+                $origin_note,
+                $note
             )));
             return_data(0, '添加成功');
+        }
+
+        return_data(1, '操作失败, 请稍后重试');
+    }
+
+    public function DEALER_ACTION_CONFIRM() {
+        $order_id = Request::Post('order_id', 0);
+
+        if (!$order_id) {
+            return_data(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        $info = array(
+            'progress' => order_config::DEALER_WAIT_PRINT,
+        );
+
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_PRINT, order_config::DEALER_ACTION_CONFIRM);
+            return_data(0, '订单已确认');
+        }
+
+        return_data(1, '操作失败, 请稍后重试');
+    }
+
+    public function DEALER_ACTION_PRINT() {
+
+        // 暂时无效, 直接使用打印页面来设置状态
+
+        return_data(1, '操作失败, 请稍后重试');
+
+        $order_id = Request::Post('order_id', 0);
+
+        if (!$order_id) {
+            return_data(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
+            return_data(2, '订单无法打印, 请先确认订单');
+        }
+
+        if ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
+            $info = array(
+                'progress' => order_config::DEALER_WAIT_SEND,
+            );
+
+            $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+            if ($ret) {
+                // 创建记录
+                order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_SEND, order_config::DEALER_ACTION_PRINT);
+                return_data(0, '订单打印成功');
+            }
+        } else {
+            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT);
+            return_data(0, '订单打印成功');
         }
 
         return_data(1, '操作失败, 请稍后重试');

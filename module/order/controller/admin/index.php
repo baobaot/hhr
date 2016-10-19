@@ -309,6 +309,24 @@ class Action
             return '访问的订单不存在';
         }
 
+        if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
+            return array('无法打印, 请先确认订单', 'Failed', AnUrl('order/admin/order_detail.html?id=' . $id));
+        } elseif ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
+
+            $ret = _model('order')->update(array('id' => $order_info['id']), array(
+                // TODO dealer order 当前没有备货状态, 打印完了直接待发货, 之后为 order_config::DEALER_WAIT_PREPARE
+                'progress' => order_config::DEALER_WAIT_SEND,
+            ));
+
+            if ($ret) {
+                // 创建记录
+                order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_SEND, order_config::DEALER_ACTION_PRINT);
+            }
+        } else {
+            // 重复打印
+            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT, '重复打印');
+        }
+
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
 
@@ -322,6 +340,7 @@ class Action
         Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
+
         if ($print_type == 2) { //仓库联
             Response::display('admin/print_storehouse.html');
         } elseif ($print_type == 3) {//财务联

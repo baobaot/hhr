@@ -8,21 +8,20 @@ class order_config
 
     // 合伙人订单状态
     public static $dealer_progress = array(
-        '1' => '待收款',
-        '3' => '等待配送',
-        '5' => '配送中',
-        '10' => '配送完成',
+        '1' => '待收款(旧)',
+        '3' => '等待配送(旧)',
+        '5' => '配送中(旧)',
+        '10' => '配送完成(旧)',
         // 新流程
         '15' => '订单取消',
 
         '20' => '待扣款',
-        '30' => '待确认',
-        '41' => '待打印',
-        '42' => '已打印',
-        '50' => '待发货',
-        '51' => '已发货',
-        '52' => '配送中',
-        '60' => '配送完成',
+        '30' => '已扣款待确认',
+        '40' => '已确认待打印',
+        '50' => '已打印待备货',
+        '60' => '已备货待发货',
+        '70' => '配送中',
+        '80' => '配送完成',
     );
 
     const DEALER_WAIT_PAY_OLD = 1;
@@ -33,38 +32,38 @@ class order_config
     // 合伙人订单类型掩码
     const DEALER_CANCEL = 15; //'取消'
     const DEALER_WAIT_PAY = 20; //'待扣款'
-    const DEALER_WAIT_CONFIRM = 30; //'待确认'
-    const DEALER_WAIT_PRINT = 41; //'待打印'
-    const DEALER_HAD_PRINT = 42; //'已打印'
-    const DEALER_WAIT_SEND = 50; //'待发货'
-    const DEALER_HAD_SEND = 51; //'已发货(未填送货单号)'
-    const DEALER_SENDING = 52; //'配送中(已填送货单号)'
-    const DEALER_DONE = 60; //'配送完成'
+    const DEALER_WAIT_CONFIRM = 30; //'已扣款,待确认或加赠品'
+    const DEALER_WAIT_PRINT = 40; //'已确认待打印'
+    const DEALER_WAIT_PREPARE = 50; //'已打印待备货货'
+    const DEALER_WAIT_SEND = 60; //'已备货待发货'
+    const DEALER_SENDING = 70; //'配送中(已填送货单号)'
+    const DEALER_DONE = 80; //'配送完成'
 
     // 合伙人订单操作定义
     public static $dealer_order_action = array(
         '1' => '创建订单',
-        '10' => '订单扣款',
-        '20' => '附加赠品',
-        '30' => '确认订单',
-        '40' => '打印订单',
-        '41' => '再次打印订单',
-        '50' => '仓库备货',
-        '60' => '发送物流',
-        '70' => '填写快递单号',
-        '80' => '确认收货',
+        '16' => '取消订单',
+        '21' => '订单扣款',
+        '31' => '附加赠品',
+        '32' => '确认订单',
+        '41' => '打印订单',
+        '42' => '再次打印订单',
+        '51' => '仓库备货',
+        '61' => '发送物流',
+        '71' => '确认收货',
     );
 
     // 合伙人订单操作掩码
     const DEALER_ACTION_CREATE = 1; // 创建订单
-    const DEALER_ACTION_MINUS = 10; // 确认扣款
-    const DEALER_ACTION_ADD_GOODS = 20; // 添加备注(赠品)
-    const DEALER_ACTION_CONFIRM = 30; // 确认订单
-    const DEALER_ACTION_PRINT = 40; // 打印订单
-    const DEALER_ACTION_PREPARE = 50; // 备货完毕
-    const DEALER_ACTION_SEND = 60; // 发货
-    const DEALER_ACTION_FILL_DELIVERY = 70; // 填写订单号
-    const DEALER_ACTION_DONE = 80; // 到货完结
+    const DEALER_ACTION_CANCEL = 15; // 取消订单
+    const DEALER_ACTION_MINUS = 21; // 确认扣款
+    const DEALER_ACTION_ADD_GOODS = 31; // 添加备注(赠品)
+    const DEALER_ACTION_CONFIRM = 32; // 确认订单
+    const DEALER_ACTION_PRINT = 41; // 打印订单
+    const DEALER_ACTION_REPRINT = 42; // 再次打印订单
+    const DEALER_ACTION_PREPARE = 51; // 仓库备货
+    const DEALER_ACTION_SEND = 61; // 发货填写单号
+    const DEALER_ACTION_DONE = 71; // 到货完结
 
     // 门店订单状态
     public static $store_progress = array(

@@ -190,19 +190,17 @@
                       {/if}
                       {if $v.progress == order_config::DEALER_WAIT_PRINT}
                         <hr>
-                        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PRINT" data-order_id="{$v.id}">打印订单</a>
+                        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_PRINT" data-order_id="{$v.id}">打印订单</a>
                       {/if}
-                      {if $v.progress == order_config::DEALER_HAD_PRINT}
+                      {if $v.progress == order_config::DEALER_WAIT_PREPARE}
                         <hr>
-                      <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PRINT" data-order_id="{$v.id}">再次打印</a>
+                        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
+                        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PREPARE" data-order_id="{$v.id}">开始备货</a>
                       {/if}
                       {if $v.progress == order_config::DEALER_WAIT_SEND}
                         <hr>
+                        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
                         <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$v.id}">确认发货</a>
-                      {/if}
-                      {if $v.progress == order_config::DEALER_HAD_SEND}
-                        <hr>
-                        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_FILL_DELIVERY" data-order_id="{$v.id}">填运单号</a>
                       {/if}
                       {if $v.progress == order_config::DEALER_SENDING}
                         <hr>
@@ -256,6 +254,10 @@
 {load_js file='module/order_operation.js'}
 {include_core file="module/dealer_order_minus.html"}
 {include_core file="module/dealer_order_add_comments.html"}
+{include_core file="module/dealer_order_confirm.html"}
+{include_core file="module/dealer_order_print.html"}
+{*include_core file="module/dealer_order_send.html"*}
+{*include_core file="module/dealer_order_add_delivery_number.html"*}
 <!-- TODO 写完添加赠品了 -->
 {include_core file="module/dealer_order_recommend.html"}
 {include_core file="module/dealer_order_finish.html"}
