@@ -32,7 +32,7 @@
                 <fieldset>
                     <legend>{$cat.title}</legend>
                     <div class="search-f-map">
-                        <label class="label"><input class="select-all" type="checkbox">全选</label>
+                        <label class="label label-info"><input class="select-all" type="checkbox">全选</label>
                         {foreach $cat.goods_list as $goods_id => $goods}
                         <label class="label label-normal"><input value="{$goods_id}" name="search_filter[goods_id][]" type="checkbox"
                                                                  {if in_array($goods_id, $search_filter.goods_id)}
