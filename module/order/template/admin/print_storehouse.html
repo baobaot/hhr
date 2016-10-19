@@ -10,11 +10,6 @@
         .order_head{
             font-size: 16px;
         }
-        .order_head div{
-            float:right;
-            line-height: 60px;
-            font-weight:bold;
-        }
         .list-table tr td{
             border: 2px solid #444444;
         }
@@ -26,8 +21,11 @@
 </head>
 <body>
 <div class="order_head">
-    <img src="/images/admin/baobaot_logo.png" style="height: 60px;"> <span style="color:#666;">出库联</span>
-    <div>订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
+    <img src="/images/admin/baobaot_logo.png" style="height: 70px;"> <span style="color:#666;">出库联</span>
+    <div style="float: right;text-align: right">
+        <div style="padding-right: 20px;">订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
+        <div id="barcode" style="float: right;"></div>
+    </div>
 </div>
 <table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
     <tr>
@@ -80,7 +78,17 @@
 </table>
 <!--end:列表-->
 </body>
+<script src="/js/jquery-1.7.1.min.js?v=f430f760002395c7fbfc5641e90ff77c"></script>
+<script src="/js/jquery/jquery-barcode.min.js"></script>
 <script>
-    window.print();
+    $(function(){
+        var settings = {
+            barWidth: 2,
+            barHeight: 30,
+        };
+        $("#barcode").barcode("{order_helper::order_id_encode($order_info['id'])}", "code39", settings);
+        window.print();
+    });
+
 </script>
 </html>
