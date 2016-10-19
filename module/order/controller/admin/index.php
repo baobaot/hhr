@@ -311,7 +311,10 @@ class Action
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
+        $progress = $order_info['progress'];
+
         Response::assign('status', $status);
+        Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
