@@ -54,8 +54,7 @@
         };
 
         function getRTData() {
-            lock = true;
-            var order_id = $('.js_minusDealerOrderDiv').data('id');
+            var order_id = el.data('id');
             $.post(
                     "{AnUrl('order/admin/ajax_get_real_time_order_data')}",
                     {
@@ -74,7 +73,7 @@
                             return;
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
-                        $('.js_minusDealerOrderDiv').hide();
+                        el.hide();
                     }
             )
         }
@@ -86,9 +85,9 @@
         });
 
         // 确认到货操作
-        $('.js_minusDealerOrderDiv .js_confirm').click(function () {
+        el.find('.js_confirm').click(function () {
 
-            var order_id = $('.js_minusDealerOrderDiv').data('id');
+            var order_id = el.data('id');
             var params = {
                 order_id: order_id
             };

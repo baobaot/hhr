@@ -43,7 +43,43 @@ class action
             // 创建记录
             order_helper::record_dealer_order_operation($order_info['id'], $info['progress'], order_config::DEALER_ACTION_MINUS);
 
-            return_data(0, '扣款成功', $order_info);
+            return_data(0, '扣款成功');
+        }
+
+        return_data(1, '操作失败, 请稍后重试');
+    }
+
+    public function DEALER_ACTION_ADD_GOODS() {
+
+        $order_id = Request::Post('order_id', 0);
+        $note = Request::Post('note', '');
+
+        if (!$order_id) {
+            return_data(1, '无效的订单');
+        }
+
+        $note = trim($note);
+
+        if (!$note) {
+            return_data(2, '备注不可为空');
+        }
+
+        $order_info = _uri('order', $order_id);
+        $origin_note = $order_info['note'];
+
+        $info = array(
+            'note' => $note,
+        );
+
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_CONFIRM, order_config::DEALER_ACTION_ADD_GOODS, json_encode(array(
+                $order_info,
+                $info
+            )));
+            return_data(0, '添加成功');
         }
 
         return_data(1, '操作失败, 请稍后重试');
