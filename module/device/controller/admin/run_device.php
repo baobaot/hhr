@@ -23,7 +23,9 @@ class Action
         if ($device_ids) {
             $device_list = explode(PHP_EOL, $device_ids);
             foreach ($device_list as $k => $v) {
-                $code = trim($v);
+                $device_info = explode(',', $v);
+                $code = trim($device_info[0]);
+                $info = trim($device_info[1]) ? trim($device_info[1]) : '';
                 if ($code) {
                     $code = strtoupper($code);
                     $type = device_helper::get_device_type_by_code($code);
@@ -42,8 +44,7 @@ class Action
                             'add_time' => datetime(),
                         ));
                     }
-
-                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type);
+                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type, $extra = $info);
                 }
             }
 
