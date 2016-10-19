@@ -56,15 +56,15 @@ class order_config
     );
 
     // 合伙人订单操作掩码
-    const DEALER_ACTION_CREATE = 1;
-    const DEALER_ACTION_MINUS = 10;
-    const DEALER_ACTION_ADD_GOODS = 20;
-    const DEALER_ACTION_CONFIRM = 30;
-    const DEALER_ACTION_PRINT = 40;
-    const DEALER_ACTION_PREPARE = 50;
-    const DEALER_ACTION_SEND = 60;
-    const DEALER_ACTION_FILL_NUMBER = 70;
-    const DEALER_ACTION_DONE = 80;
+    const DEALER_ACTION_CREATE = 1; // 创建订单
+    const DEALER_ACTION_MINUS = 10; // 确认扣款
+    const DEALER_ACTION_ADD_GOODS = 20; // 添加备注(赠品)
+    const DEALER_ACTION_CONFIRM = 30; // 确认订单
+    const DEALER_ACTION_PRINT = 40; // 打印订单
+    const DEALER_ACTION_PREPARE = 50; // 备货完毕
+    const DEALER_ACTION_SEND = 60; // 发货
+    const DEALER_ACTION_FILL_DELIVERY = 70; // 填写订单号
+    const DEALER_ACTION_DONE = 80; // 到货完结
 
     // 门店订单状态
     public static $store_progress = array(

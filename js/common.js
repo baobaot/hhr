@@ -1296,8 +1296,6 @@ function showConfirm(msg, showMask, callBackAllowFn, callBackCancelFn) {
                           <a href="javascript:void(0);" id="js_btnCancel" class="btn btn-default btn-sm">取消</a>\
                         </div>\
                       </div>';
-    confirmBox.style.top = '-1000px';
-    confirmBox.style.zIndex = "20000";
     document.body.appendChild(confirmBox);
 
     if (showMask == 1) {
@@ -1337,16 +1335,9 @@ function showConfirm(msg, showMask, callBackAllowFn, callBackCancelFn) {
     var rect = confirmBox.getBoundingClientRect();
     var objWidth = rect.right - rect.left;
     var objheight = rect.bottom - rect.top;
-    var offsetLeft = ((getViewportWidth() - 20) - objWidth) / 2;
-    var offsetTop = ((getViewportHeight() - 20) - objheight) / 2 + getScrollTop() - 50;
-    if (offsetTop < 0) {
-        offsetTop = 0;
-    }
 
-    confirmBox.style.left = offsetLeft + 'px';
-    confirmBox.style.top = offsetTop + 'px';
-    confirmBox.style.marginLeft = '0';
-    confirmBox.style.marginTop = '0';
+    confirmBox.style.marginLeft = (objWidth * -.5) + 'px';
+    confirmBox.style.marginTop = (objheight * -.5) + 'px';
 }
 
 ///**
@@ -1608,37 +1599,17 @@ function cutStr(str, n) {
     return str;
 }
 
-function showConfirmDiv(obj, id) {
-    var width = $(window).width();
-    var height = $(window).height();
-    var divWidth = parseInt(obj.css('width'));
-    var divHeight = parseInt(obj.css('height'));
-    var leftWidth = (width - divWidth) / 2;
-    var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
-    obj.css({
-        left: leftWidth + 'px',
-        top: topHeight + 'px'
-    }).attr('data-id', id).show();
-}
-
 var showConfirmDiv = (function ($) {
 
     $(document).on('click', '.js_cancel', function () {
         $('.float-confirm').hide();
     });
 
-    return showConfirmDiv(obj, id)
-    {
-        var width = $(window).width();
-        var height = $(window).height();
-        var divWidth = parseInt(obj.css('width'));
-        var divHeight = parseInt(obj.css('height'));
-        var leftWidth = (width - divWidth) / 2;
-        var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
+    return function (obj, id) {
+        obj.attr('data-id', id).show();
         obj.css({
-            left: leftWidth + 'px',
-            top: topHeight + 'px'
-        }).attr('data-id', id).show();
+            margin: (obj.height() * -.5) + 'px 0 0 ' + (obj.width() * -.5) + 'px'
+        });
     }
 })(jQuery);
 

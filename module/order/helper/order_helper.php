@@ -56,20 +56,30 @@ class order_helper
         return _model('order_branch')->create($data_order_branch);
     }
 
-    // 保存状态变化
-    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra) {
+    /**
+     * 保存订单操作
+     *
+     * @param $order_id
+     * @param $order_cur_progress
+     * @param $action
+     * @param string $extra
+     * @return bool
+     * @throws AnException
+     */
+    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra = '') {
         if (!$order_id) {
             return false;
         }
         $info = array(
             'order_id' => $order_id,
+            'admin_id' => user_helper::get_user_id(),
             'order_cur_progress' => $order_cur_progress,
             'action' => $action,
             'extra' => $extra,
             'add_time' => datetime(),
         );
 
-        $order = _model('order')->read(array('id' => $order_id));
+        $order = _model('order')->read(array('id' => $order_id), ' ORDER BY `id` DESC');
         if ($order) {
             $info['order_pre_progress'] = $order['progress'];
         }

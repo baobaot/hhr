@@ -2110,12 +2110,21 @@ input.imgs-upload-ipt {
     width: 273px;
     height: auto;
     border-radius: 5px;
-    position: absolute;
-    z-index: 101;
+    position: fixed;
+    z-index: 20000;
     left: 50%;
     top: 50%;
-    margin: -53px 0 0 -136px;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.float-confirm.float-confirm-dialog {
+    z-index: 101;
+}
+
+.float-confirm .line {
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e6e6e6;
 }
 
 .float-confirm-con {

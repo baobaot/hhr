@@ -1135,6 +1135,11 @@ class Action
         return 'ok';
     }
 
+    /**
+     * 送货单审批
+     *
+     * @throws AnException
+     */
     public function ajax_delivery_note_verify() {
 
         $P = array();
@@ -1314,6 +1319,30 @@ class Action
         return_data(1, '无效的操作');
 
         // 未审核
+    }
+
+    /**
+     * 获取实时数据
+     *
+     * @throws AnException
+     */
+    public function ajax_get_real_time_order_data() {
+        $order_id = an_request('order_id', 0);
+
+        if (!$order_id) {
+            return_data(1, '未指定订单');
+        }
+        $order_info = _model('order')->read(array('id' => $order_id));
+        $order_info['no'] = order_helper::order_id_encode($order_info['id']);
+        $order_info['need_to_pay'] = num_keep_two_round($order_info['price'] - $order_info['pay_user_money']);
+
+        $order_info['user_info'] = _uri('user', $order_info['user_id']);
+
+        $order_info['overage'] = num_keep_two_round($order_info['user_info']['user_money'] -
+                                                    $order_info['need_to_pay']);
+
+        return_data(0, 'success', $order_info);
+
     }
 
     // 暂时无用
