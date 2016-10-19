@@ -8,8 +8,8 @@
         <p>
             <label for="" class="search-f-label">地区：</label>
         </p>
-        <div class="search-f-map">
-            <label class="label"><input class="select-all" type="checkbox">全选</label>
+        <div class="search-f-map search-f-map-province">
+            <label class="label label-info"><input class="select-all" type="checkbox">全选</label>
             {if !isset($PROVINCE_INDEX)}
             {$PROVINCE_INDEX = area_helper::province_index()}
             {/if}
