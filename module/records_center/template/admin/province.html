@@ -1,7 +1,7 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="地区/合伙人 数据汇总"}
+{include_core file="admin/lib/header.html" title="省份销售数据"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">地区/合伙人 数据汇总<span>搜索查看对应时间段省内合伙人数据</span></h2>
+    <h2 class="left">省份销售数据<span>搜索查看对应时间段省内合伙人数据</span></h2>
 </div>
 <div class="search-form js_advancedForm">
     <form action="{AnUrl('records_center/admin/region/province')}" method="get">
@@ -9,6 +9,7 @@
             <label for="" class="search-f-label">地区：</label>
         </p>
         <div class="search-f-map search-f-map-province">
+            <label class="label label-default"><input class="select-all" type="checkbox">全选</label>
             {if !isset($PROVINCE_INDEX)}
             {$PROVINCE_INDEX = area_helper::province_index()}
             {/if}
@@ -91,3 +92,5 @@
 <!--end:列表-->
 {include_core file="module/search_timepicker.html"}
 {include_core file="admin/lib/footer.html"}
+<!--全选js-->
+{load_js file="module/search_f_map.js"}
