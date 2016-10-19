@@ -503,8 +503,12 @@ class Action
 
         $store_ids = array();
         $user_ids = array();
+
         $filter['owner_id'] = $this->user_id;
-        $store_data = _model('store')->field('id', 'user_id')->getList($filter);
+        $filter['status !='] = 0;
+        $filter['is_delete'] = 1;
+        $filter['is_enable'] = 1;
+        $store_data = _model('store')->field('id', 'user_id')->getList(enable_filter($filter));
         $store_ids = array_column($store_data, 'id');
         $user_ids = array_column($store_data, 'user_id');
 

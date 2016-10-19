@@ -11,7 +11,7 @@ Method
 
 Request
 - page_no \[\(密\)\] **当前页\(不必填\)**
-- store_id \[\(必\)\(密\)\] **分店店铺ID**
+- store_id \[\(密\)\] **分店店铺ID\(如果要查看总店下分店所有的订单,则store_id置为空\)**
 - progress \[\(必\)\(密\)\] **订单过程筛选\(5:配送中,10:已到货,15:撤单,'':全部\)**
 - time_condition \[\(必\)\(密\)\] **时间筛选\(1:最近1个月,2:最近3个月,3:最近半年,4:半年前,'':全部\)**
 - token \[\(必\)\(密\)\]
@@ -28,9 +28,9 @@ Response
   "response": {
     "order_list": [
       {
-        "id": "2016100911286",
+        "id": "2016100911286", //订单编号
         "type": "5",
-        "price": "2000.00",
+        "price": "2000.00", //实际支付价格
         "diff_price": "0",
         "is_diff_price": "0",
         "diff_sum_price": "0.00",
@@ -42,12 +42,12 @@ Response
         "agency_id": "45123",
         "original_agency_id": "0",
         "marketing_id": "45123",
-        "receiver": "",
-        "mobile": "18609898585",
+        "receiver": "", //收货人姓名
+        "mobile": "18609898585", //收货人手机号
         "province": "",
         "city": "",
         "district": "",
-        "address": "",
+        "address": "", //收货人详细地址
         "dealer_address": "",
         "invoice_type": "1",
         "invoice_title": "",
@@ -73,7 +73,7 @@ Response
         "other_assigned_name": "",
         "other_assigned_mobile": "",
         "confirm_money_time": "0000-00-00 00:00:00",
-        "progress": "1",
+        "progress": "1", //订单状态('1' => '待收款','3' => '等待配送','5' => '配送中','10' => '配送完成','15' => '订单取消')
         "cancel_order_user_id": "0",
         "cancel_order_time": "0000-00-00 00:00:00",
         "confirm_money_note": "",
@@ -85,7 +85,7 @@ Response
         "score": "2000",
         "status": "1",
         "update_time": "2016-10-09 11:30:06",
-        "add_time": "2016-10-09 11:30:06",
+        "add_time": "2016-10-09 11:30:06", //下单时间
         "is_enable": "0",
         "is_pay": "0",
         "payoff_person": "暂无",
@@ -99,6 +99,7 @@ Response
         "make_invoice_status": "0",
         "make_invoice_time": "0000-00-00 00:00:00",
         "goods_type_num": "1",
+        "store_title": "二发店沙河口区", //店铺名称
         "bbcoin": "0",
         "is_bbcoin_enable": "1"
       },
@@ -174,6 +175,7 @@ Response
         "make_invoice_status": "0",
         "make_invoice_time": "0000-00-00 00:00:00",
         "goods_type_num": "1",
+        "store_title": "二发店沙河口区",
         "bbcoin": "0",
         "is_bbcoin_enable": "1"
       }
@@ -218,9 +220,9 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
-    "id": "2016100911286",
+    "id": "2016100911286", //订单编号
     "type": "5",
-    "price": "2000.00",
+    "price": "2000.00", //实际支付价格
     "diff_price": "0",
     "is_diff_price": "0",
     "diff_sum_price": "0.00",
@@ -232,12 +234,12 @@ Response
     "agency_id": "45123",
     "original_agency_id": "0",
     "marketing_id": "45123",
-    "receiver": "",
-    "mobile": "18609898585",
+    "receiver": "", //收货人姓名
+    "mobile": "18609898585", //收货人手机号
     "province": "",
     "city": "",
     "district": "",
-    "address": "",
+    "address": "", //收货人详细地址
     "dealer_address": "",
     "invoice_type": "1",
     "invoice_title": "",
@@ -263,19 +265,19 @@ Response
     "other_assigned_name": "",
     "other_assigned_mobile": "",
     "confirm_money_time": "0000-00-00 00:00:00",
-    "progress": "1",
+    "progress": "1", //订单状态('1' => '待收款','3' => '等待配送','5' => '配送中','10' => '配送完成','15' => '订单取消')
     "cancel_order_user_id": "0",
     "cancel_order_time": "0000-00-00 00:00:00",
     "confirm_money_note": "",
     "confirm_money_name": "",
-    "note": "",
+    "note": "", //订单备注
     "task_desc": "",
     "task_user_id": "0",
     "reason": "",
     "score": "2000",
     "status": "1",
     "update_time": "2016-10-09 11:30:06",
-    "add_time": "2016-10-09 11:30:06",
+    "add_time": "2016-10-09 11:30:06", //下单日期
     "is_enable": "0",
     "is_pay": "0",
     "payoff_person": "暂无",
@@ -291,7 +293,7 @@ Response
     "is_bbcoin_enable": "1",
     "bbcoin": "0",
     "store_type": "100",
-    "order_relation_list": [
+    "order_relation_list": [ //商品列表
       {
         "id": "2027",
         "order_id": "1286",
@@ -343,8 +345,8 @@ Response
         }
       }
     ],
-    "order_cup_list": [],
-    "order_exchange_list": [
+    "order_cup_list": [], //杯桶配送列表
+    "order_exchange_list": [//兑换商品列表
       {
         "id": "122",
         "order_id": "1286",
@@ -417,8 +419,8 @@ Response
       "cinema_manager_id": "0",
       "cinema_assistant_id": "0",
       "zzb_id": "0",
-      "title": "电影院",
-      "title_branch": "三里屯",
+      "title": "电影院", //店铺名称
+      "title_branch": "三里屯", //店铺分支名称
       "cover": "/2016/07/18/14688209887233.png",
       "social_credit_code": "",
       "company": "",

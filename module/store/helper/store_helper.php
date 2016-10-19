@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <?php
 
 /**
@@ -173,7 +172,7 @@ class store_helper
     public static function get_store_ids_by_owner_id($owner_id, $filter = array()) {
         $filter['owner_id'] = $owner_id;
         $filter['is_delete'] = 1;
-        return _model('store')->getFields('id', $filter);
+        return _model('store')->getFields('id', enable_filter($filter));
     }
 
     /**

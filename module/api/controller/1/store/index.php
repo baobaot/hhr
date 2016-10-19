@@ -2707,6 +2707,7 @@ class Action
             'mobile' => $store_user['mobile'],
             'weixin' => $store_user['weixin'],
             'type' => $store['type'],
+            'type_name' => store_config::$type_arr[$store['type']],
             'is_allow_credit' => $store['is_allow_credit'],
             'province_code' => $store['province_id'],
             'city_code' => $store['city_id'],

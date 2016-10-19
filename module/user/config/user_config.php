@@ -82,12 +82,7 @@ class user_config
      * @var unknown_type
      */
     const CINEMA_MANAGER = 35;
-    /**
-     * 影投管理员
-     * @var unknown_type
-     */
-    const CINEMA_INVESTMENT_MANAGER = 36;
-
+    
     /**
      * 影投管理员
      * @var unknown_type

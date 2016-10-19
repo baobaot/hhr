@@ -30,6 +30,7 @@ Response
     "mobile": "18609898585",
     "weixin": "3453442wqeq",
     "type": "100",
+    "type_name": "电影院",
     "is_allow_credit": "1",
     "province_code": "110000",
     "city_code": "110100",
