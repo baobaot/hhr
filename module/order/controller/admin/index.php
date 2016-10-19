@@ -907,7 +907,7 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
         // 第一排的标题
         $col_title_arr = array(
             '序号',
@@ -918,12 +918,14 @@ class Action
             '商品数量',
             '总数量',
             '总价',
-            '商家信息',
+            '姓名',
+            '手机号',
             '杯型信息(杯)',
             '订单类型',
             '订单状态',
             '支付方式',
-            '仓库地址'
+            '仓库地址',
+            '合伙人余额',
         );
         $col_content_arr = array(
             'number',
@@ -934,12 +936,14 @@ class Action
             'goods_num',
             'sum',
             'price',
-            'store_info',
+            'username',
+            'mobile',
             'cup_info',
             'order_type',
             'progress',
             'pay_type',
-            'dealer_address'
+            'dealer_address',
+            'user_money',
         );
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
@@ -952,14 +956,14 @@ class Action
             //设置单位格内容A1,B1,C1,D1
             $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
-            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+//            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
 
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q');
         foreach ($list as $k => $v) {
             $mergeCells = count($v['order_relation']);
             if ($mergeCells > 1) {
@@ -973,6 +977,9 @@ class Action
                 $objActSheet->mergeCells('L' . $key . ':L' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('M' . $key . ':M' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('N' . $key . ':N' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('O' . $key . ':O' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('P' . $key . ':P' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('Q' . $key . ':Q' . ($key + $mergeCells - 1));
             }
 
             $order_type_list = order_config::$order_type;
@@ -997,10 +1004,14 @@ class Action
                 } elseif ($col_content == 'sum') {
                     //订单总商品数
                     $value = ' ' . $v['goods_num'];
-                } elseif ($col_content == 'store_info') {
+                } elseif ($col_content == 'username') {
                     // 商家信息
                     $user_info = user_helper::get_user_info($v['user_id']);
-                    $value = "收货人：" . @$user_info['realname'] . "\r手机号码：" . @$user_info['mobile'];
+                    $value = @$user_info['realname'];
+                }elseif ($col_content == 'mobile') {
+                    // 商家信息
+                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['mobile'];
                 } elseif ($col_content == 'cup_info') {
                     // 杯型信息
                     $cup_list_info = cup_helper::get_order_cup_data($v['id']);
@@ -1020,6 +1031,9 @@ class Action
                     $value = $k + 1;
                 } elseif ($col_content == 'dealer_address') {
                     $value = $v['dealer_address'];
+                }elseif ($col_content == 'user_money') {
+                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['user_money'];
                 }
 
                 $objActSheet->setCellValue($place, $value);
@@ -1054,7 +1068,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d') . "订单信息.xls";
+        $title = date('Y-m-d') . "合伙人订单信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
