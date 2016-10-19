@@ -1,7 +1,7 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="品类/卖品 多维汇总&amp;透视"}
+{include_core file="admin/lib/header.html" title="商品销售数据"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">品类/卖品 多维汇总&amp;透视<span>品类/卖品在限定时间与范围内的汇总或明细</span></h2>
+    <h2 class="left">商品销售数据<span>查看各品类指定时间内的出货量、销售额</span></h2>
 </div>
 <div class="search-form">
     <form action="{AnUrl('records_center/admin/goods')}" method="get">
@@ -11,11 +11,12 @@
         <div id="basis_type" class="search-form-tabs clearfix">
             <input class="search-form-tabs-current-index" type="hidden" value="{$search_filter.basis_type}" name="search_filter[basis_type]">
             <ul>
-                <li{if $search_filter.basis_type==0} class="ui-tabs-selected"{/if}><a href="#category-tab">品类</a></li>
-                <li{if $search_filter.basis_type==1} class="ui-tabs-selected"{/if}><a href="#goods-tab">卖品</a></li>
+                <li{if $search_filter.basis_type==0} class="ui-tabs-selected"{/if}><a href="#category-tab" >品类</a></li>
+                <li{if $search_filter.basis_type==1} class="ui-tabs-selected"{/if}><a href="#goods-tab" >卖品</a></li>
             </ul>
             <div id="category-tab" class="ui-tabs-hide">
                 <div class="search-f-map">
+                    <label class="label"><input class="select-all" type="checkbox">全选</label>
                     {if !isset($CATEGORY_LIST)}
                     {$CATEGORY_LIST = goods_config::goods_category()}
                     {/if}
@@ -31,6 +32,7 @@
                 <fieldset>
                     <legend>{$cat.title}</legend>
                     <div class="search-f-map">
+                        <label class="label"><input class="select-all" type="checkbox">全选</label>
                         {foreach $cat.goods_list as $goods_id => $goods}
                         <label class="label label-normal"><input value="{$goods_id}" name="search_filter[goods_id][]" type="checkbox"
                                                                  {if in_array($goods_id, $search_filter.goods_id)}
@@ -61,6 +63,7 @@
             </ul>
             <div id="province-tab" class="ui-tabs-hide">
                 <div class="search-f-map search-f-map-province">
+                    <!-- <label class="label"><input class="select-all" type="checkbox">全选</label> -->
                     {if !isset($PROVINCE_INDEX)}
                     {$PROVINCE_INDEX = area_helper::province_index()}
                     {/if}
@@ -142,3 +145,5 @@
 {include_core file="module/suggestion.html" id="suggest_agency"}
 {include_core file="module/search_timepicker.html"}
 {include_core file="admin/lib/footer.html"}
+<!--全选js-->
+{load_js file="module/search_f_map.js"}
