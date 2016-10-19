@@ -2839,6 +2839,16 @@ END;
     public static function get_user_money_by_id($user_id) {
         return _uri('user', $user_id, 'user_money');
     }
+
+    /**
+     * 根据用户ID获取积分
+     * @author xiaolin
+     * @date   2016-09-19
+     * @return decimal
+     */
+    public static function get_score_by_id($user_id) {
+        return _uri('user', $user_id, 'score');
+    }
 }
 
 
