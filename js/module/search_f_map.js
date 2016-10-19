@@ -11,7 +11,7 @@
         if ($(this).attr('checked')) {
             $(this).removeAttr('checked');
         } else {
-            $(this).attr('checked');
+            $(this).attr('checked', true);
         }
     })
 })(jQuery);
