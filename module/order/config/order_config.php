@@ -48,9 +48,10 @@ class order_config
         '31' => '附加赠品',
         '32' => '确认订单',
         '41' => '打印订单',
-        '42' => '再次打印订单',
+        '42' => '再次打印',
         '51' => '仓库备货',
-        '61' => '发送物流',
+        '61' => '发货填单',
+        '62' => '运单修改',
         '71' => '确认收货',
     );
 
@@ -61,9 +62,10 @@ class order_config
     const DEALER_ACTION_ADD_GOODS = 31; // 添加备注(赠品)
     const DEALER_ACTION_CONFIRM = 32; // 确认订单
     const DEALER_ACTION_PRINT = 41; // 打印订单
-    const DEALER_ACTION_REPRINT = 42; // 再次打印订单
+    const DEALER_ACTION_REPRINT = 42; // 再次打印
     const DEALER_ACTION_PREPARE = 51; // 仓库备货
-    const DEALER_ACTION_SEND = 61; // 发货填写单号
+    const DEALER_ACTION_SEND = 61; // 发货填单
+    const DEALER_ACTION_MODIFY_DELIVERY = 62; // 运单修改
     const DEALER_ACTION_DONE = 71; // 到货完结
 
     // 门店订单状态

@@ -200,11 +200,13 @@
                       {if $v.progress == order_config::DEALER_WAIT_SEND}
                         <hr>
                         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
-                        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$v.id}">确认发货</a>
+                        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$v.id}">确认发货</a>
                       {/if}
                       {if $v.progress == order_config::DEALER_SENDING}
                         <hr>
-                        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_DONE" data-order_id="{$v.id}">确认到货</a>
+                        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
+                        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MODIFY_DELIVERY" data-order_id="{$v.id}">货单填写</a>
+                        <a class="btn btn-xs btn-success js_orderProgressBtn" data-action="DEALER_ACTION_DONE" data-order_id="{$v.id}">确认到货</a>
                       {/if}
                     {/if}
                     {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}

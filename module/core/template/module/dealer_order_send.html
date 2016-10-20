@@ -3,7 +3,7 @@
     <div class="float-confirm-con">
         <h2 class="fs22 blue2 line">发货</h2>
         <div class="line" style="width:500px;">
-            <table class="js_expressTable">
+            <table style="line-height:45px;" class="js_expressTable">
                 <tr>
                     <td>物流公司：</td>
                     <td>
@@ -27,7 +27,6 @@
                 </tr>
             </table>
         </div>
-        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
         <div class="float-confirm-btns" style="padding-bottom:30px;">
             <a class="btn btn-success btn-sm left js_confirm" href="javascript:void(0);">确定</a>
             <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
@@ -48,7 +47,31 @@
             nodes.no.val('');
             nodes.note.val('');
             showConfirmDiv(el, order_id);
+            getRTData();
         };
+
+        function getRTData() {
+            var order_id = el.data('id');
+            $.post(
+                    "{AnUrl('order/admin/ajax_get_real_time_order_data')}",
+                    {
+                        order_id: order_id
+                    },
+                    function (ret) {
+                        if (ret && ret.flag === 0 && ret.response) {
+                            var order_info = ret.response;
+                            if (order_info.express_name) {
+                                nodes.name.val(order_info.express_name);
+                            }
+                            nodes.no.val(order_info.express_no);
+                            nodes.note.val(order_info.express_note);
+                            return;
+                        }
+                        showMsg(ret.message || "接口请求失败, 请稍后重试");
+                        el.hide();
+                    }
+            )
+        }
 
         //触发发货事件
         $('.js_sendDealerBtn').click(function () {
@@ -64,24 +87,32 @@
             var order_id = el.data('id');
 
             $.post(
-                    "{AnUrl('order/admin/shipping')}",
+                    "{AnUrl('order/admin/operation/dealer_action_send')}",
                     {
                         no: express_no,
                         name: express_name,
                         note: express_note,
                         order_id: order_id
                     },
-                    function (data) {
-                        if (data.info != 'ok') {
-                            showMsg(data.info);
+                    function (ret) {
+                        if (ret && ret.flag === 0) {
+                            showMsg(ret.message);
+                            setTimeout(function () {
+                                window.location.reload();
+                            }, 1500);
+                            return;
                         }
-                        location.href = location.href;
+                        showMsg(ret.message || "接口请求失败, 请稍后重试");
+                        el.hide();
                     }
             );
         });
 
         window.order_operation.DEALER_ACTION_SEND = send;
         console.log('order_operation.DEALER_ACTION_SEND added! 订单发货');
+
+        window.order_operation.DEALER_ACTION_MODIFY_DELIVERY = send;
+        console.log('order_operation.DEALER_ACTION_MODIFY_DELIVERY added! 修改货单');
     })(jQuery);
 </script>
 <!-- /合伙人确认发货 -->
