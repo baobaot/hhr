@@ -2220,7 +2220,7 @@ class Action
         $filter_order['agency_id'] = $this->user_id;
         $filter_order['progress'] = 10;
         $filter_order['make_invoice_status'] = 0;
-        $filter_order['add_time >='] = (date('d') < 10) ? $last_tow_month_date : $last_month_date;
+        $filter_order['add_time >='] = (date('d') <= 10) ? $last_tow_month_date : $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');
 
         $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList(enable_filter($filter_order), 'order by `add_time` asc');
