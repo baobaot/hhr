@@ -328,9 +328,10 @@ CODE;
  * @param string $err_msg 可选的错误信息（引用传递）
  * @param int $timeout 超时时间
  * @param array 证书信息
+ * @param array $param 其他配置参数
  * @author liw@alltosun.com
  */
-function curl_request($url, $type, $data = false, &$err_msg = null, $timeout = 20, $cert_info = array()) {
+function curl_request($url, $type, $data = false, &$err_msg = null, $timeout = 20, $cert_info = array(), $param = array()) {
     $type = strtoupper($type);
     if ($type == 'GET' && is_array($data)) {
         $data = http_build_query($data);
@@ -377,6 +378,13 @@ function curl_request($url, $type, $data = false, &$err_msg = null, $timeout = 2
         // 对认证证书来源的检查，0表示阻止对证书的合法性的检查。1需要设置CURLOPT_CAINFO
         $option[CURLOPT_SSL_VERIFYPEER] = 0;
         $option[CURLOPT_SSL_VERIFYHOST] = false;
+    }
+    
+    if ($param) {
+        //header信息
+        if (isset($param['header']) && $param['header']) {
+            $option[CURLOPT_HTTPHEADER] = $param['header'];
+        }
     }
 
     $ch = curl_init();

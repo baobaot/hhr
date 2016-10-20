@@ -21,6 +21,10 @@ class Action
     private $user_id = 0;
     private $user_info = array();
     private $api_stat_id = 0;
+    private $cardBaseUrl = 'http://wxtest.baobaot.com';
+    private $getCardDetailUrL = '/index.php?g=Api&m=OpenApi&a=getCardDetail';
+    private $cardVerificationUrl = '/index.php?g=Api&m=OpenApi&a=cardVerification';
+    private $platform_name = '抱抱堂';
 
     public function __construct()
     {
@@ -71,29 +75,28 @@ class Action
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        //此核销码不存在
-        //TODO
+        $resdata = $this->get_curl_info_by_code($code);
+        $data = array();
+        if ($resdata) {
+            $use_time = '无限制';
+            if ($resdata['card_sdate'] && $resdata['card_edate']) {
+                $use_time = $resdata['card_sdate'] . ' - ' . $resdata['card_edate'];
+            } elseif ($resdata['card_sdate'] && !$resdata['card_edate']) {
+                $use_time = $resdata['card_sdate'] . '之后使用';
+            } elseif (!$resdata['card_sdate'] && $resdata['card_edate']) {
+                $use_time = $resdata['card_edate'] . '之前使用';
+            }
 
-        //此核销码已过期
-        //TODO
-
-        //此核销码已使用
-        //TODO
-
-        //获取核销信息
-        $data = array(
-            'platform_name' => '抱抱堂',
-            'good_name' => '抱抱堂爆米花1杯(中杯)',
-            'code' => $code,
-            'use_time' => '2015.08.22 - 2016.09.08，周一至周五 全天',
-            'use_condition' => '无最低消费限制；全场通用，不限品类',
-            'bbcoin' => '抱抱币10个',
-        );
-
-
-        //修改核销码状态
-        //TODO
-        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
+            $data = array(
+                'platform_name' => $this->platform_name,
+                'good_name' => $resdata['card_name'],
+                'code' => $code,
+                'use_time' => $use_time,
+                'use_condition' => $resdata['user_notice'],
+                'bbcoin' => $resdata['worth'] ? '抱抱币' . $resdata['worth'] . '个' : '',
+            );
+        }
+        api_helper::return_data(0, 'success', $data, $this->api_stat_id);
     }
 
     /**
@@ -104,47 +107,58 @@ class Action
      */
     public function make_verification() {
         $code = an_request('code');
+        $store_id = an_request('store_id');
 
         //数据必填及格式验证
         $this->validation_code($code);
 
         //加密参数
         $sign_param = array(
-            'code' => $code
+            'code' => $code,
+            'store_id' => $store_id
         );
 
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
-        //此核销码不存在
-        //TODO
+        $store_info = $this->get_store_info_by_id($store_id);
 
-        //此核销码已过期
-        //TODO
+        $resdata = $this->get_curl_info_by_code($code);
+        if ($resdata) {
+            //调用接口核销
+            $this->card_verification($code);
 
-        //此核销码已使用
-        //TODO
+            $use_time = '无限制';
+            if ($resdata['card_sdate'] && $resdata['card_edate']) {
+                $use_time = $resdata['card_sdate'] . ' - ' . $resdata['card_edate'];
+            } elseif ($resdata['card_sdate'] && !$resdata['card_edate']) {
+                $use_time = $resdata['card_sdate'] . '之后使用';
+            } elseif (!$resdata['card_sdate'] && $resdata['card_edate']) {
+                $use_time = $resdata['card_edate'] . '之前使用';
+            }
 
-        //获取核销信息
-        $bbcoin = 10;
+            $bbcoin = $resdata['worth'] > 0 ? intval($resdata['worth']) : 0;
 
-        bbcoin_helper::change_bbcoin(array(
-            'user_id' => $this->user_id,
-            'res_id' => bbcoin_config::RES_TYPE_VERIFICATION_REWARD,
-            'bbcoin' => intval($bbcoin)
-        ));
-
-        //记录核销
-        //TODO
-        _model('verification_record')->create(array(
-            'user_id' => $this->user_id,
-            'platform_name' => '抱抱堂',
-            'good_name' => '抱抱堂爆米花1杯(中杯)',
-            'code' => $code,
-            'use_time' => '2015.08.22 - 2016.09.08，周一至周五 全天',
-            'use_condition' => '无最低消费限制；全场通用，不限品类',
-            'bbcoin' => 10
-        ));
+            //变更抱抱币
+            if ($bbcoin) {
+                bbcoin_helper::change_bbcoin(array(
+                    'user_id' => $store_info['user_id'],
+                    'res_id' => bbcoin_config::RES_TYPE_VERIFICATION_REWARD,
+                    'bbcoin' => $bbcoin
+                ));
+            }
+            //记录核销
+            _model('verification_record')->create(array(
+                'user_id' => $store_info['user_id'],
+                'platform_name' => $this->platform_name,
+                'good_name' => $resdata['card_name'],
+                'code' => $code,
+                'use_time' => $use_time,
+                'use_condition' => $resdata['user_notice'],
+                'bbcoin' => $bbcoin,
+                'add_time' => datetime()
+            ));
+        }
 
         api_helper::return_data(0, 'success', array(), $this->api_stat_id);
     }
@@ -156,14 +170,20 @@ class Action
      * @return json
      */
     public function verification_record_count() {
+        $store_id = an_request('store_id');
+
         //加密参数
-        $sign_param = array();
+        $sign_param = array(
+            'store_id' => $store_id
+        );
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
+        $store_info = $this->get_store_info_by_id($store_id);
+
         //查询条件
-        $filter['user_id'] = $this->user_id;
+        $filter['user_id'] = $store_info['user_id'];
         $count = _model('verification_record')->getTotal($filter);
 
         api_helper::return_data(0, 'success', array('count' => $count), $this->api_stat_id);
@@ -177,17 +197,21 @@ class Action
      */
     public function verification_record_list() {
         $page_no = an_request('page_no', 1);
+        $store_id = an_request('store_id');
 
         //加密参数
         $sign_param = array(
-            'page_no' => $page_no
+            'page_no' => $page_no,
+            'store_id' => $store_id
         );
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
+        $store_info = $this->get_store_info_by_id($store_id);
+
         //查询条件
-        $filter['user_id'] = $this->user_id;
+        $filter['user_id'] = $store_info['user_id'];
         $count = _model('verification_record')->getTotal($filter);
         if (!$count) {
             api_helper::return_data(1, '暂无数据');
@@ -233,6 +257,64 @@ class Action
     }
 
     /**
+     * 调用郭维的接口查询核销码对应的内容
+     * @author xiaolin
+     * @date   2016-10-19
+     * @param  string $code 核销码
+     * @return json
+     */
+    private function get_curl_info_by_code($code) {
+        $err_msg = null;
+        $data = array('cardCode' => $code);
+        $param = array(
+            'header' => array('Access-Token:eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE0NzY4NjM4MDcsImV4cCI6MTUwODM5OTgwN30.zlTD2x_8UNh53HGtbPR36NooVv1NwJz9zJa6pzSYleU')
+        );
+        $res = curl_request($this->cardBaseUrl . $this->getCardDetailUrL, 'post', $data, $err_msg, 20, array(), $param);
+
+        if (!$res) {
+            api_helper::return_data(1, '系统异常,请稍后再试');
+        }
+        $res = json_decode($res, 1);
+        if (401 === $res['errcode']) {
+            api_helper::return_data(1, 'token校验失败');
+        }
+        if (1 === $res['errcode']) {
+            api_helper::return_data(1, $res['errmsg']);
+        }
+        if (2 === $res['errcode']) {
+            api_helper::return_data(1, '此卡券无效');
+        }
+        if (0 !== $res['errcode']) {
+            api_helper::return_data(1, $res['errmsg']);
+        }
+        return $res['data'];
+    }
+
+    /**
+     * 调用郭维的接口核销
+     * @author xiaolin
+     * @date   2016-10-20
+     * @param  string $code 核销码
+     * @return json
+     */
+    private function card_verification($code) {
+        $err_msg = null;
+        $data = array('cardCode' => $code);
+        $param = array(
+            'header' => array('Access-Token:eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE0NzY4NjM4MDcsImV4cCI6MTUwODM5OTgwN30.zlTD2x_8UNh53HGtbPR36NooVv1NwJz9zJa6pzSYleU')
+        );
+        $res = curl_request($this->cardBaseUrl . $this->cardVerificationUrl, 'post', $data, $err_msg, 20, array(), $param);
+
+        if (!$res) {
+            api_helper::return_data(1, '系统异常,请稍后再试');
+        }
+        $res = json_decode($res, 1);
+        if (0 !== $res['errcode']) {
+            api_helper::return_data(1, $res['errmsg']);
+        }
+    }
+
+    /**
      * 核销码验证
      * @author xiaolin
      * @date   2016-09-30
@@ -259,6 +341,26 @@ class Action
         if (!$id) {
             api_helper::return_data(1, '请选择一条核销记录');
         }
+    }
+
+    /**
+     * 根据店铺id获取店铺信息
+     * @author xiaolin
+     * @date   2016-10-20
+     * @param  int $id 店铺ID
+     * @return json || array
+     */
+    private function get_store_info_by_id($id) {
+        if (!$id) {
+            api_helper::return_data(1, '请选择一个店铺');
+        }
+
+        $store_info = store_helper::get_store($id);
+        if (!$store_info || $store_info['status'] == 0) {
+            api_helper::return_data(1, '商户不存在或者已删除');
+        }
+
+        return $store_info;
     }
 }
 ?>

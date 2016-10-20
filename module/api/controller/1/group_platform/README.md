@@ -22,14 +22,12 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
-    "data": {
-      "platform_name": "抱抱堂",
-      "good_name": "抱抱堂爆米花1杯(中杯)",
-      "code": "1111",
-      "use_time": "2015.08.22 - 2016.09.08，周一至周五 全天",
-      "use_condition": "无最低消费限制；全场通用，不限品类",
-      "bbcoin": "抱抱币10个"
-    }
+    "platform_name": "抱抱堂",
+    "good_name": "iphone 9",
+    "code": "955365349071",
+    "use_time": "2016-10-01 - 2017-10-31",
+    "use_condition": "<p>奖励个妹子。嘿嘿????</p>",
+    "bbcoin": "抱抱币98个"
   }
 }
 ```
