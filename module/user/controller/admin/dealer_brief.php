@@ -24,6 +24,7 @@ class Action
         }
 
         if(isset($search_filter['mobile']) && $search_filter['mobile']){
+            $search_filter['`mobile` LIKE '] = '%' . $search_filter['mobile'] . '%';
         } else {
             unset($search_filter['mobile']);
         }

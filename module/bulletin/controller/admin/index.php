@@ -20,7 +20,7 @@ class Action
         $relation['is_enable'] = '1';
         // 合伙人姓名的过滤
         if (isset($search_filter['partner_name']) && $search_filter['partner_name']) {
-            $relation['partner_name'] = $search_filter['partner_name'];
+            $relation['`partner_name` LIKE '] = '%' . $search_filter['partner_name'] . '%';
         }
 
         $relation_count = _model('partner_bulletin')->getTotal($relation);

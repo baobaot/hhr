@@ -38,6 +38,7 @@
     </tr>
     {foreach $relation_info as $k=>$v}
     <tr>
+        <td>{$v.date}</td>
         <td>{$v.partner_order_data.partner_order_num}</td>
         <td>{$v.partner_order_data.partner_new_order_num}</td>
         <td>{$v.partner_order_data.partner_prepare_pay_order_num}</td>
@@ -48,7 +49,6 @@
         <td>{$v.manager_order_data.manager_order_num}</td>
         <td>{$v.manager_order_data.manager_new_order_num}</td>
         <td>{$v.manager_order_data.manager_dealer_cancel_order_num}</td>
-        <td>{$v.date}</td>
     </tr>
     {foreachelse}
     <tr><td class="txtleft" colspan="17">暂无数据</td></tr>
