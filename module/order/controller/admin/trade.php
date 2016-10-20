@@ -110,7 +110,9 @@ class Action
                 }
             }
         }
-
+        //EXCEL导出
+        //TODO
+        
         Response::assign('search_filter', $search_filter);
         Response::assign('goods_list', $goods_list);
         Response::display('admin/trade_order.html');
@@ -442,7 +444,7 @@ class Action
         if($order_id) {
             // 增加到订单的分支表中
             $user_info = user_helper::get_user_info($store_info['user_id']);
-            
+
             //构架order_relation 关联表
             foreach ($order_goods_list as $k => $v) {
                 $tmp_str = 'order_relation_info_'.$k;
@@ -450,9 +452,9 @@ class Action
                 $tmp_param['order_id'] = $order_id;
                 _model('order_relation')->create($tmp_param);
             }
-            
+
             order_helper::create_order_branch($order_id, $user_info);
-            
+
             if($order_bulk_goods_num) {
                 // 创建杯型数据
                 foreach ($cup_num_data as $k => $v) {

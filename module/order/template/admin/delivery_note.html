@@ -163,6 +163,12 @@
                 {else}
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
+                <!--发票状态-->
+                {if $v.invoice_no}
+                    <span class="label label-success">发票：已开票（{if $v.invoice_type == 1}个人{else}公司{/if}）</span>
+                 {else}
+                    <span class="label label-default">发票：未开票</span>
+                {/if}
                 <!-- 送货单状态 -->
                 {$delivery_status = $v.order_delivery_note.status}
                 {if isset($delivery_status)}
