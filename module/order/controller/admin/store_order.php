@@ -558,23 +558,26 @@ class Action
         $condition = array();
         //合伙人信息
         if (isset($search_filter['agency_name']) && $search_filter['agency_name']) {
-            $condition['`username` LIKE '] = '%' . $search_filter['agency_name'] . '%';
+            $condition['`user_name` LIKE '] = '%' . $search_filter['agency_name'] . '%';
         }
         if (isset($search_filter['agency_mobile']) && $search_filter['agency_mobile']) {
             $condition['`mobile` LIKE '] = '%' . $search_filter['agency_mobile'] . '%';
         }
         if ($condition) {
-            $filter['agency_id'] = _model('user')->getFileds('id', $condition);
+            $agency_ids = _model('user')->getFields('id', $condition);
+            $filter['agency_id'] = empty($agency_ids) ? 0 : $agency_ids;
         }
         //店铺名称
-        if (isset($search_filter['store_name'] && $search_filter['store_name']) {
+        if (isset($search_filter['store_name']) && $search_filter['store_name']) {
             $store_name['`title` LIKE '] = '%' . $search_filter['store_name'] . '%';
-            $filter['store_id'] = _model('store')->getFileds('id', $store_name);
+            $store_ids = _model('store')->getFields('id', $store_name);
+            $filter['store_id'] = empty($store_ids) ? 0 : $store_ids;
         }
         //掌柜手机号
         if (isset($search_filter['user_mobile']) && $search_filter['user_mobile']) {
-            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_mobile']);
-            $filter['user_id'] = $user_ids;
+            $user_mobile['`user_mobile` LIKE '] = '%' . $search_filter['user_mobile'] . '%';
+            $user_ids = _model('user')->getFields('id', $user_mobile);
+            $filter['user_id'] = empty($user_ids) ? 0 : $user_ids;
         }
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
