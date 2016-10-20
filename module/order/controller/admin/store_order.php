@@ -555,9 +555,25 @@ class Action
                 $filter['store_id'] = -1;
             }
         }
-
-        if (isset($search_filter['user_name']) && $search_filter['user_name']) {
-            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_name']);
+        $condition = array();
+        //合伙人信息
+        if (isset($search_filter['agency_name']) && $search_filter['agency_name']) {
+            $condition['`username` LIKE '] = '%' . $search_filter['agency_name'] . '%';
+        }
+        if (isset($search_filter['agency_mobile']) && $search_filter['agency_mobile']) {
+            $condition['`mobile` LIKE '] = '%' . $search_filter['agency_mobile'] . '%';
+        }
+        if ($condition) {
+            $filter['agency_id'] = _model('user')->getFileds('id', $condition);
+        }
+        //店铺名称
+        if (isset($search_filter['store_name'] && $search_filter['store_name']) {
+            $store_name['`title` LIKE '] = '%' . $search_filter['store_name'] . '%';
+            $filter['store_id'] = _model('store')->getFileds('id', $store_name);
+        }
+        //掌柜手机号
+        if (isset($search_filter['user_mobile']) && $search_filter['user_mobile']) {
+            $user_ids = user_helper::get_user_ids_by_mobile($search_filter['user_mobile']);
             $filter['user_id'] = $user_ids;
         }
 
