@@ -558,7 +558,7 @@ class Action
         $condition = array();
         //合伙人信息
         if (isset($search_filter['agency_name']) && $search_filter['agency_name']) {
-            $condition['`user_name` LIKE '] = '%' . $search_filter['agency_name'] . '%';
+            $condition['`realname` LIKE '] = '%' . $search_filter['agency_name'] . '%';
         }
         if (isset($search_filter['agency_mobile']) && $search_filter['agency_mobile']) {
             $condition['`mobile` LIKE '] = '%' . $search_filter['agency_mobile'] . '%';
@@ -575,7 +575,7 @@ class Action
         }
         //掌柜手机号
         if (isset($search_filter['user_mobile']) && $search_filter['user_mobile']) {
-            $user_mobile['`user_mobile` LIKE '] = '%' . $search_filter['user_mobile'] . '%';
+            $user_mobile['`mobile` LIKE '] = '%' . $search_filter['user_mobile'] . '%';
             $user_ids = _model('user')->getFields('id', $user_mobile);
             $filter['user_id'] = empty($user_ids) ? 0 : $user_ids;
         }
