@@ -22,12 +22,14 @@ Response
   "flag": 0,
   "message": "success",
   "response": {
-    "platform_name": "抱抱堂",
-    "good_name": "iphone 9",
-    "code": "955365349071",
-    "use_time": "2016-10-01 - 2017-10-31",
-    "use_condition": "<p>奖励个妹子。嘿嘿????</p>",
-    "bbcoin": "98"
+    "data": {
+      "platform_name": "抱抱堂",
+      "good_name": "iphone 9",
+      "code": "498832704432",
+      "use_time": "2016-10-01 - 2017-10-31",
+      "use_condition": "<p>奖励个妹子。嘿嘿????</p>",
+      "bbcoin": "98"
+    }
   }
 }
 ```
