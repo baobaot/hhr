@@ -93,10 +93,10 @@ class Action
                 'code' => $code,
                 'use_time' => $use_time,
                 'use_condition' => $resdata['user_notice'],
-                'bbcoin' => $resdata['worth'] ? '抱抱币' . $resdata['worth'] . '个' : '',
+                'bbcoin' => $resdata['worth'],
             );
         }
-        api_helper::return_data(0, 'success', $data, $this->api_stat_id);
+        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
 
     /**
@@ -121,6 +121,7 @@ class Action
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
+        //获取店铺信息
         $store_info = $this->get_store_info_by_id($store_id);
 
         $resdata = $this->get_curl_info_by_code($code);
@@ -286,6 +287,9 @@ class Action
         }
         if (0 !== $res['errcode']) {
             api_helper::return_data(1, $res['errmsg']);
+        }
+        if (2 == $res['data']['order_status']) {
+            api_helper::return_data(1, '此卡券已核销');
         }
         return $res['data'];
     }
