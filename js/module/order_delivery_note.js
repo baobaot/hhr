@@ -367,12 +367,6 @@
     }
 
     function showConfirmLayer() {
-        var width = $(window).width();
-        var height = $(window).height();
-        var divWidth = Layer.width();
-        var divHeight = Layer.height();
-        var leftWidth = $(window).scrollLeft() + (width - divWidth) / 2;
-        var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
-        Layer.css({left: leftWidth + 'px', top: topHeight + 'px'}).show();
+        Layer.show().css({margin: (Layer.height() * -.5) + 'px 0 0 ' + (Layer.width() * -.5) + 'px'});
     }
 })(jQuery);

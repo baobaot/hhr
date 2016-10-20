@@ -146,6 +146,72 @@ class action
 
         return_data(1, '操作失败, 请稍后重试');
     }
+
+    public function DEALER_ACTION_SEND() {
+
+        // TODO 权限待定
+        //        $allow_role = array(
+        //            user_config::ADMIN,
+        //            user_config::ASSISTANT,
+        //            user_config::MULTIPLE_DIVISION
+        //        );
+        //
+        //        if (!user_helper::is_allow_action($allow_role)) {
+        //            return_data(403, '没有此操作权限');
+        //        }
+
+        $order_id = Request::Post('order_id', 0);
+        $no = trim(Request::Post('no', ''));
+        $name = trim(Request::Post('name', ''));
+        $note = trim(Request::Post('note', ''));
+
+        if (!$order_id) {
+            return_data(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+        if (!$order_info || $order_info['progress'] != order_config::DEALER_WAIT_SEND) {
+            return_data(1, '目前还不能做这样的操作');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_SENDING,
+            'deliver_time' => datetime(),
+        );
+
+        if ($name) {
+            $info['express_name'] = $name;
+        }
+
+        if ($no) {
+            $info['express_no'] = $no;
+        }
+
+        if ($note) {
+            $info['express_note'] = $note;
+        }
+
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_SENDING, order_config::DEALER_ACTION_SEND, json_encode(array(
+                $name,
+                $no,
+                $note
+            )));
+
+            // 统计流水 待废弃
+            // order_helper::save_order_status_log($order_id, 'transport', $info);
+
+            // 发送短信给合伙人
+            _widget('dealers.message')->transport_order_message($order_info, $name, $no);
+
+            return_data(0, '发货成功');
+        }
+
+        return_data(1, '操作失败, 请稍后重试');
+    }
 }
 
 ?>
