@@ -21,7 +21,7 @@ class Action
     private $user_id = 0;
     private $user_info = array();
     private $api_stat_id = 0;
-    private $cardBaseUrl = 'http://wxtest.baobaot.com';
+    private $cardBaseUrl = 'http://yyy.baobaot.com';
     private $getCardDetailUrL = '/index.php?g=Api&m=OpenApi&a=getCardDetail';
     private $cardVerificationUrl = '/index.php?g=Api&m=OpenApi&a=cardVerification';
     private $platform_name = '抱抱堂';
@@ -36,6 +36,10 @@ class Action
                 $this->user_id = $user_info['id'];
                 $this->user_info = $user_info;
             }
+        }
+
+        if (ONDEV) {
+            $this->cardBaseUrl ='http://wxtest.baobaot.com';
         }
     }
 
