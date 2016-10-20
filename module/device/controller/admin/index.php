@@ -49,6 +49,7 @@ class Action
             $filter['type'] = $type;
         }
 
+        $region_list = area_helper::get_code_area_list();
         $device_list = get_data_list('device', $filter, 'ORDER BY id DESC', $page_no, $this->per_page);
         if ($device_list) {
             foreach ($device_list as $k => $v) {
@@ -69,12 +70,9 @@ class Action
                     $device_list[$k]['agency_id'] = $store_info['agency_id'];
                     $device_list[$k]['agency_name'] = user_helper::get_realname_by_id($store_info['agency_id']);
                     if ($store_info) {
-                        $province_info = area_helper::get_area_info(@$store_info['province_id']);
-                        $city_info = area_helper::get_area_info(@$store_info['city_id']);
-                        $county_info = area_helper::get_area_info(@$store_info['district_id']);
-                        $store_info['province'] = @$province_info['area'];
-                        $store_info['city'] = @$city_info['area'];
-                        $store_info['county'] = @$county_info['area'];
+                        $store_info['province'] = @$region_list[$store_info['province_id']];
+                        $store_info['city'] = @$region_list[$store_info['city_id']];
+                        $store_info['county'] = @$region_list[$store_info['district_id']];
                     }
                 }
                 $device_list[$k]['store_info'] = $store_info;

@@ -1086,8 +1086,6 @@ class Action
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
 
 //        exit();
