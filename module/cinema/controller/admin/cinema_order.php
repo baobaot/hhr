@@ -431,7 +431,6 @@ class Action
                 }
 
                 $objActSheet->setCellValue($place, $value);
-                usleep(100);
             }
 
 
@@ -456,11 +455,7 @@ class Action
                     $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
                 }
             }
-
-
             $key++;
-
-            usleep(100);
         }
 
         //设置页面类型
@@ -656,8 +651,6 @@ class Action
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
 
         //设置页面类型

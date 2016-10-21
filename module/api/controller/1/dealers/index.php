@@ -2203,6 +2203,7 @@ class Action
         //5,订单状态为配送完成(确认到货)的
         //6,没开过开票的订单make_invoice_status为0
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
+        $last_tow_month_date = date('Y-m-01 00:00:00', strtotime('-2 month')); //获取上上月1号日期
 
         //$filter_store['is_allow_credit'] = 1;
         //$filter_store['type'] = array(100, 105);
@@ -2219,7 +2220,7 @@ class Action
         $filter_order['agency_id'] = $this->user_id;
         $filter_order['progress'] = 10;
         $filter_order['make_invoice_status'] = 0;
-        $filter_order['add_time >='] = $last_month_date;
+        $filter_order['add_time >='] = (date('d') <= 10) ? $last_tow_month_date : $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');
 
         $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList(enable_filter($filter_order), 'order by `add_time` asc');

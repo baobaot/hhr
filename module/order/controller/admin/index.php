@@ -903,6 +903,8 @@ class Action
      * 用户订单表
      */
     public function export_excel($list = array()) {
+//        var_dump($list);
+//        exit();
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -910,7 +912,7 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R');
         // 第一排的标题
         $col_title_arr = array(
             '序号',
@@ -921,6 +923,7 @@ class Action
             '商品数量',
             '总数量',
             '总价',
+            '总抱抱币',
             '姓名',
             '手机号',
             '杯型信息(杯)',
@@ -929,6 +932,7 @@ class Action
             '支付方式',
             '仓库地址',
             '合伙人余额',
+            '合伙人剩余抱抱币',
         );
         $col_content_arr = array(
             'number',
@@ -939,6 +943,7 @@ class Action
             'goods_num',
             'sum',
             'price',
+            'bbcoin_sum',
             'username',
             'mobile',
             'cup_info',
@@ -947,6 +952,7 @@ class Action
             'pay_type',
             'dealer_address',
             'user_money',
+            'user_bbcoin',
         );
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
@@ -966,9 +972,9 @@ class Action
 
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q');
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R');
         foreach ($list as $k => $v) {
-            $mergeCells = count($v['order_relation']);
+            $mergeCells = $v['order_relation_count'] + $v['order_exchange_relation_count'];
             if ($mergeCells > 1) {
                 $objActSheet->mergeCells('A' . $key . ':A' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('B' . $key . ':B' . ($key + $mergeCells - 1));
@@ -983,6 +989,7 @@ class Action
                 $objActSheet->mergeCells('O' . $key . ':O' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('P' . $key . ':P' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('Q' . $key . ':Q' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('R' . $key . ':R' . ($key + $mergeCells - 1));
             }
 
             $order_type_list = order_config::$order_type;
@@ -990,6 +997,8 @@ class Action
             $pay_type_list = order_config::$pay_type;
             $order_progress = order_config::$progress;
             // 先将合并的信息填入excl
+            $user_info = user_helper::get_user_info($v['user_id']);
+
             foreach ($col_arr as $k2 => $v2) {
                 $place = $v2 . $key;
                 $col_content = $col_content_arr[$k2];
@@ -999,21 +1008,23 @@ class Action
 
                 $value = '';
                 if ($col_content == 'order_id') {
-                    $value = ' ' . order_helper::order_id_encode($v['id']);
+                    $value = order_helper::order_id_encode($v['id']);
                 } elseif ($col_content == 'price') {
-                    $value = ' ' . $v['price'];
+                    $value = $v['price'];
+                } elseif ($col_content == 'bbcoin_sum') {
+                    $value = $v['pay_bbcoin'];
                 } elseif ($col_content == 'pay_type') {
                     $value = $pay_type_list[$v['pay_type']];
                 } elseif ($col_content == 'sum') {
                     //订单总商品数
-                    $value = ' ' . $v['goods_num'];
+                    $value = $v['goods_num'] + $v['exchange_num'];
                 } elseif ($col_content == 'username') {
                     // 商家信息
-                    $user_info = user_helper::get_user_info($v['user_id']);
+//                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['realname'];
                 }elseif ($col_content == 'mobile') {
                     // 商家信息
-                    $user_info = user_helper::get_user_info($v['user_id']);
+//                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['mobile'];
                 } elseif ($col_content == 'cup_info') {
                     // 杯型信息
@@ -1035,8 +1046,10 @@ class Action
                 } elseif ($col_content == 'dealer_address') {
                     $value = $v['dealer_address'];
                 }elseif ($col_content == 'user_money') {
-                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['user_money'];
+                }elseif ($col_content == 'user_bbcoin') {
+//                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['bbcoin'];
                 }
 
                 $objActSheet->setCellValue($place, $value);
@@ -1053,15 +1066,29 @@ class Action
                 $objActSheet->setCellValue('E' . $num, $real_price);
                 $objActSheet->setCellValue('F' . $num, $goods_num);
             }
+            foreach ($v['order_exchange_relation'] as $r_e_k => $order_exchange_relation_info) {
+                $num = $key + $v['order_relation_count'] + $r_e_k;
+                $goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id']);
+                $goods_title = $goods_info['title'];
+                $goods_price = $order_exchange_relation_info['goods_price'];
+                $goods_num = $order_exchange_relation_info['goods_num'];
+                $real_price = $order_exchange_relation_info['real_price'];
+                $objActSheet->setCellValue('C' . $num, $goods_title);
+                $objActSheet->setCellValue('D' . $num, ' ' . $goods_price);
+                $objActSheet->setCellValue('E' . $num, $real_price);
+                $objActSheet->setCellValue('F' . $num, $goods_num);
+            }
+
+
 
             if ($mergeCells > 1) {
                 $key += $mergeCells;
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
+
+//        exit();
 
         //设置页面类型
         header("Content-Type: application/vnd.ms-excel");
