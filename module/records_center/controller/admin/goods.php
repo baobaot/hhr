@@ -133,7 +133,7 @@ class Action
             // 地区出货,销售额汇总
             $SQL = 'SELECT ' . join(',', $SELECT) . ' FROM `metadata_goods_sku_daily` m' . $WHERE . $FILTER;
 
-            $sums = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+            $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
             $data = array();
             foreach ($sums as $item) {
