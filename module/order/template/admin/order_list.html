@@ -165,11 +165,11 @@
                   <td rowspan="{$v.sku_count}" class="js_order_operation">
                     {if $v.progress == order_config::DEALER_CANCEL}
                       <span class="label label-default">{order_config::$dealer_progress[$v.progress]}</span>
-                    {elseif $v.progress == order_config::DEALER_WAIT_PAY}
+                    {elseif $v.progress == order_config::DEALER_WAIT_PAY || $v.progress == order_config::DEALER_WAIT_PAY_OLD}
                       <span class="label label-danger">{order_config::$dealer_progress[$v.progress]}</span>
-                    {elseif $v.progress > order_config::DEALER_WAIT_PAY || $v.progress < order_config::DEALER_DONE}
+                    {elseif ($v.progress > order_config::DEALER_WAIT_PAY && $v.progress < order_config::DEALER_DONE) || $v.progress == order_config::DEALER_WAIT_SEND_OLD || $v.progress == order_config::DEALER_SENDING_OLD}
                       <span class="label label-warning">{order_config::$dealer_progress[$v.progress]}</span>
-                    {elseif $v.progress == order_config::DEALER_DONE}
+                    {elseif $v.progress == order_config::DEALER_DONE || $v.progress == order_config::DEALER_DONE_OLD}
                       <span class="label label-success">{order_config::$dealer_progress[$v.progress]}</span>
                     {/if}
                     {if $v.status}
@@ -179,7 +179,7 @@
                         {if $v.enough_to_pay}
                         <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MINUS" data-order_id="{$v.id}">确认扣款</a>
                         {else}
-                        <a class="btn btn-xs btn-danger js_orderProgressBtn">余额不足给丫充值</a>
+                        <label class="btn btn-xs btn-default">余额不足</label>
                         {/if}
                       {/if}
                       {if $v.progress == order_config::DEALER_WAIT_CONFIRM}
@@ -197,12 +197,12 @@
                         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
                         <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PREPARE" data-order_id="{$v.id}">开始备货</a>
                       {/if}
-                      {if $v.progress == order_config::DEALER_WAIT_SEND}
+                      {if $v.progress == order_config::DEALER_WAIT_SEND || $v.progress == order_config::DEALER_WAIT_SEND_OLD}
                         <hr>
                         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
                         <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$v.id}">确认发货</a>
                       {/if}
-                      {if $v.progress == order_config::DEALER_SENDING}
+                      {if $v.progress == order_config::DEALER_SENDING || $v.progress == order_config::DEALER_SENDING_OLD}
                         <hr>
                         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$v.id}">再次打印</a>
                         <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MODIFY_DELIVERY" data-order_id="{$v.id}">货单填写</a>
@@ -259,9 +259,8 @@
 {include_core file="module/dealer_order_confirm.html"}
 {include_core file="module/dealer_order_print.html"}
 {include_core file="module/dealer_order_send.html"}
+{include_core file="module/dealer_order_done.html"}
 <!-- TODO 写完添加赠品了 -->
-{include_core file="module/dealer_order_recommend.html"}
-{include_core file="module/dealer_order_finish.html"}
 {include_core file="module/order_cancel.html"}
 {include_core file="module/order_delete.html"}
 {include_core file="module/search_timepicker.html"}

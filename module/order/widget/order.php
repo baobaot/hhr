@@ -59,6 +59,8 @@ class order_widget
     }
 
     /**
+     * TODO 合伙人确认到货迁移到 order/controller/operation.php, 下个挨刀的就是门店订单, 洗干净等着吧
+     *
      * 修改订单状态-确认到货
      * @param unknown $order_id
      * @param number $receiver_type 1=>合伙人确认, 2=>助理确认, 3=>自动确认

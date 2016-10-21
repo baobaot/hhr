@@ -2,6 +2,10 @@
 
 class action
 {
+    /**
+     * 确认扣款
+     * @throws AnException
+     */
     public function DEALER_ACTION_MINUS() {
 
         $order_id = Request::Post('order_id', 0);
@@ -25,6 +29,7 @@ class action
         $info = array(
             'pay_user_money' => $price,
             'progress' => order_config::DEALER_WAIT_CONFIRM,
+            'is_pay' => 1,
         );
 
         $ret = _model('order')->update(array('id' => $order_info['id']), $info);
@@ -227,6 +232,57 @@ class action
             }
 
             return_data(0, $message);
+        }
+
+        return_data(1, '操作失败, 请稍后重试');
+    }
+
+    public function DEALER_ACTION_DONE() {
+
+        // 暂时无效, 直接使用打印页面来设置状态
+
+        $order_id = Request::Post('order_id', 0);
+        $extra = trim(Request::Post('extra', ''));
+
+        if (!$order_id) {
+            return_data(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if ($order_info['progress'] != order_config::DEALER_SENDING) {
+            return_data(2, '订单状态异常');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_DONE,
+            'receiver_time' => datetime(),
+        );
+
+        // TODO TS事物改造
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+
+            $info_branch = array(
+                'receiver_type' => 2,
+                'receiver_extra' => $extra,
+            );
+
+            _model('order_branch')->update($order_info['id'], $info_branch);
+
+            // 增加开票额度
+            invoice_helper::change_user_invoice_amount($order_info['user_id'], $order_info['price'], 1, 1);
+
+            // TODO 等积分改完了, 就改这个
+            $user_info = _uri('user', $order_info['user_id']);
+            $store_info = _uri('store', $order_info['store_id']);
+            _widget('dealers')->confirm_order_arrival($user_info, $order_info['store_id'], $store_info, $order_info, $order_id);
+
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_DONE, order_config::DEALER_ACTION_DONE);
+
+            return_data(0, '确认到货成功');
         }
 
         return_data(1, '操作失败, 请稍后重试');

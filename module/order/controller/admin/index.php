@@ -359,6 +359,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 发货
      * @return array
      */
@@ -473,6 +474,8 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
+     * 
      * 确认到货
      */
     public function finish_dealer_order() {
