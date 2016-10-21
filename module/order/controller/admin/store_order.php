@@ -661,10 +661,23 @@ class Action
             return array('$result["info"]', 'error', AnUrl('order/admin/store_order/index'));
         }
     }
+    private function export_excel($table_data)
+    {
+        $title = array('序号', '订单编号', '商品名称', '单价', '实际支付','商品数量',
+            '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式',
+        );
 
+        $file_name = date('Y-m-d') . '商家订单信息';
+        $data = array(array(
+            'name' => $file_name,
+            'data' => array('title' => $title, 'data' => $table_data)
+        ));
+        return _widget('tools.excel')->export($file_name, $data);
+    }
     /**
      * 用户订单表
      */
+    /*
     public function export_excel($list = array()) {
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
@@ -831,7 +844,7 @@ class Action
         header("Pragma: public");
         $objWriter->save('php://output');
         exit;
-    }
+    }*/
 
     /**
      * AJAX 获取合伙人列表

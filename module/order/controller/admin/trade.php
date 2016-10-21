@@ -109,9 +109,9 @@ class Action
             }
         }
         //EXCEL导出
-        if ($is_excel) {
-            $this->export_excel($goods_list);
-        }
+        // if ($is_excel) {
+        //     $this->export_excel($goods_list);
+        // }
 
         Response::assign('search_filter', $search_filter);
         Response::assign('goods_list', $goods_list);
@@ -470,11 +470,14 @@ class Action
             return array('网络原因，提交订单失败', 'error', AnUrl('order/admin/trade/trade_order'));
         }
     }
-    private function export_excel($data, $is_download = true)
+    private function export_excel($table_data)
     {
         $title = array('序号', '商品信息', 'SKU信息', '单价', '数量');
-        $cell_name = array('A', 'B', 'C', 'D', 'E');
-        $file_name = date('Y-m-d') . '合伙人代理下单信息.xls';
-        return _widget('tools.excel')->export($file_name, $data, $is_download);
+        $file_name = date('Y-m-d') . '合伙人代理下单信息';
+        $data = array(array(
+            'name' => $file_name,
+            'data' => array('title' => $title, 'data' => $table_data)
+        ));
+        return _widget('tools.excel')->export($file_name, $data);
     }
 }
