@@ -15,6 +15,14 @@ class action
         }
 
         $order_info = _uri('order', $order_id);
+
+        if (!$order_info ||
+            $order_info['progress'] != order_config::DEALER_WAIT_PAY ||
+            $order_info['progress'] != order_config::DEALER_WAIT_PAY_OLD
+        ) {
+            return_data(1, '现在还不能做这样的操作');
+        }
+
         $user_info = _uri('user', $order_info['user_id']);
 
         $price = $order_info['price'];
@@ -54,6 +62,10 @@ class action
         return_data(1, '操作失败, 请稍后重试');
     }
 
+    /**
+     * 添加备注(赠品)
+     * @throws AnException
+     */
     public function DEALER_ACTION_ADD_GOODS() {
 
         $order_id = Request::Post('order_id', 0);
@@ -61,6 +73,12 @@ class action
 
         if (!$order_id) {
             return_data(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (!$order_info || $order_info['progress'] != order_config::DEALER_WAIT_CONFIRM) {
+            return_data(1, '现在还不能做这样的操作');
         }
 
         $note = trim($note);
@@ -90,6 +108,10 @@ class action
         return_data(1, '操作失败, 请稍后重试');
     }
 
+    /**
+     * 确认订单
+     * @throws AnException
+     */
     public function DEALER_ACTION_CONFIRM() {
         $order_id = Request::Post('order_id', 0);
 
@@ -98,6 +120,10 @@ class action
         }
 
         $order_info = _uri('order', $order_id);
+
+        if (!$order_info || $order_info['progress'] != order_config::DEALER_WAIT_CONFIRM) {
+            return_data(1, '现在还不能做这样的操作');
+        }
 
         $info = array(
             'progress' => order_config::DEALER_WAIT_PRINT,
@@ -114,6 +140,10 @@ class action
         return_data(1, '操作失败, 请稍后重试');
     }
 
+    /**
+     * 打印订单(暂时无用)
+     * @throws AnException
+     */
     public function DEALER_ACTION_PRINT() {
 
         // 暂时无效, 直接使用打印页面来设置状态
@@ -152,6 +182,10 @@ class action
         return_data(1, '操作失败, 请稍后重试');
     }
 
+    /**
+     * 订单发货/更新送货单
+     * @throws AnException
+     */
     public function DEALER_ACTION_SEND() {
 
         // TODO 权限待定
@@ -175,8 +209,11 @@ class action
         }
 
         $order_info = _uri('order', $order_id);
-        if (!$order_info || $order_info['progress'] != order_config::DEALER_WAIT_SEND) {
-            return_data(1, '目前还不能做这样的操作');
+        if (!$order_info ||
+            $order_info['progress'] != order_config::DEALER_WAIT_SEND ||
+            $order_info['progress'] != order_config::DEALER_WAIT_SEND_OLD
+        ) {
+            return_data(1, '现在还不能做这样的操作');
         }
 
         $info = array();
@@ -237,6 +274,10 @@ class action
         return_data(1, '操作失败, 请稍后重试');
     }
 
+    /**
+     * 确认到货
+     * @throws AnException
+     */
     public function DEALER_ACTION_DONE() {
 
         // 暂时无效, 直接使用打印页面来设置状态
@@ -250,7 +291,10 @@ class action
 
         $order_info = _uri('order', $order_id);
 
-        if ($order_info['progress'] != order_config::DEALER_SENDING) {
+        if (!$order_info ||
+            $order_info['progress'] != order_config::DEALER_SENDING ||
+            $order_info['progress'] != order_config::DEALER_SENDING_OLD
+        ) {
             return_data(2, '订单状态异常');
         }
 
