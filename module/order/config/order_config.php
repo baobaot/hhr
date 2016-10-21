@@ -194,7 +194,7 @@ class order_config
 
         $ret = array();
 
-        if ($progress == order_config::DEALER_WAIT_PAY_OLD) {
+        if ($progress == order_config::DEALER_WAIT_PAY_OLD || $progress == order_config::DEALER_WAIT_PAY) {
             $ret[] = order_config::DEALER_WAIT_PAY_OLD;
             $ret[] = order_config::DEALER_WAIT_PAY;
         } elseif ($progress == order_config::DEALER_WAIT_SEND_OLD) {
@@ -203,10 +203,13 @@ class order_config
             $ret[] = order_config::DEALER_WAIT_PRINT;
             $ret[] = order_config::DEALER_WAIT_PREPARE;
             $ret[] = order_config::DEALER_WAIT_SEND;
-        } elseif ($progress == order_config::DEALER_SENDING_OLD) {
+        } elseif ($progress == order_config::DEALER_WAIT_SEND) {
+            $ret[] = order_config::DEALER_WAIT_SEND_OLD;
+            $ret[] = order_config::DEALER_WAIT_SEND;
+        } elseif ($progress == order_config::DEALER_SENDING_OLD || $progress == order_config::DEALER_SENDING) {
             $ret[] = order_config::DEALER_SENDING_OLD;
             $ret[] = order_config::DEALER_SENDING;
-        } elseif ($progress == order_config::DEALER_DONE_OLD) {
+        } elseif ($progress == order_config::DEALER_DONE_OLD || $progress == order_config::DEALER_DONE) {
             $ret[] = order_config::DEALER_DONE_OLD;
             $ret[] = order_config::DEALER_DONE;
         } else {

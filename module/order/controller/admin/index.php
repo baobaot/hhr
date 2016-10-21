@@ -111,18 +111,21 @@ class Action
         }
 
         if (isset($progress) && $progress != '-1') {
-            if ($progress == 15) {
-                $filter['progress'] = 15;
+            if ($progress == order_config::DEALER_CANCEL) {
+                $filter['progress'] = order_config::DEALER_CANCEL;
             } elseif ($progress == 24) {
-                $filter['progress'] = 3;
+                $filter['progress'] = order_config::dealer_progress_o2n_filter(order_config::DEALER_WAIT_SEND_OLD);
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
                 $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
             } elseif ($progress == 48) {
-                $filter['progress'] = 3;
+                $filter['progress'] = order_config::dealer_progress_o2n_filter(order_config::DEALER_WAIT_SEND_OLD);
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
                 $filter['progress'] = intval($progress);
             }
+
+            // 转换
+            $filter['progress'] = order_config::dealer_progress_o2n_filter($filter['progress']);
         }
 
         if (isset($exchange_type) && $exchange_type != '') {
@@ -239,6 +242,9 @@ class Action
                             }
                         }
                     }
+
+                    // 转换状态
+                    $order_list[$k]['progress'] = order_config::dealer_progress_o2n($v['progress']);
                 }
 
                 if ($is_excel) {
@@ -280,7 +286,7 @@ class Action
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
-        $order_count =  $order_info['goods_num'] + $order_info['exchange_num'];
+        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
 
 
         // 杯型信息
@@ -332,7 +338,7 @@ class Action
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
-        $order_count =  $order_info['goods_num'] + $order_info['exchange_num'];
+        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
@@ -475,7 +481,7 @@ class Action
 
     /**
      * TODO 即将废弃
-     * 
+     *
      * 确认到货
      */
     public function finish_dealer_order() {
@@ -933,8 +939,8 @@ class Action
      * 用户订单表
      */
     public function export_excel($list = array()) {
-//        var_dump($list);
-//        exit();
+        //        var_dump($list);
+        //        exit();
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -995,7 +1001,7 @@ class Action
             //设置单位格内容A1,B1,C1,D1
             $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
-//            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+            //            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
@@ -1050,11 +1056,11 @@ class Action
                     $value = $v['goods_num'] + $v['exchange_num'];
                 } elseif ($col_content == 'username') {
                     // 商家信息
-//                    $user_info = user_helper::get_user_info($v['user_id']);
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['realname'];
-                }elseif ($col_content == 'mobile') {
+                } elseif ($col_content == 'mobile') {
                     // 商家信息
-//                    $user_info = user_helper::get_user_info($v['user_id']);
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['mobile'];
                 } elseif ($col_content == 'cup_info') {
                     // 杯型信息
@@ -1075,10 +1081,10 @@ class Action
                     $value = $k + 1;
                 } elseif ($col_content == 'dealer_address') {
                     $value = $v['dealer_address'];
-                }elseif ($col_content == 'user_money') {
+                } elseif ($col_content == 'user_money') {
                     $value = @$user_info['user_money'];
-                }elseif ($col_content == 'user_bbcoin') {
-//                    $user_info = user_helper::get_user_info($v['user_id']);
+                } elseif ($col_content == 'user_bbcoin') {
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
                     $value = @$user_info['bbcoin'];
                 }
 
@@ -1110,7 +1116,6 @@ class Action
             }
 
 
-
             if ($mergeCells > 1) {
                 $key += $mergeCells;
             } else {
@@ -1118,7 +1123,7 @@ class Action
             }
         }
 
-//        exit();
+        //        exit();
 
         //设置页面类型
         header("Content-Type: application/vnd.ms-excel");
