@@ -1956,8 +1956,12 @@ class Action
 
             // 余额付不清: order_config::DEALER_WAIT_PAY
             // 余额足矣付清: order_config::DEALER_WAIT_CONFIRM
-            $info['progress'] = $order_price_sum > $pay_user_money ? order_config::DEALER_WAIT_PAY
-                : order_config::DEALER_WAIT_CONFIRM;
+            if ($order_price_sum > $pay_user_money) {
+                $info['progress'] = order_config::DEALER_WAIT_PAY;
+            } else {
+                $info['progress'] = order_config::DEALER_WAIT_CONFIRM;
+                $info['is_pay'] = 1;
+            }
             $info['pay_user_money'] = $pay_user_money;
         }
 
