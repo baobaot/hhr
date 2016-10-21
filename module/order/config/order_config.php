@@ -14,12 +14,14 @@ class order_config
         '10' => '配送完成(旧)',
         // 新流程
         '15' => '订单取消',
-
         '20' => '待扣款',
         '30' => '已扣款待确认',
         '40' => '已确认待打印',
+
+        // TODO 有扫码枪之后
         //'50' => '已打印待备货',
         //'60' => '已备货待发货',
+
         '60' => '已打印待发货',
         '70' => '配送中',
         '80' => '配送完成',
@@ -66,7 +68,7 @@ class order_config
     const DEALER_ACTION_PREPARE = 51; // 仓库备货
     const DEALER_ACTION_SEND = 61; // 发货填单
     const DEALER_ACTION_MODIFY_DELIVERY = 62; // 运单修改
-    const DEALER_ACTION_DONE = 71; // 到货完结
+    const DEALER_ACTION_DONE = 71; // 确认到货
 
     // 门店订单状态
     public static $store_progress = array(
@@ -172,6 +174,61 @@ class order_config
         '1' => '指定合伙人',
         '2' => '指定门店',
     );
+
+    public static function dealer_progress_o2n($progress) {
+
+        if ($progress == order_config::DEALER_WAIT_PAY_OLD) {
+            return order_config::DEALER_WAIT_PAY;
+        } elseif ($progress == order_config::DEALER_WAIT_SEND_OLD) {
+            return order_config::DEALER_WAIT_SEND;
+        } elseif ($progress == order_config::DEALER_SENDING_OLD) {
+            return order_config::DEALER_SENDING;
+        } elseif ($progress == order_config::DEALER_DONE_OLD) {
+            return order_config::DEALER_DONE;
+        }
+
+        return $progress;
+    }
+
+    public static function dealer_progress_o2n_filter($progress) {
+
+        $ret = array();
+
+        if ($progress == order_config::DEALER_WAIT_PAY_OLD) {
+            $ret[] = order_config::DEALER_WAIT_PAY_OLD;
+            $ret[] = order_config::DEALER_WAIT_PAY;
+        } elseif ($progress == order_config::DEALER_WAIT_SEND_OLD) {
+            $ret[] = order_config::DEALER_WAIT_SEND_OLD;
+            $ret[] = order_config::DEALER_WAIT_CONFIRM;
+            $ret[] = order_config::DEALER_WAIT_PRINT;
+            $ret[] = order_config::DEALER_WAIT_PREPARE;
+            $ret[] = order_config::DEALER_WAIT_SEND;
+        } elseif ($progress == order_config::DEALER_SENDING_OLD) {
+            $ret[] = order_config::DEALER_SENDING_OLD;
+            $ret[] = order_config::DEALER_SENDING;
+        } elseif ($progress == order_config::DEALER_DONE_OLD) {
+            $ret[] = order_config::DEALER_DONE_OLD;
+            $ret[] = order_config::DEALER_DONE;
+        } else {
+            $ret[] = $progress;
+        }
+
+        return $ret;
+    }
+
+    public static function dealer_progress_n2o($progress) {
+        if ($progress == order_config::DEALER_WAIT_PAY) {
+            return order_config::DEALER_WAIT_PAY_OLD;
+        } elseif ($progress > order_config::DEALER_WAIT_PAY && $progress < order_config::DEALER_SENDING) {
+            return order_config::DEALER_WAIT_SEND_OLD;
+        } elseif ($progress == order_config::DEALER_SENDING) {
+            return order_config::DEALER_SENDING_OLD;
+        } elseif ($progress == order_config::DEALER_DONE) {
+            return order_config::DEALER_DONE_OLD;
+        } else {
+            return $progress;
+        }
+    }
 }
 
 ?>
