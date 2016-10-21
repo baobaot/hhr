@@ -44,6 +44,7 @@ class Action
         }
 
         $search_filter = Request::Get('search_filter', array());
+        $is_excel = Request::Get('is_excel', 0);
 
         foreach ($search_filter as $key => $value) {
             $search_filter[$key] = AnFilter::filter_string($value);
@@ -102,17 +103,16 @@ class Action
                             $sku_list[$k]['diff2_price'] = $dealers_diff_price;
                             $sku_list[$k]['price'] = (string)($value['price'] + $dealers_diff_price);
                         }
-                    } else {
-                        unset($sku_list[$k]);
+                        $goods_list[$key]['sku_list'] = $sku_list;
                     }
-
-                    $goods_list[$key]['sku_list'] = $sku_list;
                 }
             }
         }
         //EXCEL导出
-        //TODO
-        
+        if ($is_excel) {
+            $this->export_excel($goods_list);
+        }
+
         Response::assign('search_filter', $search_filter);
         Response::assign('goods_list', $goods_list);
         Response::display('admin/trade_order.html');
@@ -469,7 +469,12 @@ class Action
         } else {
             return array('网络原因，提交订单失败', 'error', AnUrl('order/admin/trade/trade_order'));
         }
-
-
+    }
+    private function export_excel($data, $is_download = true)
+    {
+        $title = array('序号', '商品信息', 'SKU信息', '单价', '数量');
+        $cell_name = array('A', 'B', 'C', 'D', 'E');
+        $file_name = date('Y-m-d') . '合伙人代理下单信息.xls';
+        return _widget('tools.excel')->export($file_name, $data, $is_download);
     }
 }
