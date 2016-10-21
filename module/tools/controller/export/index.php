@@ -57,7 +57,7 @@ class Action
                ($only_delivery_note ? ' AND o.`delivery_note_status` IS NOT NULL' : '') .
                ' AND u.`is_enable`=1' .
                ' AND s.`is_enable`=1' .
-               ' AND o.`progress` < 15' .
+               ' AND o.`progress` != 15' .
                ($type ? ' AND o.`type` = ' . $type : '') .
                ($from ? ' AND o.`add_time` >= \'' . $from . '\'' : '') .
                ($to ? ' AND o.`add_time` <= \'' . $to . '\'' : '') .
@@ -187,7 +187,7 @@ class Action
                ' FROM `order` o' .
                ' LEFT JOIN `order_relation` ore ON ore.`order_id`= o.`id`' .
                ' WHERE 1' .
-               ' AND o.`progress` < 15' .
+               ' AND o.`progress` != 15' .
                ($pay_user_money ? ' AND o.`pay_user_money` > 0' : '') .
                ($type ? ' AND o.`type` = ' . $type : '') .
                ($from ? ' AND o.`add_time` >= \'' . $from . '\'' : '') .
