@@ -1616,5 +1616,25 @@ function _model_ts($table_name, $is_ts = 0) {
     }
 }
 
+/**
+ * 执行SQL
+ * * 不建立缓存
+ *
+ * @param $table
+ * @param string $action
+ * @param string $sql
+ * @return array
+ * @throws AnException
+ */
+function run_sql($table, $action = 'getAll', $sql = '') {
+
+    $ret = array();
+
+    if (empty($sql)) {
+        return $ret;
+    }
+
+    return _model('operator')->run($table, $action, $sql);
+}
 
 

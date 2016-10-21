@@ -53,7 +53,7 @@ class Action
                (!empty($province_id) ? ' GROUP BY m.`province_code`' : '') .
                ' ORDER BY m.`province_code`';
 
-        $sums = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+        $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
         // 地区订单数
         $P_SQL = '(SELECT ' . join(',', array(
@@ -71,7 +71,7 @@ class Action
                (!empty($province_id) ? ' GROUP BY d.`province_code`' : '') .
                ' ORDER BY d.`province_code`';
 
-        $count_order = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+        $count_order = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
         // 地区下单合伙人数
         $P_SQL = '(SELECT ' . join(',', array(
@@ -89,7 +89,7 @@ class Action
                (!empty($province_id) ? ' GROUP BY d.`province_code`' : '') .
                ' ORDER BY d.`province_code`';
 
-        $count_agency = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+        $count_agency = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
         $data = array();
         if (count($sums)) {
@@ -173,7 +173,7 @@ class Action
                     'SUM(m.`goods_num`) sum_num',
                 )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`agency_id`';
 
-            $sums = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+            $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
             // 地区订单数
             $P_SQL = '(SELECT ' . join(',', array(
@@ -191,7 +191,7 @@ class Action
                    (!empty($province_id) ? ' GROUP BY d.`agency_id`' : '') .
                    ' ORDER BY d.`agency_id`';
 
-            $count_order = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+            $count_order = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
             $data = array();
 

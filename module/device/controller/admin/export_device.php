@@ -25,7 +25,7 @@ class Action
 
         extract(URLTracker::init(array(
             'page_no' => 1,
-            'status' => -1,
+            'status' => 2,
             'search_filter' => array(),
             'type' => 'ALL',
             'is_excel' => 0,
@@ -67,6 +67,7 @@ class Action
                 $device_by .= $pager->getLimit($page_no);
             }
             $relation_info = _model('store_device_relation')->getList($filter, $device_by);
+            $region_list = area_helper::get_code_area_list();
             foreach ($relation_info as $k => $v) {
                 $relation_info[$k]['device_no'] = device_helper::get_device_code_by_id($v['dev_id']);
                 if ($relation_info[$k]) {
@@ -75,12 +76,9 @@ class Action
                     $relation_info[$k]['realname'] = user_helper::get_realname_by_id($store_info['agency_id']);
 
                     if ($store_info) {
-                        $province_info = area_helper::get_area_info(@$store_info['province_id']);
-                        $city_info = area_helper::get_area_info(@$store_info['city_id']);
-                        $county_info = area_helper::get_area_info(@$store_info['district_id']);
-                        $store_info['province'] = @$province_info['area'];
-                        $store_info['city'] = @$city_info['area'];
-                        $store_info['county'] = @$county_info['area'];
+                        $store_info['province'] = @$region_list[$store_info['province_id']];
+                        $store_info['city'] = @$region_list[$store_info['city_id']];
+                        $store_info['county'] = @$region_list[$store_info['district_id']];
                     } else {
                         $store_info['province'] = '';
                         $store_info['city'] = '';
@@ -94,6 +92,7 @@ class Action
             if ($is_excel == 1) {
                 $this->export_excel($relation_info);
             }
+
             Response::assign('count', $relation_count);
         }
         if (empty($relation_info)) {
@@ -102,7 +101,6 @@ class Action
         Response::assign('device_list', $relation_info);
         Response::assign('status', $status);
         Response::assign('search_filter', $search_filter);
-
         Response::display('admin/export_device_list.html');
     }
 
@@ -172,53 +170,13 @@ class Action
     public function export_excel($list = array()) {
         $device_list = array();
         foreach ($list as $k => $v) {
-            if (empty($v['add_time'])) {
-                $device_list[$k]['add_time'] = "";
-            } else {
-                $device_list[$k]['add_time'] = substr($v['add_time'], 0, 10);
-            }
-            if (empty($v['machine_no'])) {
-                $device_list[$k]['device_no'] = $v['device_no'];
-            } else {
-                $device_list[$k]['device_no'] = $v['machine_no'];
-            }
-
-            if ($v['status'] == 0) {
-                $device_list[$k]['status'] = '未出厂';
-            } elseif ($v['status'] == 1) {
-                $device_list[$k]['status'] = '已停用';
-            } elseif ($v['status'] == 2) {
-                $device_list[$k]['status'] = '已绑定';
-            } elseif ($v['status'] == 3) {
-                $device_list[$k]['status'] = '已损坏';
-            } elseif ($v['status'] == 4) {
-                $device_list[$k]['status'] = '已发货';
-            } elseif ($v['status'] == 5) {
-                $device_list[$k]['status'] = '入库';
-            } elseif ($v['status'] == 6) {
-                $device_list[$k]['status'] = '生产完成';
-            }
-            if (empty($v['realname'])) {
-                $device_list[$k]['realname'] = "";
-            } else {
-                $device_list[$k]['realname'] = $v['realname'];
-            }
-            if (empty($v['agency_id'])) {
-                $device_list[$k]['agency_id'] = "";
-            } else {
-                $device_list[$k]['agency_id'] = $v['agency_id'];
-            }
-            if (empty($v['store_info']['id'])) {
-                $device_list[$k]['store_id'] = "";
-            } else {
-                $device_list[$k]['store_id'] = $v['store_id'];
-            }
-            if (empty($v['store_info']['id'])) {
-                $device_list[$k]['store_id'] = "";
-            } else {
-                $device_list[$k]['store_id'] = $v['store_id'];
-            }
-            $device_list[$k]['store_name'] = $v['store_info']['title'] . '(' . $v['store_info']['title_branch'] . ')';
+            $device_list[$k]['add_time'] = @$v['add_time'];
+            $device_list[$k]['device_no'] = @$v['device_no'];
+            $device_list[$k]['status'] = @device_config::$STATUS[$v['status']];
+            $device_list[$k]['realname'] = @$v['realname'];
+            $device_list[$k]['agency_id'] = @$v['agency_id'];
+            $device_list[$k]['store_id'] = @$v['store_id'];
+            $device_list[$k]['store_name'] = @$v['store_info']['title'] . '(' . @$v['store_info']['title_branch'] . ')';
         }
         $device_lists = array();
         foreach ($device_list as $k => $v) {

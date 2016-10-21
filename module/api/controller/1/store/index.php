@@ -56,6 +56,8 @@ class Action
      * 删除门店信息
      */
     public function del_user_store() {
+        api_helper::return_data(1, '此功能已关闭');
+
         // 验证接口
         $owner_id = an_request('owner_id', 0, 'post');
 

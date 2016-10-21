@@ -66,21 +66,17 @@ class Action
             }
             //影院销售
             if ($search_attach_filter['cinema_assistant_name']) {
-                $ids = cinema_helper::get_cinema_ids_by_cinema_assistant($search_attach_filter['cinema_assistant_name']);
-                if ($ids) {
-                    if(!$filter['store_id']){
-                        $filter['store_id'] = $ids;
-                    }else{
-                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
-                    }
-                }else {
-                    $filter['store_id'] = -1;
-                }
+                $province_list = cinema_helper::get_cinema_assistant_province_by_name($search_attach_filter['cinema_assistant_name']);
             }
 
             //获取省市
             if ($search_attach_filter['province_id']) {
-                $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
+                if($province_list){  // 如果是影院销售和省市选择都存在,只调用省市数据
+                    $ids = store_helper::get_store_ids_by_area($province_list, $store_type);
+                } else {
+                    $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
+                }
+
                 if ($ids) {
                     if(!$filter['store_id']){
                         $filter['store_id'] = $ids;
@@ -435,7 +431,6 @@ class Action
                 }
 
                 $objActSheet->setCellValue($place, $value);
-                usleep(100);
             }
 
 
@@ -460,11 +455,7 @@ class Action
                     $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
                 }
             }
-
-
             $key++;
-
-            usleep(100);
         }
 
         //设置页面类型
@@ -660,8 +651,6 @@ class Action
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
 
         //设置页面类型

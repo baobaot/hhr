@@ -62,9 +62,7 @@ class Action
                ($from ? ' AND o.`add_time` >= \'' . $from . '\'' : '') .
                ($to ? ' AND o.`add_time` <= \'' . $to . '\'' : '') .
                ' ORDER BY o.`type` ASC, od.`status` ASC, o.`add_time` DESC';
-
-        $order_list = _model('operator')->run('order', 'getAll', $SQL);
-
+        $order_list = run_sql('order', 'getAll', $SQL);
         foreach ($order_list as $k => $v) {
             $v['order_number'] = order_helper::order_id_encode($v['id']);
             $v['status_info'] = $v['status'] ? order_config::$delivery_status[$v['status']] : '';
@@ -197,7 +195,7 @@ class Action
                ')' .
                ' GROUP BY o.`id`';
 
-        $res = _model('operator')->run('order', 'getAll', $SQL);
+        $res = run_sql('order', 'getAll', $SQL);
 
         $order_ids = array();
         foreach ($res as $v) {
