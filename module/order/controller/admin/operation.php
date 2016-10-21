@@ -211,7 +211,9 @@ class action
         $order_info = _uri('order', $order_id);
         if (!$order_info ||
             $order_info['progress'] != order_config::DEALER_WAIT_SEND ||
-            $order_info['progress'] != order_config::DEALER_WAIT_SEND_OLD
+            $order_info['progress'] != order_config::DEALER_WAIT_SEND_OLD ||
+            $order_info['progress'] != order_config::DEALER_SENDING ||
+            $order_info['progress'] != order_config::DEALER_SENDING_OLD
         ) {
             return_data(1, '现在还不能做这样的操作');
         }

@@ -318,6 +318,9 @@ class Action
             return '访问的订单不存在';
         }
 
+        // 兼容老的
+        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
+
         if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
             return array('无法打印, 请先确认订单', 'Failed', AnUrl('order/admin/order_detail.html?id=' . $id));
         } elseif ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
@@ -333,7 +336,7 @@ class Action
             }
         } else {
             // 重复打印
-            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT, '重复打印');
+            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT);
         }
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
