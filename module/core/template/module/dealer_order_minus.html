@@ -3,22 +3,57 @@
     <div class="float-confirm-con">
         <h2 class="fs22 blue2 line">确认扣款<span style="font-size: .7em; color: #000; margin-left: 1em;"
                                               class="js_order_number"></span></h2>
-        <div class="line" style="width: 500px;">
+        <div class="line" style="width: 440px;">
+            <table style="width:100%;">
+                <tr>
+                    <td>&nbsp;</td>
+                    <td width="12%">&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td width="12%">&nbsp;</td>
+                    <td align="right">
+                        <label class="label label-default">用户余额</label>
+                        <br/>
+                        <span style="font-size:1.5em; color:#999999" class="js_user_money"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="5" align="right"><span style="font-size:2em; color:#999999">-</span></td>
+                </tr>
+                <tr>
+                    <td align="right">
+                        <label class="label label-default">订单总价</label>
+                        <br/>
+                        <span style="font-size:1.5em; color:#999999" class="js_price"></span>
+                    </td>
+                    <td align="right"><span style="font-size:2em; color:#999999">-</span></td>
+                    <td align="right">
+                        <label class="label label-success">已付</label>
+                        <br/>
+                        <span style="font-size:1.5em; color:#009600" class="js_paied"></span>
+                    </td>
+                    <td align="right"><span style="font-size:2em; color:#999999">=</span></td>
+                    <td align="right">
+                        <label class="label label-danger">应扣</label>
+                        <br/>
+                        <span style="font-size:1.5em; color:#a01719" class="js_need_to_pay"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td height="2px" style="font-size: 0; background-color: #999999" colspan="5">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td align="right">
+                        <label class="label label-info">扣款后余额</label>
+                        <br/>
+                        <span style="font-size:1.5em; color:#5bc0de" class="js_user_overage"></span>
+                    </td>
+                </tr>
+            </table>
             <p>
-                <label>订单总价</label>
-                <span style="font-size:1.5em; color:#585858" class="js_price"></span>
-                <label>已付</label>
-                <span style="font-size:1.5em; color:#009600" class="js_paied"></span>
-                <label>应扣</label>
-                <span style="font-size:1.5em; color:#a01719" class="js_need_to_pay"></span>
-            </p>
-            <p>
-                <label>用户余额</label>
-                <span style="font-size:1.5em; color:#3c93af" class="js_user_money"></span>
-            </p>
-            <p>
-                <label>扣减后</label>
-                <span style="font-size:1.5em; color:#b7ac3f" class="js_user_overage"></span>
             </p>
         </div>
         <div class="float-confirm-btns" style="padding-bottom:30px;">
