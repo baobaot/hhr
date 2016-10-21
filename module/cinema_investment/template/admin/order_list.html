@@ -30,7 +30,7 @@
     <p>
         <span class="label label-info">按状态</span>
         <a href="{AnUrl("cinema_investment/admin/order_list?{URLTracker::set("progress", -1)}")}" {if $progress == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        {foreach order_config::$progress as $k => $v}
+        {foreach order_config::$store_progress as $k => $v}
         <a href="{AnUrl("cinema_investment/admin/order_list?{URLTracker::set("progress", $k)}")}" {if $progress == $k} class="label label-primary" {else} class="label label-default" {/if}>{$v}</a>
         {/foreach}
     </p>
@@ -123,7 +123,7 @@
                         <p>收货人电话：<span> {if $v.mobile} {$v.mobile} {else} {$v.user_info.mobile}  {/if}</span></p>
                         <p>收货地址：<span> <br>{if $v.dealer_address}{$v.dealer_address}{else}{$v.user_info.store_house}{/if}</span></p>
                     </td>
-                    {$order_progress_list = order_config::$progress}
+                    {$order_progress_list = order_config::$store_progress}
                     <td rowspan="{$v.sku_count}">
                         {if $v.progress == 1}
                         <span class="label label-warning">{$order_progress_list[$v.progress]}</span>
