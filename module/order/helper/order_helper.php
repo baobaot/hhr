@@ -1631,18 +1631,18 @@ class order_helper
             $order[$key]['order_delivery_status'] = '空';
             $order[$key]['goods_info'] = array();
             //遍历商品
-            foreach ($value['order_relation'] as $relation) {
+            foreach ($value['order_relation'] as $goodsKey => $relation) {
                 $goods_info = goods_helper::get_goods_info($relation['goods_id']);  //查询商品信息
-                $order[$key]['goods_info']['goods_name'] = $goods_info['title'];
-                $order[$key]['goods_info']['amount'] = $relation['goods_num'];
-                $order[$key]['goods_info']['price'] = $relation['real_price'];  //商品总价
-                $order[$key]['goods_info']['cup_type'] = $relation['cup_type'];
+                $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
+                $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
+                $order[$key]['goods_info'][$goodsKey]['price'] = $relation['real_price'];  //商品总价
+                $order[$key]['goods_info'][$goodsKey]['cup_type'] = $relation['cup_type'];
                 //兑换商品
                 foreach ($value['order_exchange_relation'] as $exchange) {
                     if ($exchange['goods_id'] == $relation['goods_id']) {
-                        $order[$key]['goods_info']['exchange_amount'] = $exchange['goods_num'];
-                        $order[$key]['goods_info']['exchange_total_price'] = $exchange['real_price'];
-                        // $order[$key]['goods_info']['exchange_type'] = $exchange['exchange_type']; //抱抱币
+                        $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = $exchange['goods_num'];
+                        $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = $exchange['real_price'];
+                        // $order[$key]['goods_info'][$goodsKey]['exchange_type'] = $exchange['exchange_type']; //抱抱币
                     }
                 }
             }

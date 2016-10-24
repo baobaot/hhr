@@ -675,7 +675,7 @@ class Action
         $title = order_config::$order_export_column;
         //设置title
         $titleFlag = 0;
-        $row_index = 1;
+        $row_index = 2;
         foreach ($title as $title_name => $title_value) {
             $column_title_name = tools_helper::excel_column_encode($titleFlag);
             if ($titleFlag === 0) {
@@ -687,7 +687,7 @@ class Action
             $excelObj->getStyle($column_title_name)->getAlignment()->setWrapText(true);
             $titleFlag++;
         }
-        $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'w');
+        $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W');
         //设置单元格
         foreach ($table_data as $orderKey => $order) {
             $merge_cnt = count($order['goods_info']);
@@ -695,38 +695,37 @@ class Action
             $index_merge_start = $index_start + $merge_cnt;
             if ($merge_cnt > 1) {
                 foreach ($cellIndex as $cellK => $cell) {
-                    $excelObj->mergeCells($cell . $index_start .":$cell". ($index_merege_start - 1));
+                    $excelObj->mergeCells($cell . $index_start .":$cell". ($index_merge_start - 1));
                 }
             }
 
             //填充数据
-            if ($order['order_id']) {
-                $excelObj->setCellValue('A'.$index_merge_start, $order['order_id']);
-                $excelObj->setCellValue('B'.$index_merege_start, $order['id']);
-                $excelObj->setCellValue('C'.$index_merege_start, $order['order_time']);
-                $excelObj->setCellValue('D'.$index_merege_start, $order['order_status']);
-                $excelObj->setCellValue('E'.$index_merege_start, $order['order_type']);
-                $excelObj->setCellValue('L'.$index_merege_start, $order['total_amount']);
-                $excelObj->setCellValue('M'.$index_merege_start, $order['order_price']);
-                $excelObj->setCellValue('N'.$index_merege_start, $order['pay_price']);
-                $excelObj->setCellValue('O'.$index_merege_start, $order['order_pay_type']);
-                $excelObj->setCellValue('P'.$index_merege_start, $order['order_pay_time']);
-                $excelObj->setCellValue('Q'.$index_merege_start, $order['partner_name']);
-                $excelObj->setCellValue('R'.$index_merege_start, $order['partner_phone']);
-                $excelObj->setCellValue('S'.$index_merege_start, $order['store_name']);
-                $excelObj->setCellValue('T'.$index_merege_start, $order['store_owner']);
-                $excelObj->setCellValue('U'.$index_merege_start, $order['store_addr']);
-                $excelObj->setCellValue('V'.$index_merege_start, $order['receiver']);
-                $excelObj->setCellValue('W'.$index_merege_start, $order['order_delivery_status']);
-            }
+            $excelObj->setCellValue('A'.$index_start, $order['order_id']);
+            $excelObj->setCellValue('B'.$index_start, $order['id']);
+            $excelObj->setCellValue('C'.$index_start, $order['order_time']);
+            $excelObj->setCellValue('D'.$index_start, $order['order_status']);
+            $excelObj->setCellValue('E'.$index_start, $order['order_type']);
+            $excelObj->setCellValue('L'.$index_start, $order['total_amount']);
+            $excelObj->setCellValue('M'.$index_start, $order['order_price']);
+            $excelObj->setCellValue('N'.$index_start, $order['pay_price']);
+            $excelObj->setCellValue('O'.$index_start, $order['order_pay_type']);
+            $excelObj->setCellValue('P'.$index_start, $order['order_pay_time']);
+            $excelObj->setCellValue('Q'.$index_start, $order['partner_name']);
+            $excelObj->setCellValue('R'.$index_start, $order['partner_phone']);
+            $excelObj->setCellValue('S'.$index_start, $order['store_name']);
+            $excelObj->setCellValue('T'.$index_start, $order['store_owner']);
+            $excelObj->setCellValue('U'.$index_start, $order['store_addr']);
+            $excelObj->setCellValue('V'.$index_start, $order['receiver']);
+            $excelObj->setCellValue('W'.$index_start, $order['order_delivery_status']);
+
             //填充商品信息
             foreach ($order['goods_info'] as $goods) {
-                $excelObj->setCellValue('F'.$index_start, $goods['goods_name']);
-                $excelObj->setCellValue('G'.$index_start, $goods['cup_type']);
-                $excelObj->setCellValue('H'.$index_start, $goods['exchange_amount']);
-                $excelObj->setCellValue('I'.$index_start, $goods['exchange_total_price']);
-                $excelObj->setCellValue('J'.$index_start, $goods['amount']);
-                $excelObj->setCellValue('K'.$index_start, $goods['total_price']);
+                $excelObj->setCellValue('F'.$index_merge_start, $goods['goods_name']);
+                $excelObj->setCellValue('G'.$index_merge_start, $goods['cup_type']);
+                $excelObj->setCellValue('H'.$index_merge_start, $goods['exchange_amount']);
+                $excelObj->setCellValue('I'.$index_merge_start, $goods['exchange_total_price']);
+                $excelObj->setCellValue('J'.$index_merge_start, $goods['amount']);
+                $excelObj->setCellValue('K'.$index_merge_start, $goods['price']);
             }
         }
 
