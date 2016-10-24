@@ -179,10 +179,7 @@ Response
         "bbcoin": "0",
         "is_bbcoin_enable": "1"
       }
-    ],
-    "count_order_ing": "0",
-    "count_order_finish": "1",
-    "count_order_cancel": "0"
+    ]
   }
 }
 

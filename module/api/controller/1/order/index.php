@@ -150,7 +150,7 @@ class Action
 
         //统计几种订单数量
         $count_filter = $filter;
-
+/*
         //正在进行中的
         $count_filter['progress'] = array(1, 5);
         $count_order_ing = _model('order')->getTotal($count_filter);
@@ -166,7 +166,7 @@ class Action
         //撤单
         $count_filter['progress'] = 15;
         $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
-
+*/
         $curr_order_count = _model('order')->getTotal(enable_filter($filter));
         if (!$curr_order_count) {
             api_helper::return_data(1, '暂无数据', array(), $this->api_stat_id);
@@ -178,7 +178,7 @@ class Action
             $curr_order_list[$key]['id'] = order_helper::order_id_encode($value['id']);
             $curr_order_list[$key]['price'] = format_money($value['price']);
             $curr_order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($value['id']);
-            if ($store_info) {
+            if (isset($store_info) && $store_info) {
                 $curr_order_list[$key]['store_title'] = $store_info['title'] . $store_info['title_branch'];
             } else {
                 $curr_order_list[$key]['store_title'] = store_helper::get_store_title($value['store_id']);
@@ -200,11 +200,11 @@ class Action
             $curr_order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
         }
         api_helper::return_data(0, 'success', array(
-            'order_list' => $curr_order_list,
+            'order_list' => $curr_order_list,/*
             'count_order_ing' => $count_order_ing,
             'count_order_deliver' => $count_order_deliver,
             'count_order_finish' => $count_order_finish,
-            'count_order_cancel' => $count_order_cancel
+            'count_order_cancel' => $count_order_cancel*/
         ), $this->api_stat_id);
     }
 
