@@ -1609,7 +1609,7 @@ class order_helper
     {
         $order = array();
         foreach ($data as $key => $value) {
-            $order[$key]['order_id'] = $this->order_id_encode($value['id']);
+            $order[$key]['order_id'] = order_helper::order_id_encode($value['id']);
             $order[$key]['id'] = $value['id'];
             $order[$key]['order_time'] = $value['add_time'];
             $order[$key]['order_status'] = order_config::$progress[$value['progress']];
@@ -1618,29 +1618,31 @@ class order_helper
             $order[$key]['order_price'] = $value['price']; //订单总价
             $order[$key]['order_pay_type'] = order_config::$pay_type[$value['pay_type']];
             $order[$key]['order_pay_time'] = $value['pay_time'];
-            $order[$key]['partner_name'] = $value['deliver_info']['real_name'];
-            $order[$key]['partner_phone'] = $value['deliver_info']['mobile'];
-            $order[$key]['store_name'] = $value['store_info']['title'] .' - '.$value['store_info']['branch'];
+            $order[$key]['partner_name'] = $value['dealer_info']['realname']; //合伙人信息
+            $order[$key]['partner_phone'] = $value['dealer_info']['mobile'];
+            $order[$key]['store_name'] = $value['store_info']['title'] .' - '.$value['store_info']['title_branch'];
 
             $order[$key]['store_addr'] = $value['store_info']['address'];
             $order[$key]['store_owner'] = user_helper::get_realname_by_id($value['user_id']);  //查询用户名
-            $order[$key]['receiver'] = "收货人："$value['receiver']." \r收货人电话：".$value['mobile']." \r收货人地址：".$value['address'];
-            $order[$key]['order_delivery_status'] = order_config::delivery_status($value['deliver_note_status']);
+            $order[$key]['receiver'] = "收货人：".$value['receiver']." \r收货人电话：".$value['mobile']." \r收货人地址：".$value['address'];
+
+            //送货单状态
+            // $order[$key]['order_delivery_status'] = order_config::$delivery_type[$value['order_delivery_note']['deliver_note_status']];
 
             $order[$key]['goods_info'] = array();
             //遍历商品
-            foreach ($v['order_relation'] as $k => $v) {
-                $goods_info = goods_helper::get_goods_info($v['goods_id']);  //查询商品信息
+            foreach ($value['order_relation'] as $relation) {
+                $goods_info = goods_helper::get_goods_info($relation['goods_id']);  //查询商品信息
                 $order[$key]['goods_info']['goods_name'] = $goods_info['title'];
-                $order[$key]['goods_info']['amount'] = $v['goods_num'];
-                $order[$key]['goods_info']['total_price'] = $v['real_price'];  //商品总价
-                $order[$key]['goods_info']['cup_type'] = $v['cup_type'];
+                $order[$key]['goods_info']['amount'] = $relation['goods_num'];
+                $order[$key]['goods_info']['total_price'] = $relation['real_price'];  //商品总价
+                $order[$key]['goods_info']['cup_type'] = $relation['cup_type'];
                 //兑换商品
-                foreach ($v['order_exchange_relation'] as $i => $j) {
-                    if ($j['goods_id'] == $v['goods_id']) {
-                        $order[$key]['goods_info']['exchange_amount'] = $j['goods_num'];
-                        $order[$key]['goods_info']['exchange_total_price'] = $j['real_price'];
-                        // $order[$key]['goods_info']['exchange_type'] = $j['exchange_type']; //抱抱币
+                foreach ($value['order_exchange_relation'] as $exchange) {
+                    if ($exchange['goods_id'] == $relation['goods_id']) {
+                        $order[$key]['goods_info']['exchange_amount'] = $exchange['goods_num'];
+                        $order[$key]['goods_info']['exchange_total_price'] = $exchange['real_price'];
+                        // $order[$key]['goods_info']['exchange_type'] = $exchange['exchange_type']; //抱抱币
                     }
                 }
             }
