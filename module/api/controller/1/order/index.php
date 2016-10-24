@@ -118,54 +118,40 @@ class Action
             $filter['progress !='] = order_config::DEALER_CANCEL;
         }
 
-        //        //统计几种订单数量
-        //        $count_filter = $filter;
-        //
-        //        //正在进行中的
-        //        $count_filter['progress'] = array(1, 5);
-        //        $count_order_ing = _model('order')->getTotal($count_filter);
-        //
-        //        //配送完成
-        //        $count_filter['progress'] = 10;
-        //        $count_order_finish = _model('order')->getTotal($count_filter);
-
         $order_count = _model('order')->getTotal($filter);
-        if ($order_count) {
-            $pager = new Pager($this->per_page);
-            $order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
-            foreach ($order_list as $key => $item) {
-                $order_list[$key]['id'] = order_helper::order_id_encode($item['id']);
-                $order_list[$key]['price'] = num_keep_two_round($item['price']);
-                $order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($item['id']);
-
-                // 处理支付凭证信息
-                if (!$item['payoff_person']) {
-                    $order_list[$key]['payoff_person'] = '暂无';
-                }
-                if (!$item['payoff_time'] || $item['payoff_time'] == '0000-00-00 00:00:00') {
-                    $order_list[$key]['payoff_time'] = '暂无';
-                }
-                if (!$item['payoff_extra']) {
-                    $order_list[$key]['payoff_extra'] = '暂无';
-                }
-
-                $cur_order_info = order_helper::get_order_info($item['id']);
-                $order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
-                $order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
-
-                $order_list[$key]['progress'] = order_config::dealer_progress_n2o($item['progress']);
-
-            }
-
-            api_helper::return_data(0, 'success', array(
-                'order_list' => $order_list,
-                // 'count_order_ing' => $count_order_ing,
-                // 'count_order_finish' => $count_order_finish
-            ));
-
-        } else {
+        if (empty($order_count)) {
             api_helper::return_data(0, 'success', array('order_list' => array()));
         }
+
+        $pager = new Pager($this->per_page);
+        $order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+        foreach ($order_list as $key => $item) {
+            $order_list[$key]['id'] = order_helper::order_id_encode($item['id']);
+            $order_list[$key]['price'] = num_keep_two_round($item['price']);
+            $order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($item['id']);
+
+            // 处理支付凭证信息
+            if (!$item['payoff_person']) {
+                $order_list[$key]['payoff_person'] = '暂无';
+            }
+            if (!$item['payoff_time'] || $item['payoff_time'] == '0000-00-00 00:00:00') {
+                $order_list[$key]['payoff_time'] = '暂无';
+            }
+            if (!$item['payoff_extra']) {
+                $order_list[$key]['payoff_extra'] = '暂无';
+            }
+
+            $cur_order_info = order_helper::get_order_info($item['id']);
+            $order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
+            $order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
+
+            $order_list[$key]['progress'] = order_config::dealer_progress_n2o($item['progress']);
+
+        }
+
+        api_helper::return_data(0, 'success', array(
+            'order_list' => $order_list,
+        ));
     }
 
     //获取订单详情
@@ -823,7 +809,13 @@ class Action
         }
     }
 
-    // 更改订单状态
+    /**
+     * 更改订单状态
+     * 仅作用于终端订单!
+     * 代码未剥离
+     *
+     * @throws AnException
+     */
     public function update_order_progress() {
         $store_id = an_request('store_id');
         $order_id = an_request('order_id');

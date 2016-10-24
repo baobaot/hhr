@@ -115,7 +115,11 @@ class order_helper
         if (!empty($ret)) {
             $operation_list = array();
             foreach ($ret as $item) {
-                $operation_list[] = array(order_config::$dealer_order_action[$item['action']], $item['add_time']);
+                $operation_list[] = array(
+                    order_config::$dealer_order_action[$item['action']],
+                    user_helper::get_realname_by_id($item['admin_id']),
+                    $item['add_time']
+                );
             }
 
             return $operation_list;
@@ -1421,6 +1425,7 @@ class order_helper
                 'user_money' => 1 * $order_info['pay_user_money'],
                 'extra' => $reason,
                 'order_id' => $order_id,
+                'admin_id' => user_helper::get_user_id(),
             ));
         }
 
@@ -1431,6 +1436,7 @@ class order_helper
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
                 'order_id' => $order_id,
+                'admin_id' => user_helper::get_user_id(),
             ));
         }
 
@@ -1650,6 +1656,115 @@ class order_helper
         }
 
         return $order_list;
+    }
+
+    /**
+     * 合伙人订单到货操作
+     * APP 后台公用
+     *
+     * @param $order_id
+     * @param string $extra
+     * @return array
+     * @throws AnException
+     */
+    public static function DEALER_ACTION_DONE($order_id, $extra = '') {
+
+        if (!$order_id) {
+            return array(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (!$order_info ||
+            ($order_info['progress'] != order_config::DEALER_SENDING &&
+             $order_info['progress'] != order_config::DEALER_SENDING_OLD)
+        ) {
+            return array(1, '订单状态异常');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_DONE,
+            'receiver_time' => datetime(),
+        );
+
+        if ($extra) {
+            $info_branch = array(
+                'receiver_type' => 2,
+                'receiver_extra' => $extra,
+            );
+        } else {
+            $info_branch = array(
+                'receiver_type' => 1,
+            );
+        }
+
+        // TODO TS事物改造
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+
+            _model('order_branch')->update($order_info['id'], $info_branch);
+
+            // 增加开票额度
+            invoice_helper::change_user_invoice_amount($order_info['user_id'], $order_info['price'], 1, 1);
+
+            // TODO 等积分改完了, 就改这个
+            $user_info = _uri('user', $order_info['user_id']);
+            $store_info = _uri('store', $order_info['store_id']);
+            _widget('dealers')->confirm_order_arrival($user_info, $order_info['store_id'], $store_info, $order_info, $order_id);
+
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_DONE, order_config::DEALER_ACTION_DONE);
+
+            return array(0, '确认到货成功');
+        }
+
+        return array(1, '操作失败, 请稍后重试');
+    }
+
+    /**
+     * 合伙人订单取消操作
+     * APP 后台公用
+     *
+     * @param $order_id
+     * @param string $extra
+     * @throws AnException
+     */
+    public static function DEALER_ACTION_CANCEL($order_id, $extra = '') {
+
+        if (!$order_id) {
+            return array(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (!$order_info ||
+            ($order_info['progress'] != order_config::DEALER_WAIT_PAY &&
+             $order_info['progress'] != order_config::DEALER_WAIT_PAY_OLD &&
+             $order_info['progress'] != order_config::DEALER_WAIT_CONFIRM)
+        ) {
+            return array(1, '现在还不能做这样的操作');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_CANCEL,
+            'reason' => $extra,
+            'cancel_order_time' => datetime(),
+            'cancel_order_user_id' => user_helper::get_user_id(),
+        );
+
+        $ret = _model('order')->update($order_id, $info);
+
+        if ($ret) {
+            order_helper::cancel_order_send_back($order_id, $extra);
+            // 记录流水
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_CANCEL, order_config::DEALER_ACTION_CANCEL, json_encode(array($extra)));
+
+            return array(0, '取消订单成功');
+        }
+
+        return array(1, '操作失败, 请稍后重试');
+
     }
 }
 
