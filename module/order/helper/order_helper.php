@@ -106,14 +106,33 @@ class order_helper
     }
 
 
+    public static function get_dealer_order_operation($order_id) {
+        if (empty($order_id)) {
+            return null;
+        }
+        $ret = _model('order_operation')->getList(array('order_id' => $order_id));
+
+        if (!empty($ret)) {
+            $operation_list = array();
+            foreach ($ret as $item) {
+                $operation_list[] = array(order_config::$dealer_order_action[$item['action']], $item['add_time']);
+            }
+
+            return $operation_list;
+        }
+
+        return null;
+    }
+
     /**
      * 获取当前经销商下门店的所有订单
-     * @param unknown_type $agency_id
-     * @return unknown
+     *
+     * @param $agency_id
+     * @return array
+     * @throws AnException
      */
     public static function get_dealers_store_order_list($agency_id) {
 
-        $order_list = array();
         $order_filter['type'] = 5;
         $order_filter['agency_id'] = $agency_id;
         $order_filter['status'] = 1;

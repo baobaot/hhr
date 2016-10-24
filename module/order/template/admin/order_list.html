@@ -66,12 +66,6 @@
         <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "all")}")}' {if  URLTracker::val('exchange_type') == 'all'} class="label label-primary" {else} class="label label-default" {/if}>含兑换</a>
         <a href='{AnUrl("order/admin?{URLTracker::set("exchange_type", "bbcoin")}")}' {if  URLTracker::val('exchange_type') == 'bbcoin'} class="label label-primary" {else} class="label label-default" {/if}>抱抱币兑换</a>
     </p>
-    <p>
-        <span class="label label-info">确认凭证</span>
-        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "-1")}")}' {if URLTracker::val('is_payoff') == -1} class="label label-primary" {else} class="label label-default" {/if}>所有</a>
-        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "1")}")}' {if  URLTracker::val('is_payoff') == 1} class="label label-primary" {else} class="label label-default" {/if}>已确认</a>
-        <a href='{AnUrl("order/admin?{URLTracker::set("is_payoff", "0")}")}' {if  URLTracker::val('is_payoff') == 0} class="label label-primary" {else} class="label label-default" {/if}>未确认</a>
-    </p>
 </div>
 <!-- /筛选 -->
 
@@ -80,14 +74,14 @@
   <table class="list-table goods-table">
     <thead>
       <tr>
-        <th style="width:15%;">订单编号</th>
+        <th style="min-width:128px">订单编号</th>
         <th style="width:1em">&nbsp;</th>
         <th style="width:15%;">商品</th>
-        <th style="width:2%;">单价</th>
-        <th style="width:2%;">数量</th>
-        <th style="width:2%;">单项汇总</th>
-        <th style="width:3%;">总量</th>
-        <th style="min-width:100px;text-align:right">价格汇总</th>
+        <th style="width:1%;text-align:right;">单价</th>
+        <th style="width:1%;text-align:right;">数量</th>
+        <th style="width:1%;text-align:right;">单项汇总</th>
+        <th style="width:1%;text-align:right;">总量</th>
+        <th style="width:1%;text-align:right">价格汇总</th>
         <th style="width:20%;">商家信息</th>
         <th style="width:15%;">备注信息</th>
         <th style="width:3%;">交易状态</th>
@@ -105,19 +99,28 @@
                     {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
                     {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
                     {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
-                    {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0}<br />{/if}
-                    订单号：<br />{order_helper::order_id_encode($v.id)}<br />
-                    下单时间：<br />{$v.add_time}<br /><br />
-                    {if $v.task_user_id}代理下单：<br>{user_helper::display_name($v.task_user_id)}<br /><br />{/if}
-                    {if $v.task_desc}代理备注：<br>{$v.task_desc}<br /><br />{/if}
+                    {if $v.task_user_id}<span class="label label-default">代</span>{/if}
+                    {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0 || $v.task_user_id}<br/>{/if}
+                    订单号：<br/>{order_helper::order_id_encode($v.id)}<br/>
+                    下单时间：<br/>{$v.add_time}<br/><br/>
+                    {if $v.task_user_id}
+                      {user_helper::display_name($v.task_user_id)} 代理下单{/if}
+                      {if $v.task_desc}, 备注：{$v.task_desc}<br/><br/>{/if}
                     {if $v.transaction_id}
-                    交易号:<br /><br/>{$v.transaction_id}
+                    交易号:<br/>{$v.transaction_id}<br/>
                     {/if}
-                    {if $v.pay_time == '0000-00-00 00:00:00'}
-                    <p style="color:#2A7FB8">确认收款时间：<br/>{if $v.pay_time=='0000-00-00 00:00:00'}暂无{else}{$v.pay_time}{/if}</p>
-                    <p style="color:#2A7FB8">确认收款时长：<br/>{if !$v.pay_time_long}暂无{else}{$v.pay_time_long}{/if}</p>
-                    <p style="color:#2A7FB8">确认发货时间：<br/>{if $v.deliver_time=='0000-00-00 00:00:00' || !$v.deliver_time}暂无{else}{$v.deliver_time}{/if}</p>
-                    <p style="color:#2A7FB8">确认发货时长：<br/>{if !$v.deliver_time_long}暂无{else}{$v.deliver_time_long}{/if}</p>
+                    {if $v.operation}
+                      <fieldset>
+                        <legend class="js_order_operation_display">订单操作</legend>
+                          <ul style="display: none">
+                          {foreach $v.operation as $operation}
+                            <li>
+                                -- {$operation[0]} --<br/>
+                                {$operation[1]}
+                            </li>
+                          {/foreach}
+                          </ul>
+                      </fieldset>
                     {/if}
                   </td>
                 {/if}
@@ -130,13 +133,22 @@
                   分类：{_uri('category', $goods_info['category_id'], 'title')}<br/>
                   商品简介：<br/><p class="">{$goods_info['intro']}</p>
                 </td>
-                <td><span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)} 元</span></td>
-                <td>{$order_relation_info.goods_num}</td>
-                <td><span class="label label-default">{num_keep_two_round($order_relation_info.real_price)} 元</span></td>
+                <td style="text-align:right;">
+                    <span class="label label-default">{num_keep_two_round($order_relation_info.goods_price)}</span>
+                </td>
+                <td style="text-align:right;">{$order_relation_info.goods_num}</td>
+                <td style="text-align:right;">
+                    <span class="label label-default">{num_keep_two_round($order_relation_info.real_price)}</span>
+                </td>
                 {if $key == 0}
-                  <td rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
+                  <td style="text-align:right;" rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
                   <td rowspan="{$v.order_relation_count}" style="text-align:right;">
-                    <span class="label label-default">总价 {num_keep_two_round($v.price)}</span>
+                    <span class="label label-default" style="text-align: right">
+                        {if $v.diff_sum_price * 100 > 100}
+                        <span style="color: #cccccc;">含二级差价 {$v.diff_sum_price}</span><br/>
+                        {/if}
+                        总价 {num_keep_two_round($v.price)}
+                    </span>
                     {if $v.pay_user_money > 0}
                     <span class="label label-warning">余额支付 {num_keep_two_round($v.pay_user_money)}</span>
                     {/if}
@@ -154,15 +166,32 @@
                     <p>收货地址：<span>{if $v.dealer_address}{$v.dealer_address}{else}{$user_info.store_house}{/if}</span></p>
                   </td>
                   <td rowspan="{$v.sku_count}">
-                    {if $v.express_note}<p>发货备注：<span> {$v.express_note}</span></p>{/if}
-                    {if $v.task_desc}<p>任务备注：<span> {$v.task_desc}</span></p>{/if}
-                    {if $v.note}<p>其他备注：<span> {$v.note}</span></p>{/if}
-                    {if $v.receiver_extra}<p>确认到货备注：<span> {$v.receiver_extra}</span></p>{/if}
-                    {if $v.diff_sum_price * 100 > 100}
-                    <p>二级代理商差价：<span> {$v.diff_sum_price}</span></p>
-                    {/if}
+                      {if $v.note}
+                      <fieldset>
+                          <legend>订单备注</legend>
+                          {$v.note}
+                      </fieldset>
+                      {/if}
+                      {if $v.task_desc}
+                      <fieldset>
+                          <legend>任务备注</legend>
+                          {$v.task_desc}
+                      </fieldset>
+                      {/if}
+                      {if $v.express_note}
+                      <fieldset>
+                          <legend>发货备注</legend>
+                          {$v.express_note}
+                      </fieldset>
+                      {/if}
+                      {if $v.receiver_extra}
+                      <fieldset>
+                          <legend>确认到货备注</legend>
+                          {$v.receiver_extra}
+                      </fieldset>
+                      {/if}
                   </td>
-                  <td rowspan="{$v.sku_count}" class="js_order_operation">
+                  <td style="text-align:right;" rowspan="{$v.sku_count}" class="js_order_operation">
                     {if $v.progress == order_config::DEALER_CANCEL}
                       <span class="label label-default">{order_config::$dealer_progress[$v.progress]}</span>
                     {elseif $v.progress == order_config::DEALER_WAIT_PAY}
@@ -254,6 +283,7 @@
   {include_core file="admin/lib/pager.html"}
 <!-- /列表 -->
 {load_js file='module/order_operation.js'}
+{load_js file='module/order_operation_display.js'}
 {include_core file="module/dealer_order_minus.html"}
 {include_core file="module/dealer_order_add_comments.html"}
 {include_core file="module/dealer_order_confirm.html"}

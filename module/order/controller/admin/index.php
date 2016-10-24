@@ -32,7 +32,6 @@ class Action
             'is_excel' => 0,
             'status' => 1,
             'exchange_type' => '',
-            'is_payoff' => '-1',
         )));
 
         // 拼装搜索条件
@@ -114,11 +113,11 @@ class Action
             if ($progress == order_config::DEALER_CANCEL) {
                 $filter['progress'] = order_config::DEALER_CANCEL;
             } elseif ($progress == 24) {
-                $filter['progress'] = order_config::dealer_progress_o2n_filter(order_config::DEALER_WAIT_SEND_OLD);
+                $filter['progress'] = order_config::DEALER_WAIT_SEND_OLD;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
                 $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
             } elseif ($progress == 48) {
-                $filter['progress'] = order_config::dealer_progress_o2n_filter(order_config::DEALER_WAIT_SEND_OLD);
+                $filter['progress'] = order_config::DEALER_WAIT_SEND_OLD;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
                 $filter['progress'] = intval($progress);
@@ -147,11 +146,6 @@ class Action
             if ($task_user_id == 0) {
                 $filter['task_user_id'] = 0;
             }
-        }
-
-        //确认凭证
-        if ($is_payoff != '-1') {
-            $filter['is_payoff'] = $is_payoff;
         }
 
         if ($progress != '-1' || $status == 0) {
@@ -202,21 +196,24 @@ class Action
                         $order_list[$k]['receiver_type'] = 0;
                         $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
                     }
-
+                    // 商品
                     $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
-
+                    // 商品数量
                     $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
 
+                    // 兑换
                     $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
                         'order_id' => $v['id'],
                         'status' => 1
                     ));
 
+                    // 兑换数量
                     $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
 
+                    //商品总量
                     $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
                                                    $order_list[$k]['order_exchange_relation_count'];
 
@@ -227,21 +224,7 @@ class Action
                     $order_list[$k]['enough_to_pay'] = $order_list[$k]['need_to_pay'] >
                                                        $dealer_money_list[$v['user_id']] ? false : true;
 
-                    $order_list[$k]['pay_time_long'] = '';
-                    $order_list[$k]['deliver_time_long'] = '';
-                    if ($v['pay_time'] != '0000-00-00 00:00:00') {
-                        $add_time_tmp = strtotime($v['add_time']);
-                        $pay_time_tmp = strtotime($v['pay_time']);
-                        $pay_time_long = $pay_time_tmp - $add_time_tmp;
-                        $order_list[$k]['pay_time_long'] = order_helper::time_format($pay_time_long);
-                        if ($v['deliver_time']) {
-                            $deliver_time_tmp = strtotime($v['deliver_time']);
-                            if ($deliver_time_tmp) {
-                                $deliver_time_long = $deliver_time_tmp - $pay_time_tmp;
-                                $order_list[$k]['deliver_time_long'] = order_helper::time_format($deliver_time_long);
-                            }
-                        }
-                    }
+                    $order_list[$k]['operation'] = order_helper::get_dealer_order_operation($v['id']);
 
                     // 转换状态
                     $order_list[$k]['progress'] = order_config::dealer_progress_o2n($v['progress']);
@@ -1164,6 +1147,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * ajax提交支付凭证
      */
     public function create_payoff() {
