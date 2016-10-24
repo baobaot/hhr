@@ -63,7 +63,7 @@ class excel_widget
                                 break;
                         }
                     }
-                    //追加数据
+                    //填充数据
                     foreach ($table['data'] as $row_key => $row_data) {
                         foreach ($row_data as $column_key => $column_data) {
                             $index = toots_helper::excel_column_encode($column_key) . ($row_key + $row_index + 1);
@@ -137,6 +137,47 @@ class excel_widget
         $this->set_data();
 
         $this->exec_export();
+    }
+    public function getExcelObj()
+    {
+        $objPHPExcel = new PHPExcel();
+        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
+        //设置当前的sheet索引，用于后续的内容操纵
+        $objPHPExcel->setActiveSheetIndex(0);
+        $objActSheet = $objPHPExcel->getActiveSheet();
+        return array($objActSheet, $objWriter);
+    }
+    public function download($objWriter, $filename)
+    {
+        if (empty($filename)) {
+            throw new Exception("文件名不存在!");
+        }
+        $filename = $filename . $this->subfix;
+        if (! $objWriter instanceof PHPExcel_Writer_Excel5) {
+            throw new Exception("Error PHPExcelWriter Object");
+        }
+        //设置页面类型
+        header("Content-Type: application/vnd.ms-excel");
+        //用于下载的文件头
+        header("Content-Type: application/force-download");
+        header("Content-Type: application/download");
+        header("Content-Type: application/octet-stream");
+
+        // ff正常，ie不正常，下面是从网站找到的解决方案
+        if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
+            $filename = rawurlencode($filename);
+        }
+        header("Content-Disposition: attachment; filename=" . $filename);
+        header("Content-Transfer-Encoding: binary");
+        //最后修改时间
+        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
+        //不使用缓存
+        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
+        header('Cache-Control: public');
+        header("Expires: 0");
+        header("Pragma: public");
+        $objWriter->save('php://output');
+        exit;
     }
 }
 ?>

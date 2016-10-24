@@ -669,16 +669,70 @@ class Action
      */
     private function export_excel($table_data)
     {
-        $title = array_values(order_config::$order_export_column);
+        //获取Excel对象
+        list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
 
-        $file_name = date('Y-m-d') . '商家订单信息';
-        $data = array(
-            array(
-                'name' => $file_name,
-                'data' => array('title' => $title, 'data' => $table_data)
-            )
-        );
-        return _widget('tools.excel')->export($file_name, $data);
+        $title = order_config::$order_export_column;
+        //设置title
+        $titleFlag = 0;
+        $row_index = 1;
+        foreach ($title as $title_name => $title_value) {
+            $column_title_name = tools_helper::excel_column_encode($titleFlag);
+            if ($titleFlag === 0) {
+                $excelObj->getColumnDimension($column_title_name)->setWidth(10);
+            } else {
+                $excelObj->getColumnDimension($column_title_name)->setWidth(15);
+            }
+            $excelObj->setCellValue($column_title_name.'1', $title_value);
+            $excelObj->getStyle($column_title_name)->getAlignment()->setWrapText(true);
+            $titleFlag++;
+        }
+        $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'w');
+        //设置单元格
+        foreach ($table_data as $orderKey => $order) {
+            $merge_cnt = count($order['goods_info']);
+            $index_start = $orderKey + $row_index;
+            $index_merge_start = $index_start + $merge_cnt;
+            if ($merge_cnt > 1) {
+                foreach ($cellIndex as $cellK => $cell) {
+                    $excelObj->mergeCells($cell . $index_start .":$cell". ($index_merege_start - 1));
+                }
+            }
+
+            //填充数据
+            if ($order['order_id']) {
+                $excelObj->setCellValue('A'.$index_merge_start, $order['order_id']);
+                $excelObj->setCellValue('B'.$index_merege_start, $order['id']);
+                $excelObj->setCellValue('C'.$index_merege_start, $order['order_time']);
+                $excelObj->setCellValue('D'.$index_merege_start, $order['order_status']);
+                $excelObj->setCellValue('E'.$index_merege_start, $order['order_type']);
+                $excelObj->setCellValue('L'.$index_merege_start, $order['total_amount']);
+                $excelObj->setCellValue('M'.$index_merege_start, $order['order_price']);
+                $excelObj->setCellValue('N'.$index_merege_start, $order['pay_price']);
+                $excelObj->setCellValue('O'.$index_merege_start, $order['order_pay_type']);
+                $excelObj->setCellValue('P'.$index_merege_start, $order['order_pay_time']);
+                $excelObj->setCellValue('Q'.$index_merege_start, $order['partner_name']);
+                $excelObj->setCellValue('R'.$index_merege_start, $order['partner_phone']);
+                $excelObj->setCellValue('S'.$index_merege_start, $order['store_name']);
+                $excelObj->setCellValue('T'.$index_merege_start, $order['store_owner']);
+                $excelObj->setCellValue('U'.$index_merege_start, $order['store_addr']);
+                $excelObj->setCellValue('V'.$index_merege_start, $order['receiver']);
+                $excelObj->setCellValue('W'.$index_merege_start, $order['order_delivery_status']);
+            }
+            //填充商品信息
+            foreach ($order['goods_info'] as $goods) {
+                $excelObj->setCellValue('F'.$index_start, $goods['goods_name']);
+                $excelObj->setCellValue('G'.$index_start, $goods['cup_type']);
+                $excelObj->setCellValue('H'.$index_start, $goods['exchange_amount']);
+                $excelObj->setCellValue('I'.$index_start, $goods['exchange_total_price']);
+                $excelObj->setCellValue('J'.$index_start, $goods['amount']);
+                $excelObj->setCellValue('K'.$index_start, $goods['total_price']);
+            }
+        }
+
+        $filename = date('Y-m-d') . '商家订单信息';
+
+        return _widget('tools.excel')->download($excelWriter, $filename);
     }
     /**
      * 用户订单表

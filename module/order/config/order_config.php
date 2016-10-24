@@ -143,7 +143,7 @@ class order_config
         'exchange_amount' => '兑换数量',
         'exchange_total_price' => '兑换总价格',
         'amount' => '数量',
-        'total_price' => '总价格',
+        'price' => '总价格',
         'total_amount' => '总数量',
         'order_price' => '订单总价格',
         'order_pay_price' => '实际支付价格',

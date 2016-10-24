@@ -1628,14 +1628,14 @@ class order_helper
 
             //送货单状态
             // $order[$key]['order_delivery_status'] = order_config::$delivery_type[$value['order_delivery_note']['deliver_note_status']];
-
+            $order[$key]['order_delivery_status'] = '空';
             $order[$key]['goods_info'] = array();
             //遍历商品
             foreach ($value['order_relation'] as $relation) {
                 $goods_info = goods_helper::get_goods_info($relation['goods_id']);  //查询商品信息
                 $order[$key]['goods_info']['goods_name'] = $goods_info['title'];
                 $order[$key]['goods_info']['amount'] = $relation['goods_num'];
-                $order[$key]['goods_info']['total_price'] = $relation['real_price'];  //商品总价
+                $order[$key]['goods_info']['price'] = $relation['real_price'];  //商品总价
                 $order[$key]['goods_info']['cup_type'] = $relation['cup_type'];
                 //兑换商品
                 foreach ($value['order_exchange_relation'] as $exchange) {
@@ -1647,7 +1647,7 @@ class order_helper
                 }
             }
 
-            $order[$key]['pay_price'] = $v['price']; //实际支付
+            $order[$key]['pay_price'] = $value['price']; //实际支付
         }
         return $order;
     }
