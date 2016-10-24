@@ -169,7 +169,7 @@ class Action
 */
         $curr_order_count = _model('order')->getTotal(enable_filter($filter));
         if (!$curr_order_count) {
-            api_helper::return_data(1, '暂无数据', array(), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
         }
 
         $pager = new Pager($this->per_page);
@@ -341,7 +341,7 @@ class Action
         // 返回服务器时间
         $order_info['server_time'] = datetime();
 
-        //店铺信息
+        //店铺信息 author:xiaolin date:2016-10-15
         $order_info['store_info'] = $store_info;
 
         api_helper::return_data(0, 'success', $order_info, $this->api_stat_id);
