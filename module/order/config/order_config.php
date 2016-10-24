@@ -8,10 +8,10 @@ class order_config
 
     // 合伙人订单状态
     public static $dealer_progress = array(
-        '1' => '待收款(旧)',
-        '3' => '等待配送(旧)',
-        '5' => '配送中(旧)',
-        '10' => '配送完成(旧)',
+        //        '1' => '待收款(旧)',
+        //        '3' => '等待配送(旧)',
+        //        '5' => '配送中(旧)',
+        //        '10' => '配送完成(旧)',
         // 新流程
         '15' => '订单取消',
         '20' => '待扣款',
@@ -175,6 +175,12 @@ class order_config
         '2' => '指定门店',
     );
 
+    /**
+     * 转换旧状态->新状态
+     *
+     * @param $progress
+     * @return int
+     */
     public static function dealer_progress_o2n($progress) {
 
         if ($progress == order_config::DEALER_WAIT_PAY_OLD) {
@@ -190,6 +196,13 @@ class order_config
         return $progress;
     }
 
+    /**
+     * 转换旧状态->新旧状态
+     * 用于filter兼容
+     *
+     * @param $progress
+     * @return array
+     */
     public static function dealer_progress_o2n_filter($progress) {
 
         $ret = array();
@@ -219,6 +232,13 @@ class order_config
         return $ret;
     }
 
+    /**
+     * 新状态->旧状态
+     * 用于app接口兼容
+     *
+     * @param $progress
+     * @return int
+     */
     public static function dealer_progress_n2o($progress) {
         if ($progress == order_config::DEALER_WAIT_PAY) {
             return order_config::DEALER_WAIT_PAY_OLD;
