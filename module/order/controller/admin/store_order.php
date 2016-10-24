@@ -187,7 +187,8 @@ class Action
                 $order_list = order_helper::decorator_order_model($order_list);
 
                 if ($is_excel) {
-                    $this->export_excel($order_list);
+                    $order_export = order_helper::decorator_order_export($order_list);
+                    $this->export_excel($order_export);
                 }
                 Response::assign('count', $order_count);
             }
@@ -661,17 +662,22 @@ class Action
             return array('$result["info"]', 'error', AnUrl('order/admin/store_order/index'));
         }
     }
+    /**
+     * [Excel 报表导出]
+     * @param  [array] $table_data [description]
+     * @return [type]             [description]
+     */
     private function export_excel($table_data)
     {
-        $title = array('序号', '订单编号', '商品名称', '单价', '实际支付','商品数量',
-            '总数量', '总价', '商家信息', '杯型信息(杯)', '订单类型', '订单状态', '支付方式',
-        );
+        $title = array_values(order_config::$order_export_column);
 
         $file_name = date('Y-m-d') . '商家订单信息';
-        $data = array(array(
-            'name' => $file_name,
-            'data' => array('title' => $title, 'data' => $table_data)
-        ));
+        $data = array(
+            array(
+                'name' => $file_name,
+                'data' => array('title' => $title, 'data' => $table_data)
+            )
+        );
         return _widget('tools.excel')->export($file_name, $data);
     }
     /**
