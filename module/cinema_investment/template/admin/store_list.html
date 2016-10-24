@@ -1,18 +1,19 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="店铺列表"}
+{include_core file="admin/lib/header.html" title="影院列表"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">店铺列表</h2>
+    <h2 class="left">影院列表</h2>
 </div>
 
 {include_core file="admin/lib/pager.html"}
 <table class="list-table">
     <thead><tr>
-        <th style="min-width:60px;">店铺id</th>
-        <th style="min-width:60px;">店铺头图</th>
-        <th style="min-width:200px;">店铺信息</th>
-        <th style="min-width:60px;" >掌柜门店类型</th>
+        <th style="min-width:60px;">影院id</th>
+        <th style="min-width:60px;">影院头图</th>
+        <th style="min-width:200px;">影院信息</th>
+        <th style="min-width:60px;">所属合伙人</th>
+        <th style="min-width:60px;" >影院类型</th>
         <th style="min-width:60px;">添加时间</th>
-        <th style="min-width:60px;">掌柜门店状态</th>
+        <th style="min-width:60px;">状态</th>
     </tr></thead>
     <tbody>
     {foreach $store_list as $k=>$v}
@@ -22,12 +23,11 @@
         <a href="{$v.cover}" target="_blank"><img width="100" src="{$v.cover}" /></a>
     </td>
     <td>
-        店铺名称：{$v.title}{$v.title_branch}<br/>
+        影院名称：{$v.title}{$v.title_branch}<br/>
         店长手机号：{$v.mobile}<br/>
-        合伙人：{$v.dealer_name}<br/>
-        合伙人手机号：{$v.dealer_mobile}<br/>
-        店铺地址：{$v.address}
+        影院地址：{$v.address}
     </td>
+    <td>{$v.dealer_name} ({$v.dealer_mobile})</td>
     <td>{$v.type_name}</td>
     <td>{time_format($v.add_time)}</td>
     <td>
