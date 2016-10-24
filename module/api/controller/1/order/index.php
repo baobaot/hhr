@@ -797,6 +797,12 @@ class Action
         //验证密钥
         api_helper::check_sign($sign_param, 1);
 
+        $order_info = _uri('order', order_helper::order_id_decode($order_id));
+
+        if ($order_info['type'] == 1) {
+            api_helper::return_data(1, '无法处理此类订单');
+        }
+
         $result = _widget('order')->update_order_progress($order_id, $progress, $reason, $this->user_info);
 
         if ($result['flag']) {

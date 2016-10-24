@@ -1679,7 +1679,7 @@ class order_helper
             ($order_info['progress'] != order_config::DEALER_SENDING &&
              $order_info['progress'] != order_config::DEALER_SENDING_OLD)
         ) {
-            return array(1, '订单状态异常');
+            return array(1, '现在还不能做这样的操作');
         }
 
         $info = array(

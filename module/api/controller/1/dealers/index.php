@@ -2098,6 +2098,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 合伙人提交支付凭证
      */
     public function trade_payoff_voucher() {
@@ -2146,7 +2147,7 @@ class Action
         // 验证密钥
         api_helper::check_sign($sign_param, 1);
 
-        $ret = order_helper::DEALER_ACTION_DONE($order_id);
+        $ret = order_helper::DEALER_ACTION_DONE(order_helper::order_id_decode($order_id));
 
         if ($ret[0] === 0) {
             api_helper::return_data(0, 'success');
@@ -2173,7 +2174,7 @@ class Action
         // 验证密钥
         api_helper::check_sign($sign_param, 1);
 
-        $ret = order_helper::DEALER_ACTION_CANCEL($order_id, $reason);
+        $ret = order_helper::DEALER_ACTION_CANCEL(order_helper::order_id_decode($order_id), $reason);
 
         if ($ret[0] === 0) {
             api_helper::return_data(0, 'success');
