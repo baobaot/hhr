@@ -190,6 +190,12 @@
                           {$v.receiver_extra}
                       </fieldset>
                       {/if}
+                      {if $v.reason}
+                      <fieldset>
+                          <legend>订单取消理由</legend>
+                          {$v.reason}
+                      </fieldset>
+                      {/if}
                   </td>
                   <td style="text-align:right;" rowspan="{$v.sku_count}" class="js_order_operation">
                     {if $v.progress == order_config::DEALER_CANCEL}

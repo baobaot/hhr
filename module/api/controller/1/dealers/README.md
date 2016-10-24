@@ -89,7 +89,7 @@ Response
 API
 
 ```
-api/1/dealers/cancal_order
+api/1/dealers/cancel_order
 ```
 
 Method
