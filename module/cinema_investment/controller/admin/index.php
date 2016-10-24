@@ -90,15 +90,24 @@ class Action
                 Response::assign('pager', $pager);
             }
 
-            $order_list = _model('order')->getList(enable_filter($filter), ' ORDER BY `id` DESC ');
+            $order_list = _model('order')->getList(enable_filter($filter), ' ORDER BY `id` DESC ' . $pager->getLimit($page_no));
             foreach ($order_list as $k => $v) {
                 $order_list[$k]['order_code'] = order_helper::order_id_encode($v['id']);
+                $order_list[$k]['price'] = format_money($v['price']);
+                $order_list[$k]['pay_user_money'] = format_money($v['pay_user_money']);
+
+                //代理名称
                 $order_list[$k]['task_user_name'] = $v['task_user_id'] ? user_helper::display_name($v['task_user_id']) : '';
+
+                //下单用户
                 $order_list[$k]['user_info'] = user_helper::get_user_info($v['user_id']);
-                $store_info = store_helper::get_store($v['store_id']);
-                $order_list[$k]['store_info'] = $store_info;
                 $order_list[$k]['user_role_id'] = user_helper::get_user_role_id($v['user_id']);
 
+                //店铺信息
+                $store_info = store_helper::get_store($v['store_id']);
+                $order_list[$k]['store_info'] = $store_info;
+
+                //省市区信息
                 $province_info = $store_info ? area_helper::get_area_info($store_info['province_id']) : '';
                 $city_info = $store_info ? area_helper::get_area_info($store_info['city_id']): '';
                 $county_info = $store_info ? area_helper::get_area_info($store_info['district_id']) : '';
@@ -106,23 +115,8 @@ class Action
                 $order_list[$k]['city_info'] = $city_info ? $city_info['area'] : '';
                 $order_list[$k]['county_info'] = $county_info ? $county_info['area'] : '';
 
-                // 获取订单分支表信息
-                $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
-                if (!empty($order_branch_info)) {
-                    $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
-                    if (1 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '合伙人确认到货';
-                    } elseif (3 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
-                    } elseif (2 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
-                    } else {
-                        $order_list[$k]['receiver_extra'] = '';
-                    }
-                } else {
-                    $order_list[$k]['receiver_type'] = 0;
-                    $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
-                }
+                //合伙人
+                $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
 
                 $order_relation = _model('order_relation')->getList(array(
                     'order_id' => $v['id'],
@@ -132,47 +126,14 @@ class Action
                     foreach ($order_relation as $key => $orv) {
                         $relation_goods_info = goods_helper::get_goods_info($orv['goods_id']);
                         $relation_goods_info['category_title'] = _uri('category', $relation_goods_info['category_id'], 'title');
+                        $relation_goods_info['goods_price'] = format_money($orv['goods_price']);
+                        $relation_goods_info['real_price'] = format_money($orv['real_price']);
+
                         $order_relation[$key]['relation_goods_info'] = $relation_goods_info;
                     }
                 }
-                $order_list[$k]['order_relation']  = $order_relation;
-
-                $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
-
-                $order_exchange_relation = _model('order_exchange_relation')->getList(array(
-                    'order_id' => $v['id'],
-                    'status' => 1
-                ));
-                if ($order_exchange_relation) {
-                    foreach ($order_exchange_relation as $key => $oerv) {
-                        $relation_goods_info = goods_helper::get_goods_info($oerv['goods_id']);
-                        $relation_goods_info['category_title'] = _uri('category', $relation_goods_info['category_id'], 'title');
-                        $order_exchange_relation[$key]['relation_goods_info'] = $relation_goods_info;
-                    }
-                }
-                $order_list[$k]['order_exchange_relation']  = $order_exchange_relation;
-
-                $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
-
-                $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
-                    $order_list[$k]['order_exchange_relation_count'];
-
-                $order_list[$k]['pay_time_long'] = '';
-                $order_list[$k]['deliver_time_long'] = '';
-                if ($v['pay_time'] != '0000-00-00 00:00:00') {
-                    $add_time_tmp = strtotime($v['add_time']);
-                    $pay_time_tmp = strtotime($v['pay_time']);
-                    $pay_time_long = $pay_time_tmp - $add_time_tmp;
-                    $order_list[$k]['pay_time_long'] = order_helper::time_format($pay_time_long);
-                    if ($v['deliver_time']) {
-                        $deliver_time_tmp = strtotime($v['deliver_time']);
-                        if ($deliver_time_tmp) {
-                            $deliver_time_long = $deliver_time_tmp - $pay_time_tmp;
-                            $order_list[$k]['deliver_time_long'] = order_helper::time_format($deliver_time_long);
-                        }
-                    }
-                }
-
+                $order_list[$k]['order_relation'] = $order_relation;
+                $order_list[$k]['order_relation_count'] = count($order_relation);
             }
         }
 
