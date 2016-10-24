@@ -17,8 +17,8 @@ class action
         $order_info = _uri('order', $order_id);
 
         if (!$order_info ||
-            $order_info['progress'] != order_config::DEALER_WAIT_PAY ||
-            $order_info['progress'] != order_config::DEALER_WAIT_PAY_OLD
+            ($order_info['progress'] != order_config::DEALER_WAIT_PAY &&
+             $order_info['progress'] != order_config::DEALER_WAIT_PAY_OLD)
         ) {
             return_data(1, '现在还不能做这样的操作');
         }
@@ -38,6 +38,7 @@ class action
             'pay_user_money' => $price,
             'progress' => order_config::DEALER_WAIT_CONFIRM,
             'is_pay' => 1,
+            'pay_time' => datetime(),
         );
 
         $ret = _model('order')->update(array('id' => $order_info['id']), $info);
@@ -210,10 +211,10 @@ class action
 
         $order_info = _uri('order', $order_id);
         if (!$order_info ||
-            $order_info['progress'] != order_config::DEALER_WAIT_SEND ||
-            $order_info['progress'] != order_config::DEALER_WAIT_SEND_OLD ||
-            $order_info['progress'] != order_config::DEALER_SENDING ||
-            $order_info['progress'] != order_config::DEALER_SENDING_OLD
+            ($order_info['progress'] != order_config::DEALER_WAIT_SEND &&
+             $order_info['progress'] != order_config::DEALER_WAIT_SEND_OLD &&
+             $order_info['progress'] != order_config::DEALER_SENDING &&
+             $order_info['progress'] != order_config::DEALER_SENDING_OLD)
         ) {
             return_data(1, '现在还不能做这样的操作');
         }
@@ -294,8 +295,8 @@ class action
         $order_info = _uri('order', $order_id);
 
         if (!$order_info ||
-            $order_info['progress'] != order_config::DEALER_SENDING ||
-            $order_info['progress'] != order_config::DEALER_SENDING_OLD
+            ($order_info['progress'] != order_config::DEALER_SENDING &&
+             $order_info['progress'] != order_config::DEALER_SENDING_OLD)
         ) {
             return_data(2, '订单状态异常');
         }

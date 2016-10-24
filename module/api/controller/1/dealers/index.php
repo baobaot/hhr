@@ -1961,6 +1961,7 @@ class Action
             } else {
                 $info['progress'] = order_config::DEALER_WAIT_CONFIRM;
                 $info['is_pay'] = 1;
+                $info['pay_time'] = datetime();
             }
             $info['pay_user_money'] = $pay_user_money;
         }
