@@ -553,6 +553,11 @@ class Action
                 continue;
             }
 
+            // TODO 删除之前必须先取消!
+            if ($order_info['progress'] != order_config::DEALER_CANCEL) {
+                return '删除失败, 必须先取消订单才可删除, 订单编号: ' . order_helper::order_id_encode($order_info['id']);
+            }
+
             if (1 == $order_info['status']) {
                 _model('order')->update($v, array('status' => 0));
             }
