@@ -624,7 +624,7 @@ class Action
             if ($pager->generate($order_count)) {
                 Response::assign('pager', $pager);
             }
-            $order_by = ' ORDER BY `id` DESC ';
+            $order_by = ' ORDER BY `update_time` DESC ';
             if (!$is_excel) {
                 $order_by .= $pager->getLimit($page_no);
             }
