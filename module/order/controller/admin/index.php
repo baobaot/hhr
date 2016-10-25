@@ -412,6 +412,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 收款
      * @return array
      */
