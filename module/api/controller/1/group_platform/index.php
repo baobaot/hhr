@@ -280,16 +280,16 @@ class Action
             api_helper::return_data(1, '系统异常,请稍后再试');
         }
         $res = json_decode($res, 1);
-        if (401 === $res['errcode']) {
+        if (401 == $res['errcode']) {
             api_helper::return_data(1, 'token校验失败');
         }
-        if (1 === $res['errcode']) {
+        if (1 == $res['errcode']) {
             api_helper::return_data(1, $res['errmsg']);
         }
-        if (2 === $res['errcode']) {
+        if (2 == $res['errcode']) {
             api_helper::return_data(1, '此卡券无效');
         }
-        if (0 !== $res['errcode']) {
+        if (0 != $res['errcode']) {
             api_helper::return_data(1, $res['errmsg']);
         }
         if (2 == $res['data']['order_status']) {
@@ -333,7 +333,7 @@ class Action
         if (!$code) {
             api_helper::return_data(1, '核销码不能为空');
         }
-        if (!preg_match('/^\d+$/', $code)) {
+        if (!preg_match('/^[0-9a-zA-Z]+$/', $code)) {
             api_helper::return_data(1, '核销码格式不正确');
         }
     }
