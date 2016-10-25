@@ -122,15 +122,13 @@
           <td>{time_format($v.add_time)}</td>
           <td>
           {if $v.status == 1}
-            <span class="label label-warning">未审核</span>
-            <!-- <a href="{AnUrl("store/admin/recover_store?id={$v.id}")}" class="btn btn-warning btn-xs"><i class="icon-trash icon-white"></i>未审核</a> -->
+            <span class="label label-warning">
           {elseif $v.status == 2}
-            <span class="label label-success">正常</span>
-            <!-- <a href="javascript:void(0);" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>正常</a> -->
+            <span class="label label-success">
           {else}
-            <span class="label label-danger">撤店</span>
-            <!-- <a href="javascript:void(0);" class="btn btn-danger btn-xs"><i class="icon-trash icon-white"></i>撤店</a> -->
+            <span class="label label-danger">
           {/if}
+                {store_config::$status_arr[$v.status]}</span>
           </td>
           <td>
               <a href="{AnUrl("cinema/admin/cinema_manage/show?id={$v.id}")}" class="btn btn-success btn-xs"><i class="icon-trash icon-white"></i>查看详情</a>
