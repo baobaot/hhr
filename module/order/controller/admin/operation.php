@@ -51,11 +51,16 @@ class action
             return_data(2, "用户余额不足, 请充值");
         }
 
+        $admin_id = user_helper::get_user_id();
+
         $info = array(
             'pay_user_money' => $price,
             'progress' => order_config::DEALER_WAIT_CONFIRM,
             'is_pay' => 1,
             'pay_time' => datetime(),
+            'confirm_money_user_id' => $admin_id,
+            'confirm_money' => $need_to_pay,
+            'confirm_money_time' => datetime(),
         );
 
         $ret = _model('order')->update(array('id' => $order_info['id']), $info);
@@ -67,7 +72,7 @@ class action
                 'user_id' => $user_info['id'],
                 'user_money' => -1 * $need_to_pay,
                 'order_id' => $order_info['id'],
-                'admin_id' => user_helper::get_user_id(),
+                'admin_id' => $admin_id,
                 'res_id' => user_money_config::RES_TYPE_MINUS,
             ));
 
@@ -299,7 +304,7 @@ class action
      * @throws AnException
      */
     public function DEALER_ACTION_DONE() {
-        
+
         $order_id = Request::Post('order_id', 0);
         $extra = trim(Request::Post('extra', ''));
 
