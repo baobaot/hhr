@@ -130,17 +130,6 @@ class Action
             $order_list[$key]['price'] = num_keep_two_round($item['price']);
             $order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($item['id']);
 
-            // 处理支付凭证信息
-            if (!$item['payoff_person']) {
-                $order_list[$key]['payoff_person'] = '暂无';
-            }
-            if (!$item['payoff_time'] || $item['payoff_time'] == '0000-00-00 00:00:00') {
-                $order_list[$key]['payoff_time'] = '暂无';
-            }
-            if (!$item['payoff_extra']) {
-                $order_list[$key]['payoff_extra'] = '暂无';
-            }
-
             $cur_order_info = order_helper::get_order_info($item['id']);
             $order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
             $order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
@@ -484,7 +473,7 @@ class Action
             );
 
             //判断是否有散装商品，计算杯的数量
-            if ($goods_info['category_id'] == 1) {
+            if ($goods_info['category_id'] == goods_config::CATEGORY_BULK) {
                 $order_bulk_goods_num = $order_bulk_goods_num + $v['goods_num'];
             }
             $order_goods_num = $order_goods_num + $v['goods_num'];
