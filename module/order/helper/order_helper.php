@@ -1622,7 +1622,7 @@ class order_helper
             //订单类型
             $order[$key]['order_pay_type'] = order_config::$pay_type[$value['pay_type']];
             //支付时间
-            $pay_time = empty($value['pay_time']) ? '未支付' : $value['pay_time'];
+            $pay_time = strtotime($value['pay_time']) ? '未支付' : $value['pay_time'];
             $order[$key]['order_pay_time'] = $pay_time;
             //合伙人信息
             $order[$key]['partner_name'] = $value['dealer_info']['realname'];
@@ -1636,40 +1636,44 @@ class order_helper
             $order[$key]['receiver'] = $address;
 
             //送货单状态
-            $deliver_status = $value['order_delivery_note']['deliver_note_status'];
-            if ($deliver_status) {
-                $deliver_status = order_config::$delivery_type[$deliver_status];
+            $delivery_status = $value['delivery_note_status'];
+            if ($delivery_status) {
+                $delivery_status = order_config::$deliver_type[$delivery_status];
             } else {
-                $deliver_status = '信息为空';
+                $delivery_status = '信息为空';
             }
-            $order[$key]['order_delivery_status'] = $deliver_status;
+            $order[$key]['order_delivery_status'] = $delivery_status;
 
             $order[$key]['goods_info'] = array();
-            $goods_cnt = $price = 0;
-            //遍历商品
+            $price = 0;
+            //现付商品信息
             foreach ($value['order_relation'] as $goodsKey => $relation) {
                 $goods_info = goods_helper::get_goods_info($relation['goods_id']);
-                //商品信息
                 $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
                 $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
-                $order[$key]['goods_info'][$goodsKey]['price'] = $relation['real_price'];
-                $order[$key]['goods_info'][$goodsKey]['cup_type'] = $relation['cup_type'];
+                $order[$key]['goods_info'][$goodsKey]['price'] = " ".$relation['real_price'];
+                $cup_type = $relation['cup_type'] ? '没有散装商品' : '散装商品';
+                $order[$key]['goods_info'][$goodsKey]['cup_type'] = $cup_type;
+                $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = 0;
+                $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = 0;
 
-                $goods_cnt += $relation['goods_num'];
                 $price          += $relation['real_price']; //实际支付
-                //兑换商品
-                foreach ($value['order_exchange_relation'] as $exchange) {
-                    if ($exchange['goods_id'] == $relation['goods_id']) {
-                        $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = $exchange['goods_num'];
-                        $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = $exchange['real_price'];
-                        // $order[$key]['goods_info'][$goodsKey]['exchange_type'] = $exchange['exchange_type']; //抱抱币
-
-                        $goods_cnt += $exchange['goods_num'];
-                    }
-                }
+            }
+            //兑换商品
+            foreach ($value['order_exchange_relation'] as $exchange) {
+                $exchange_goods_info = goods_helper::get_goods_info($relation['goods_id']);
+                $exchange_goods = array(
+                    'goods_name' => $exchange_goods_info['title'],
+                    'amount' => 0,
+                    'price' => 0,
+                    'cup_type' => '没有散装商品',
+                    'exchange_amount'     => $exchange['goods_num'],
+                    'exchange_total_price' => " ".$exchange['real_price']
+                );
+                array_push($order[$key]['goods_info'], $exchange_goods);
             }
             //订单中的商品数量
-            $order[$key]['total_amount'] = $goods_cnt;//商品总量
+            $order[$key]['total_amount'] = $value['goods_num'] + $value['exchange_num'];
             $order[$key]['pay_price'] = " ".$price; //实际支付
         }
         return $order;

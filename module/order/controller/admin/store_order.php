@@ -187,9 +187,9 @@ class Action
                 $order_list = order_helper::decorator_order_model($order_list);
 
                 if ($is_excel) {
-                    if ($search_filter['start_date_add'] || $search_filter['end_date_add']) {
+                    if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
                         $order_export = order_helper::decorator_order_export($order_list);
-                        $this->export_excel($order_export);
+                        $this->export_excel($order_export, '商家订单');
                     } else {
                         Response::flush();
                     }
@@ -294,10 +294,10 @@ class Action
             $filter['user_id'] = $user_ids;
         }
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
@@ -332,9 +332,9 @@ class Action
             $order_list = order_helper::decorator_order_model($order_list);
 
            if ($is_excel) {
-               if ($search_filter['start_date_add'] || $search_filter['end_date_add']) {
+               if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
                    $order_export = order_helper::decorator_order_export($order_list);
-                   $this->export_excel($order_export);
+                   $this->export_excel($order_export, '送货单预审信息');
                } else {
                    Response::flush();
                }
@@ -439,10 +439,10 @@ class Action
             $filter['user_id'] = $user_ids;
         }
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
@@ -477,9 +477,9 @@ class Action
             $order_list = order_helper::decorator_order_model($order_list);
 
            if ($is_excel) {
-               if ($search_filter['start_date_add'] || $search_filter['end_date_add']) {
+               if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
                    $order_export = order_helper::decorator_order_export($order_list);
-                   $this->export_excel($order_export);
+                   $this->export_excel($order_export, '送货单审核信息');
                } else {
                    Response::flush();
                }
@@ -595,10 +595,10 @@ class Action
             $filter['user_id'] = empty($user_ids) ? 0 : $user_ids;
         }
 
-        if (isset($search_filter['start_date']) && $search_filter['start_date']) {
+        if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
         }
-        if (isset($search_filter['end_date']) && $search_filter['end_date']) {
+        if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
             $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
@@ -633,9 +633,9 @@ class Action
             $order_list = order_helper::decorator_order_model($order_list);
 
             if ($is_excel) {
-                if ($search_filter['start_date_add'] || $search_filter['end_date_add']) {
+                if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
                     $order_export = order_helper::decorator_order_export($order_list);
-                    $this->export_excel($order_export);
+                    $this->export_excel($order_export, '汇款确认信息');
                 } else {
                     Response::flush();
                 }
@@ -686,7 +686,7 @@ class Action
      * @param  [array] $table_data [description]
      * @return [type]             [description]
      */
-    private function export_excel($table_data)
+    private function export_excel($table_data, $filename)
     {
         //获取Excel对象
         list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
@@ -700,9 +700,10 @@ class Action
             if ($titleFlag === 0) {
                 $excelObj->getColumnDimension($column_title_name)->setWidth(8);
             } elseif ($title_name == 'order_time' || $title_name == 'order_pay_time') {
-                $excelObj->getColumnDimension($column_title_name)->setWidth(25);
+                $excelObj->getColumnDimension($column_title_name)->setWidth(20);
             } elseif ($title_name == 'receiver') {
-                $excelObj->getDefaultRowDimension()->setRowHight(25);
+                $excelObj->getColumnDimension($column_title_name)->setWidth(20);
+                $excelObj->getDefaultRowDimension()->setRowHeight(25);
             } else {
                 $excelObj->getColumnDimension()->setWidth(15);
             }
@@ -715,38 +716,42 @@ class Action
         }
         $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W');
         //设置单元格
-        foreach ($table_data as $orderKey => $order) {
+        foreach ($table_data as $order_key => $order) {
             $merge_cnt = count($order['goods_info']);
-            $index_start = $orderKey + $row_index;
-            $index_merge_start = $index_start + $merge_cnt;
+            if ($order_key == 0) {
+                $cell_merge_index = $row_index;
+            }
+            $cell_index = $row_index + $order_key;
+
             if ($merge_cnt > 1) {
-                foreach ($cellIndex as $cellK => $cell) {
-                    $excelObj->mergeCells($cell . $index_start .":$cell". ($index_merge_start - 1));
+                foreach ($cellIndex as $cell) {
+                    $cell_merge_flag = $cell . $cell_merge_index .":$cell". ($cell_merge_index + $merge_cnt- 1);
+                    $excelObj->mergeCells($cell_merge_flag);
                 }
             }
 
             //填充数据
-            $excelObj->setCellValue('A'.$index_start, $order['order_id']);
-            $excelObj->setCellValue('B'.$index_start, $order['id']);
-            $excelObj->setCellValue('C'.$index_start, $order['order_time']);
-            $excelObj->setCellValue('D'.$index_start, $order['order_status']);
-            $excelObj->setCellValue('E'.$index_start, $order['order_type']);
-            $excelObj->setCellValue('L'.$index_start, $order['total_amount']);
-            $excelObj->setCellValue('M'.$index_start, $order['order_price']);
-            $excelObj->setCellValue('N'.$index_start, $order['pay_price']);
-            $excelObj->setCellValue('O'.$index_start, $order['order_pay_type']);
-            $excelObj->setCellValue('P'.$index_start, $order['order_pay_time']);
-            $excelObj->setCellValue('Q'.$index_start, $order['partner_name']);
-            $excelObj->setCellValue('R'.$index_start, $order['partner_phone']);
-            $excelObj->setCellValue('S'.$index_start, $order['store_name']);
-            $excelObj->setCellValue('T'.$index_start, $order['store_owner']);
-            $excelObj->setCellValue('U'.$index_start, $order['store_addr']);
-            $excelObj->setCellValue('V'.$index_start, $order['receiver']);
-            $excelObj->setCellValue('W'.$index_start, $order['order_delivery_status']);
+            $excelObj->setCellValue('A'.$cell_merge_index, $order['order_id']);
+            $excelObj->setCellValue('B'.$cell_merge_index, $order['id']);
+            $excelObj->setCellValue('C'.$cell_merge_index, $order['order_time']);
+            $excelObj->setCellValue('D'.$cell_merge_index, $order['order_status']);
+            $excelObj->setCellValue('E'.$cell_merge_index, $order['order_type']);
+            $excelObj->setCellValue('L'.$cell_merge_index, $order['total_amount']);
+            $excelObj->setCellValue('M'.$cell_merge_index, $order['order_price']);
+            $excelObj->setCellValue('N'.$cell_merge_index, $order['pay_price']);
+            $excelObj->setCellValue('O'.$cell_merge_index, $order['order_pay_type']);
+            $excelObj->setCellValue('P'.$cell_merge_index, $order['order_pay_time']);
+            $excelObj->setCellValue('Q'.$cell_merge_index, $order['partner_name']);
+            $excelObj->setCellValue('R'.$cell_merge_index, $order['partner_phone']);
+            $excelObj->setCellValue('S'.$cell_merge_index, $order['store_name']);
+            $excelObj->setCellValue('T'.$cell_merge_index, $order['store_addr']);
+            $excelObj->setCellValue('U'.$cell_merge_index, $order['store_owner']);
+            $excelObj->setCellValue('V'.$cell_merge_index, $order['receiver']);
+            $excelObj->setCellValue('W'.$cell_merge_index, $order['order_delivery_status']);
 
             //填充商品信息
-            foreach ($order['goods_info'] as $goodsKey => $goods) {
-                $goods_index = $index_start + $goodsKey;
+            foreach ($order['goods_info'] as $goods_key => $goods) {
+                $goods_index = $cell_merge_index + $goods_key;
                 $excelObj->setCellValue('F'.$goods_index, $goods['goods_name']);
                 $excelObj->setCellValue('G'.$goods_index, $goods['cup_type']);
                 $excelObj->setCellValue('H'.$goods_index, $goods['exchange_amount']);
@@ -754,9 +759,10 @@ class Action
                 $excelObj->setCellValue('J'.$goods_index, $goods['amount']);
                 $excelObj->setCellValue('K'.$goods_index, $goods['price']);
             }
+            $cell_merge_index += $merge_cnt;
         }
 
-        $filename = date('Y-m-d') . '商家订单信息';
+        $filename = date('Y-m-d') . $filename;
 
         return _widget('tools.excel')->download($excelWriter, $filename);
     }

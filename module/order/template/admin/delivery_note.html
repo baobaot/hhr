@@ -12,7 +12,7 @@
 </style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{$page_title}</h2>
-     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-success js_downList">导出EXCEL</a>
+     <a  style="margin-top:5px; display:block; float:right;" data-url="{get_url()}&is_excel=1"  class="btn btn-xs btn-success js_downList export_excel">导出EXCEL</a>
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl("$page_url")}" method="get" class="js_orderSearchForm">
@@ -40,9 +40,9 @@
       </p>
       <p>
       <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date_add]" value="{$search_filter.start_date}" id="startDate">
         <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date_add]" value="{$search_filter.end_date}" id="stopDate">
       </p>
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
@@ -545,3 +545,4 @@ $(function(){
 <div class="float-bg" style="z-index: 19999; display: none"></div>
 {include_core file="module/order_delivery_verify.html"}
 {include_core file="admin/lib/footer.html"}
+{include_core file="module/order_export.html"}

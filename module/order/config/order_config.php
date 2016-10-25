@@ -152,7 +152,6 @@ class order_config
         'partner_name' => '合伙人姓名',
         'partner_phone' => '合伙人电话',
         'store_name' => '店铺名称',
-        // 'store_type' => '店铺类型',
         'store_addr' => '店铺地址',
         'store_owner' => '掌柜信息',
         'receiver' => '收货人信息',
