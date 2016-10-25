@@ -704,6 +704,8 @@ class Action
             } elseif ($title_name == 'receiver') {
                 $excelObj->getColumnDimension($column_title_name)->setWidth(20);
                 $excelObj->getDefaultRowDimension()->setRowHeight(25);
+            } elseif ($title_name == 'cup_type') {
+                $excelObj->getColumnDimension($column_title_name)->setWidth(12);
             } else {
                 $excelObj->getColumnDimension()->setWidth(15);
             }

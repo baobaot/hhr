@@ -1636,7 +1636,7 @@ class order_helper
             $order[$key]['receiver'] = $address;
 
             //送货单状态
-            $delivery_status = order_config::$deliver_status[$value['delivery_note_status']];
+            $delivery_status = order_config::$delivery_status[$value['delivery_note_status']];
             $order[$key]['order_delivery_status'] = $delivery_status;
 
             $order[$key]['goods_info'] = array();
