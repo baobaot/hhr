@@ -253,6 +253,12 @@ class Action
         Response::display('admin/order_list.html');
     }
 
+    /**
+     * 订单明细
+     *
+     * @return string
+     * @throws AnException
+     */
     public function order_detail() {
         $id = an_request('id', 0);
         $status = Request::getParam('status', 1);

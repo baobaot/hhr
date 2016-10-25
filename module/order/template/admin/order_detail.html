@@ -1,155 +1,194 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
 <div class="page-header border-bottom clearfix">
-  <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
-  <!--<a href="{AnUrl("order/admin/print_detail?print_type=1&id={$order_id}")}" class="btn btn-warning btn-sm right" target="_blank">打印发货联</a>-->
-  <a href="{AnUrl("order/admin/print_detail?print_type=2&id={$order_id}")}" class="btn btn-info btn-sm right" target="_blank">打印出库联</a>
-  <!--<a href="{AnUrl("order/admin/print_detail?print_type=3&id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打印财务联</a>-->
-  <!--<a href="{AnUrl("order/admin/packing?id={$order_id}")}" class="btn btn-primary btn-sm right" target="_blank">打包订单</a>-->
-  <a href="{AnUrl("order/admin")}" class="btn btn-link btn-sm right">&lt;&nbsp;返回订单列表</a>
+    <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
+    <div class="right js_order_operation" style="padding-top: 10px;">
+    {if $order_info.status}
+        {if $order_info.progress == order_config::DEALER_WAIT_PAY}
+        <a class="btn btn-xs btn-primary js_orderProgressBtn" data-action="DEALER_ACTION_CANCEL" data-order_id="{$order_info.id}">取消订单</a>
+        {if $order_info.enough_to_pay}
+        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MINUS"
+           data-order_id="{$order_info.id}">确认扣款</a>
+        {else}
+        <label class="btn btn-xs btn-default">余额不足</label>
+        {/if}
+        {/if}
+        {if $order_info.progress == order_config::DEALER_WAIT_CONFIRM}
+        <a class="btn btn-xs btn-primary js_orderProgressBtn" data-action="DEALER_ACTION_CANCEL" data-order_id="{$order_info.id}">取消订单</a>
+        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_ADD_GOODS" data-order_id="{$order_info.id}">添加备注(赠品)</a>
+        <a class="btn btn-xs btn-success js_orderProgressBtn" data-action="DEALER_ACTION_CONFIRM" data-order_id="{$order_info.id}">确认订单</a>
+        {/if}
+        {if $order_info.progress == order_config::DEALER_WAIT_PRINT}
+        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_PRINT"
+           data-order_id="{$order_info.id}">打印订单</a>
+        {/if}
+        {if $order_info.progress == order_config::DEALER_WAIT_PREPARE}
+        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PREPARE" data-order_id="{$order_info.id}">开始备货</a>
+        {/if}
+        {if $order_info.progress == order_config::DEALER_WAIT_SEND}
+        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$order_info.id}">确认发货</a>
+        {/if}
+        {if $order_info.progress == order_config::DEALER_SENDING}
+        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MODIFY_DELIVERY"
+           data-order_id="{$order_info.id}">货单填写</a>
+        <a class="btn btn-xs btn-success js_orderProgressBtn" data-action="DEALER_ACTION_DONE"
+           data-order_id="{$order_info.id}">确认到货</a>
+        {/if}
+    {/if}
+    </div>
 </div>
 <table class="list-table" style="width:600px">
-  <thead>
-  <tr>
-    <th style="width:100px;">名称</th>
-    <th>内容</th>
-  </tr>
-  </thead>
-  <tbody class="js_cup_list">
-  <tr>
-    <td>订单号{if $status == 0}<span style="color: #f00;">已删除</span>{/if}</td>
-    <td>{order_helper::order_id_encode($order_info['id'])}</td>
-  </tr>
-  <tr>
-    <td>订单类型</td>
-    <td>{order_config::$order_type[$order_info['type']]}</td>
-  </tr>
-  <tr>
-    <td>订单状态</td>
-    <td>{order_config::$dealer_progress[$order_info.progress]}</td>
-  </tr>
-  <tr>
-    <td>订单总金额/元</td>
-    <td>{$order_info['price']}</td>
-  </tr>
-  <tr>
-    <td>商品总数量/箱</td>
-    <td>{$order_count}</td>
-  </tr>
-  <tr>
-    <td>收货人</td>
-    <td>
-      {$order_info.receiver}
-    </td>
-  </tr>
-  <tr>
-    <td>收货人电话</td>
-    <td>{$order_info.mobile}
-    </td>
-  </tr>
-  <tr>
-    <td>收货地址</td>
-    <td>
-      {$order_info.dealer_address}
-    </td>
-  </tr>
-  {$relation_count = count($order_relation_list)}
-  {foreach $order_relation_list as $k => $order_relation_info}
-  <tr>
-    {if $k == 0}
-    <td rowspan="{$relation_count}">购买商品详情</td>
-    {/if}
-    <td>
-      {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
-      <p>商品名称：{$goods_info['title']}</p>
-      <p>商品单价：{$order_relation_info.goods_price}</p>
-      <p>实际支付总价：{$order_relation_info.real_price}</p>
-      <p>商品数量：{$order_relation_info.goods_num}</p>
-    </td>
-  </tr>
-  {/foreach}
+    <thead>
+    <tr>
+        <th style="width:100px;">名称</th>
+        <th>内容</th>
+    </tr>
+    </thead>
+    <tbody class="js_cup_list">
+    <tr>
+        <td>订单号{if $status == 0}<span style="color: #f00;">已删除</span>{/if}</td>
+        <td>{order_helper::order_id_encode($order_info['id'])}</td>
+    </tr>
+    <tr>
+        <td>订单类型</td>
+        <td>{order_config::$order_type[$order_info['type']]}</td>
+    </tr>
+    <tr>
+        <td>订单状态</td>
+        <td>{order_config::$dealer_progress[$order_info.progress]}</td>
+    </tr>
+    <tr>
+        <td>订单总金额/元</td>
+        <td>{$order_info['price']}</td>
+    </tr>
+    <tr>
+        <td>商品总数量/箱</td>
+        <td>{$order_count}</td>
+    </tr>
+    <tr>
+        <td>收货人</td>
+        <td>
+            {$order_info.receiver}
+        </td>
+    </tr>
+    <tr>
+        <td>收货人电话</td>
+        <td>{$order_info.mobile}
+        </td>
+    </tr>
+    <tr>
+        <td>收货地址</td>
+        <td>
+            {$order_info.dealer_address}
+        </td>
+    </tr>
+    {$relation_count = count($order_relation_list)}
+    {foreach $order_relation_list as $k => $order_relation_info}
+    <tr>
+        {if $k == 0}
+        <td rowspan="{$relation_count}">购买商品详情</td>
+        {/if}
+        <td>
+            {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+            <p>商品名称：{$goods_info['title']}</p>
+            <p>商品单价：{$order_relation_info.goods_price}</p>
+            <p>实际支付总价：{$order_relation_info.real_price}</p>
+            <p>商品数量：{$order_relation_info.goods_num}</p>
+        </td>
+    </tr>
+    {/foreach}
 
-  {$exchange_relation_count = count($order_exchange_relation)}
-  {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
-  <tr>
-    {if $k == 0}
-    <td rowspan="{$exchange_relation_count}">兑换商品详情</td>
+    {$exchange_relation_count = count($order_exchange_relation)}
+    {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
+    <tr>
+        {if $k == 0}
+        <td rowspan="{$exchange_relation_count}">兑换商品详情</td>
+        {/if}
+        <td>
+            {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+            <p>商品名称：{$goods_info['title']}</p>
+            <p>商品单价：{$order_exchange_relation_info.goods_price}</p>
+            <p>实际支付总价：{$order_exchange_relation_info.real_price}</p>
+            <p>商品数量：{$order_exchange_relation_info.goods_num}</p>
+        </td>
+    </tr>
+    {/foreach}
+    {$cup_list_count = count($cup_list_info)}
+    {$cup_name_list = cup_config::$cup_type}
+    {foreach $cup_list_info as $k => $v}
+    <tr>
+        {if current($cup_list_info) === $v}
+        <td rowspan="{$cup_list_count}">杯型详情</td>
+        {/if}
+        <td>
+            <p>杯型：{$cup_name_list[$v['cup_type']]}</p>
+            <p>应发杯数：{$v['cup_num']}</p>
+            <p>超发抵扣：{$v['less_cup_num']}</p>
+            <p>实发杯数：{$v['true_cup_num']}</p>
+        </td>
+    </tr>
+    {/foreach}
+    <tr>
+        <td>订单备注</td>
+        <td>{$order_info['note']}</td>
+    </tr>
+    {if $order_info['progress'] == 15}
+    <tr>
+        <td>订单取消理由</td>
+        <td>{$order_info['reason']}</td>
+    </tr>
     {/if}
-    <td>
-      {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
-      <p>商品名称：{$goods_info['title']}</p>
-      <p>商品单价：{$order_exchange_relation_info.goods_price}</p>
-      <p>实际支付总价：{$order_exchange_relation_info.real_price}</p>
-      <p>商品数量：{$order_exchange_relation_info.goods_num}</p>
-    </td>
-  </tr>
-  {/foreach}
-  {$cup_list_count = count($cup_list_info)}
-  {$cup_name_list = cup_config::$cup_type}
-  {foreach $cup_list_info as $k => $v}
-  <tr>
-    {if current($cup_list_info) === $v}
-    <td rowspan="{$cup_list_count}">杯型详情</td>
+    {if $order_info['progress'] >= 3}
+    <tr>
+        <td>订单收款人</td>
+        <td>{$order_info['confirm_money_name']}</td>
+    </tr>
+    <tr>
+        <td>订单收款时间</td>
+        <td>{$order_info['confirm_money_time']}</td>
+    </tr>
+    <tr>
+        <td>订单收款备注</td>
+        <td>{$order_info['confirm_money_note']}</td>
+    </tr>
     {/if}
-    <td>
-      <p>杯型：{$cup_name_list[$v['cup_type']]}</p>
-      <p>应发杯数：{$v['cup_num']}</p>
-      <p>超发抵扣：{$v['less_cup_num']}</p>
-      <p>实发杯数：{$v['true_cup_num']}</p>
-    </td>
-  </tr>
-  {/foreach}
-  <tr>
-    <td>订单备注</td>
-    <td>{$order_info['note']}</td>
-  </tr>
-  {if $order_info['progress'] == 15}
-  <tr>
-    <td>订单取消理由</td>
-    <td>{$order_info['reason']}</td>
-  </tr>
-  {/if}
-  {if $order_info['progress'] >= 3}
-  <tr>
-    <td>订单收款人</td>
-    <td>{$order_info['confirm_money_name']}</td>
-  </tr>
-  <tr>
-    <td>订单收款时间</td>
-    <td>{$order_info['confirm_money_time']}</td>
-  </tr>
-  <tr>
-    <td>订单收款备注</td>
-    <td>{$order_info['confirm_money_note']}</td>
-  </tr>
-  {/if}
-  {if $order_info.task_user_id}
-  <tr>
-    <td>代理下单人</td>
-    <td>{user_helper::display_name($order_info.task_user_id)}</td>
-  </tr>
-  {/if}
-  {if $order_info.task_desc}
-  <tr>
-    <td>代理下单备注</td>
-    <td>{$order_info.task_desc}</td>
-  </tr>
-  {/if}
-  {if $order_info['progress'] >= 5 && $order_info['progress'] != 15}
-  <tr>
-    <td>订单物流信息</td>
-    <td>
-      <p>物流公司：{$order_info['express_name']}</p>
-      <p>物流编号：{$order_info['express_no']}</p>
-      <p>备注：<br />{$order_info['confirm_money_note']}</p>
-    </td>
-  </tr>
-  {/if}
-  </tbody>
+    {if $order_info.task_user_id}
+    <tr>
+        <td>代理下单人</td>
+        <td>{user_helper::display_name($order_info.task_user_id)}</td>
+    </tr>
+    {/if}
+    {if $order_info.task_desc}
+    <tr>
+        <td>代理下单备注</td>
+        <td>{$order_info.task_desc}</td>
+    </tr>
+    {/if}
+    {if $order_info['progress'] >= 5 && $order_info['progress'] != 15}
+    <tr>
+        <td>订单物流信息</td>
+        <td>
+            <p>物流公司：{$order_info['express_name']}</p>
+            <p>物流编号：{$order_info['express_no']}</p>
+            <p>备注：<br/>{$order_info['confirm_money_note']}</p>
+        </td>
+    </tr>
+    {/if}
+    </tbody>
 </table>
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}
 {load_js file='uploadify/jquery.uploadify.min.js'}
-</script>
+{load_js file='module/order_operation.js'}
+{include_core file="module/dealer_order_minus.html"}
+{include_core file="module/dealer_order_add_comments.html"}
+{include_core file="module/dealer_order_confirm.html"}
+{include_core file="module/dealer_order_print.html"}
+{include_core file="module/dealer_order_send.html"}
+{include_core file="module/dealer_order_done.html"}
+{include_core file="module/dealer_order_cancel.html"}
 {include_core file="admin/lib/footer.html"}
