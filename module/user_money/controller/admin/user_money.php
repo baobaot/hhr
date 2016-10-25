@@ -56,6 +56,13 @@ class Action
     }
 
     /**
+     * 快速充值
+     */
+    public function fast_recharge() {
+        Response::display('admin/fast_recharge.html');
+    }
+
+    /**
      * 后台人工修改余额
      */
     public function change() {
