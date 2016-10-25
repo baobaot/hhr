@@ -716,7 +716,7 @@ class Action
             $excelObj->getStyle($column_title_name)->getAlignment()->setWrapText(true);
             $titleFlag++;
         }
-        $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W');
+        $cellIndex = array('A', 'B', 'C', 'D', 'E', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'S');
         //设置单元格
         foreach ($table_data as $order_key => $order) {
             $merge_cnt = count($order['goods_info']);
@@ -745,11 +745,12 @@ class Action
             $excelObj->setCellValue('P'.$cell_merge_index, $order['order_pay_time']);
             $excelObj->setCellValue('Q'.$cell_merge_index, $order['partner_name']);
             $excelObj->setCellValue('R'.$cell_merge_index, $order['partner_phone']);
-            $excelObj->setCellValue('S'.$cell_merge_index, $order['store_name']);
-            $excelObj->setCellValue('T'.$cell_merge_index, $order['store_addr']);
-            $excelObj->setCellValue('U'.$cell_merge_index, $order['store_owner']);
-            $excelObj->setCellValue('V'.$cell_merge_index, $order['receiver']);
-            $excelObj->setCellValue('W'.$cell_merge_index, $order['order_delivery_status']);
+            $excelObj->setCellValue('S'.$cell_merge_index, $order['store_id']);
+            $excelObj->setCellValue('T'.$cell_merge_index, $order['store_name']);
+            $excelObj->setCellValue('U'.$cell_merge_index, $order['store_addr']);
+            $excelObj->setCellValue('V'.$cell_merge_index, $order['store_owner']);
+            $excelObj->setCellValue('W'.$cell_merge_index, $order['receiver']);
+            $excelObj->setCellValue('S'.$cell_merge_index, $order['order_delivery_status']);
 
             //填充商品信息
             foreach ($order['goods_info'] as $goods_key => $goods) {

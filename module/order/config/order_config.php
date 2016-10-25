@@ -151,6 +151,7 @@ class order_config
         'order_pay_time' => '支付时间',
         'partner_name' => '合伙人姓名',
         'partner_phone' => '合伙人电话',
+        'store_id' => '店铺ID',
         'store_name' => '店铺名称',
         'store_addr' => '店铺地址',
         'store_owner' => '掌柜信息',

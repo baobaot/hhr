@@ -1628,6 +1628,7 @@ class order_helper
             $order[$key]['partner_name'] = $value['dealer_info']['realname'];
             $order[$key]['partner_phone'] = $value['dealer_info']['mobile'];
             //店铺信息
+            $order[$key]['store_id'] = $value['store_info']['id'];
             $order[$key]['store_name'] = $value['store_info']['title'] .' - '.$value['store_info']['title_branch'];
             $order[$key]['store_addr'] = $value['store_info']['address'];
             $order[$key]['store_owner'] = user_helper::get_realname_by_id($value['user_id']);
