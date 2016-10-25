@@ -1479,7 +1479,18 @@ class order_helper
         // 散装进货 - 返给合伙人或者门店抱抱币
         if ($order_branch && $order_branch['is_bbcoin_enable'] == 1 && $order_branch['bbcoin'] > 0) {
 
-            if ($order_branch['store_type'] == '100') { // 如果是影院, 返还给合伙人
+            $agency_info = user_helper::get_user_info($order_info['agency_id']);
+
+            // 扣到0为止
+            $bbcoin = $agency_info['order_total_bbcoin'] >= $order_branch['bbcoin']
+                ? $agency_info['order_total_bbcoin'] - $order_branch['bbcoin'] : $agency_info['order_total_bbcoin'];
+
+            // 从进货奖励总额度中扣除
+            _model('user')->update(array('id' => $order_info['agency_id']), array(
+                'order_total_bbcoin' => $agency_info['order_total_bbcoin'] - $bbcoin
+            ));
+
+            if ($order_branch['store_type'] == store_config::TYPE_CINEMA) { // 如果是影院, 返还给合伙人
                 $target = $order_info['agency_id'];
                 $res_id = bbcoin_config::RES_TYPE_BULK_REWARD_SEND_DEALER;
             } else { // 其他的返还门店
@@ -1490,7 +1501,7 @@ class order_helper
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $target,
                 'res_id' => $res_id, // 终端进货支付至经销商
-                'bbcoin' => 1 * $order_branch['bbcoin'],
+                'bbcoin' => 1 * $bbcoin,
                 'extra' => $reason,
                 'order_id' => $order_id,
             ));
@@ -1659,6 +1670,44 @@ class order_helper
     }
 
     /**
+     * 合伙人的抱抱币奖励额度上限
+     * 合伙人确认收货时, 根据订单进行添加
+     *
+     * @param $order_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function add_dealer_order_total_bbcoin($order_id) {
+        if (!$order_id) {
+            return false;
+        }
+
+        $user_id = _uri('order', $order_id, 'user_id');
+        $goods_ids = goods_helper::get_goods_ids_by_category_ids(goods_config::CATEGORY_BULK);
+
+        if (!$user_id || empty($goods_ids)) {
+            return false;
+        }
+
+        $filter = array();
+        // 获取散装商品ID
+        $filter['goods_id'] = $goods_ids;
+
+        $goods = order_helper::get_order_relation_by_order_id($order_id, '', $filter);
+        $goods_sum_num = array_sum(array_column($goods, 'goods_num'));
+
+        $bbcoin = order_config::$reward['bulk_bbcoin'] * $goods_sum_num;
+
+        $origin_bbcoin = _uri('user', $user_id, 'order_total_bbcoin');
+
+        $ret = _model('user')->update(array('id' => $user_id), array(
+            'order_total_bbcoin' => $origin_bbcoin + $bbcoin
+        ));
+
+        return $ret ? true : false;
+    }
+
+    /**
      * 合伙人订单到货操作
      * APP 后台公用
      *
@@ -1707,6 +1756,8 @@ class order_helper
 
             // 增加开票额度
             invoice_helper::change_user_invoice_amount($order_info['user_id'], $order_info['price'], 1, 1);
+
+            order_helper::add_dealer_order_total_bbcoin($order_info['id']);
 
             // TODO 等积分改完了, 就改这个
             $user_info = _uri('user', $order_info['user_id']);
