@@ -26,7 +26,7 @@ class Action
     }
 
     /**
-     * 店铺设备绑定列表
+     * 店铺已绑定设备列表
      * @author xiaolin
      * @date   2016-10-25
      * @return json
