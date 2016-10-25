@@ -295,10 +295,10 @@ class Action
         }
 
         if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
@@ -440,10 +440,10 @@ class Action
         }
 
         if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);
@@ -596,10 +596,10 @@ class Action
         }
 
         if (isset($search_filter['start_date_add']) && $search_filter['start_date_add']) {
-            $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
+            $filter['add_time >='] = $search_filter['start_date_add'] . ' 00:00:00';
         }
         if (isset($search_filter['end_date_add']) && $search_filter['end_date_add']) {
-            $filter['add_time <='] = $search_filter['end_date'] . ' 23:59:59';
+            $filter['add_time <='] = $search_filter['end_date_add'] . ' 23:59:59';
         }
         if (isset($progress) && $progress != '-1') {
             $filter['progress'] = intval($progress);

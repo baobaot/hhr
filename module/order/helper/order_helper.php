@@ -1636,12 +1636,7 @@ class order_helper
             $order[$key]['receiver'] = $address;
 
             //送货单状态
-            $delivery_status = $value['delivery_note_status'];
-            if ($delivery_status) {
-                $delivery_status = order_config::$deliver_type[$delivery_status];
-            } else {
-                $delivery_status = '信息为空';
-            }
+            $delivery_status = order_config::$deliver_status[$value['delivery_note_status']];
             $order[$key]['order_delivery_status'] = $delivery_status;
 
             $order[$key]['goods_info'] = array();
@@ -1652,7 +1647,7 @@ class order_helper
                 $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
                 $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
                 $order[$key]['goods_info'][$goodsKey]['price'] = " ".$relation['real_price'];
-                $cup_type = $relation['cup_type'] ? '没有散装商品' : '散装商品';
+                $cup_type = ($relation['cup_type'] == 0) ? '没有散装商品' : '散装商品';
                 $order[$key]['goods_info'][$goodsKey]['cup_type'] = $cup_type;
                 $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = 0;
                 $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = 0;
