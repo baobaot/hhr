@@ -83,18 +83,20 @@ class Action
      */
     public function confirm_invoice() {
         $id = an_request('id');
+        $actual_price = an_request('actual_price');
         $status = 3;
 
         //状态验证
         $this->change_status_validation($id, $status, 1);
+
+        //实开金额验证
+        $this->actual_price_validation($actual_price);
+
         _model('invoice')->update($id, array(
             'status' => $status,
+            'actual_price' => format_money($actual_price),
             'update_time' => date('Y-m-d H:i:s')
         ));
-
-        //推送短信
-        //app推送
-        //TODO
 
         api_helper::return_data(0, 'success');
     }
@@ -350,6 +352,22 @@ class Action
             } elseif ($invoice['status'] != $validate_status) {
                 api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
             }
+        }
+    }
+
+    /**
+     * 实开金额验证
+     * @author xiaolin
+     * @date   2016-10-26
+     * @param decimal $actual_price 实开金额
+     * @return json
+     */
+    private function actual_price_validation($actual_price) {
+        if (!$actual_price || $actual_price <= 0) {
+            api_helper::return_data(1, '实开发票金额必填且大于0');
+        }
+        if (!is_numeric($actual_price)) {
+            api_helper::return_data(1, '实开发票金额格式不正确');
         }
     }
 }
