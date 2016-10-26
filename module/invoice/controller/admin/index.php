@@ -55,7 +55,7 @@ class Action
             $where .= ' and u.is_enable = 1';
         }
 
-        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where;
+        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id left join invoice_courier ic on i.id = ic.invoice_id where i.is_enable = 1 and u.status = 1 ' . $where;
         $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
 
         //分页配置
@@ -64,7 +64,7 @@ class Action
             Response::assign('pager', $pager);
         }
 
-        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
+        $sql = 'select i.*, u.realname, u.mobile, ic.courier_company_name, ic.courier_number, ic.mailed_time from invoice i left join `user` u on i.user_id = u.id left join invoice_courier ic on i.id = ic.invoice_id where i.is_enable = 1 and u.status = 1 ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
         $invoice_list = _model('invoice')->getAll($sql);
 
         Response::assign('type', $type);

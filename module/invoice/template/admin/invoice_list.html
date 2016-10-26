@@ -83,6 +83,7 @@
             <th>发票备注</th>
             <th>开票状态</th>
             <th>申请时间</th>
+            <th style="min-width: 200px">快递信息</th>
             <th>操作</th>
         </tr>
     </thead>
@@ -123,6 +124,13 @@
                 {/if}
             </td>
             <td>{$v.add_time}</td>
+            <td>
+                {if $v.courier_company_name}
+                <p>快递公司:{$v.courier_company_name}</p>
+                <p>快递单号:{$v.courier_number}</p>
+                <p>快递时间:{date('Y-m-d', strtotime($v.mailed_time))}</p>
+                {/if}
+            </td>
             <td>
                 {if $v.status == 0}
                 <a href="{AnUrl("invoice/admin/confirm_pass")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核通过</a>
