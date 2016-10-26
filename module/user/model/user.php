@@ -75,7 +75,7 @@ class user_model extends ModelRes
      * [后台使用]
      * @return [type] [description]
      */
-    public static function get_total_marketing_cnt($register_time = '')
+    public function get_total_marketing_cnt($register_time = '')
     {
         // 联表，关闭缓存
         $this->cache = 0;

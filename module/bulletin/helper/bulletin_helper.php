@@ -57,7 +57,7 @@ class bulletin_helper
             if($v['marketing_num'] != 0)  $marketing_num[] = $v['marketing_num'];
         }
 
-        $marketing_cnt = _model('user')->get_total_marketing_cnt($time);
+        $marketing_cnt = _model('user')->get_total_marketing_cnt();
         // 合伙人总员工：多少人 (市场人员的总数量)
         // $store_list = store_helper::get_store_list_by_dealer_id($enable_user_ids, array('is_enable'=>1, 'is_delete'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' ));
         // $marketing_ids = array();

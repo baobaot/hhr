@@ -60,7 +60,7 @@ class Action
     public function export_excel($list = array(), $filename) {
         list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
 
-        $cell_title_index = array('A', 'G');
+        $cell_title_index = array('A', 'H');
         $cell_index = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K');
 
         $title = array_values(bulletin_config::$app_bulletin_title);
