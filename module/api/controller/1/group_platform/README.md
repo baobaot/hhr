@@ -44,7 +44,8 @@ Method
 - post
 
 Request
-- code \[\(必\)\] **核销码**
+- code \[\(必\)\(密\)\] **核销码**
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -68,6 +69,7 @@ Method
 - post
 
 Request
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -95,6 +97,7 @@ Method
 
 Request
 - page_no \[\(必\)\]
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -149,6 +152,7 @@ Method
 
 Request
 - id \[\(必\)\] **核销记录ID**
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]

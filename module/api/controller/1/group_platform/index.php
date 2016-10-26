@@ -241,21 +241,29 @@ class Action
      */
     public function verification_record_detail() {
         $id = an_request('id');
+        $store_id = an_request('store_id');
 
         //核销验记录验证
         $this->validation_verification_record($id);
 
         //加密参数
         $sign_param = array(
-            'id' => $id
+            'id' => $id,
+            'store_id' => $store_id
         );
 
         //验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
+        $store_info = $this->get_store_info_by_id($store_id);
+
         $res = _uri('verification_record', $id);
         if (!$res) {
             api_helper::return_data(1, '此核销记录不存在');
+        }
+
+        if ($res['user_id'] != $store_info['user_id']) {
+            api_helper::return_data(1, '该卡券不是该店铺核销的');
         }
 
         api_helper::return_data(0, 'success', array('verification_record' => $res), $this->api_stat_id);
