@@ -303,6 +303,9 @@ class Action
         if (2 == $res['data']['order_status']) {
             api_helper::return_data(1, '此卡券已核销');
         }
+        if (!isset($res['data']) || !$res['data']) {
+            api_helper::return_data(1, '未查询到该卡券信息');
+        }
         return $res['data'];
     }
 
