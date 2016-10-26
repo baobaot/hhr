@@ -67,7 +67,30 @@ class user_model extends ModelRes
                 LEFT JOIN `{$role_user_table}` ru
                 ON u.`id`=ru.`user_id`
                 WHERE ru.`role_id`='{$role_id}' AND u.`status`='1'";
-        
+
+        return $this->__call('getOne', array($sql));
+    }
+    /**
+     * [联表查询 role_id=10为市场人员 参考user_config配置]
+     * [后台使用]
+     * @return [type] [description]
+     */
+    public static function get_total_marketing_cnt($register_time = '')
+    {
+        // 联表，关闭缓存
+        $this->cache = 0;
+
+        $user_table = $this->table;
+        $role_user_table = $this->table_pre.'role_user';
+
+        if ($register_time) {
+            $register_time = 'AND u. `add_time` <=' .$register_time;
+        }
+        $sql = "SELECT COUNT(*) FROM `{$user_table}` u
+                LEFT JOIN `{$role_user_table}` ru
+                ON u.`id`=ru.`user_id`
+                WHERE ru.`role_id`= '10' AND u.`status`='1' AND u. `is_enable`= '1' ".$register_time;
+
         return $this->__call('getOne', array($sql));
     }
 }

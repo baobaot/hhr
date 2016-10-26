@@ -635,7 +635,7 @@ class Action
             if ($is_excel) {
                 if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
                     $order_export = order_helper::decorator_order_export($order_list);
-                    $this->export_excel($order_export, '汇款确认信息');
+                    $this->export_excel($order_export, '回款确认信息');
                 } else {
                     Response::flush();
                 }
