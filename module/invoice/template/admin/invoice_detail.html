@@ -22,6 +22,10 @@
           <td>{$invoice.price_sum}</td>
         </tr>
         <tr>
+            <td>实开金额</td>
+            <td>{if $invoice.actual_price > 0}{$invoice.actual_price}{/if}</td>
+        </tr>
+        <tr>
             <td>发票类型</td>
             <td>
                 {if $invoice.type == 1}
