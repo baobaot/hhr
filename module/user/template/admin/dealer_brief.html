@@ -35,7 +35,9 @@
             <th>对应一级合伙人id</th>
             <th>对应一级合伙人姓名</th>
             <th>终端数量</th>
-            <th>箱体绑定数量</th>
+            <th>二代箱体绑定数量</th>
+            <th>三代箱体绑定数量</th>
+            <th>四代箱体绑定数量</th>
             <th>摇一摇模块数量</th>
             <th>液晶屏数量</th>
             <th>游戏桌数量</th>
@@ -55,10 +57,12 @@
             <td>{if $v.parent_id}{$v.parent_id}{/if}</td>
             <td>{$v.parent_realname}</td>
             <td>{$v.store_count}</td>
-            <td>{$v['device_count']['machine']}</td>
-            <td>{$v['device_count']['ibeacon']}</td>
-            <td>{$v['device_count']['adbox']}</td>
-            <td>{$v['device_count']['game_table']}</td>
+            <td>{$v['device_count']['ZX']}</td>
+            <td>{$v['device_count']['MX']}</td>
+            <td>{$v['device_count']['FX']}</td>
+            <td>{$v['device_count']['OS']}</td>
+            <td>{$v['device_count']['AD']}</td>
+            <td>{$v['device_count']['TA']}</td>
         </tr>
     {foreachelse}
     <tr><td class="txtleft" colspan="15">暂无数据</td></tr>

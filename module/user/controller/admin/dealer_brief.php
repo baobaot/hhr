@@ -132,62 +132,34 @@ class Action
                 ($v['parent_id']?$v['parent_id']:''),
                 $v['parent_realname'],
                 $v['store_count'],
-                $v['device_count']['machine'],
-                $v['device_count']['ibeacon'],
-                $v['device_count']['adbox'],
-                $v['device_count']['game_table'],
+                $v['device_count']['ZX'],
+                $v['device_count']['MX'],
+                $v['device_count']['FX'],
+                $v['device_count']['OS'],
+                $v['device_count']['AD'],
+                $v['device_count']['TA'],
             ));
         }
-
-        //初始化excel对象
-        $objPHPExcel = new PHPExcel();
-        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
-        //设置当前的sheet索引，用于后续的内容操纵
-        $objPHPExcel->setActiveSheetIndex(0);
-        $objActSheet = $objPHPExcel->getActiveSheet();
+        list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O','P','Q');
         // 第一排的标题
-        $col_title_arr = array('姓名','用户名','id','省份','市','县/区','合伙人级别','散装进货价格','对应一级合伙人id','对应一级合伙人姓名','终端数量','箱体绑定数量','摇一摇模块数量','液晶屏数量','游戏桌数量');
+        $col_title_arr = array('姓名','用户名','id','省份','市','县/区','合伙人级别','散装进货价格','对应一级合伙人id','对应一级合伙人姓名','终端数量','二代箱体绑定数量','三代箱体绑定数量','四代箱体绑定数量','摇一摇模块数量','液晶屏数量','游戏桌数量');
 
         foreach ($col_arr as $k => $v) {
             //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v."1", $col_title_arr[$k]);
+            $excelObj->setCellValue($v."1", $col_title_arr[$k]);
         }
 
         $key = 2;
         foreach ($list as $k=>$v) {
             foreach ($col_arr as $k2=>$v2) {
                 $place = $v2.$key;
-                $objActSheet->setCellValue($place, $lines[$k][$k2]);
+                $excelObj->setCellValue($place, $lines[$k][$k2]);
             }
             $key++;
         }
-
-
-        //设置页面类型
-        header("Content-Type: application/vnd.ms-excel");
-        //用于下载的文件头
-        header("Content-Type: application/force-download");
-        header("Content-Type: application/download");
-        header("Content-Type: application/octet-stream");
-
-        //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d').".xls";
-        // ff正常，ie不正常，下面是从网站找到的解决方案
-        if (preg_match('/MSIE/',$_SERVER['HTTP_USER_AGENT'])) {
-            $title = rawurlencode($title);
-        }
-        header("Content-Disposition: attachment; filename=".$title);
-        header("Content-Transfer-Encoding: binary");
-        //最后修改时间
-        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-        //不使用缓存
-        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
-        header('Cache-Control: public');
-        header("Expires: 0");
-        header("Pragma: public");
-        $objWriter->save('php://output');
-        exit;
+        $filename = '合伙人设备简报';
+        return _widget('tools.excel')->download($excelWriter, $filename);
     }
 }
