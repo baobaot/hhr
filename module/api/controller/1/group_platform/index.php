@@ -82,24 +82,10 @@ class Action
         $resdata = $this->get_curl_info_by_code($code);
         $data = array();
         if ($resdata) {
-            $use_time = '无限制';
-            if ($resdata['card_sdate'] && $resdata['card_edate']) {
-                $use_time = $resdata['card_sdate'] . ' - ' . $resdata['card_edate'];
-            } elseif ($resdata['card_sdate'] && !$resdata['card_edate']) {
-                $use_time = $resdata['card_sdate'] . '之后使用';
-            } elseif (!$resdata['card_sdate'] && $resdata['card_edate']) {
-                $use_time = $resdata['card_edate'] . '之前使用';
-            }
-
-            $data = array(
-                'platform_name' => $this->platform_name,
-                'good_name' => $resdata['card_name'],
-                'code' => $code,
-                'use_time' => $use_time,
-                'use_condition' => $resdata['user_notice'],
-                'bbcoin' => $resdata['worth'],
-            );
+            $data = $this->format_curl_data($resdata);
+            $data = array_merge($data, array('code' => $code));
         }
+
         api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
     }
 
@@ -133,36 +119,23 @@ class Action
             //调用接口核销
             $this->card_verification($code);
 
-            $use_time = '无限制';
-            if ($resdata['card_sdate'] && $resdata['card_edate']) {
-                $use_time = $resdata['card_sdate'] . ' - ' . $resdata['card_edate'];
-            } elseif ($resdata['card_sdate'] && !$resdata['card_edate']) {
-                $use_time = $resdata['card_sdate'] . '之后使用';
-            } elseif (!$resdata['card_sdate'] && $resdata['card_edate']) {
-                $use_time = $resdata['card_edate'] . '之前使用';
-            }
-
-            $bbcoin = $resdata['worth'] > 0 ? intval($resdata['worth']) : 0;
+            $resdata = $this->format_curl_data($resdata);
 
             //变更抱抱币
-            if ($bbcoin) {
+            if ($resdata['bbcoin']) {
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $store_info['user_id'],
                     'res_id' => bbcoin_config::RES_TYPE_VERIFICATION_REWARD,
-                    'bbcoin' => $bbcoin
+                    'bbcoin' => $resdata['bbcoin']
                 ));
             }
+
             //记录核销
-            _model('verification_record')->create(array(
+            _model('verification_record')->create(array_merge(array(
                 'user_id' => $store_info['user_id'],
-                'platform_name' => $this->platform_name,
-                'good_name' => $resdata['card_name'],
                 'code' => $code,
-                'use_time' => $use_time,
-                'use_condition' => $resdata['user_notice'],
-                'bbcoin' => $bbcoin,
                 'add_time' => datetime()
-            ));
+            ), $resdata));
         }
 
         api_helper::return_data(0, 'success', array(), $this->api_stat_id);
@@ -309,6 +282,35 @@ class Action
         return $res['data'];
     }
 
+    /**
+     * 格式化curl过来的数据
+     * @author xiaolin
+     * @date   2016-10-27
+     * @param  array $resdata
+     * @return array
+     */
+    private function format_curl_data($resdata) {
+        $use_time = '无限制';
+        if ($resdata['card_sdate'] && $resdata['card_edate']) {
+            $use_time = $resdata['card_sdate'] . ' - ' . $resdata['card_edate'];
+        } elseif ($resdata['card_sdate'] && !$resdata['card_edate']) {
+            $use_time = $resdata['card_sdate'] . '之后使用';
+        } elseif (!$resdata['card_sdate'] && $resdata['card_edate']) {
+            $use_time = $resdata['card_edate'] . '之前使用';
+        }
+
+        $use_condition = preg_replace('/<[\/]?p>/', '', $resdata['user_notice']);
+        $use_condition = preg_replace('/<br[ ]?[\/]?>/', "\n", $use_condition);
+
+        $data = array(
+            'platform_name' => $this->platform_name,
+            'good_name' => $resdata['card_name'],
+            'use_time' => $use_time,
+            'use_condition' => $use_condition,
+            'bbcoin' => $resdata['worth'] > 0 ? intval($resdata['worth']) : 0,
+        );
+        return $data;
+    }
     /**
      * 调用郭维的接口核销
      * @author xiaolin
