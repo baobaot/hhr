@@ -1,5 +1,5 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="合伙人下单"}
+{include_core file="admin/lib/header.html" title="合伙人代理下单"}
 <script type="text/javascript" src="{$smarty.const.STATIC_URL}/js/jqueryui/1.8.11/minified/jquery.ui.core.min.js"></script>
 <script type="text/javascript" src="{$smarty.const.STATIC_URL}/js/jqueryui/1.8.11/minified/jquery.ui.widget.min.js"></script>
 <script type="text/javascript" src="{$smarty.const.STATIC_URL}/js/jqueryui/1.8.11/minified/jquery.ui.position.min.js"></script>
@@ -59,7 +59,8 @@ $(function(){
 </script>
 {/literal}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">合伙人下单<span>在这里对合伙人进行下单</span></h2>
+    <h2 class="left">合伙人代理下单<span>在这里对合伙人进行下单</span></h2>
+      {*<a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>*}
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl('order/admin/trade/trade_order')}" method="get" class="js_orderSearchForm">
@@ -79,7 +80,7 @@ $(function(){
             <th style="width:40px;">登录帐号</th>
             <th style="width:40px;">真实姓名</th>
           </tr>
-        </thead>  
+        </thead>
         <tbody>
           <tr>
             <td>{$user_info.user_name}</td>
@@ -198,7 +199,7 @@ $(function(){
       showMsg('您至少设置一个购买商品的数量');
       return;
     }
-    
+
     showMsg('正在提交中....', 1, 1);
   })
   $('.js_goods_num').keyup(function(){
@@ -230,7 +231,7 @@ $(function(){
       $('.js_advancedForm').show();
     }
   });
-  
+
   // 高级搜索时间验证
   $('.js_searchBtn').click(function(e){
     e.preventDefault();
@@ -251,7 +252,7 @@ $(function(){
   clip.on( 'complete', function(client, args) {
     showMsg("复制成功，复制内容为："+ args.text, 1);
   });
-  
+
 
   $('.js_discountDiv').on('click', '#js_cancel', function(){
     closeDiv();

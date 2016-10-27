@@ -49,14 +49,14 @@ UPDATE `store_device_relation` as sd, `store_device_record` as sr SET sd.type = 
             'prefix' => 'ZX',
             'id' => 'old_machine',
             'class' => 'WARMER_BOX',
-            'name' => '一代保温箱',
+            'name' => '二代保温箱',
             'bindable' => 1,
         ),
         'MX' => array(
             'prefix' => 'MX',
             'id' => 'machine',
             'class' => 'WARMER_BOX',
-            'name' => '二代保温箱',
+            'name' => '三代保温箱',
             'bindable' => 1,
         ),
         'FX' => array(

@@ -1600,6 +1600,84 @@ class order_helper
 
         return $order_list;
     }
+    /**
+     * [订单导出模板]
+     * @param  array  $data [description]
+     * @return [type]       [description]
+     */
+    public static function decorator_order_export($data = array())
+    {
+        $order = array();
+        foreach ($data as $key => $value) {
+            //订单编号(流水号)
+            $order[$key]['order_id'] = " ".order_helper::order_id_encode($value['id']);
+            $order[$key]['order_time'] = $value['add_time'];
+            $order[$key]['id'] = $value['id'];
+            //订单状态
+            $order[$key]['order_status'] = order_config::$progress[$value['progress']];
+            //订单类型
+            $order[$key]['order_type'] = order_config::$order_type[$value['type']];
+            //订单总价
+            $order[$key]['order_price'] = " ".$value['price'];
+            //订单类型
+            $order[$key]['order_pay_type'] = order_config::$pay_type[$value['pay_type']];
+            //支付时间
+            $pay_time = strtotime($value['pay_time']) ? '未支付' : $value['pay_time'];
+            $order[$key]['order_pay_time'] = $pay_time;
+            //合伙人信息
+            $order[$key]['partner_name'] = $value['dealer_info']['realname'];
+            $order[$key]['partner_phone'] = $value['dealer_info']['mobile'];
+            //店铺信息
+            $order[$key]['store_id'] = $value['store_info']['id'];
+            $order[$key]['store_name'] = $value['store_info']['title'] .' - '.$value['store_info']['title_branch'];
+            $order[$key]['store_addr'] = $value['store_info']['address'];
+            $order[$key]['store_owner'] = user_helper::get_realname_by_id($value['user_id']);
+            //收货人信息
+            $address = "收货人:".$value['receiver']."(".$value['mobile'].")"." \r收货地址:".$value['address'];
+            $order[$key]['receiver'] = $address;
+
+            //送货单状态
+            $delivery_status = order_config::$delivery_status[$value['delivery_note_status']];
+            $order[$key]['order_delivery_status'] = $delivery_status;
+
+            $order[$key]['goods_info'] = array();
+            $price = 0;
+            //现付商品信息
+            foreach ($value['order_relation'] as $goodsKey => $relation) {
+                $goods_info = goods_helper::get_goods_info($relation['goods_id']);
+                $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
+                $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
+                $order[$key]['goods_info'][$goodsKey]['price'] = " ".$relation['real_price'];
+                $cup_type = ($relation['cup_type'] == 0) ? '没有散装商品' : '散装商品';
+                $order[$key]['goods_info'][$goodsKey]['cup_type'] = $cup_type;
+                $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = 0;
+                $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = 0;
+
+                $price          += $relation['real_price']; //实际支付
+            }
+            //兑换商品
+            foreach ($value['order_exchange_relation'] as $exchange) {
+                $exchange_goods_info = goods_helper::get_goods_info($relation['goods_id']);
+                $exchange_goods = array(
+                    'goods_name' => $exchange_goods_info['title'],
+                    'amount' => 0,
+                    'price' => 0,
+                    'cup_type' => '没有散装商品',
+                    'exchange_amount'     => $exchange['goods_num'],
+                    'exchange_total_price' => " ".$exchange['real_price']
+                );
+                array_push($order[$key]['goods_info'], $exchange_goods);
+            }
+            //订单中的商品数量
+            $order[$key]['total_amount'] = $value['goods_num'] + $value['exchange_num'];
+            $order[$key]['pay_price'] = " ".$price; //实际支付
+        }
+        return $order;
+    }
+    public static function cup_list($cup_type)
+    {
+        if ($cup_type == 'small'){}
+    }
 }
 
 ?>
