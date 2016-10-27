@@ -133,25 +133,19 @@ class Action
      */
     public function confirm_reject() {
         $invoice_id = an_request('id');
-        //$reject_remark = an_request('reject_remark', '');
+        $reject_remark = an_request('reject_remark', '');
         $status = 2;
 
-        /*
         if (!$reject_remark) {
             api_helper::return_data(1, '请填写驳回原因');
-        }*/
+        }
 
         $this->change_status_validation($invoice_id, $status, array(0, 1));
 
+        $success = false;
         //事务开始
         ts_helper::begin();
         try {
-            ts_helper::_model('invoice')->update($invoice_id, array(
-                'status' => $status,
-                //'reject_remark' => $reject_remark,
-                'update_time' => date('Y-m-d H:i:s')
-            ));
-
             $invoice = _model('invoice')->read($invoice_id);
             $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $invoice_id, 'status' => 1));
 
@@ -166,7 +160,6 @@ class Action
                 'status' => 0,
                 'update_time' => date('Y-m-d H:i:s')
             ));
-
 
             //回滚用户可开票额度
             $change_amount_log = json_decode($invoice['change_amount_log'], true);
@@ -184,11 +177,28 @@ class Action
                 ));
             }
 
+            $success = true;
             ts_helper::commit();
-            api_helper::return_data(0, '驳回成功');
         } catch (Exception $e) {
             ts_helper::trace_log($e);
             ts_helper::rollback();
+        }
+
+        if ($success) {
+            $info = '驳回成功';
+
+            $user = _uri('user', $invoice['user_id']);
+            $msg_arr['name'] = $user['realname'];
+            $msg_arr['date'] = substr($invoice['add_time'], 0, 10);
+            $msg_arr['company'] = $invoice['company_name'];
+            $msg_arr['reason'] = $reject_remark;
+
+            $sms_res = aliysms_helper::sms_send('抱抱堂', $msg_arr, $user['mobile'], 'invoice_reject_reason');
+            if (!$sms_res) {
+                $info = '驳回成功,短信下发失败';
+            }
+            api_helper::return_data(0, $info);
+        } else {
             api_helper::return_data(1, '驳回失败');
         }
     }

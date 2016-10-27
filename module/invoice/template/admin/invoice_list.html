@@ -138,7 +138,7 @@
                 <a href="{AnUrl("invoice/admin/confirm_pass")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核通过</a>
                 {/if}
                 {if $v.status == 0 || $v.status == 1}
-                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs changeStatus-fresh" data-confirm="驳回之后需电话告知开票人重新开票,确认驳回？"><i class="icon-edit icon-white"></i>驳回</a>
+                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_reject"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>驳回</a>
                 {/if}
                 {if $v.status == 1}
                 <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_make_invoice"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>确认开票</a>
@@ -217,7 +217,7 @@
     </div>
 </div>
 
-<!--填写驳回原因
+<!--填写驳回原因-->
 <div class="float-confirm js_confirm_reject_div" style="z-index: 20000; display: none; width:auto;">
     <div class="float-confirm-con">
         <p style="font-size:18px;color:#23a18b;">填写驳回原因</p>
@@ -239,7 +239,7 @@
         </div>
     </div>
 </div>
--->
+
 <script>
     /*
     $('#mailed_time').datetimepicker({
@@ -297,7 +297,7 @@
         showConfirmDiv($('.js_confirm_make_invoice_div'), invoice_id);
     });
 
-    /*触发弹出驳回原因填写页面
+    //触发弹出驳回原因填写页面
     $('.js_confirm_reject').click(function() {
         var invoice_id = $(this).closest('tr').data('id');
 
@@ -305,7 +305,7 @@
         $('textarea[name="reject_remark"]').val('');
 
         showConfirmDiv($('.js_confirm_reject_div'), invoice_id);
-    });*/
+    });
 
     //关闭弹出层
     $('.js_cancel').click(function() {
@@ -393,7 +393,7 @@
         });
     });
 
-    /*提交驳回原因
+    //提交驳回原因
     $('#js_confirm_reject_btn').click(function() {
         var invoice_id = $('.js_confirm_reject_div').data('id');
         var reject_remark  = $.trim($('textarea[name="reject_remark"]').val());
@@ -406,7 +406,7 @@
         $.ajax({
             url: "{AnUrl('invoice/admin/confirm_reject')}",
             data: {
-                "invoice_id": invoice_id,
+                "id": invoice_id,
                 "reject_remark": reject_remark
             },
             type: 'post',
@@ -417,11 +417,13 @@
                     showMsg(data.message);
                 } else {
                     showMsg('驳回成功');
-                    location.reload();
+                    setTimeout(function(){
+                        window.location.reload();
+                    }, 500);
                 }
             }
         });
-    });*/
+    });
 </script>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
