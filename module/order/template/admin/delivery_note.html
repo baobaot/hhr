@@ -177,7 +177,7 @@
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
                 <!--发票状态-->
-                {if $v.invoice_no}
+                {if $v.make_invoice_status}
                     <span class="label label-success">发票：已开票（{if $v.invoice_type == 1}个人{else}公司{/if}）</span>
                  {else}
                     <span class="label label-default">发票：未开票</span>
@@ -186,7 +186,7 @@
                 {$delivery_status = $v.order_delivery_note.status}
                 {if isset($delivery_status)}
                   <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
-                  \<span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
+                  <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
                   <span{if $delivery_status != 2} style="display:none"{/if} class="label label-info js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
                   <span{if $delivery_status != 3} style="display:none"{/if} class="label label-danger js-delivery-status js-delivery-status-3">{order_config::$delivery_status[3]}</span>
                   <span{if $delivery_status != 4} style="display:none"{/if} class="label label-success js-delivery-status js-delivery-status-4">{order_config::$delivery_status[4]}</span>
