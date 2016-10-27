@@ -12,6 +12,7 @@
 </style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{$page_title}</h2>
+     <a  style="margin-top:5px; display:block; float:right;" data-url="{get_url()}&is_excel=1"  class="btn btn-xs btn-success js_downList export_excel">导出EXCEL</a>
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl("$page_url")}" method="get" class="js_orderSearchForm">
@@ -22,14 +23,26 @@
         <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{$search_filter.order_code}">
       </p>
       <p>
+        <label for="" class="search-f-label">合伙人姓名：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[agency_name]" value="{$search_filter.agency_name}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">合伙人手机：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[agency_mobile]" value="{$search_filter.agency_mobile}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">店铺名称：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[store_name]" value="{$search_filter.store_name}">
+      </p>
+      <p>
         <label for="" class="search-f-label">掌柜手机：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        <input type="text" class="search-f-ipt1" name="search_filter[user_mobile]" value="{$search_filter.user_mobile}">
       </p>
       <p>
       <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date_add]" value="{$search_filter.start_date}" id="startDate">
         <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date_add]" value="{$search_filter.end_date}" id="stopDate">
       </p>
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
@@ -162,6 +175,12 @@
                   <span class="label label-default">{$order_progress_list[$v.progress]}</span>
                 {else}
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
+                {/if}
+                <!--发票状态-->
+                {if $v.make_invoice_status}
+                    <span class="label label-success">发票：已开票（{if $v.invoice_type == 1}个人{else}公司{/if}）</span>
+                 {else}
+                    <span class="label label-default">发票：未开票</span>
                 {/if}
                 <!-- 送货单状态 -->
                 {$delivery_status = $v.order_delivery_note.status}
@@ -526,3 +545,4 @@ $(function(){
 <div class="float-bg" style="z-index: 19999; display: none"></div>
 {include_core file="module/order_delivery_verify.html"}
 {include_core file="admin/lib/footer.html"}
+{include_core file="module/order_export.html"}

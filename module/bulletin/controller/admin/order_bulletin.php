@@ -23,7 +23,9 @@ class Action
             $relation['date <='] = $search_filter['end_date'];
         }
         $relation_count = _model('admin_app_order_device_bulletin_day')->getTotal($relation);
-        if ($relation_count) {
+
+        $relation_info = array();
+        if($relation_count){
             $pager = new Pager($this->per_page);
             if ($pager->generate($relation_count)) {
                 Response::assign('pager', $pager);
@@ -42,9 +44,6 @@ class Action
                 $this->export_excel($relation_info);
             }
             Response::assign('count', $relation_count);
-        }
-        if (empty($relation_info)) {
-            $relation_info = array();
         }
 
         Response::assign('relation_info', $relation_info);
