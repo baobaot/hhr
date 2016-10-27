@@ -27,13 +27,13 @@ class device_config
      * bindable   绑定
      * table      表名称 (即将废弃)
      */
-     /*
+    /*
 INSERT INTO device(type,code,add_time,status,old_id) SELECT  substring(machine.machine_no,1,2) as tyepe,machine.machine_no,NOW(),machine.status,machine.id FROM machine;
 INSERT INTO device(type,code,add_time,status,old_id) SELECT  substring(adbox.adbox_no,1,2) as tyepe,adbox.adbox_no,NOW(),adbox.status,adbox.id FROM adbox;
 INSERT INTO device(type,code,add_time,status,old_id) SELECT  substring(game_table.game_table_no,1,2) as tyepe,game_table.game_table_no,NOW(),game_table.status,game_table.id FROM game_table;
 INSERT INTO device(type,code,add_time,status,old_id) SELECT  substring(ibeacon.ibeacon_no,1,2) as tyepe,ibeacon.ibeacon_no,NOW(),ibeacon.status,ibeacon.id FROM ibeacon;
-	  *
-	  * 线上运行
+     *
+     * 线上运行
 UPDATE `store_device_record` as s, `device` as d SET s.type='MX', s.dev_id = d.id WHERE s.res_name = 'machine' AND s.res_id = d.old_id;
 UPDATE `store_device_record` as s, `device` as d SET s.type='ZX', s.dev_id = d.id WHERE s.res_name = 'old_machine' AND s.res_id = d.old_id;
 UPDATE `store_device_record` as s, `device` as d SET s.type='FX', s.dev_id = d.id WHERE s.res_name = 'warmer_IV' AND s.res_id = d.old_id;
@@ -41,14 +41,14 @@ UPDATE `store_device_record` as s, `device` as d SET s.type='AD', s.dev_id = d.i
 UPDATE `store_device_record` as s, `device` as d SET s.type='TA', s.dev_id = d.id WHERE s.res_name = 'game_table' AND s.res_id = d.old_id;
 UPDATE `store_device_record` as s, `device` as d SET s.type='OS', s.dev_id = d.id WHERE s.res_name = 'ibeacon' AND s.res_id = d.old_id;
 UPDATE `store_device_record` as s, `device` as d SET s.type='CS', s.dev_id = d.id WHERE s.res_name = 'TMS' AND s.res_id = d.old_id;
-	  *
+     *
 UPDATE `store_device_relation` as sd, `store_device_record` as sr SET sd.type = sr.type, sd.dev_id = sr.dev_id WHERE sd.res_name = sr.res_name AND sd.res_id = sr.res_id
-	  */
+     */
     public static $TYPES = array(
         'ZX' => array(
             'prefix' => 'ZX',
             'id' => 'old_machine',
-            'class' => 'WARMER_BOX',
+            'class' => 'METAL_BOX',
             'name' => '二代保温箱',
             'bindable' => 1,
         ),
@@ -102,6 +102,16 @@ UPDATE `store_device_relation` as sd, `store_device_record` as sr SET sd.type = 
      * 编号生成过算法配置
      */
     public static $RULES = array(
+        'METAL_BOX' => array(
+            'RESERVED' => array(
+                '厂商',
+                1,
+                array(
+                    '4' => '新供应商',
+                )
+            ),
+            'RAND' => 8,
+        ),
         'WARMER_BOX' => array(
             'BATCH' => array(
                 '批次',

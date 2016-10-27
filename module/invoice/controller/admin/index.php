@@ -55,7 +55,7 @@ class Action
             $where .= ' and u.is_enable = 1';
         }
 
-        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where;
+        $count_sql = 'select count(i.id) as num from invoice i left join `user` u on i.user_id = u.id left join invoice_courier ic on i.id = ic.invoice_id where i.is_enable = 1 and u.status = 1 ' . $where;
         $invoice_count = _model('invoice')->getAll($count_sql)[0]['num'];
 
         //分页配置
@@ -64,7 +64,7 @@ class Action
             Response::assign('pager', $pager);
         }
 
-        $sql = 'select i.*, u.realname, u.mobile from invoice i left join `user` u on i.user_id = u.id where i.is_enable = 1 and u.status = 1 ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
+        $sql = 'select i.*, u.realname, u.mobile, ic.courier_company_name, ic.courier_number, ic.mailed_time from invoice i left join `user` u on i.user_id = u.id left join invoice_courier ic on i.id = ic.invoice_id where i.is_enable = 1 and u.status = 1 ' . $where . ' order by i.id desc ' . $pager->getLimit($page_no);
         $invoice_list = _model('invoice')->getAll($sql);
 
         Response::assign('type', $type);
@@ -83,18 +83,20 @@ class Action
      */
     public function confirm_invoice() {
         $id = an_request('id');
+        $actual_price = an_request('actual_price');
         $status = 3;
 
         //状态验证
         $this->change_status_validation($id, $status, 1);
+
+        //实开金额验证
+        $this->actual_price_validation($actual_price);
+
         _model('invoice')->update($id, array(
             'status' => $status,
+            'actual_price' => format_money($actual_price),
             'update_time' => date('Y-m-d H:i:s')
         ));
-
-        //推送短信
-        //app推送
-        //TODO
 
         api_helper::return_data(0, 'success');
     }
@@ -350,6 +352,22 @@ class Action
             } elseif ($invoice['status'] != $validate_status) {
                 api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
             }
+        }
+    }
+
+    /**
+     * 实开金额验证
+     * @author xiaolin
+     * @date   2016-10-26
+     * @param decimal $actual_price 实开金额
+     * @return json
+     */
+    private function actual_price_validation($actual_price) {
+        if (!$actual_price || $actual_price <= 0) {
+            api_helper::return_data(1, '实开发票金额必填且大于0');
+        }
+        if (!is_numeric($actual_price)) {
+            api_helper::return_data(1, '实开发票金额格式不正确');
         }
     }
 }

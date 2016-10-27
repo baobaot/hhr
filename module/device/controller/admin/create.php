@@ -45,10 +45,11 @@ class Action
                     }
                 }
 
+                // 取得相同规格的列表
                 $existList = _model('device')->getFields('code', array("code LIKE " => $FINDER . '%'));
 
+                // 排重生成, 直到数量够
                 $newList = array();
-
                 while (count($newList) < $NUM) {
                     $_tmp = $_type['prefix'] . call_user_func_array(array('device_helper', 'code_generate'), $VALUES);
                     if (in_array($_tmp, $existList)) {
