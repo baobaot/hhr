@@ -299,8 +299,8 @@ class Action
             $use_time = $resdata['card_edate'] . '之前使用';
         }
 
-        $use_condition = preg_replace('/<[\/]?p>/', '', $resdata['user_notice']);
-        $use_condition = preg_replace('/<br[ ]?[\/]?>/', "\n", $use_condition);
+        $use_condition = preg_replace('/<[\/]?p>/i', '', $resdata['user_notice']);
+        $use_condition = preg_replace('/<br[ ]?[\/]?>/i', "\n", $use_condition);
 
         $data = array(
             'platform_name' => $this->platform_name,
