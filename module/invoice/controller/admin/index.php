@@ -269,7 +269,9 @@ class Action
             'courier_company_name' => $courier_company_name,
             'courier_number' => $courier_number,
             'mailed_time' => $mailed_time,
-            'courier_remark' => $courier_remark
+            'courier_remark' => $courier_remark,
+            'add_time' => datetime(),
+            'update_time' => datetime(),
         );
 
         //数据格式验证
@@ -304,6 +306,41 @@ class Action
     }
 
     /**
+     * 修改快递单号
+     * @author xiaolin
+     * @date   2016-10-27
+     * @return json
+     */
+    public function update_courier_number() {
+        $invoice_id = an_request('id');
+        $courier_number = an_request('courier_number');
+
+        $data = array(
+            'invoice_id' => $invoice_id,
+            'courier_number' => $courier_number,
+        );
+
+        //数据格式验证
+        $this->courier_validation($data);
+
+        $invoice = _model('invoice')->field('id', 'status')->read($invoice_id);
+        if (!$invoice) {
+            api_helper::return_data(1, '该条记录不存在');
+        }
+
+        if (4 != $invoice['status']) {
+            api_helper::return_data(1, '您当前的状态不是已完成,无法修改快递单号');
+        }
+
+        _model('invoice_courier')->update(array('invoice_id' => $invoice_id), array(
+            'courier_number' => $courier_number,
+            'update_time' => datetime()
+        ));
+
+        api_helper::return_data(0, '修改成功');
+    }
+
+    /**
      * 发票信息必填及格式校验
      * @author xiaolin
      * @date   2016-08-30
@@ -314,16 +351,16 @@ class Action
         if (!$params['invoice_id']) {
             api_helper::return_data(1, '请选择一个发票记录');
         }
-        if (!$params['courier_company_name']) {
+        if (isset($params['courier_company_name']) && !$params['courier_company_name']) {
             api_helper::return_data(1, '请填写快递公司名称');
         }
-        if (!$params['courier_number']) {
+        if (isset($params['courier_number']) && !$params['courier_number']) {
             api_helper::return_data(1, '请填写快递单号');
         }
-        if (!preg_match('/\d+/', $params['courier_number'])) {
+        if (isset($params['courier_number']) && !preg_match('/\d+/', $params['courier_number'])) {
             api_helper::return_data(1, '快递单号格式不正确');
         }
-        if (!$params['mailed_time']) {
+        if (isset($params['mailed_time']) && !$params['mailed_time']) {
             api_helper::return_data(1, '请填写邮寄时间');
         }
     }
