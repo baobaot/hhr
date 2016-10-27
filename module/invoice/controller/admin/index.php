@@ -118,10 +118,6 @@ class Action
             'update_time' => date('Y-m-d H:i:s')
         ));
 
-        //推送短信
-        //app推送
-        //TODO
-
         api_helper::return_data(0, 'success');
     }
 
@@ -146,6 +142,12 @@ class Action
         //事务开始
         ts_helper::begin();
         try {
+            ts_helper::_model('invoice')->update($invoice_id, array(
+                'status' => $status,
+                'reject_remark' => $reject_remark,
+                'update_time' => date('Y-m-d H:i:s')
+            ));
+
             $invoice = _model('invoice')->read($invoice_id);
             $order_ids = _model('invoice_relation')->getFields('order_id', array('invoice_id' => $invoice_id, 'status' => 1));
 
