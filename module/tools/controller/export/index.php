@@ -231,11 +231,16 @@ class Action
             $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
                 'order_id' => $v['id'],
                 'status' => 1,
+                'goods_id' => $goods_ids,
             ));
             // 送货单明细
             // $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
             // 合伙人
-            $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+            if ($v['type'] == 1) {
+                $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['user_id']);
+            } else {
+                $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+            }
             // 门店
             $order_list[$k]['store_info'] = store_helper::get_store_info($v['store_id']);
         }
@@ -295,11 +300,7 @@ class Action
         );
 
         //获取电影商品列表
-        $goods_id = goods_helper::get_goods_by_channel_id(array(1, 3));
-        if ($goods_id) {
-            $goods_id = array_unique($goods_id);
-        }
-        $goods_info = _model('goods')->getList(array('id' => $goods_id, 'is_sale' => 1, 'status' => 1));
+        $goods_info = _model('goods')->getList(array('id' => $goods_ids, 'is_sale' => 1, 'status' => 1));
         $goods_detail = array();
         foreach ($col_title_arr as $k => $v) {
             $abc = cinema_helper::excel_column_encode($k);
