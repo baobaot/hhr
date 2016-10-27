@@ -138,7 +138,7 @@
                 <a href="{AnUrl("invoice/admin/confirm_pass")}" class="btn btn-warning btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核通过</a>
                 {/if}
                 {if $v.status == 0 || $v.status == 1}
-                <a href="{AnUrl("invoice/admin/confirm_reject")}" class="btn btn-danger btn-xs changeStatus-fresh" data-confirm="驳回之后需电话告知开票人重新开票,确认驳回？"><i class="icon-edit icon-white"></i>驳回</a>
+                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_reject"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>驳回</a>
                 {/if}
                 {if $v.status == 1}
                 <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_make_invoice"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>确认开票</a>
@@ -147,6 +147,9 @@
                 <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>填写邮寄信息</a>
                 {/if}
                 <a href="{AnUrl("invoice/admin/invoice_detail?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>详情</a>
+                {if $v.status == 4}
+                <a href="javascript:;" class="btn btn-primary btn-xs js_confirm_courier_number"><i class="icon-edit icon-white"><i class="icon-edit icon-white"></i>修改快递单号</a>
+                {/if}
             </td>
         </tr>
         {/foreach}
@@ -217,7 +220,30 @@
     </div>
 </div>
 
-<!--填写驳回原因
+<!--修改快递单号弹出层-->
+<div class="float-confirm js_confirm_courier_number_div" style="z-index: 20000; display: none; width:auto;">
+    <div class="float-confirm-con">
+        <p style="font-size:18px;color:#23a18b;">修改快递单号</p>
+        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+        <div style="width:500px;height:auto;margin-bottom:15px;">
+            <table style="line-height:50px;" class="js_payoffTable">
+                <tr>
+                    <td><span style="color:red;">*</span>新快递单号：</td>
+                    <td style="min-width:400px;">
+                        <input type="text" class="search-f-ipt1" name="update_courier_number" value="">
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div style="width:auto;height:1px;background:#CCC;margin-bottom:20px;"></div>
+        <div class="float-confirm-btns" style="padding-bottom:30px;">
+            <a id="js_confirm_courier_number_btn" class="btn btn-success btn-sm left" href="javascript:void(0);">确定</a>
+            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+        </div>
+    </div>
+</div>
+
+<!--填写驳回原因-->
 <div class="float-confirm js_confirm_reject_div" style="z-index: 20000; display: none; width:auto;">
     <div class="float-confirm-con">
         <p style="font-size:18px;color:#23a18b;">填写驳回原因</p>
@@ -239,7 +265,7 @@
         </div>
     </div>
 </div>
--->
+
 <script>
     /*
     $('#mailed_time').datetimepicker({
@@ -297,7 +323,7 @@
         showConfirmDiv($('.js_confirm_make_invoice_div'), invoice_id);
     });
 
-    /*触发弹出驳回原因填写页面
+    //触发弹出驳回原因填写页面
     $('.js_confirm_reject').click(function() {
         var invoice_id = $(this).closest('tr').data('id');
 
@@ -305,7 +331,17 @@
         $('textarea[name="reject_remark"]').val('');
 
         showConfirmDiv($('.js_confirm_reject_div'), invoice_id);
-    });*/
+    });
+
+    //触发弹出新快递单号填写页面
+    $('.js_confirm_courier_number').click(function() {
+        var invoice_id = $(this).closest('tr').data('id');
+
+        //清空旧数据
+        $('textarea[name="courier_number"]').val('');
+
+        showConfirmDiv($('.js_confirm_courier_number_div'), invoice_id);
+    });
 
     //关闭弹出层
     $('.js_cancel').click(function() {
@@ -393,7 +429,7 @@
         });
     });
 
-    /*提交驳回原因
+    //提交驳回原因
     $('#js_confirm_reject_btn').click(function() {
         var invoice_id = $('.js_confirm_reject_div').data('id');
         var reject_remark  = $.trim($('textarea[name="reject_remark"]').val());
@@ -406,7 +442,7 @@
         $.ajax({
             url: "{AnUrl('invoice/admin/confirm_reject')}",
             data: {
-                "invoice_id": invoice_id,
+                "id": invoice_id,
                 "reject_remark": reject_remark
             },
             type: 'post',
@@ -417,11 +453,45 @@
                     showMsg(data.message);
                 } else {
                     showMsg('驳回成功');
-                    location.reload();
+                    setTimeout(function(){
+                        window.location.reload();
+                    }, 500);
                 }
             }
         });
-    });*/
+    });
+
+    //提交修改的快递单号
+    $('#js_confirm_courier_number_btn').click(function() {
+        var invoice_id = $('.js_confirm_courier_number_div').data('id');
+        var courier_number  = $.trim($('input[name="update_courier_number"]').val());
+
+        if (!courier_number) {
+            showMsg('快递单号必填');
+            return false;
+        }
+
+        $.ajax({
+            url: "{AnUrl('invoice/admin/update_courier_number')}",
+            data: {
+                "id": invoice_id,
+                "courier_number": courier_number
+            },
+            type: 'post',
+            dataType: 'json',
+            async: false,
+            success: function (data) {
+                if (data.flag == 1) {
+                    showMsg(data.message);
+                } else {
+                    showMsg('修改成功');
+                    setTimeout(function(){
+                        window.location.reload();
+                    }, 500);
+                }
+            }
+        });
+    });
 </script>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
