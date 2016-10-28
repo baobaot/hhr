@@ -404,19 +404,19 @@ class Action
      */
     public function create_store() {
         // 验证接口
-        $owner_id = an_request('owner_id', 0);
-        $mobile = an_request('mobile', '');
-        $name = an_request('name', '');
+        $owner_id = Request::Post('owner_id', 0);
+        $mobile = Request::Post('mobile', '');
+        $name = Request::Post('name', '');
         $mobile = trim($mobile);
         //获取分店信息
-        $title = an_request('title', '');
-        $title_branch = an_request('title_branch', '');
-        $type = an_request('type', 0);
-        $address_code = an_request('address_code', -1);
-        $address = an_request('address', '');
-        $longitude = an_request('longitude', '');
-        $latitude = an_request('latitude', '');
-        $cover = an_request('cover', '');
+        $title = Request::Post('title', '');
+        $title_branch = Request::Post('title_branch', '');
+        $type = Request::Post('type', 0);
+        $address_code = Request::Post('address_code', -1);
+        $address = Request::Post('address', '');
+        $longitude = Request::Post('longitude', '');
+        $latitude = Request::Post('latitude', '');
+        $cover = Request::Post('cover', '');
 
         $check_params = array(
             'owner_id' => $owner_id,
@@ -452,13 +452,13 @@ class Action
      */
     public function update_store_info() {
         // 验证接口
-        $store_id = an_request('store_id', 0);
-        $name = an_request('name', '');
-        $mobile = an_request('mobile', '');
+        $store_id = Request::Post('store_id', 0);
+        $name = Request::Post('name', '');
+        $mobile = Request::Post('mobile', '');
         $title_branch = Request::Post('title_branch', '');
-        $address = an_request('address', '');
-        $cover = an_request('cover', '');
-        $is_cover = an_request('is_cover', 0);
+        $address = Request::Post('address', '');
+        $cover = Request::Post('cover', '');
+        $is_cover = Request::Post('is_cover', 0);
 
         $check_params = array(
             'store_id' => $store_id,
@@ -485,22 +485,22 @@ class Action
      */
     public function create_new_user_store() {
         // 总店信息
-        $name = an_request('name', '', 'post');
-        $mobile = trim(an_request('mobile', '', 'post'));
-        $title = an_request('title', '', 'post');
-        $type = an_request('type', 0, 'post');
-        $cert_type = an_request('cert_type', 0, 'post');
-        $cert_idcard_front = an_request('cert_idcard_front', '', 'post');
-        $cert_idcard_back = an_request('cert_idcard_back', '', 'post');
-        $cert_company = an_request('cert_company', '', 'post');
+        $name = Request::Post('name', '');
+        $mobile = trim(Request::Post('mobile', ''));
+        $title = Request::Post('title', '');
+        $type = Request::Post('type', 0);
+        $cert_type = Request::Post('cert_type', 0);
+        $cert_idcard_front = Request::Post('cert_idcard_front', '');
+        $cert_idcard_back = Request::Post('cert_idcard_back', '');
+        $cert_company = Request::Post('cert_company', '');
 
         // 分店信息
-        $title_branch = an_request('title_branch', '', 'post');
-        $address_code = an_request('address_code', -1, 'post');
-        $address = an_request('address', '', 'post');
-        $longitude = an_request('longitude', '', 'post');
-        $latitude = an_request('latitude', '', 'post');
-        $cover = an_request('cover', '', 'post');
+        $title_branch = Request::Post('title_branch', '');
+        $address_code = Request::Post('address_code', -1);
+        $address = Request::Post('address', '');
+        $longitude = Request::Post('longitude', '');
+        $latitude = Request::Post('latitude', '');
+        $cover = Request::Post('cover', '');
 
         $check_params = array(
             // 总店店主名
@@ -525,6 +525,8 @@ class Action
             'latitude' => $latitude,
             'cover' => $cover
         );
+
+        api_helper::_p($check_params);
 
         // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
         if ($address_code == -1) {

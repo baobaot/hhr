@@ -1816,11 +1816,9 @@ function is_weixin() {
 function an_request($key, $default = '', $type = 'request', $do_filter = 1) {
     if ('get' == $type) {
         $value = Request::Get($key, $default);
-
     } else {
         if ('post' == $type) {
             $value = Request::Post($key, $default);
-
         } else {
             $value = Request::getParam($key, $default);
         }
