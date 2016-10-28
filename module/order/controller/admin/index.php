@@ -171,60 +171,61 @@ class Action
                 $order_by .= $pager->getLimit($page_no);
             }
             $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
             foreach ($order_list as $k => $v) {
                 // 获取订单分支表信息
                 $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
                 if (!empty($order_branch_info)) {
-                    $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
+                    $v['receiver_type'] = $order_branch_info['receiver_type'];
                     if (1 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '合伙人确认到货';
+                        $v['receiver_extra'] = '合伙人确认到货';
                     } elseif (3 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
+                        $v['receiver_extra'] = '超过七天系统自动确认到货';
                     } elseif (2 == $order_branch_info['receiver_type']) {
-                        $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
+                        $v['receiver_extra'] = $order_branch_info['receiver_extra'];
                     } else {
-                        $order_list[$k]['receiver_extra'] = '';
+                        $v['receiver_extra'] = '';
                     }
                 } else {
-                    $order_list[$k]['receiver_type'] = 0;
-                    $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
+                    $v['receiver_type'] = 0;
+                    $v['receiver_extra'] = '此单出现致命问题!请联系管理员';
                 }
                 // 商品
-                $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
+                $v['order_relation'] = _model('order_relation')->getList(array(
                     'order_id' => $v['id'],
                     'status' => 1
                 ));
                 // 商品数量
-                $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+                $v['order_relation_count'] = count($v['order_relation']);
 
                 // 兑换
-                $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
+                $v['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
                     'order_id' => $v['id'],
                     'status' => 1
                 ));
 
                 // 兑换数量
-                $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+                $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
 
                 //商品总量
-                $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
-                                               $order_list[$k]['order_exchange_relation_count'];
+                $v['sku_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
 
                 // 扣完了余额还要付多少
-                $order_list[$k]['need_to_pay'] = $order_list[$k]['price'] - $order_list[$k]['pay_user_money'];
-
+                $v['need_to_pay'] = $v['price'] - $v['pay_user_money'];
 
                 // 合伙人余额
-                $order_list[$k]['user_money'] = $dealer_money_list[$v['user_id']]['user_money'];
+                $v['user_money'] = isset($dealer_money_list[$v['user_id']])
+                    ? $dealer_money_list[$v['user_id']]['user_money'] : 0;
 
                 // 够不够扣的
-                $order_list[$k]['enough_to_pay'] = $order_list[$k]['need_to_pay'] > $dealer_money_list[$v['user_id']]
-                    ? false : true;
+                $v['enough_to_pay'] = $v['need_to_pay'] > $v['user_money'] ? false : true;
 
-                $order_list[$k]['operation'] = order_helper::get_dealer_order_operation($v['id']);
+                $v['operation'] = order_helper::get_dealer_order_operation($v['id']);
 
                 // 转换状态
-                $order_list[$k]['progress'] = order_config::dealer_progress_o2n($v['progress']);
+                $v['progress'] = order_config::dealer_progress_o2n($v['progress']);
+
+                $order_list[$k] = $v;
             }
 
             if ($is_excel) {
