@@ -166,6 +166,9 @@ $(function(){
                   showMsg(data.message);
               } else {
                   showMsg('操作成功');
+                  setTimeout(function(){
+                      window.location.reload();
+                  }, 500);
               }
           }, 'json');
       });

@@ -117,6 +117,7 @@
             if (RULES[data.CLASS].hasOwnProperty(rule_id) && $.isArray(RULES[data.CLASS][rule_id])) {
                 if (!data[data.CLASS + '_' + rule_id]) {
                     showMsg('请选择' + RULES[data.CLASS][rule_id][0]);
+                    return false;
                 }
             }
         }

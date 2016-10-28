@@ -180,6 +180,37 @@ class order_config
     );
 
     /**
+     * 订单Excel导出字段
+     * @var array
+     */
+    public static $order_export_column = array(
+        'order_id' => '订单编号',
+        'id' => '序号',
+        'order_time' => '下单时间',
+        'order_status' => '订单状态',
+        'order_type' => '订单类型',
+        'goods_name' => '商品名称',
+        'cup_type' => '杯型',
+        'exchange_amount' => '兑换数量',
+        'exchange_total_price' => '兑换总价',
+        'amount' => '现付数量',
+        'price' => '现付总价',
+        'total_amount' => '总数量',
+        'order_price' => '订单总价',
+        'order_pay_price' => '实际支付',
+        'order_pay_type' => '支付方式',
+        'order_pay_time' => '支付时间',
+        'partner_name' => '合伙人姓名',
+        'partner_phone' => '合伙人电话',
+        'store_id' => '店铺ID',
+        'store_name' => '店铺名称',
+        'store_addr' => '店铺地址',
+        'store_owner' => '掌柜信息',
+        'receiver' => '收货人信息',
+        'order_delivery_status' => '送货单状态',
+    );
+
+    /**
      * 转换旧状态->新状态
      *
      * @param $progress
