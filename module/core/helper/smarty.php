@@ -118,6 +118,17 @@ function smarty_function_include_core($params, &$smarty) {
     return $smarty->fetch(MODULE_CORE . "/template/{$params['file']}");
 }
 
+function smarty_function_include($params, &$smarty) {
+    if (empty($params['file'])) {
+        throw new SmartyException('请输入包含的模板地址');
+        return false;
+    }
+
+    $smarty->assign($params);
+
+    return $smarty->fetch(MODULE_PATH . "/template/{$params['file']}");
+}
+
 /**
  * 包含根目录的公共模版
  * @param array $params
