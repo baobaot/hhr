@@ -16,14 +16,11 @@ class Action
 {
     private $per_page = 100;
 
-    /**
-     * 显示订单列表
-     */
-    public function index() {
+    private function dealer_order_list(array $params = array()) {
 
         $page_no = $status = $progress = $task_user_id = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = null;
 
-        extract(URLTracker::init(array(
+        extract(URLTracker::init(parse_param(array(
             'search_filter' => array(),
             'page_no' => 1,
             'status' => 1,
@@ -32,7 +29,7 @@ class Action
             'is_excel' => 0,
             'status' => 1,
             'exchange_type' => '',
-        )));
+        ), $params)));
 
         // 拼装搜索条件
         $filter = array();
@@ -163,14 +160,12 @@ class Action
 
         if ($order_count) {
 
-            // 商品 -> 分类索引
-            $category = goods_helper::get_goods_category_ids();
-
             $pager = new Pager($this->per_page);
             if ($pager->generate($order_count)) {
                 Response::assign('pager', $pager);
             }
             $order_by = ' ORDER BY `id` DESC ';
+
             if (!$is_excel) {
                 $order_by .= $pager->getLimit($page_no);
             }
@@ -230,14 +225,73 @@ class Action
             if ($is_excel) {
                 $this->export_excel($order_list);
             }
-            Response::assign('count', $order_count);
         }
 
         Response::assign('role_id', $role_id);
         Response::assign('order_list', $order_list);
-        Response::assign('search_filter', $search_filter);
+    }
 
-        Response::display('admin/order_list.html');
+    /**
+     * 合伙人订单列表
+     */
+    public function index() {
+        $this->dealer_order_list();
+        Response::display('admin/dealer_order_list.html');
+    }
+
+    /**
+     * 合伙人订单列表::待扣款
+     * 综合业务部
+     */
+    public function dealer_order_confirm() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_WAIT_PAY,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k != order_config::DEALER_WAIT_PAY && $k != order_config::DEALER_WAIT_CONFIRM) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_confirm_list.html');
+    }
+
+    /**
+     * 合伙人订单列表::待发货
+     * 仓库
+     */
+    public function dealer_order_factory() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_WAIT_PRINT,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k < order_config::DEALER_WAIT_PRINT || $k > order_config::DEALER_SENDING) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_factory_list.html');
+    }
+
+
+    /**
+     * 合伙人订单列表::确认到货
+     * 综合助理
+     */
+    public function dealer_order_done() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_SENDING,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k != order_config::DEALER_SENDING) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_done_list.html');
     }
 
     /**

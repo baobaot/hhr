@@ -1,43 +1,16 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
+<style>
+    .js_order_operation hr {
+        display: none;
+    }
+</style>
 <div class="page-header border-bottom clearfix">
     <h2 class="left">{if $status == 0}回收{/if}订单详情</h2>
     <div class="right js_order_operation" style="padding-top: 10px;">
-    {if $order_info.status}
-        {if $order_info.progress == order_config::DEALER_WAIT_PAY}
-        <a class="btn btn-xs btn-primary js_orderProgressBtn" data-action="DEALER_ACTION_CANCEL" data-order_id="{$order_info.id}">取消订单</a>
-        {if $order_info.enough_to_pay}
-        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MINUS"
-           data-order_id="{$order_info.id}">确认扣款</a>
-        {else}
-        <label class="btn btn-xs btn-default">余额不足</label>
+        {if $order_info.status}
+        {include file="part/dealer_order_operation.html"}
         {/if}
-        {/if}
-        {if $order_info.progress == order_config::DEALER_WAIT_CONFIRM}
-        <a class="btn btn-xs btn-primary js_orderProgressBtn" data-action="DEALER_ACTION_CANCEL" data-order_id="{$order_info.id}">取消订单</a>
-        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_ADD_GOODS" data-order_id="{$order_info.id}">添加备注(赠品)</a>
-        <a class="btn btn-xs btn-success js_orderProgressBtn" data-action="DEALER_ACTION_CONFIRM" data-order_id="{$order_info.id}">确认订单</a>
-        {/if}
-        {if $order_info.progress == order_config::DEALER_WAIT_PRINT}
-        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_PRINT"
-           data-order_id="{$order_info.id}">打印订单</a>
-        {/if}
-        {if $order_info.progress == order_config::DEALER_WAIT_PREPARE}
-        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
-        <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PREPARE" data-order_id="{$order_info.id}">开始备货</a>
-        {/if}
-        {if $order_info.progress == order_config::DEALER_WAIT_SEND}
-        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
-        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$order_info.id}">确认发货</a>
-        {/if}
-        {if $order_info.progress == order_config::DEALER_SENDING}
-        <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
-        <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MODIFY_DELIVERY"
-           data-order_id="{$order_info.id}">货单填写</a>
-        <a class="btn btn-xs btn-success js_orderProgressBtn" data-action="DEALER_ACTION_DONE"
-           data-order_id="{$order_info.id}">确认到货</a>
-        {/if}
-    {/if}
     </div>
 </div>
 <table class="list-table" style="width:600px">
