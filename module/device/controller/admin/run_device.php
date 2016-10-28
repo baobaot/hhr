@@ -37,14 +37,18 @@ class Action
                         ));
                         $dev_id = $device['id'];
                     } else {
-                        $dev_id = _model('device')->create(array(
-                            'code' => $code,
-                            'type' => $type,
-                            'status' => $renew_type,
-                            'add_time' => datetime(),
-                        ));
+                        if ($type == 'ZX' && substr($code, 0, 3) == 'ZX1') {
+                            $dev_id = _model('device')->create(array(
+                                'code' => $code,
+                                'type' => $type,
+                                'status' => $renew_type,
+                                'add_time' => datetime(),
+                            ));
+                        }
                     }
-                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type, '', $info);
+                    if ($dev_id) {
+                        device_helper::save_user_device_record('', $type, $dev_id, $renew_type, '', $info);
+                    }
                 }
             }
 
