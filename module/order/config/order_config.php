@@ -6,13 +6,17 @@
 class order_config
 {
 
-    // 合伙人订单状态
-    public static $dealer_progress = array(
+
+    // 合伙人订单状态, 旧流程
+    public static $dealer_progress_old = array(
         '1' => '待收款(旧)',
         '3' => '等待配送(旧)',
         '5' => '配送中(旧)',
         '10' => '配送完成(旧)',
-        // 新流程
+    );
+
+    // 合伙人订单状态, 新流程
+    public static $dealer_progress = array(
         '15' => '订单取消',
         '20' => '待扣款',
         '30' => '已扣款待确认',
