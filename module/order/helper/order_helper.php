@@ -649,15 +649,47 @@ class order_helper
         }
 
         foreach ($order_relation_list as $k => $v) {
-            // $snapshot_info = goods_helper::get_snapshot_info($v['id']);
-            // $order_relation_list[$k]['goods_title'] = $snapshot_info['goods_title'];
-            // if (!isset($snapshot_info['sku_cover']) || $snapshot_info['sku_cover'] == '' || strlen($snapshot_info['sku_cover']) == 0) {
             $order_relation_list[$k]['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
-            // } else {
-            //     $order_relation_list[$k]['goods_cover'] = $snapshot_info['sku_cover'];
-            // }
-
         }
+        return $order_relation_list;
+    }
+
+    /**
+     * 获取商品关系模型
+     *
+     * @param $order_id
+     * @param string $relation_type
+     * @return array
+     * @throws AnException
+     */
+    public static function get_order_X_relation_by_order_id($order_id, $relation_type = '') {
+
+        if (!$order_id) {
+            return array();
+        }
+
+        $filter['order_id'] = $order_id;
+
+        if ($relation_type && in_array($relation_type, array('exchange'))) {
+            $relation_type = '_' . $relation_type;
+        } else {
+            $relation_type = '';
+        }
+
+        $table = 'order' . $relation_type . '_relation';
+
+        $order_relation_list = _model($table)->getList($filter);
+
+        if (!$order_relation_list) {
+            return array();
+        }
+
+        foreach ($order_relation_list as $k => $v) {
+            $order_relation_list[$k]['goods_info'] = goods_helper::get_goods_info($v['goods_id']);
+            $order_relation_list[$k]['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
+            $order_relation_list[$k]['category'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['title'];
+        }
+
         return $order_relation_list;
     }
 
@@ -1668,17 +1700,17 @@ class order_helper
 
         return $order_list;
     }
+
     /**
      * [订单导出模板]
-     * @param  array  $data [description]
+     * @param  array $data [description]
      * @return [type]       [description]
      */
-    public static function decorator_order_export($data = array())
-    {
+    public static function decorator_order_export($data = array()) {
         $order = array();
         foreach ($data as $key => $value) {
             //订单编号(流水号)
-            $order[$key]['order_id'] = " ".order_helper::order_id_encode($value['id']);
+            $order[$key]['order_id'] = " " . order_helper::order_id_encode($value['id']);
             $order[$key]['order_time'] = $value['add_time'];
             $order[$key]['id'] = $value['id'];
             //订单状态
@@ -1686,7 +1718,7 @@ class order_helper
             //订单类型
             $order[$key]['order_type'] = order_config::$order_type[$value['type']];
             //订单总价
-            $order[$key]['order_price'] = " ".$value['price'];
+            $order[$key]['order_price'] = " " . $value['price'];
             //订单类型
             $order[$key]['order_pay_type'] = order_config::$pay_type[$value['pay_type']];
             //支付时间
@@ -1697,11 +1729,11 @@ class order_helper
             $order[$key]['partner_phone'] = $value['dealer_info']['mobile'];
             //店铺信息
             $order[$key]['store_id'] = $value['store_info']['id'];
-            $order[$key]['store_name'] = $value['store_info']['title'] .' - '.$value['store_info']['title_branch'];
+            $order[$key]['store_name'] = $value['store_info']['title'] . ' - ' . $value['store_info']['title_branch'];
             $order[$key]['store_addr'] = $value['store_info']['address'];
             $order[$key]['store_owner'] = user_helper::get_realname_by_id($value['user_id']);
             //收货人信息
-            $address = "收货人:".$value['receiver']."(".$value['mobile'].")"." \r收货地址:".$value['address'];
+            $address = "收货人:" . $value['receiver'] . "(" . $value['mobile'] . ")" . " \r收货地址:" . $value['address'];
             $order[$key]['receiver'] = $address;
 
             //送货单状态
@@ -1715,13 +1747,13 @@ class order_helper
                 $goods_info = goods_helper::get_goods_info($relation['goods_id']);
                 $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
                 $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
-                $order[$key]['goods_info'][$goodsKey]['price'] = " ".$relation['real_price'];
+                $order[$key]['goods_info'][$goodsKey]['price'] = " " . $relation['real_price'];
                 $cup_type = ($relation['cup_type'] == 0) ? '没有散装商品' : '散装商品';
                 $order[$key]['goods_info'][$goodsKey]['cup_type'] = $cup_type;
                 $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = 0;
                 $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = 0;
 
-                $price          += $relation['real_price']; //实际支付
+                $price += $relation['real_price']; //实际支付
             }
             //兑换商品
             foreach ($value['order_exchange_relation'] as $exchange) {
@@ -1731,20 +1763,21 @@ class order_helper
                     'amount' => 0,
                     'price' => 0,
                     'cup_type' => '没有散装商品',
-                    'exchange_amount'     => $exchange['goods_num'],
-                    'exchange_total_price' => " ".$exchange['real_price']
+                    'exchange_amount' => $exchange['goods_num'],
+                    'exchange_total_price' => " " . $exchange['real_price']
                 );
                 array_push($order[$key]['goods_info'], $exchange_goods);
             }
             //订单中的商品数量
             $order[$key]['total_amount'] = $value['goods_num'] + $value['exchange_num'];
-            $order[$key]['pay_price'] = " ".$price; //实际支付
+            $order[$key]['pay_price'] = " " . $price; //实际支付
         }
         return $order;
     }
-    public static function cup_list($cup_type)
-    {
-        if ($cup_type == 'small'){}
+
+    public static function cup_list($cup_type) {
+        if ($cup_type == 'small') {
+        }
     }
 
     /**

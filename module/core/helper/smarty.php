@@ -126,7 +126,7 @@ function smarty_function_include($params, &$smarty) {
 
     $smarty->assign($params);
 
-    return $smarty->fetch(MODULE_PATH . "/template/{$params['file']}");
+    return $smarty->fetch("{$params['file']}");
 }
 
 /**

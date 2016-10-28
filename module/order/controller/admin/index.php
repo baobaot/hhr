@@ -162,6 +162,10 @@ class Action
         $order_count = _model('order')->getTotal(enable_filter($filter));
 
         if ($order_count) {
+
+            // 商品 -> 分类索引
+            $category = goods_helper::get_goods_category_ids();
+
             $pager = new Pager($this->per_page);
             if ($pager->generate($order_count)) {
                 Response::assign('pager', $pager);
@@ -191,18 +195,13 @@ class Action
                     $v['receiver_extra'] = '此单出现致命问题!请联系管理员';
                 }
                 // 商品
-                $v['order_relation'] = _model('order_relation')->getList(array(
-                    'order_id' => $v['id'],
-                    'status' => 1
-                ));
+                $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
+
                 // 商品数量
                 $v['order_relation_count'] = count($v['order_relation']);
 
                 // 兑换
-                $v['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
-                    'order_id' => $v['id'],
-                    'status' => 1
-                ));
+                $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
 
                 // 兑换数量
                 $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
