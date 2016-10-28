@@ -77,7 +77,7 @@ class Action
         );
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $res = _widget('dealers')->delete_marketing($this->user_info, $marketing_id);
         if ($res['flag']) {
@@ -103,7 +103,7 @@ class Action
         }
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $flag = _widget('dealers')->delete_dealer_address($this->user_id, $address_id);
         if (!$flag) {
@@ -149,7 +149,7 @@ class Action
         }
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $flag = _widget('dealers')->update_address($province_code, $city_code, $county_code, $dealer_address, $dealer_name, $dealer_mobile, $this->user_id, $address_id, 0);
         if (!$flag) {
@@ -176,7 +176,7 @@ class Action
             'bank_name' => $bank_name
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $dealer_id = $this->user_info['id'];
 
@@ -221,7 +221,7 @@ class Action
             'job' => $job
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $result = _widget('dealers')->update_marketing_detail($this->user_info, $marketing_id, $realname, $bank_name, $bank_cardno, $idcard, $gender, $email, $qq, $weixin, $department, $job);
 
@@ -251,7 +251,7 @@ class Action
         );
 
         // 验签
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         // 迁移到其他市场人员旗下
         if ($to_agency != -1) {
@@ -328,7 +328,7 @@ class Action
             'job' => $job
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
         if (!$realname) {
             api_helper::return_data(1, '请正确的填写真实姓名');
         }
@@ -467,7 +467,7 @@ class Action
         // 短信发送市场人员通知
         $replace_arr = array('name' => $realname, 'user_name' => $mobile, 'code' => $return_info['password']);
         aliysms_helper::sms_send('抱抱堂', $replace_arr, $mobile, 'add_marketing');
-        api_helper::return_data(0, 'success', $return_info, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $return_info);
     }
 
     // 获取市场人员列表
@@ -484,7 +484,7 @@ class Action
         $is_move_store_data = an_request('t', 0);
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign(array(), 1);
+        api_helper::check_sign(array(), 1);
 
         $filter = array(
             'agency_id' => $this->user_id,
@@ -536,7 +536,7 @@ class Action
             $marketing_user_list[] = $tmp_user_info;
         }
 
-        api_helper::return_data(0, 'success', $marketing_user_list, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $marketing_user_list);
     }
 
     //获取市场人员详细信息
@@ -547,7 +547,7 @@ class Action
             'marketing_id' => $marketing_id
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$marketing_id) {
             api_helper::return_data(1, '参数无效');
@@ -593,7 +593,7 @@ class Action
         //本月销量数目
         $return_info['month_sales_num'] = _widget('stat.api_stat')->get_marketing_sale_data($marketing_id, 'curr_month', 'box');
 
-        api_helper::return_data(0, 'success', $return_info, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $return_info);
     }
 
     /**
@@ -609,7 +609,7 @@ class Action
             'marketing_id' => $marketing_id
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $result = _widget('dealers')->change_people_status($this->user_id, $marketing_id, $status);
         if ($result['flag']) {
@@ -653,7 +653,7 @@ class Action
             'job' => $job
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$marketing_id) {
             api_helper::return_data(1, '操作的市场人员无效[1]');
@@ -742,7 +742,7 @@ class Action
             $marketing_update_info['idcard'] = $idcard;
         }
         _model('user_marketing')->update($marketing_info['id'], $marketing_update_info);
-        api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+        api_helper::return_data(0, 'success', array());
     }
 
     //解约市场人员
@@ -757,7 +757,7 @@ class Action
             'other_marketing_id' => $other_marketing_id
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$marketing_id) {
             api_helper::return_data(1, '操作的市场人员无效[1]');
@@ -793,7 +793,7 @@ class Action
             _model('store')->update(array('marketing_id' => $marketing_id), array('marketing_id' => $other_marketing_id));
             _model('user_store')->update(array('marketing_id' => $marketing_id), array('marketing_id' => $other_marketing_id));
 
-            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array());
         } else {
             api_helper::return_data(1, '网络问题，请重新提交');
         }
@@ -815,7 +815,7 @@ class Action
         );
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
 
         $filter = array(
@@ -907,7 +907,7 @@ class Action
         } else {
             $result_data = $goods_list;
         }
-        api_helper::return_data(0, 'success', $result_data, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $result_data);
     }
 
     // 获取合伙人现有的库存列表
@@ -919,7 +919,7 @@ class Action
             'page' => $page
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         // $store_info = _uri('store', array('user_id' => $this->user_id));
         $store_info = $this->store_info;
@@ -964,7 +964,7 @@ class Action
                 $store_goods_list[$key]['sku_list'] = $sku_list;
             }
         }
-        api_helper::return_data(0, 'success', $store_goods_list, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $store_goods_list);
     }
 
     // 修改商品单价并上架
@@ -978,7 +978,7 @@ class Action
             'store_id' => $store_id
         );
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$store_id) {
             api_helper::return_data(1, '商户ID无效');
@@ -1066,7 +1066,7 @@ class Action
                 _widget('order.message')->edit_goods_price_message($this->user_info, $store_info, $marketing_user_info, $agency_user_info);
             }
         }
-        api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+        api_helper::return_data(0, 'success', array());
     }
 
     //下架商品
@@ -1082,7 +1082,7 @@ class Action
     //            'sku_id' => $sku_id
     //        );
     //        //验证密钥
-    //        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+    //        api_helper::check_sign($sign_param, 1);
     //
     //        if (!$goods_id) {
     //            api_helper::return_data(1, '商品ID无效');
@@ -1111,7 +1111,7 @@ class Action
     //        $affected = _model('store_goods_sku')->update($filter, array('status' => 0));
     //
     //        if ($affected) {
-    //            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+    //            api_helper::return_data(0, 'success', array());
     //        } else {
     //            api_helper::return_data(1, '网络问题，请重新提交');
     //        }
@@ -1130,7 +1130,7 @@ class Action
     //            'edit_addon_price' => $edit_addon_price
     //        );
     //        //验证密钥
-    //        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+    //        api_helper::check_sign($sign_param, 1);
     //
     //        if (!$owner_id) {
     //            api_helper::return_data(1, '总店ID无效');
@@ -1156,7 +1156,7 @@ class Action
     //
     //        $affected = _model('user_store')->update($user_store_info['id'], array('addon_price' => $edit_addon_price));
     //        if ($affected) {
-    //            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+    //            api_helper::return_data(0, 'success', array());
     //        } else {
     //            api_helper::return_data(1, '网络问题，请重新提交');
     //        }
@@ -1181,7 +1181,7 @@ class Action
         );
 
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if ($this->user_info['role_type'] == user_config::AGENCY) {
             // 如果是合伙人
@@ -1209,7 +1209,7 @@ class Action
             }
         }
 
-        $progress_list = order_config::$progress;
+        $progress_list = order_config::$store_progress;
         if ($progress) {
             $progress_arr = explode(',', $progress);
             foreach ($progress_arr as $key => $value) {
@@ -1359,7 +1359,7 @@ class Action
             'pages' => $page_arr,
         );
 
-        api_helper::return_data(0, 'success', $return_data, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $return_data);
     }
 
     /**
@@ -1380,7 +1380,7 @@ class Action
         );
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $res = _widget('dealers')->dealer_assign_order($this->user_info, $order_no, $assigned_id, $other_assigned_name, $other_assigned_mobile);
         if ($res['flag']) {
@@ -1406,7 +1406,7 @@ class Action
         );
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
         $assigned_id = (int)$assigned_id;
 
         if (!$order_no) {
@@ -1523,7 +1523,7 @@ class Action
                     _widget('order')->update_order_progress($order_no, 5, '', $this->user_info);
                 }
 
-                api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+                api_helper::return_data(0, 'success', array());
             } else {
                 api_helper::return_data(1, '网络错误，请重试');
             }
@@ -1573,7 +1573,7 @@ class Action
                 $sms_agency_info['user_name'] = $agency_user_info['realname'];
 
                 _widget('dealers.message')->assigned_order_message($sms_store_info, $sms_market_info, $sms_agency_info, 0);
-                api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+                api_helper::return_data(0, 'success', array());
 
             } else {
                 api_helper::return_data(1, '网络错误，请重试');
@@ -1636,7 +1636,7 @@ class Action
         );
 
         // 验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$order_goods_list) {
             api_helper::return_data(1, '请传递商品具体信息参数');
@@ -1919,8 +1919,8 @@ class Action
             'price' => $order_price_sum,
             'user_id' => $this->user_id,
             'store_id' => $store_id,
-            // 'mobile'  => $mobile,
             'deliver_type' => $deliver_type,
+            'progress' => order_config::DEALER_WAIT_PAY,
             'pay_type' => $pay_type,
             'goods_num' => $order_goods_num,
             'exchange_num' => $order_exchange_num,
@@ -1953,7 +1953,16 @@ class Action
             $real_user_money = floatval($user_info['user_money']);
             $order_price_sum = floatval($order_price_sum);
             $pay_user_money = $order_price_sum >= $real_user_money ? $real_user_money : $order_price_sum;
-            // $pay_cash = $order_price_sum - $pay_user_money;
+
+            // 余额付不清: order_config::DEALER_WAIT_PAY
+            // 余额足矣付清: order_config::DEALER_WAIT_CONFIRM
+            if ($order_price_sum > $pay_user_money) {
+                $info['progress'] = order_config::DEALER_WAIT_PAY;
+            } else {
+                $info['progress'] = order_config::DEALER_WAIT_CONFIRM;
+                $info['is_pay'] = 1;
+                $info['pay_time'] = datetime();
+            }
             $info['pay_user_money'] = $pay_user_money;
         }
 
@@ -1968,7 +1977,8 @@ class Action
             if (isset($info['pay_user_money']) && $info['pay_user_money'] > 0) {
                 user_money_helper::change_user_money(array(
                     'user_id' => $user_info['id'],
-                    'user_money' => -1 * $info['pay_user_money']
+                    'user_money' => -1 * $info['pay_user_money'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['user_money'] = _uri('user', $store_info['user_id'], 'user_money');
             }
@@ -1978,7 +1988,8 @@ class Action
                 bbcoin_helper::change_bbcoin(array(
                     'user_id' => $user_info['id'],
                     'res_id' => bbcoin_config::RES_TYPE_EXCHANGE,
-                    'bbcoin' => -1 * $info['pay_bbcoin']
+                    'bbcoin' => -1 * $info['pay_bbcoin'],
+                    'order_id' => $order_id,
                 ));
                 $user_info['bbcoin'] = _uri('user', $store_info['user_id'], 'bbcoin');
             }
@@ -2008,6 +2019,9 @@ class Action
                 cup_helper::save_cup_record($order_id, $store_id, $cup_num_data);
             }
 
+            // 订单行为记录
+            order_helper::record_dealer_order_operation($order_id, $info['progress'], order_config::DEALER_ACTION_CREATE);
+
             // 更新合伙人默认仓库地址
             store_helper::update_dealer_default_address($dealer_address_id, $order_id);
 
@@ -2015,13 +2029,13 @@ class Action
             _widget('dealers.message')->dealer_trade_order_message($order_id_encode, $store_info);
 
             // 进货完成更新 is_init
-            $result = store_helper::update_init_store($store_id);
+            store_helper::update_init_store($store_id);
 
             api_helper::return_data(0, 'success', array(
                 'order_id' => $order_id_encode,
                 'user_money' => $user_info['user_money'],
                 'bbcoin' => $user_info['bbcoin']
-            ), $this->api_stat_id);
+            ));
         } else {
             api_helper::return_data(1, '网络原因，提交订单失败');
         }
@@ -2043,7 +2057,7 @@ class Action
             'init_cup_list' => $init_cup_list
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$init_goods_list) {
             api_helper::return_data(1, '请传递商品具体信息参数');
@@ -2064,7 +2078,7 @@ class Action
         if ($return_status && $return_status['info'] == 'success') {
             // 更新最后一次盘点时间
             dealers_helper::save_last_change_record($this->user_id, $store_id, 'init_stock');
-            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array());
         } else {
             api_helper::return_data(1, $return_status['message']);
         }
@@ -2074,7 +2088,6 @@ class Action
     // 合伙人仓库地址列表
     public function get_dealer_address_list() {
         // 验证密钥
-        // $this->api_stat_id = api_helper::check_sign(array());
         $dealer_address_list = _widget('user')->get_dealer_address_list($this->user_id);
 
         if ($dealer_address_list) {
@@ -2085,6 +2098,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 合伙人提交支付凭证
      */
     public function trade_payoff_voucher() {
@@ -2104,7 +2118,7 @@ class Action
         );
 
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $order_id = order_helper::order_id_decode($order_no);
 
@@ -2118,6 +2132,56 @@ class Action
 
     }
 
+    /**
+     * 确认到货
+     */
+    public function confirm_order_receive() {
+
+        $order_id = an_request('order_id');
+
+        // 加密参数
+        $sign_param = array(
+            'order_id' => $order_id,
+        );
+
+        // 验证密钥
+        api_helper::check_sign($sign_param, 1);
+
+        $ret = order_helper::DEALER_ACTION_DONE(order_helper::order_id_decode($order_id));
+
+        if ($ret[0] === 0) {
+            api_helper::return_data(0, 'success');
+        } else {
+            api_helper::return_data(1, $ret[1]);
+        }
+    }
+
+
+    /**
+     * 取消订单
+     */
+    public function cancel_order() {
+
+        $order_id = an_request('order_id');
+        $reason = an_request('reason');
+
+        // 加密参数
+        $sign_param = array(
+            'order_id' => $order_id,
+            'reason' => $reason,
+        );
+
+        // 验证密钥
+        api_helper::check_sign($sign_param, 1);
+
+        $ret = order_helper::DEALER_ACTION_CANCEL(order_helper::order_id_decode($order_id), $reason);
+
+        if ($ret[0] === 0) {
+            api_helper::return_data(0, 'success');
+        } else {
+            api_helper::return_data(1, $ret[1]);
+        }
+    }
 
     /**
      * xdq 上传送货单并插入数据库 2016-07-02
@@ -2139,7 +2203,7 @@ class Action
         );
 
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         //xdq upload_img 公用保存图片api, which default is believed being successful
         //订单编码转化成订单ID
@@ -2189,9 +2253,9 @@ class Action
         if (!$is_invoice) {
             api_helper::return_data(1, '您还没有开票权限,请联系客服申请开通');
         }
-        
+
         //验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         //查询条件:
         //1,掌柜向该合伙人下的单,type为5
@@ -2201,7 +2265,8 @@ class Action
         //5,订单状态为配送完成(确认到货)的
         //6,没开过开票的订单make_invoice_status为0
         $last_month_date = date('Y-m-01 00:00:00', strtotime('-1 month')); //获取上月1号日期
-        
+        $last_tow_month_date = date('Y-m-01 00:00:00', strtotime('-2 month')); //获取上上月1号日期
+
         //$filter_store['is_allow_credit'] = 1;
         //$filter_store['type'] = array(100, 105);
         $filter_store['status !='] = 0;
@@ -2215,9 +2280,9 @@ class Action
         $filter_order['status'] = 1;
         $filter_order['type'] = 5;
         $filter_order['agency_id'] = $this->user_id;
-        $filter_order['progress'] = 10;
+        $filter_order['progress'] = order_config::DEALER_DONE;
         $filter_order['make_invoice_status'] = 0;
-        $filter_order['add_time >='] = $last_month_date;
+        $filter_order['add_time >='] = (date('d') <= 10) ? $last_tow_month_date : $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');
 
         $order_list = _model('order')->field('id', 'add_time', 'price', 'store_id')->getList(enable_filter($filter_order), 'order by `add_time` asc');
@@ -2248,6 +2313,6 @@ class Action
                 $data['list'] = $order_list;
             }
         }
-        api_helper::return_data(0, 'success', array('data' => $data), $this->api_stat_id);
+        api_helper::return_data(0, 'success', array('data' => $data));
     }
 }

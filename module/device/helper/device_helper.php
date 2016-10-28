@@ -72,6 +72,98 @@ class device_helper
     }
 
     /**
+     * 根据合伙人id和相关状态获取绑定设备总数
+     *
+     * @param $id
+     * @return bool
+     */
+    public static function get_bind_device_type_count_by_store_id($store_id, $type = '', $filter = array()) {
+        if (!$store_id) {
+            return 0;
+        }
+        $filter['store_id'] = $store_id;
+        if (!isset($filter['status'])) {
+            $filter['status'] = 2;
+        }
+        if ($type) {
+            $filter['type'] = $type;
+        }
+        return _model('store_device_relation')->getTotal($filter);
+    }
+
+
+    /**
+     * 通过总店id获取总店下所有的设备数量
+     */
+    public static function get_bind_device_count_by_owner_id($owner_id, $store_filter = array(), $device_filter = array()) {
+        if (!$owner_id) {
+            return 0;
+        }
+
+        if ($store_filter) {
+            $store_list = store_helper::get_store_list_by_owner_id($owner_id, $store_filter);
+        } else {
+            $store_list = store_helper::get_store_list_by_owner_id($owner_id);
+        }
+
+        if (!$store_list) {
+            return $owner_id;
+        }
+        $device_num = 0;
+        foreach ($store_list as $k => $v) {
+            $device_filter['store_id'] = $v['id'];
+            $device_filter['status'] = 2;
+            $device_num += _model('store_device_relation')->getTotal($device_filter);
+        }
+
+        return $device_num;
+    }
+
+    /**
+     * 获取指定类型的设备码
+     *
+     * @param string $type
+     * @param int $status
+     * @return array
+     * @throws AnException
+     */
+    public static function get_device_no_list_by_type($type = 'machine', $status = 2) {
+        if (!in_array($type, device_config::$TYPES)) {
+            return array();
+        }
+        return _model($type)->getList(array('status' => $status));
+    }
+
+    /**
+     * 获取设备绑定关系
+     *
+     * @param $device_id
+     * @return array
+     */
+    public static function get_store_device_relation($device_id) {
+        return _uri('store_device_relation', array('dev_id' => $device_id));
+    }
+
+    /**
+     * 判断店铺是否绑定设备
+     *
+     * @param $store_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function is_bind_device($store_id) {
+        if (!$store_id) {
+            return false;
+        }
+        $res = _model('store_device_relation')->getList(array('store_id' => $store_id, 'status' => 2));
+        if ($res) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
      * 获取设备id
      *
      * @param {integer} $id
@@ -108,8 +200,15 @@ class device_helper
 
         // 老设备 ZX
         if (!$device_id) {
-            if ($type === 'ZX') {
-                $device_id = _model('device')->create(array("code" => $device_no, 'status' => $status));
+            //必须为ZX1开头才可进行添加
+            if ($type === 'ZX' && substr($device_no, 0, 3) === 'ZX1') {
+                $device_id = _model('device')->create(array(
+                    'code' => $device_no,
+                    'type' => $type,
+                    'status' => $status
+                ));
+            } else {
+                return array('flag' => 'error', 'info' => '无法绑定, 请输入正确串码');
             }
         }
 
@@ -167,7 +266,6 @@ class device_helper
      * @throws AnException
      */
     public static function update_device_status($code, $status = 2) {
-
         $type = self::get_device_type_by_code($code);
 
         // 设备前缀不符
@@ -175,20 +273,6 @@ class device_helper
             return false;
         }
         return _model('device')->update(array("code" => $code), array('status' => $status));
-    }
-
-    /**
-     * TODO 废弃 保存设备店铺的绑定关系
-     *
-     * 然并卵
-     */
-    public static function save_store_device_relation($store_id, $type, $dev_id, $status) {
-        $data['store_id'] = $store_id;
-        $data['type'] = $type;
-        $data['dev_id'] = $dev_id;
-        $data['status'] = $status;
-        $data['add_time'] = date('Y-m-d H:i:s');
-        return _model('store_device_relation')->create($data);
     }
 
     /**
@@ -264,12 +348,12 @@ class device_helper
             return array();
         }
 
-        $device_list = array();
+        $all_device_list = array();
         foreach ($device_relation_list as $item) {
-            if (!isset($device_list[$item['type']])) {
-                $device_list[$item['type']] = array();
+            if (!isset($all_device_list[$item['type']])) {
+                $all_device_list[$item['type']] = array();
             }
-            $device_list[$item['type']][] = array(
+            $all_device_list[$item['type']][] = array(
                 'id' => $item['dev_id'],
                 'device_no' => self::get_device_code_by_id($item['dev_id']),
                 'type' => $item['type'],
@@ -277,6 +361,13 @@ class device_helper
                 'res_name_str' => device_config::$TYPES[$item['type']]['name'],
                 'name' => device_config::$TYPES[$item['type']]['name'],
             );
+        }
+
+        $device_list = array();
+        foreach ($all_device_list as $item) {
+            if (!empty($item)) {
+                array_push($device_list, $item);
+            }
         }
 
         return $device_list;

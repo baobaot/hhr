@@ -343,6 +343,3 @@ define('BBT_OPEN_SECURE_KEY_4', 'NWN1dmhzSHF3ZUt1bWo2ZjNZb0UNCm13Qnh0ellnNUh0K0'
 define('BBT_OPEN_SECURE_KEY_5', 'h3eEYrOExHOWljUk1DVXlXNzl4TFR6MjlVU0ppby90enFs');
 define('BBT_OPEN_SECURE_KEY_6', 'NEFiS2ZOSHFnZU1OaTZUcGENCnRKVnZzSGpaem1WQXZNTH');
 define('BBT_OPEN_SECURE_KEY_7', 'hjd0lEQVFBQg0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t');
-
-// 写log的总体配置 liwadd 2014-11-24
-// require ROOT_PATH . '/config/config_log.php';

@@ -5,8 +5,6 @@
     <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("is_excel", 1)}")}" target="_blank" style="margin-top:5px; display:block; float:right;" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
 
-<section id="month_map" style="height: 400px;"></section>
-
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_daily_brief" method="get" class="js_focusSearchForm">
         <p>
@@ -16,7 +14,7 @@
         <p style="height: auto;">
             <label class="search-f-label">选择省份：</label>
             {foreach $provinceList as $k => $v}
-            <label><input value="{$k}" name="search_filter[province_id][]" {if isset($search_filter['province_id']) && in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
+            <label class="label label-default"><input value="{$k}" name="search_filter[province_id][]" {if isset($search_filter['province_id']) && in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
             {/foreach}
         </p>
         <p>
@@ -31,25 +29,28 @@
     </form>
 </div>
 
+<section style="height:auto;line-height:auto;">
+    <p>
+        <span class="label label-info">专资办</span>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", -1)}")}" {if $include_zzb_code == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 1)}")}" {if $include_zzb_code == 1} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 0)}")}" {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+    </p>
+    <p>
+        <span class="label label-info">排序</span>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", -1)}")}" {if $order_type == -1} class="label label-primary" {else} class="label label-default" {/if}>默认</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 1)}")}" {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 2)}")}" {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 3)}")}" {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
+        <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 4)}")}" {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
+    </p>
+</section>
+
+<section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
+<p style="text-align: center;margin-bottom: 20px">近6周影院订单</p>
+
 <!--start:列表-->
 <table class="list-table">
-    <caption style="height:auto;line-height:auto;">
-        <p>
-            <span class="label label-info">专资办</span>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", -1)}")}" {if $include_zzb_code == -1} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 1)}")}" {if $include_zzb_code == 1} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("include_zzb_code", 0)}")}" {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
-        </p>
-        <p>
-            <span class="label label-info">排序</span>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", -1)}")}" {if $order_type == -1} class="label label-primary" {else} class="label label-default" {/if}>默认</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 1)}")}" {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 2)}")}" {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 3)}")}" {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
-            <a href="{AnUrl("cinema/admin/cinema_daily_brief?{URLTracker::set("order_type", 4)}")}" {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
-        </p>
-
-    </caption>
     <thead><tr>
         <!-- {if $status == 1}
         <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
@@ -106,6 +107,7 @@
     {/foreach}
     </tbody>
 </table>
+
 <div class="float-bg" style="z-index: 19999; display: none"></div>
 {include_core file="admin/lib/pager.html"}
 
@@ -216,9 +218,6 @@
         // 基于准备好的dom，初始化echarts实例
         var myChart = echarts.init(document.getElementById('month_map'));
         var option = {
-            title: {
-                text: '近6周影院订单'
-            },
             tooltip : {
                 trigger: 'axis'
             },
@@ -250,7 +249,7 @@
         };
 
         $.ajax({
-            url : 'cinema/admin/cinema_daily_brief/chart',
+            url : 'cinema/admin/cinema_daily_brief/chart?province_ids={$province_ids}',
             type : 'get',
             dataType : 'json',
             success : function(cinema_money) {

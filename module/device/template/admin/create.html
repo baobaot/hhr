@@ -15,11 +15,9 @@
                 <th><label class="add-f-label">类型：</label></th>
                 <td>
                     {foreach $TYPES as $k => $v}
-                    {if $v['prefix'] != 'ALL'}
                     <label class="btn btn-default btn-sm"><input data-class="{$v['class']}" class="add-f-radio js-type"
                                                                  name="TYPE" type="radio"
                                                                  value="{$k}"/>{$v['prefix']} {$v['name']}</label>
-                    {/if}
                     {/foreach}
                     <input name="CLASS" type="hidden" class="js-class"/>
                     <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>请选择设备类型
@@ -119,6 +117,7 @@
             if (RULES[data.CLASS].hasOwnProperty(rule_id) && $.isArray(RULES[data.CLASS][rule_id])) {
                 if (!data[data.CLASS + '_' + rule_id]) {
                     showMsg('请选择' + RULES[data.CLASS][rule_id][0]);
+                    return false;
                 }
             }
         }

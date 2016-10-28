@@ -16,27 +16,22 @@ class Action
 {
     private $per_page = 100;
 
-    /**
-     * 显示订单列表
-     */
-    public function index() {
-        $page_no = $status = $progress = $task_user_id = $type = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = null;
+    private function dealer_order_list(array $params = array()) {
 
-        extract(URLTracker::init(array(
+        $page_no = $status = $progress = $task_user_id = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = null;
+
+        extract(URLTracker::init(parse_param(array(
+            'search_filter' => array(),
             'page_no' => 1,
             'status' => 1,
             'progress' => '-1',
             'task_user_id' => '-1',
-            'type' => 1,
-            'search_filter' => array(),
             'is_excel' => 0,
             'status' => 1,
             'exchange_type' => '',
-            'is_payoff' => '-1',
-        )));
+        ), $params)));
 
         // 拼装搜索条件
-        $is_empty = 0;
         $filter = array();
 
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -68,10 +63,6 @@ class Action
             if ($dealer_ids && is_array($dealer_ids)) {
                 $filter['user_id'] = $dealer_ids;
             }
-        }
-
-        if ($status != -1) {
-            $filter['status'] = $status;
         }
 
         if (isset($search_filter['user_name']) && $search_filter['user_name']) {
@@ -110,19 +101,32 @@ class Action
             $filter['pay_time <='] = $search_filter['end_date_pay'] . ' 23:59:59';
         }
 
+        // 总部订单
+        $filter['type'] = 1;
+
+        // 状态
+        if ($status == 0) {
+            $progress = '-1';
+            URLTracker::set('progress', '-1', true);
+        }
+        $filter['status'] = $status;
+
         if (isset($progress) && $progress != '-1') {
-            if ($progress == 15) {
-                $filter['progress'] = 15;
+            if ($progress == order_config::DEALER_CANCEL) {
+                $filter['progress'] = order_config::DEALER_CANCEL;
             } elseif ($progress == 24) {
-                $filter['progress'] = 3;
+                $filter['progress'] = order_config::DEALER_WAIT_SEND_OLD;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 86400);
                 $filter['pay_time >= '] = date("Y-m-d H:i:s", time() - 172400);
             } elseif ($progress == 48) {
-                $filter['progress'] = 3;
+                $filter['progress'] = order_config::DEALER_WAIT_SEND_OLD;
                 $filter['pay_time <= '] = date("Y-m-d H:i:s", time() - 172400);
             } else {
                 $filter['progress'] = intval($progress);
             }
+
+            // 转换
+            $filter['progress'] = order_config::dealer_progress_o2n_filter($filter['progress']);
         }
 
         if (isset($exchange_type) && $exchange_type != '') {
@@ -146,119 +150,158 @@ class Action
             }
         }
 
-        //确认凭证
-        if ($is_payoff != '-1') {
-            $filter['is_payoff'] = $is_payoff;
-        }
-
-        if ($progress != '-1' || $status == 0) {
-            $filter['status'] = $status;
-        } else {
-            $filter['1'] = 1;
-        }
-        // added type filter by ninghx 用来区分总部订单、合伙人订单还是影院订单
-        if (isset($type) && $type) {
-            $filter['type'] = $type;
-        }
-
-        // 获取所有合伙人余额
-        $all_dealer = _model('user')->getList(array('dealer_level > ' => 0));
-        $dealer_money_list = array();
-        foreach($all_dealer as $k => $v){
-            $dealer_money_list[$v['id']] = $v['user_money'];
-        }
         // 获取订单
         $order_list = array();
-        if (!$is_empty) {
-            $order_count = _model('order')->getTotal(enable_filter($filter));
-            if ($order_count) {
-                $pager = new Pager($this->per_page);
-                if ($pager->generate($order_count)) {
-                    Response::assign('pager', $pager);
-                }
-                $order_by = ' ORDER BY `id` DESC ';
-                if (!$is_excel) {
-                    $order_by .= $pager->getLimit($page_no);
-                }
-                $order_list = _model('order')->getList(enable_filter($filter), $order_by);
-                foreach ($order_list as $k => $v) {
-                    // 获取订单分支表信息
-                    $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
-                    if (!empty($order_branch_info)) {
-                        $order_list[$k]['receiver_type'] = $order_branch_info['receiver_type'];
-                        if (1 == $order_branch_info['receiver_type']) {
-                            $order_list[$k]['receiver_extra'] = '合伙人确认到货';
-                        } elseif (3 == $order_branch_info['receiver_type']) {
-                            $order_list[$k]['receiver_extra'] = '超过七天系统自动确认到货';
-                        } elseif (2 == $order_branch_info['receiver_type']) {
-                            $order_list[$k]['receiver_extra'] = $order_branch_info['receiver_extra'];
-                        } else {
-                            $order_list[$k]['receiver_extra'] = '';
-                        }
+
+        // 获取所有合伙人余额
+        $dealer_money_list = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
+
+        $order_count = _model('order')->getTotal(enable_filter($filter));
+
+        if ($order_count) {
+
+            $pager = new Pager($this->per_page);
+            if ($pager->generate($order_count)) {
+                Response::assign('pager', $pager);
+            }
+            $order_by = ' ORDER BY `id` DESC ';
+
+            if (!$is_excel) {
+                $order_by .= $pager->getLimit($page_no);
+            }
+            $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
+            foreach ($order_list as $k => $v) {
+                // 获取订单分支表信息
+                $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
+                if (!empty($order_branch_info)) {
+                    $v['receiver_type'] = $order_branch_info['receiver_type'];
+                    if (1 == $order_branch_info['receiver_type']) {
+                        $v['receiver_extra'] = '合伙人确认到货';
+                    } elseif (3 == $order_branch_info['receiver_type']) {
+                        $v['receiver_extra'] = '超过七天系统自动确认到货';
+                    } elseif (2 == $order_branch_info['receiver_type']) {
+                        $v['receiver_extra'] = $order_branch_info['receiver_extra'];
                     } else {
-                        $order_list[$k]['receiver_type'] = 0;
-                        $order_list[$k]['receiver_extra'] = '此单出现致命问题!请联系管理员';
+                        $v['receiver_extra'] = '';
                     }
-
-                    $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
-                        'order_id' => $v['id'],
-                        'status' => 1
-                    ));
-                    $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
-
-                    $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
-                        'order_id' => $v['id'],
-                        'status' => 1
-                    ));
-                    $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
-
-                    $order_list[$k]['sku_count'] = $order_list[$k]['order_relation_count'] +
-                                                   $order_list[$k]['order_exchange_relation_count'];
-
-                    $order_list[$k]['pay_time_long'] = '';
-                    $order_list[$k]['deliver_time_long'] = '';
-                    if ($v['pay_time'] != '0000-00-00 00:00:00') {
-                        $add_time_tmp = strtotime($v['add_time']);
-                        $pay_time_tmp = strtotime($v['pay_time']);
-                        $pay_time_long = $pay_time_tmp - $add_time_tmp;
-                        $order_list[$k]['pay_time_long'] = order_helper::time_format($pay_time_long);
-                        if ($v['deliver_time']) {
-                            $deliver_time_tmp = strtotime($v['deliver_time']);
-                            if ($deliver_time_tmp) {
-                                $deliver_time_long = $deliver_time_tmp - $pay_time_tmp;
-                                $order_list[$k]['deliver_time_long'] = order_helper::time_format($deliver_time_long);
-                            }
-                        }
-                    }
-
+                } else {
+                    $v['receiver_type'] = 0;
+                    $v['receiver_extra'] = '此单出现致命问题!请联系管理员';
                 }
+                // 商品
+                $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
 
-                if ($is_excel) {
-                    $this->export_excel($order_list);
-                }
-                Response::assign('count', $order_count);
+                // 商品数量
+                $v['order_relation_count'] = count($v['order_relation']);
+
+                // 兑换
+                $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
+
+                // 兑换数量
+                $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
+
+                //商品总量
+                $v['sku_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
+
+                // 扣完了余额还要付多少
+                $v['need_to_pay'] = $v['price'] - $v['pay_user_money'];
+
+                // 合伙人余额
+                $v['user_money'] = isset($dealer_money_list[$v['user_id']])
+                    ? $dealer_money_list[$v['user_id']]['user_money'] : 0;
+
+                // 够不够扣的
+                $v['enough_to_pay'] = $v['need_to_pay'] > $v['user_money'] ? false : true;
+
+                $v['operation'] = order_helper::get_dealer_order_operation($v['id']);
+
+                // 转换状态
+                $v['progress'] = order_config::dealer_progress_o2n($v['progress']);
+
+                $order_list[$k] = $v;
+            }
+
+            if ($is_excel) {
+                $this->export_excel($order_list);
             }
         }
 
-        $express_list = _model('express')->getList(array('status' => 1));
-
         Response::assign('role_id', $role_id);
-        Response::assign('express_list', $express_list);
         Response::assign('order_list', $order_list);
-        Response::assign('status', $status);
-        // Response::assign('progress', $progress);
-        // Response::assign('task_user_id', $task_user_id);
-
-        Response::assign('type', $type);
-        Response::assign('search_filter', $search_filter);
-        Response::assign('dealer_money_list', $dealer_money_list);
-
-        Response::display('admin/order_list.html');
     }
 
+    /**
+     * 合伙人订单列表
+     */
+    public function index() {
+        $this->dealer_order_list();
+        Response::display('admin/dealer_order_list.html');
+    }
+
+    /**
+     * 合伙人订单列表::待扣款
+     * 综合业务部
+     */
+    public function dealer_order_confirm() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_WAIT_PAY,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k != order_config::DEALER_WAIT_PAY && $k != order_config::DEALER_WAIT_CONFIRM) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_confirm_list.html');
+    }
+
+    /**
+     * 合伙人订单列表::待发货
+     * 仓库
+     */
+    public function dealer_order_factory() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_WAIT_PRINT,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k < order_config::DEALER_WAIT_PRINT || $k > order_config::DEALER_SENDING) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_factory_list.html');
+    }
+
+
+    /**
+     * 合伙人订单列表::确认到货
+     * 综合助理
+     */
+    public function dealer_order_done() {
+        $this->dealer_order_list(array(
+            'progress' => order_config::DEALER_SENDING,
+        ));
+        $dealer_progress = order_config::$dealer_progress;
+        foreach ($dealer_progress as $k => $v) {
+            if ($k != order_config::DEALER_SENDING) {
+                unset($dealer_progress[$k]);
+            }
+        }
+        Response::assign('dealer_progress', $dealer_progress);
+        Response::display('admin/dealer_order_done_list.html');
+    }
+
+    /**
+     * 订单明细
+     *
+     * @return string
+     * @throws AnException
+     */
     public function order_detail() {
         $id = an_request('id', 0);
-        $status = Request::getParam('status', 1);
 
         if (!$id) {
             return '访问链接有误，请确认重试';
@@ -272,15 +315,17 @@ class Action
 
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
+        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
-        Response::assign('status', $status);
+        Response::assign('status', $order_info['status']);
         Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('order_count', $order_count);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
         Response::display('admin/order_detail.html');
@@ -301,19 +346,46 @@ class Action
             return '访问的订单不存在';
         }
 
+        // 兼容老的
+        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
+
+        if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
+            return array('无法打印, 请先确认订单', 'Failed', AnUrl('order/admin/order_detail.html?id=' . $id));
+        } elseif ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
+
+            $ret = _model('order')->update(array('id' => $order_info['id']), array(
+                // TODO dealer order 当前没有备货状态, 打印完了直接待发货, 之后为 order_config::DEALER_WAIT_PREPARE
+                'progress' => order_config::DEALER_WAIT_SEND,
+            ));
+
+            if ($ret) {
+                // 创建记录
+                order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_SEND, order_config::DEALER_ACTION_PRINT);
+            }
+        } else {
+            // 重复打印
+            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT);
+        }
+
         $order_relation_list = order_helper::get_order_relation_by_order_id($id);
         $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
+        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
+        $progress = $order_info['progress'];
+
         Response::assign('status', $status);
+        Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
+        Response::assign('order_count', $order_count);
         Response::assign('print_type', $print_type);
         Response::assign('order_relation_list', $order_relation_list);
         Response::assign('order_exchange_relation', $order_exchange_relation);
+
         if ($print_type == 2) { //仓库联
             Response::display('admin/print_storehouse.html');
         } elseif ($print_type == 3) {//财务联
@@ -324,6 +396,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 发货
      * @return array
      */
@@ -378,6 +451,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * 收款
      * @return array
      */
@@ -438,6 +512,8 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
+     *
      * 确认到货
      */
     public function finish_dealer_order() {
@@ -521,6 +597,11 @@ class Action
             $order_info = _uri('order', (int)$v);
             if (!$order_info) {
                 continue;
+            }
+
+            // TODO 删除之前必须先取消!
+            if ($order_info['progress'] != order_config::DEALER_CANCEL) {
+                return '删除失败, 必须先取消订单才可删除, 订单编号: ' . order_helper::order_id_encode($order_info['id']);
             }
 
             if (1 == $order_info['status']) {
@@ -895,6 +976,8 @@ class Action
      * 用户订单表
      */
     public function export_excel($list = array()) {
+        //        var_dump($list);
+        //        exit();
         //初始化excel对象
         $objPHPExcel = new PHPExcel();
         $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
@@ -902,7 +985,7 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
+        $col_arr = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R');
         // 第一排的标题
         $col_title_arr = array(
             '序号',
@@ -913,12 +996,16 @@ class Action
             '商品数量',
             '总数量',
             '总价',
-            '商家信息',
+            '总抱抱币',
+            '姓名',
+            '手机号',
             '杯型信息(杯)',
             '订单类型',
             '订单状态',
             '支付方式',
-            '仓库地址'
+            '仓库地址',
+            '合伙人余额',
+            '合伙人剩余抱抱币',
         );
         $col_content_arr = array(
             'number',
@@ -929,12 +1016,16 @@ class Action
             'goods_num',
             'sum',
             'price',
-            'store_info',
+            'bbcoin_sum',
+            'username',
+            'mobile',
             'cup_info',
             'order_type',
             'progress',
             'pay_type',
-            'dealer_address'
+            'dealer_address',
+            'user_money',
+            'user_bbcoin',
         );
         // 设置文档属性
         foreach ($col_arr as $k => $v) {
@@ -947,16 +1038,16 @@ class Action
             //设置单位格内容A1,B1,C1,D1
             $objActSheet->setCellValue($v . "1", $col_title_arr[$k]);
             //格式化数字为字符串，避免导致数字默认右对齐单元格
-            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
+            //            $objActSheet->getStyle($v)->getNumberFormat()->setFormatCode("@");
             //设置自动换行
             $objActSheet->getStyle($v)->getAlignment()->setWrapText(true);
         }
 
         // 填充单元格
         $key = 2;
-        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N');
+        $mergeArr = array('A', 'B', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R');
         foreach ($list as $k => $v) {
-            $mergeCells = count($v['order_relation']);
+            $mergeCells = $v['order_relation_count'] + $v['order_exchange_relation_count'];
             if ($mergeCells > 1) {
                 $objActSheet->mergeCells('A' . $key . ':A' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('B' . $key . ':B' . ($key + $mergeCells - 1));
@@ -968,13 +1059,19 @@ class Action
                 $objActSheet->mergeCells('L' . $key . ':L' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('M' . $key . ':M' . ($key + $mergeCells - 1));
                 $objActSheet->mergeCells('N' . $key . ':N' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('O' . $key . ':O' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('P' . $key . ':P' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('Q' . $key . ':Q' . ($key + $mergeCells - 1));
+                $objActSheet->mergeCells('R' . $key . ':R' . ($key + $mergeCells - 1));
             }
 
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$dealer_progress;
             // 先将合并的信息填入excl
+            $user_info = user_helper::get_user_info($v['user_id']);
+
             foreach ($col_arr as $k2 => $v2) {
                 $place = $v2 . $key;
                 $col_content = $col_content_arr[$k2];
@@ -984,18 +1081,24 @@ class Action
 
                 $value = '';
                 if ($col_content == 'order_id') {
-                    $value = ' ' . order_helper::order_id_encode($v['id']);
+                    $value = order_helper::order_id_encode($v['id']);
                 } elseif ($col_content == 'price') {
-                    $value = ' ' . $v['price'];
+                    $value = $v['price'];
+                } elseif ($col_content == 'bbcoin_sum') {
+                    $value = $v['pay_bbcoin'];
                 } elseif ($col_content == 'pay_type') {
                     $value = $pay_type_list[$v['pay_type']];
                 } elseif ($col_content == 'sum') {
                     //订单总商品数
-                    $value = ' ' . $v['goods_num'];
-                } elseif ($col_content == 'store_info') {
+                    $value = $v['goods_num'] + $v['exchange_num'];
+                } elseif ($col_content == 'username') {
                     // 商家信息
-                    $user_info = user_helper::get_user_info($v['user_id']);
-                    $value = "收货人：" . @$user_info['realname'] . "\r手机号码：" . @$user_info['mobile'];
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['realname'];
+                } elseif ($col_content == 'mobile') {
+                    // 商家信息
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['mobile'];
                 } elseif ($col_content == 'cup_info') {
                     // 杯型信息
                     $cup_list_info = cup_helper::get_order_cup_data($v['id']);
@@ -1015,6 +1118,11 @@ class Action
                     $value = $k + 1;
                 } elseif ($col_content == 'dealer_address') {
                     $value = $v['dealer_address'];
+                } elseif ($col_content == 'user_money') {
+                    $value = @$user_info['user_money'];
+                } elseif ($col_content == 'user_bbcoin') {
+                    //                    $user_info = user_helper::get_user_info($v['user_id']);
+                    $value = @$user_info['bbcoin'];
                 }
 
                 $objActSheet->setCellValue($place, $value);
@@ -1031,15 +1139,28 @@ class Action
                 $objActSheet->setCellValue('E' . $num, $real_price);
                 $objActSheet->setCellValue('F' . $num, $goods_num);
             }
+            foreach ($v['order_exchange_relation'] as $r_e_k => $order_exchange_relation_info) {
+                $num = $key + $v['order_relation_count'] + $r_e_k;
+                $goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id']);
+                $goods_title = $goods_info['title'];
+                $goods_price = $order_exchange_relation_info['goods_price'];
+                $goods_num = $order_exchange_relation_info['goods_num'];
+                $real_price = $order_exchange_relation_info['real_price'];
+                $objActSheet->setCellValue('C' . $num, $goods_title);
+                $objActSheet->setCellValue('D' . $num, ' ' . $goods_price);
+                $objActSheet->setCellValue('E' . $num, $real_price);
+                $objActSheet->setCellValue('F' . $num, $goods_num);
+            }
+
 
             if ($mergeCells > 1) {
                 $key += $mergeCells;
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
+
+        //        exit();
 
         //设置页面类型
         header("Content-Type: application/vnd.ms-excel");
@@ -1049,7 +1170,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = date('Y-m-d') . "订单信息.xls";
+        $title = date('Y-m-d') . "合伙人订单信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);
@@ -1077,6 +1198,7 @@ class Action
     }
 
     /**
+     * TODO 即将废弃
      * ajax提交支付凭证
      */
     public function create_payoff() {
@@ -1127,6 +1249,11 @@ class Action
         return 'ok';
     }
 
+    /**
+     * 送货单审批
+     *
+     * @throws AnException
+     */
     public function ajax_delivery_note_verify() {
 
         $P = array();
@@ -1306,6 +1433,30 @@ class Action
         return_data(1, '无效的操作');
 
         // 未审核
+    }
+
+    /**
+     * 获取实时数据
+     *
+     * @throws AnException
+     */
+    public function ajax_get_real_time_order_data() {
+        $order_id = an_request('order_id', 0);
+
+        if (!$order_id) {
+            return_data(1, '未指定订单');
+        }
+        $order_info = _model('order')->read(array('id' => $order_id));
+        $order_info['no'] = order_helper::order_id_encode($order_info['id']);
+        $order_info['need_to_pay'] = num_keep_two_round($order_info['price'] - $order_info['pay_user_money']);
+
+        $order_info['user_info'] = _uri('user', $order_info['user_id']);
+
+        $order_info['overage'] = num_keep_two_round($order_info['user_info']['user_money'] -
+                                                    $order_info['need_to_pay']);
+
+        return_data(0, 'success', $order_info);
+
     }
 
     // 暂时无用

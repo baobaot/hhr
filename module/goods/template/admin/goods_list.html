@@ -72,8 +72,7 @@
     <th style="min-width:150px;">商品信息</th>
     <th style="min-width:100px;">价格</th>
     <th style="min-width:100px;">二级差价</th>
-    <!-- <th style="width:60px;">库存</th> -->
-    <th style="width:40px;">销量</th>
+    <th style="width:60px;">体积</th>
     <th style="min-width:80px;">创建时间</th>
     <th style="min-width:60px;">操作</th>
   </tr></thead>
@@ -113,13 +112,12 @@
           <span class="label label-info">抱币兑 +{$v.diff_bbcoin}</span><br/>
           {/if}
         </td>
-        <!-- <td>{goods_helper::get_stock_by_id($v.id)}</td> -->
-        <td>{$v.sale_count}</td>
+        <td>{$v['cube']}</td>
         <td>{time_format($v.add_time)}</td>
         <td>
           {if $status == 1}
-            <span style="display:none;" id="js_text_{$v.id}">{$smarty.const.SITE_URL}/{$module}/{$v.id}.html</span>
-            <a href="javascript:void(0);" class="btn btn-success btn-xs js_copyList" id="js_copy_{$v.id}" data-clipboard-target="js_text_{$v.id}">复制链接</a><br />
+            {* <span style="display:none;" id="js_text_{$v.id}">{$smarty.const.SITE_URL}/{$module}/{$v.id}.html</span>
+            <a href="javascript:void(0);" class="btn btn-success btn-xs js_copyList" id="js_copy_{$v.id}" data-clipboard-target="js_text_{$v.id}">复制链接</a><br /> *}
             <a href="{AnUrl("goods/admin/add?id={$v.id}")}" class="btn btn-info btn-xs"><i class="icon-edit icon-white"></i>编辑商品</a><br />
             {if $is_sale == 0}
             <a href='{AnUrl("goods/admin/change_sale?id={$v.id}&is_sale=1")}' class="btn btn-primary btn-xs changeStatus" target="_blank">上架商品</a>
@@ -180,8 +178,8 @@
 </div>
 {include_core file="admin/lib/pager.html"}
 <!--end:列表-->
-{load_js file='zclip/jquery.zclip.min.js'}
-{load_js file='zclip/ZeroClipboard.js'}
+<!--{load_js file='zclip/jquery.zclip.min.js'}-->
+<!--{load_js file='zclip/ZeroClipboard.js'}-->
 {load_js file='uploadify/jquery.uploadify.min.js'}
 <script>
 var resName = 'goods';
@@ -405,12 +403,12 @@ $(function(){
   });
 
   // 页面复制
-  var clip = new ZeroClipboard( $('.js_copyList'), {
-    moviePath: "../../../../js/zclip/ZeroClipboard.swf"
-  });
-  clip.on( 'complete', function(client, args) {
-    showMsg("复制成功，复制内容为："+ args.text, 1);
-  });
+//  var clip = new ZeroClipboard( $('.js_copyList'), {
+//    moviePath: "../../../../js/zclip/ZeroClipboard.swf"
+//  });
+//  clip.on( 'complete', function(client, args) {
+//    showMsg("复制成功，复制内容为："+ args.text, 1);
+//  });
 
   // 图片上传
   $('.js_previewBtn').each(function(i){

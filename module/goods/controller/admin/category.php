@@ -11,8 +11,7 @@ class action
         )));
 
         $goods_category = array_to_filelds_assoc('id', _model('goods_category')->getList(array('status' => $status)));
-        $goods_sum = array_to_filelds_assoc('category_id', _model('operator')->run('goods', 'getAll', 'SELECT `category_id`, count(`id`) \'num\' FROM `goods` GROUP BY `category_id`'));
-
+        $goods_sum = array_to_filelds_assoc('category_id', run_sql('goods', 'getAll', 'SELECT `category_id`, count(`id`) \'num\' FROM `goods` GROUP BY `category_id`'));
         foreach ($goods_category as $key => $item) {
             if (isset($goods_sum[$key])) {
                 $num = intval($goods_sum[$key]['num']);

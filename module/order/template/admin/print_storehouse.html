@@ -10,11 +10,6 @@
         .order_head{
             font-size: 16px;
         }
-        .order_head div{
-            float:right;
-            line-height: 60px;
-            font-weight:bold;
-        }
         .list-table tr td{
             border: 2px solid #444444;
         }
@@ -26,25 +21,27 @@
 </head>
 <body>
 <div class="order_head">
-    <img src="/images/admin/baobaot_logo.png" style="height: 60px;"> <span style="color:#666;">出库联</span>
-    <div>订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
+    <img src="/images/admin/baobaot_logo.png" style="height: 70px;"> <span style="color:#666;">出库联</span>
+    <div style="float: right;text-align: right">
+        <div style="padding-right: 20px;">订单编号: {order_helper::order_id_encode($order_info['id'])}</div>
+        <div id="barcode" style="float: right;"></div>
+    </div>
 </div>
 <table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
-    {$user_info = user_helper::get_user_info($order_info['user_id'])}
     <tr>
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
-        <!--<th>订单总金额/元</th>-->
-        <td>商品总数量/箱: {$order_info['goods_num']}</td>
-        <td>收货人: {$user_info.realname}</td>
-        <td>电话: {$user_info.mobile}</td>
+        <th>订单状态: {order_config::$dealer_progress[$order_info.progress]}</th>
+        <td>商品总数量/箱: {$order_count}</td>
+        <td>收货人: {$order_info.receiver}</td>
+        <td>电话: {$order_info.mobile}</td>
     </tr>
     <tr>
         <td colspan="3">收货地址: {$order_info.dealer_address}</td>
-        <td>备注:{$order_info['note']}</td>
+        <td colspan="2">备注:{$order_info['note']}</td>
     </tr>
     <tr>
         <td>物流公司: {$order_info['express_name']}</td>
-        <td colspan="3">物流编号: {$order_info['express_no']}</td>
+        <td colspan="4">物流编号: {$order_info['express_no']}</td>
     </tr>
 </table>
 <table class="list-table">
@@ -81,7 +78,17 @@
 </table>
 <!--end:列表-->
 </body>
+<script src="/js/jquery-1.7.1.min.js?v=f430f760002395c7fbfc5641e90ff77c"></script>
+<script src="/js/jquery/jquery-barcode.min.js"></script>
 <script>
-    window.print();
+    $(function(){
+        var settings = {
+            barWidth: 2,
+            barHeight: 30,
+        };
+        $("#barcode").barcode("{order_helper::order_id_encode($order_info['id'])}", "code39", settings);
+        window.print();
+    });
+
 </script>
 </html>

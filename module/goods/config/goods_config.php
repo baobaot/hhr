@@ -14,6 +14,9 @@
  */
 class goods_config
 {
+
+    const CATEGORY_BULK = 1;
+
     // 操作类型
     public static $search_list = array(
         '0' => '推荐',
@@ -33,7 +36,6 @@ class goods_config
     );
 
     public static $unit = array(
-
         //件箱个桶袋杯罐台套组
         '0' => '件',
         '1' => '箱',
@@ -45,7 +47,6 @@ class goods_config
         '7' => '台',
         '8' => '套',
         '9' => '组'
-
     );
 
     /**

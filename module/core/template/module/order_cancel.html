@@ -41,33 +41,20 @@
             showMask('正在提交中...', 1);
 
             $.post(
-                    "{AnUrl('order/admin/cancel_order')}",
-                    {
-                        order_reason: order_reason,
-                        id: id
-                    },
-                    function (data) {
-                        if (data.info != 'ok') {
-                            showMsg(data.info);
-                        }
-                        location.href = location.href;
-                    },
-                    'json'
+                "{AnUrl('order/admin/cancel_order')}",
+                {
+                    order_reason: order_reason,
+                    id: id
+                },
+                function (data) {
+                    if (data.info != 'ok') {
+                        showMsg(data.info);
+                    }
+                    location.href = location.href;
+                },
+                'json'
             );
         });
-
-        function showConfirmDiv(obj, id) {
-            var width = $(window).width();
-            var height = $(window).height();
-            var divWidth = parseInt(obj.css('width'));
-            var divHeight = parseInt(obj.css('height'));
-            var leftWidth = (width - divWidth) / 2;
-            var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
-            obj.css({
-                left: leftWidth + 'px',
-                top: topHeight + 'px'
-            }).attr('data-id', id).show();
-        }
     })(jQuery);
 </script>
 <!-- /取消订单 -->

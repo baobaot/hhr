@@ -44,7 +44,14 @@
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
           <td>{$v.device_no}</td>
           <td>
-            {machine_config::$status_list[$v.status]}
+          	<a class="btn btn-info btn-xs js_storeDeviceRecord">{machine_config::$status_list[$v.status]}</a>
+            {if $v['type'] == 'OS'}
+	            {if $v['cash_time']}
+	            <span class="label label-warning">已审核</span>
+	            {else}
+	            <span class="label label-primary">未审核</span>
+	            {/if}
+            {/if}
           </td>
           <td>
             {if $v['store_info']}
@@ -55,9 +62,9 @@
           </td>
           <td>{$v['agency_id']} {$v['agency_name']}</td>
           <td><a href="{AnUrl("device/admin/get_device_no_record?id={$v.id}&device_no={$v.device_no}")}" class="btn btn-info btn-xs js_storeDeviceRecord">设备历史</a>
-          <!--{if $v.type == 'ZX' && $v.status == 2}
-          <a href="{AnUrl("device/admin/return_money_binding?id={$v.id}&device_no={$v.device_no}")}" class="btn btn-primary btn-xs"><i class="icon-trash icon-white"></i>返现</a>
-          {/if}-->
+          {if $v['type'] == 'OS' && $v['status'] == 2}
+          <a href="{AnUrl("device/admin/return_money_binding?id={$v.id}&agency_id={$v['agency_id']}")}" class="btn btn-primary btn-xs changeStatus-fresh"><i class="icon-edit icon-white"></i>审核返押金</a>
+          {/if}
           </td>
 
         </tr>

@@ -82,7 +82,7 @@ function jsApiCall(paydata){
       <p>订单单号：<span>{order_helper::order_id_encode($order_info.id)}</span></p>
       <p>订单金额：<span>￥{$order_info.price}</span></p>
       <p>订单日期：<span>{$order_info.add_time}</span></p>
-      {*<p>订单状态：<span style="color: red;">{order_config::$progress[$order_info.progress]}</span></p>*}
+      {*<p>订单状态：<span style="color: red;">{order_config::$dealer_progress[$order_info.progress]}</span></p>*}
     </div>
     <div class="details-buttn">
       <p class="total-money">总金额：<span>￥{$order_info.price}</span></p>

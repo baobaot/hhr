@@ -24,8 +24,9 @@ class Action
 
         // 拼装搜索条件
         $is_empty = 0;
-        $filter = array();
-        $filter['store_id'] = array();
+        $filter = array(
+            'store_id' => array(),
+        );
 
         //获取当前用户可看的区域
         $role_id = user_helper::get_admin_role_id();
@@ -41,24 +42,50 @@ class Action
             if ($search_attach_filter['cinema_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_name($search_attach_filter['cinema_name']);
                 if ($ids) {
-                    $filter['store_id'] = array_intersect($ids, $filter['store_id']);
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                } else {
+                    $filter['store_id'] = -1;
                 }
             }
             //筛选合伙人
             if ($search_attach_filter['agency_name']) {
                 $ids = cinema_helper::get_cinema_ids_by_agency_name($search_attach_filter['agency_name']);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                if ($ids) {
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                }else {
+                    $filter['store_id'] = -1;
+                }
             }
             //影院销售
             if ($search_attach_filter['cinema_assistant_name']) {
-                $ids = cinema_helper::get_cinema_ids_by_cinema_assistant($search_attach_filter['cinema_assistant_name']);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                $province_list = cinema_helper::get_cinema_assistant_province_by_name($search_attach_filter['cinema_assistant_name']);
             }
 
             //获取省市
             if ($search_attach_filter['province_id']) {
-                $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
-                $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                if($province_list){  // 如果是影院销售和省市选择都存在,只调用省市数据
+                    $ids = store_helper::get_store_ids_by_area($province_list, $store_type);
+                } else {
+                    $ids = store_helper::get_store_ids_by_area($search_attach_filter['province_id'], $search_attach_filter['city_id'], $search_attach_filter['district_id'], $store_type);
+                }
+
+                if ($ids) {
+                    if(!$filter['store_id']){
+                        $filter['store_id'] = $ids;
+                    }else{
+                        $filter['store_id'] = array_intersect($filter['store_id'], $ids);
+                    }
+                }else {
+                    $filter['store_id'] = -1;
+                }
             }
         }
 
@@ -296,7 +323,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$store_progress;
             $store_info = store_helper::get_store($v['store_id']);
             $zzb_info = array();
 
@@ -404,7 +431,6 @@ class Action
                 }
 
                 $objActSheet->setCellValue($place, $value);
-                usleep(100);
             }
 
 
@@ -429,11 +455,7 @@ class Action
                     $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
                 }
             }
-
-
             $key++;
-
-            usleep(100);
         }
 
         //设置页面类型
@@ -518,7 +540,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$store_progress;
             $store_info = store_helper::get_store($v['store_id']);
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2=>$v2) {
@@ -629,8 +651,6 @@ class Action
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
 
         //设置页面类型

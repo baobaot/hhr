@@ -4,7 +4,7 @@ class Action
 {
     public function index() {
 
-        $basis = $data = $from = $to = $search_filter = null;
+        $table_column_title = $table_column = $basis = $data = $from = $to = $search_filter = null;
 
         extract(URLTracker::init(array(
             'search_filter' => array(
@@ -25,6 +25,22 @@ class Action
         $AGENCY_LIST = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
         $PROVINCE_INDEX = area_helper::province_index();
 
+        $tree = goods_helper::get_category_goods_tree();
+        $CATEGORY_GOODS_TREE = array();
+        foreach ($tree as $cat_id => $cat) {
+            $CATEGORY_GOODS_TREE[$cat_id] = array(
+                'title' => $CATEGORY_LIST[$cat_id]['title'],
+                'id' => $cat_id,
+                'goods_list' => array(),
+            );
+            foreach ($cat as $goods_id) {
+                $CATEGORY_GOODS_TREE[$cat_id]['goods_list'][$goods_id] = array(
+                    'title' => $GOODS_LIST[$goods_id]['title'],
+                    'id' => $goods_id,
+                );
+            }
+        }
+
         // 支付时间
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $from = $search_filter['start_date'];
@@ -42,14 +58,6 @@ class Action
                 )
             ), 1);
         }
-
-        //        if (empty($category_id) || (count($category_id) == 1 && $category_id[0] == 0)) {
-        //            $category_id = array();
-        //        }
-        //
-        //        if (empty($goods_id) || (count($goods_id) == 1 && $goods_id[0] == 0)) {
-        //            $goods_id = array();
-        //        }
 
         if ($search_filter['basis_type'] == 0 && !empty($search_filter['category_id'])) {
             $basis = $search_filter['category_id'];
@@ -125,7 +133,7 @@ class Action
             // 地区出货,销售额汇总
             $SQL = 'SELECT ' . join(',', $SELECT) . ' FROM `metadata_goods_sku_daily` m' . $WHERE . $FILTER;
 
-            $sums = _model('operator')->run('metadata_goods_sku_daily', 'getAll', $SQL);
+            $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
 
             $data = array();
             foreach ($sums as $item) {
@@ -148,6 +156,7 @@ class Action
         Response::assign('AGENCY_LIST', $AGENCY_LIST);
         Response::assign('CATEGORY_LIST', $CATEGORY_LIST);
         Response::assign('GOODS_LIST', $GOODS_LIST);
+        Response::assign('CATEGORY_GOODS_TREE', $CATEGORY_GOODS_TREE);
         Response::assign('PROVINCE_INDEX', $PROVINCE_INDEX);
         Response::display('admin/goods.html');
     }

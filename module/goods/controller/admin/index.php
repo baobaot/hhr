@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 50;
+    private $per_page = 100;
 
     /**
      * 显示商品列表

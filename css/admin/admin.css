@@ -1465,6 +1465,23 @@ fieldset[disabled] .btn-link:focus {
     margin-bottom: 15px;
 }
 
+.search-form fieldset {
+    background-color: #f9f9f9;
+    padding: 5px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+}
+
+.search-form fieldset legend {
+    background-color: #f9f9f9;
+    padding: 2px 5px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+}
+
 .search-form p {
     height: 22px;
     padding-bottom: 7px;
@@ -1705,6 +1722,7 @@ fieldset[disabled] .btn-link:focus {
 
 .list-table tbody tr td .btn {
     margin: 0 0 2px;
+    font-size: 14px;
 }
 
 .list-table tbody tr td.hr {
@@ -2092,12 +2110,21 @@ input.imgs-upload-ipt {
     width: 273px;
     height: auto;
     border-radius: 5px;
-    position: absolute;
-    z-index: 101;
+    position: fixed;
+    z-index: 20000;
     left: 50%;
     top: 50%;
-    margin: -53px 0 0 -136px;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.float-confirm.float-confirm-dialog {
+    z-index: 101;
+}
+
+.float-confirm .line {
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e6e6e6;
 }
 
 .float-confirm-con {
@@ -6168,4 +6195,10 @@ a:hover {
 .label-btn-group .btn:last-child {
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
+}
+
+.textarea_box {
+    width: 300px;
+    height: 100px;
+    resize: none;
 }

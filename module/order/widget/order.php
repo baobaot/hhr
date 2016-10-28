@@ -59,6 +59,8 @@ class order_widget
     }
 
     /**
+     * TODO 合伙人确认到货迁移到 order/controller/operation.php, 下个挨刀的就是门店订单, 洗干净等着吧
+     *
      * 修改订单状态-确认到货
      * @param unknown $order_id
      * @param number $receiver_type 1=>合伙人确认, 2=>助理确认, 3=>自动确认
@@ -350,7 +352,7 @@ class order_widget
         $agency_store_info = _uri('store', array('user_id' => $store_info['agency_id']));
         $agency_user_store_info = _uri('user_store', array('user_id' => $store_info['agency_id']));
 
-        $progress_list = order_config::$progress;
+        $progress_list = order_config::$store_progress;
         if (!$progress || !$progress_list[$progress]) {
             return array('flag' => false, 'info' => '状态值无效');
         }

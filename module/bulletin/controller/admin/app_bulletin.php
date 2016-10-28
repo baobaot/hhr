@@ -39,7 +39,8 @@ class Action
                 $relation_info[$k]['manager_dealer_data'] = json_decode($v['manager_dealer_data'], true);
             }
             if ($is_excel == 1) {
-                $this->export_excel($relation_info);
+                $export_data = bulletin_helper::decorator_app_bulletin_export($relation_info);
+                $this->export_excel($export_data, 'APP简报信息');
             }
             Response::assign('count', $relation_count);
         }
@@ -56,78 +57,40 @@ class Action
     /**
      * APP简报信息导出
      */
-    public function export_excel($list = array()) {
-        $lines = array();
-        foreach ($list as $k => $v) {
-            array_push($lines, array(
-                $v['partner_dealer_data']['partner_num'],
-                $v['partner_dealer_data']['today_order_partner_num'],
-                $v['partner_dealer_data']['place_an_order'],
-                $v['partner_dealer_data']['un_place_an_order'],
-                $v['partner_dealer_data']['is_sign_store'],
-                $v['partner_dealer_data']['marketing_num'],
-                $v['manager_dealer_data']['store_num'],
-                $v['manager_dealer_data']['stock_manage_num'],
-                $v['manager_dealer_data']['unstock_manage_num'],
-                $v['manager_dealer_data']['unstock_device_num'],
-                $v['date'],
-            ));
-        }
-        //初始化excel对象
-        $objPHPExcel = new PHPExcel();
-        $objWriter = new PHPExcel_Writer_Excel5($objPHPExcel);
-        //设置当前的sheet索引，用于后续的内容操纵
-        $objPHPExcel->setActiveSheetIndex(0);
-        $objActSheet = $objPHPExcel->getActiveSheet();
-        // 哪几列
-        $col_arr1 = array('A', 'F');
-        $col_arr2 = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'H');
-        // 第一排的标题
-        $col_title_arr1 = array('合伙人APP数据', '掌柜端APP数据');
-        // 第二排的标题
-        $col_title_arr2 = array('合伙人总数', '今日下单人数', '已下单人数', '未下单人数', '已签门店人数', '员工总数', '掌柜数量', '未绑设备数', '已进货门店数', '未进货门店数', '日期');
+    public function export_excel($list = array(), $filename) {
+        list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
 
-        foreach ($col_arr1 as $k => $v) {
-            //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v . "1", $col_title_arr1[$k]);
+        $cell_title_index = array('A', 'H');
+        $cell_index = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K');
+
+        $title = array_values(bulletin_config::$app_bulletin_title);
+        $column = array_values(bulletin_config::$app_bulletin_column);
+
+        //设置title (一级标题)
+        foreach ($cell_title_index as $i => $cell_title) {
+            $excelObj->setCellValue($cell_title.'1', $title[$i]);
         }
-        foreach ($col_arr2 as $k => $v) {
-            //设置单位格内容A1,B1,C1,D1
-            $objActSheet->setCellValue($v . "2", $col_title_arr2[$k]);
-        }
-        //填充单元格
-        $key = 3;
-        foreach ($list as $k => $v) {
-            foreach ($col_arr2 as $k2 => $v2) {
-                $place = $v2 . $key;
-                $objActSheet->setCellValue($place, $lines[$k][$k2]);
+        //设置column (二级标题)
+        foreach ($cell_index as $k => $v) {
+            $excelObj->setCellValue($v.'2', $column[$k]);
+            $excelObj->getStyle($v)->getNumberFormat()->setFormatCode("@");
+            $excelObj->getStyle($v)->getAlignment()->setWrapText(true);
+            if ($k == 0) {
+                $excelObj->getColumnDimension()->setWidth(15);
+            } else {
+                $excelObj->getColumnDimension()->setWidth(12);
             }
-            $key++;
         }
-
-        //设置页面类型
-        header("Content-Type: application/vnd.ms-excel");
-        //用于下载的文件头
-        header("Content-Type: application/force-download");
-        header("Content-Type: application/download");
-        header("Content-Type: application/octet-stream");
-
-        //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = '截至'.date("Y-m-d")."APP简报信息.xls";
-        // ff正常，ie不正常，下面是从网站找到的解决方案
-        if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
-            $title = rawurlencode($title);
+        //填充数据
+        $index = 3;
+        foreach ($list as $key => $value) {
+            $data = array_values($value);
+            foreach ($cell_index as $cell_key => $cell) {
+                $excelObj->setCellValue($cell.$index, $data[$cell_key]);
+            }
+            $index++;
         }
-        header("Content-Disposition: attachment; filename=" . $title);
-        header("Content-Transfer-Encoding: binary");
-        //最后修改时间
-        header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-        //不使用缓存
-        header('Cache-Control: ust-revalidate, post-check=0, pre-check=0');
-        header('Cache-Control: public');
-        header("Expires: 0");
-        header("Pragma: public");
-        $objWriter->save('php://output');
-        exit;
+        $filename = date('Y-m-d') . $filename;
+        return _widget('tools.excel')->download($excelWriter, $filename);
     }
 }

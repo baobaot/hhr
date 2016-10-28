@@ -14,7 +14,7 @@
  */
 class Action
 {
-    private $per_page = 20;
+    private $per_page = 30;
 
     /**
      * 为用户添加余额
@@ -53,6 +53,13 @@ class Action
         Response::assign('user_info', $user_info);
         Response::assign('user_money_type_list', $user_money_type_list);
         Response::display('admin/add_user_money.html');
+    }
+
+    /**
+     * 快速充值
+     */
+    public function fast_recharge() {
+        Response::display('admin/fast_recharge.html');
     }
 
     /**

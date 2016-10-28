@@ -23,15 +23,16 @@ class qrcode_helper
      * @param int $type 0:首页  1:每个公号下临时的
      * @return string
      */
-    public static function get_code($url, $size = 3, $margin = 4)
+    public static function get_qrcode($url, $size = 3, $margin = 4)
     {
         $url_md5 = md5($url);
-        $file_name ="static/upload/code/{$url_md5}.png";
+        $file_name = UPLOAD_PATH."/{$url_md5}.png";
+        $url_name = UPLOAD_URL."/{$url_md5}.png";
         if(!file_exists($file_name)) {
-            QRcode::png($url, $file_name, 'L', $size, $margin);
+            QRcode::png($url, $file_name, 3, $size = $size, $margin = $margin);
         }
 
-        return $file_name.'?a='.time();
+        return $url_name.'?a='.time();
     }
 
     /**
@@ -40,24 +41,24 @@ class qrcode_helper
      * @param int $type 0:首页  1:每个公号下临时的
      * @return string
      */
-    public static function get_code_path($company_id)
-    {
-        $pre_path = '/code/';
-
-        $company_id = (string)$company_id;
-        $path = $pre_path.$company_id;
-        $folder = UPLOAD_PATH;
-        $tmp_arr = explode('/', trim($path, '/'));
-
-        foreach($tmp_arr as $k=>$v) {
-            $folder .= '/'.$v;
-            if (!file_exists($folder)) {
-                @mkdir($folder, 0777, true);
-            }
-        }
-        //var_dump($folder, file_exists($folder), mkdir($folder, 0777, true));
-
-        return $path;
-    }
+//    public static function get_code_path($company_id)
+//    {
+//        $pre_path = '/code/';
+//
+//        $company_id = (string)$company_id;
+//        $path = $pre_path.$company_id;
+//        $folder = UPLOAD_PATH;
+//        $tmp_arr = explode('/', trim($path, '/'));
+//
+//        foreach($tmp_arr as $k=>$v) {
+//            $folder .= '/'.$v;
+//            if (!file_exists($folder)) {
+//                @mkdir($folder, 0777, true);
+//            }
+//        }
+//        //var_dump($folder, file_exists($folder), mkdir($folder, 0777, true));
+//
+//        return $path;
+//    }
 }
 ?>

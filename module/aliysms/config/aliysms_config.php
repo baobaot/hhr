@@ -625,6 +625,12 @@ class aliysms_config
             'sms_code' => 'SMS_14890187',
             'sms_template' => '${name}您好，您开具的发票 ${company} ，于${date}寄出。${courier}快递，单号：${number}',
         ),
+
+        // 后台－发票管理－驳回
+        'invoice_reject_reason' => array(
+            'sms_code' => 'SMS_23460040',
+            'sms_template' => '${name}您好，您于${date}提交的 ${company} 发票申请已被驳回，驳回原因（${reason}），请修改后再次提交，如有疑问请联系区域助理。',
+        ),
     );
 
 }

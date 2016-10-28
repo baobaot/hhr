@@ -49,7 +49,8 @@ class Action
                         $dealer_level .
                         '&assistant_user_id=' .
                         $assistant_user_id;
-
+        // 过滤提交的参数
+        $search_filter = array_map('trim', $search_filter);
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
             $query_string .= '&search_filter[start_date]=' . $search_filter['start_date'];
@@ -60,7 +61,7 @@ class Action
         }
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $filter['realname'] = $search_filter['realname'];
+            $filter['`realname` LIKE '] = '%' . $search_filter['realname'] . '%';
             $query_string .= '&search_filter[realname]=' . $search_filter['realname'];
         }
 
@@ -223,13 +224,13 @@ class Action
 
         // 拼装查询条件
         $query_string = 'page_no=' .
-            $page_no .
-            '&status=' .
-            $status .
-            '&only_dealer=' .
-            $only_dealer .
-            '&dealer_level=' .
-            $dealer_level;
+                        $page_no .
+                        '&status=' .
+                        $status .
+                        '&only_dealer=' .
+                        $only_dealer .
+                        '&dealer_level=' .
+                        $dealer_level;
 
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
@@ -284,7 +285,7 @@ class Action
             }
 
             $user_list = _model('user')->getList(enable_filter($filter), ' ORDER BY `id` DESC ' .
-                $pager->getLimit($page_no));
+                                                                         $pager->getLimit($page_no));
         }
 
         if ($user_list) {
@@ -295,10 +296,10 @@ class Action
                 }
 
                 // 获取用户的角色id
-                if($v['dealer_level'] == 1){
+                if ($v['dealer_level'] == 1) {
                     $user_list[$k]['role_type'] = '1级合伙人';
                 }
-                if($v['dealer_level'] == 2){
+                if ($v['dealer_level'] == 2) {
                     $user_list[$k]['role_type'] = '2级合伙人';
                 }
 
@@ -474,7 +475,10 @@ class Action
             }
         }
 
+        $PARENT_AGENCY_LIST = user_helper::get_dealers_level_info(1);
+
         $role_id = user_helper::get_user_role_id($id);
+
         if ($role_id == user_config::AGENCY) {
 
             // 获取合伙人的默认仓库地址
@@ -524,27 +528,27 @@ class Action
          * 去掉助理关联 by pjan
          */
         // 助理id是21
-//        $user_ids = array();
-//        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
-//        if ($user_ids) {
-//            foreach ($user_ids as $k => $v) {
-//                $user_ids[$k] = user_helper::get_user_info($v);
-//            }
-//        }
+        //        $user_ids = array();
+        //        $user_ids = user_helper::get_role_user_ids(user_config::ASSISTANT);
+        //        if ($user_ids) {
+        //            foreach ($user_ids as $k => $v) {
+        //                $user_ids[$k] = user_helper::get_user_info($v);
+        //            }
+        //        }
 
         /*
          * 获取大区经理列表
          * 去掉大区经理关联 by pjan
          * */
-//        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
-//        if ($area_managers) {
-//            foreach ($area_managers as $k => $v) {
-//                $area_managers[$k] = user_helper::get_user_info($v);
-//            }
-//        }
+        //        $area_managers = user_helper::get_role_user_ids(user_config::AREA_MANAGER);
+        //        if ($area_managers) {
+        //            foreach ($area_managers as $k => $v) {
+        //                $area_managers[$k] = user_helper::get_user_info($v);
+        //            }
+        //        }
 
-//        Response::assign('assistant_list', $user_ids);
-//        Response::assign('area_manager_list', $area_managers);
+        //        Response::assign('assistant_list', $user_ids);
+        //        Response::assign('area_manager_list', $area_managers);
         Response::assign('is_advenced', $is_advenced);
         Response::assign('search_filter', $search_filter);
         Response::assign('status', $status);
@@ -552,6 +556,7 @@ class Action
         Response::assign('dealer_level', $dealer_level);
         Response::assign('only_dealer', $only_dealer);
         Response::assign('query_string', $query_string);
+        Response::assign('PARENT_AGENCY_LIST', $PARENT_AGENCY_LIST);
         Response::assign('role_id', $role_id);
         Response::assign('user_info', $user_info);
         Response::display('admin/view.html');
@@ -1221,43 +1226,23 @@ class Action
     public function update() {
         $info = Request::getParam('info', array());
         $is_old = Request::getParam('is_old', 0);
-        $dealer_address_id = Request::getParam('dealer_address_id', 0);
-        $dealer_level = Request::getParam('dealer_level', 0);
-        $search_filter = Request::getParam('search_filter', array());
-        $status = Request::getParam('status', 1);
-        $is_advenced = Request::getParam('is_advenced', 1);
-        $page_no = Request::getParam('page_no', 1);
-        $only_dealer = Request::getParam('only_dealer', 0);
         $query_string = Request::getParam('query_string', '');
 
         $query_string = base64_decode($query_string);
 
         $user_id = $info['id'];
         $hash = user_helper::user_hash($user_id);
-        $parent_user_name = Request::getParam('parent_user_name', '');
-        if ($parent_user_name) {
-            $parent_user_info = _uri('user', array('user_name' => $parent_user_name));
-            if (!$parent_user_info) {
-                return array('父级合伙人不存在！', 'error', AnUrl('user/admin?' . $query_string));;
-            } else {
-                $info['parent_id'] = $parent_user_info['id'];
-            }
-        } else {
-            $info['parent_id'] = 0;
-        }
 
         if ($info['password']) {
             if (user_helper::is_pwd_null($info['password'])) {
                 return array('密码内不能包含空字符！', 'error', AnUrl('user/admin?' . $query_string));
             } else {
-                $password = $info['password'];
-                if (!user_helper::is_strlen_scope($password, 6)) {
+                if (!user_helper::is_strlen_scope($info['password'], 6)) {
                     return array('密码长度不符合要求！', 'error', AnUrl('user/admin?' . $query_string));
                 }
                 $info['password'] = user_helper::md5_password(trim($info['password']), $hash);
             }
         } else {
-            $password = '';
             unset($info['password']);
         }
 
@@ -1284,28 +1269,18 @@ class Action
         // 获取用户信息
         $user_info = _uri('user', $user_id);
 
-        if ($user_info['mobile'] != $info['mobile']) {
-
-            //            $info['user_name'] = $info['mobile'];
-            //             if ($role_user_info['role_id'] == user_config::STORE_MANAGER) {
-            //                 // 如果是第一家分店则更新总店
-            //                 $store_info = store_helper::get_store_info_by_user_id($user_info['id']);
-            //                 if ($store_info['store_order'] == 1) {
-            //                     $owner_info = user_helper::get_user_info($store_info['owner_id']);
-            //                     _model('user')->update($owner_info['id'], array('user_name'=>$info['mobile'], 'mobile'=>$info['mobile']));
-            //                 }
-            //             } elseif ($role_user_info['role_id'] == user_config::STORE_OWNER) {
-            //                 // 更新第一家分店
-            //                 _model('user')->update(array('user_name'=>$user_info['user_name'].'01', 'mobile'=>$user_info['mobile']), array('user_name'=>$info['mobile'].'01', 'mobile'=>$info['mobile']));
-            //             }
-        }
-
         // 判断如果是合伙人,判断合伙人等级
         if ($role_user_info['role_id'] == user_config::AGENCY) {
-            if (@$info['parent_id'] == 0) {
-                $info['dealer_level'] = 1;
+
+            if ($info['dealer_level'] == 2) {
+                $parent_agency_info = _uri('user', array('id' => $info['parent_id'], 'dealer_level' => 1));
+                if (!$parent_agency_info) {
+                    return array('父级合伙人不存在！', 'error', AnUrl('user/admin?' . $query_string));;
+                } else {
+                    $info['parent_id'] = $parent_agency_info['id'];
+                }
             } else {
-                $info['dealer_level'] = 2;
+                $info['parent_id'] = 0;
             }
 
             // 更新合伙人门店是否是老店铺
@@ -1327,15 +1302,6 @@ class Action
                 }
             }
             _model('user_store')->update(array('user_id' => $user_id), $user_store_info);
-
-            // 更新用户等级
-            if (2 == $info['dealer_level'] && 1 == $dealer_level) {
-                // 二级变一级
-                $info['parent_id'] = 0;
-                $info['dealer_level'] = $dealer_level;
-            } elseif (1 == $info['dealer_level'] && 2 == $dealer_level) {
-                // 一级变二级 @TODO
-            }
 
             // 是否打开抱抱币
             if ($info['is_bbcoin_enable']) {

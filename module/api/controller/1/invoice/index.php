@@ -229,9 +229,8 @@ class Action
 
         $order_ids = json_decode($order_ids, true);
         //验证是否有已开票的订单
-        $filter['id'] = $order_ids;
-        $filter['make_invoice_status'] = 1;
-        $current_order_count = _model('order')->getTotal($filter);
+        $count_sql = 'select count(id) as num from `order` where id in (' . implode(',', $order_ids). ') and make_invoice_status = 1';
+        $current_order_count = _model('order')->getAll($count_sql)[0]['num'];
         if ($current_order_count) {
             api_helper::return_data(1, '您所选择的订单中有已开票的订单，请核对后再开票');
         }

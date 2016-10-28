@@ -1,0 +1,25 @@
+<!-- 打印订单 -->
+<script>
+    (function ($) {
+
+        var print = function (order_id) {
+            window.open("{AnUrl('order/admin/print_detail')}?print_type=2&id=" + order_id);
+        };
+
+        var printOrder = function (order_id) {
+            print(order_id);
+            setTimeout(function () {
+                window.location.reload();
+            }, 1500);
+        };
+
+        var rePrintOrder = print;
+
+        window.order_operation.DEALER_ACTION_PRINT = printOrder;
+        console.log('order_operation.DEALER_ACTION_PRINT added! 打印订单');
+
+        window.order_operation.DEALER_ACTION_REPRINT = rePrintOrder;
+        console.log('order_operation.DEALER_ACTION_REPRINT added! 再次打印订单');
+    })(jQuery);
+</script>
+<!-- /打印订单 -->
