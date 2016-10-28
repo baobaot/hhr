@@ -44,7 +44,7 @@ class Action
                             'add_time' => datetime(),
                         ));
                     }
-                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type, $extra = $info);
+                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type, '', $info);
                 }
             }
 
