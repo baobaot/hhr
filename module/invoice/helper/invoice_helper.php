@@ -152,6 +152,30 @@ class invoice_helper
     }
 
     /**
+     * 根据发票ID获取发票信息
+     * @author xiaolin
+     * @date   2016-10-28
+     * @return array
+     */
+    public static function get_invoice_by_id($id) {
+        return _uri('invoice', $id);
+    }
+
+    /**
+     * 根据订单ID获取发票信息
+     * @author xiaolin
+     * @date   2016-10-28
+     * @return array
+     */
+    public static function get_invoice_by_order_id($order_id) {
+        $invoice_relation = _uri('invoice_relation', array(
+            'order_id' => $order_id,
+            'status' => 1
+        ));
+        return _uri('invoice', $invoice_relation['invoice_id']);
+    }
+
+    /**
      * 判断是否可开票
      * @author xiaolin
      * @date   2016-09-18
