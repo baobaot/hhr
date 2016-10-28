@@ -526,8 +526,6 @@ class Action
             'cover' => $cover
         );
 
-        api_helper::_p($check_params);
-
         // ios系统的bug,当定位失败address_code字段未提交，提示接口加密失败
         if ($address_code == -1) {
             unset($check_params['address_code']);
