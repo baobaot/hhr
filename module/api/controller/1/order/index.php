@@ -85,6 +85,7 @@ class Action
             'store_id' => $store_id,
             'progress' => $progress
         );
+
         // 验证接口
         api_helper::check_sign($sign_param, 1);
 
@@ -103,7 +104,8 @@ class Action
             'status' => 1
         );
 
-        $progress_list = order_config::$dealer_progress;
+        // 最大兼容
+        $progress_list = array_merge(order_config::$dealer_progress, order_config::$dealer_progress_old, order_config::$store_progress);
         if ($progress) {
             $progress = explode(',', $progress);
             $progress_arr = array();
