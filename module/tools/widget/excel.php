@@ -66,7 +66,7 @@ class excel_widget
                     //填充数据
                     foreach ($table['data'] as $row_key => $row_data) {
                         foreach ($row_data as $column_key => $column_data) {
-                            $index = toots_helper::excel_column_encode($column_key) . ($row_key + $row_index + 1);
+                            $index = tools_helper::excel_column_encode($column_key) . ($row_key + $row_index + 1);
                             $_sheet->setCellValue($index, $column_data);
                         }
                     }

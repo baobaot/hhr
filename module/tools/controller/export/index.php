@@ -26,7 +26,6 @@ class Action
                    'o.`store_id`',
                    'o.`agency_id`',
                    'o.`type`',
-                   'o.`type`',
                    'o.`progress`',
                    'o.`price`',
                    'o.`goods_num`',
