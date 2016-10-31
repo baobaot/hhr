@@ -25,6 +25,7 @@ class excel_widget
                 $_sheet->setTitle($sheet_name);
 
                 if (is_array($sheet_data['data']) && $table = $sheet_data['data']) {
+                    $row_index = 0;
                     //一级标题
                     if (isset($table['title']) && is_array($table['title'])) {
                         foreach ($table['title'] as $k => $v) {
@@ -37,8 +38,9 @@ class excel_widget
                             $_sheet->setCellValue($column_title_name.'1', $v);
                             $_sheet->getStyle($column_title_name)->getAlignment()->setWrapText(true);
                         }
+                        $row_index = 1;
                     }
-                    $row_index = 1;
+
                     //二级标题
                     if (isset($table['column']) && is_array($table['column'])) {
                          foreach ($table['column'] as $k => $v) {
@@ -48,13 +50,13 @@ class excel_widget
                             } else {
                                 $_sheet->getColumnDimension($column_name)->setWidth(20);
                             }
-                            $_sheet->setCellValue($column_name.'1', $v);
+                            $_sheet->setCellValue($column_name.'2', $v);
                             $_sheet->getStyle($column_name)->getAlignment()->setWrapText(true);
                         }
                         $row_index = 2;
                     }
                     //设置数据格式
-                    $table['format'] = isset($table['format']) ? : [['type' => 'string']];
+                    $table['format'] = isset($table['format']) ? $table['format'] : [['type' => 'string']];
                     foreach ($table['format'] as $column_key => $column_config) {
                         $column_index = tools_helper::excel_column_encode($column_key);
                         switch ($column_config['type']) {
