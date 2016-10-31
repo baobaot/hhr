@@ -267,7 +267,7 @@ class Action
         ));
         $dealer_progress = order_config::$dealer_progress;
         foreach ($dealer_progress as $k => $v) {
-            if ($k < order_config::DEALER_WAIT_PRINT || $k > order_config::DEALER_SENDING) {
+            if ($k < order_config::DEALER_WAIT_PRINT) {
                 unset($dealer_progress[$k]);
             }
         }
@@ -286,7 +286,7 @@ class Action
         ));
         $dealer_progress = order_config::$dealer_progress;
         foreach ($dealer_progress as $k => $v) {
-            if ($k != order_config::DEALER_SENDING) {
+            if ($k != order_config::DEALER_SENDING || $k != order_config::DEALER_DONE) {
                 unset($dealer_progress[$k]);
             }
         }
