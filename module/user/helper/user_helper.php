@@ -2746,11 +2746,14 @@ END;
 
     /**
      * 获取所有合伙人列表
+     *
+     * @param array $filter
      * @return mixed
      * @throws AnException
      */
-    public static function get_all_dealers_info() {
-        return _model('user')->getList(array('dealer_level' => array(1, 2)), ' ORDER BY `realname` ASC');
+    public static function get_all_dealers_info($filter = array()) {
+        $filter = array_merge(array('dealer_level' => array(1, 2)), $filter);
+        return _model('user')->getList($filter, ' ORDER BY `realname` ASC');
     }
 
     /**

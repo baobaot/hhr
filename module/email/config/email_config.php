@@ -34,10 +34,12 @@ class email_config
         //'tianpeng@chamerfood.com',
         //'wangrunshi@chamerfood.com',
 	    'sujunzhe@chamerfood.com',
+        'wangrunshi@chamerfood.com',
     );
 
     public static $send_email_list = array(
         'wangxueyan@chamerfood.com',
+        'wangrunshi@chamerfood.com',
     );
 }
 
