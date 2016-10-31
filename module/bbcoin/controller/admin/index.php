@@ -132,7 +132,7 @@ class Action
 
         if ($is_excel == 1) { // 导出
             if (empty($search_filter['start_date']) && empty($search_filter['end_date'])) {
-                return '请选择需要导出的时间范围';
+                return '请先选择需要导出的时间范围,点击搜索按钮查询结果,再导出excel';
             } elseif (empty($search_filter['start_date'])) {
                 $filter['add_time >='] = date('Y-m-d', strtotime($search_filter['end_date']) - (364 * 86400)) .
                                          ' 00:00:00';
@@ -171,43 +171,26 @@ class Action
                 } else {
                     $bbcoin_list[$k]['admin_name'] = '系统';
                 }
+
+                if ($v['order_id']) {
+                    $order_info = order_helper::get_order_detail($v['order_id']);
+                    $store_info = store_helper::get_store($order_info['store_id']);
+                    $agency_info = _uri('user', $order_info['agency_id']);
+                    $bbcoin_list[$k]['order_info'] = $order_info;
+                    $bbcoin_list[$k]['store_info'] = $store_info;
+                    $bbcoin_list[$k]['agency_info'] = $agency_info;
+                }
             }
         }
 
         // 导出二次处理
         if ($is_excel == 1) {
-            $export = array();
-            $export[] = array('用户名', '', '抱抱币', '操作人', '时间', '备注');
-            $send = 0;
-            $back = 0;
-            foreach ($bbcoin_list as $k => $v) {
-                if ($v['bbcoin'] > 0) {
-                    $send += $v['bbcoin'];
-                } elseif ($v['bbcoin'] < 0) {
-                    $back += $v['bbcoin'];
-                }
-                $export[] = array(
-                    $v['user_name'],
-                    $v['realname'],
-                    intval($v['bbcoin']),
-                    $v['admin_name'],
-                    $v['add_time'],
-                    $v['extra'],
-                );
-            }
-            array_unshift($export, array(
-                '发放总计',
-                intval($send),
-                '回收总计',
-                intval(-1 * $back),
-            ), array());
-
             $file = $table_name .
                     (!empty($search_filter['user_name']) ? '_' . $search_filter['user_name'] : '') .
                     (!empty($search_filter['admin_name']) ? '_' . $search_filter['admin_name'] : '') .
                     (!empty($search_filter['start_date']) ? '_' . $search_filter['start_date'] : '_~') .
                     (!empty($search_filter['end_date']) ? '_' . $search_filter['end_date'] : '_~');
-            _widget('tools.csv')->export($file, $export);
+            $this->export_excel($file, $bbcoin_list);
         }
 
         $bbcoin_type = _model('bbcoin_type')->getList(array(1 => 1));
@@ -309,6 +292,70 @@ class Action
             echo 0;
         }
 
+    }
+
+    private function export_excel($file, $data){
+        if(!$data){
+            return;
+        }
+
+        $export[] = explode(',', '用户名, 姓名, 抱抱币, 来源, 操作人, 记录时间, 备注, 店铺id, 店铺名称, 合伙人id, 合伙人姓名, 订单号');
+
+        $send = 0;
+        $back = 0;
+        foreach ($data as $k => $v) {
+            if ($v['bbcoin'] > 0) {
+                $send += $v['bbcoin'];
+            } elseif ($v['bbcoin'] < 0) {
+                $back += $v['bbcoin'];
+            }
+
+            $store_id = $store_title = $agency_id = $agency_realname = $order_no = '';
+            if (isset($v['store_info']) && $v['store_info']) {
+                $store_id = $v['store_info']['id'];
+                $store_title = $v['store_info']['title'] . '(' . $v['store_info']['title_branch'] . ')';
+            }
+
+            if (isset($v['agency_info']) && $v['agency_info']) {
+                $agency_id = $v['agency_info']['id'];
+                $agency_realname = $v['agency_info']['realname'];
+            }
+
+            if (isset($v['order_info']) && $v['order_info']) {
+                $order_no = $v['order_info']['order_no'];
+            }
+
+            $export[] = array(
+                $v['user_name'],
+                $v['realname'],
+                intval($v['bbcoin']),
+                $v['res_name'],
+                $v['admin_name'],
+                $v['add_time'],
+                $v['extra'],
+                $store_id,
+                $store_title,
+                $agency_id,
+                $agency_realname,
+                $order_no,
+            );
+        }
+
+        array_unshift($export, array(
+            '发放总计',
+            intval($send),
+            '回收总计',
+            intval(-1 * $back),
+        ), array());
+
+        _widget('tools.excel')->export($file, array(
+            array(
+                'name' => 'sheet',
+                'data' => array(
+                    'data' => $export,
+                ),
+            )
+        ));
     }
 }
 
