@@ -90,6 +90,13 @@ class user_config
      */
     const CINEMA_INVESTMENT_MANAGER = 36;
 
+
+    /**
+     * 工厂/仓库
+     * @var unknown_type
+     */
+    const FACTORY = 42;
+
     /**
      * 散装事业部
      */

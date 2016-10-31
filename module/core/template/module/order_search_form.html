@@ -3,6 +3,7 @@
     {$action = get_action_name()}
     <form action="{AnUrl("{$action}")}" method="get" class="js_orderSearchForm">
         {URLTracker::form_val('status')}
+        {URLTracker::form_val('progress')}
         <p>
             <label class="search-f-label">订单编号：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[order_code]"
