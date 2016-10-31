@@ -405,9 +405,8 @@ class Action
     public function create_store() {
         // 验证接口
         $owner_id = Request::Post('owner_id', 0);
-        $mobile = Request::Post('mobile', '');
+        $mobile = trim(Request::Post('mobile', ''));
         $name = Request::Post('name', '');
-        $mobile = trim($mobile);
         //获取分店信息
         $title = Request::Post('title', '');
         $title_branch = Request::Post('title_branch', '');
@@ -437,7 +436,8 @@ class Action
             unset($check_params['address_code']);
         }
 
-        $api_stat_id = api_helper::check_sign($check_params, 1);
+        api_helper::check_sign($check_params, 1);
+
         $data = _widget('store')->create_store($this->user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
         if (!$data[0]) {
             api_helper::return_data(1, $data[1]);
@@ -2576,7 +2576,7 @@ class Action
             'extra' => $extra
         );
         api_helper::check_sign($check_params, 1);
-        
+
         $res = device_helper::bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
 
         if ($res['flag'] == 'success') {
