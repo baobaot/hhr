@@ -1691,10 +1691,20 @@ class Action
             $purchase_money = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'price');
             $purchase_money = num_keep_two_round($purchase_money);
 
-
-            if ($this->user_info['role_type'] == user_config::MARKETING) {
+            // author:xiaolin date:2016-11-01
+            if ($this->user_info['role_type'] == user_config::AGENCY) {
+                $store_num_filter['agency_id'] = $this->user_id;
+            } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
                 $store_num_filter['sign_user_id'] = $this->user_id;
             }
+
+            // author:xiaolin date:2016-11-01
+            if ($status != -1) {
+                $store_num_filter['status'] = $status;
+            } else {
+                $store_num_filter['status != '] = 0;
+            }
+
             // 同价门店数量
             $arr['store_num'] = _model('store')->getTotal($store_num_filter);
             // 获取撤店数量

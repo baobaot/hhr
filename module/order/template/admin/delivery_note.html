@@ -179,8 +179,8 @@
                 <!--发票状态-->
                 {if $v.make_invoice_status}
                     {$invoice = invoice_helper::get_invoice_by_order_id($v.id)}
-                    <span class="label label-success">发票：已开票</span>
-                    {if $invoice.actual_price}<span class="label label-success">实开金额:{$invoice.actual_price}</span>{/if}
+                    <span class="label label-success">发票：已开票({invoice_config::$status[$invoice.status]})</span>
+                    {if $invoice.actual_price > 0}<span class="label label-success">实开金额:{$invoice.actual_price}</span>{/if}
                  {else}
                     <span class="label label-default">发票：未开票</span>
                 {/if}
