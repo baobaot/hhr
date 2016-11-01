@@ -333,8 +333,8 @@ class Action
 
 
     public function print_detail() {
-        $id = an_request('id', 0);
-        $status = Request::getParam('status', 1);
+        $id = Request::getParam('id', 0);
+        // $status = Request::getParam('status', 1);
         $print_type = Request::getParam('print_type', 1);
 
         if (!$id) {
@@ -349,36 +349,38 @@ class Action
         // 兼容老的
         $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
 
-        if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
-            return array('无法打印, 请先确认订单', 'Failed', AnUrl('order/admin/order_detail.html?id=' . $id));
-        } elseif ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
+        if ($print_type == 2) { // 出库联
+            if ($order_info['progress'] < order_config::DEALER_WAIT_PRINT) {
+                return array('无法打印, 请先确认订单', 'Failed', AnUrl('order/admin/order_detail.html?id=' . $id));
+            } elseif ($order_info['progress'] == order_config::DEALER_WAIT_PRINT) {
 
-            $ret = _model('order')->update(array('id' => $order_info['id']), array(
-                // TODO dealer order 当前没有备货状态, 打印完了直接待发货, 之后为 order_config::DEALER_WAIT_PREPARE
-                'progress' => order_config::DEALER_WAIT_SEND,
-            ));
+                $ret = _model('order')->update(array('id' => $order_info['id']), array(
+                    // TODO dealer order 当前没有备货状态, 打印完了直接待发货, 之后为 order_config::DEALER_WAIT_PREPARE
+                    'progress' => order_config::DEALER_WAIT_SEND,
+                ));
 
-            if ($ret) {
-                // 创建记录
-                order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_SEND, order_config::DEALER_ACTION_PRINT);
+                if ($ret) {
+                    // 创建记录
+                    order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_WAIT_SEND, order_config::DEALER_ACTION_PRINT);
+                }
+            } else {
+                // 重复打印
+                order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT);
             }
-        } else {
-            // 重复打印
-            order_helper::record_dealer_order_operation($order_info['id'], $order_info['progress'], order_config::DEALER_ACTION_REPRINT);
         }
 
-        $order_relation_list = order_helper::get_order_relation_by_order_id($id);
-        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
+        $order_relation_list = order_helper::get_order_X_relation_by_order_id($id);
+        $order_exchange_relation = order_helper::get_order_X_relation_by_order_id($id, 'exchange');
         $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
 
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
-        $progress = $order_info['progress'];
+        // $progress = $order_info['progress'];
 
-        Response::assign('status', $status);
-        Response::assign('progress', $progress);
-        Response::assign('order_id', $id);
+        // Response::assign('status', $status);
+        // Response::assign('progress', $progress);
+        // Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
         Response::assign('order_count', $order_count);

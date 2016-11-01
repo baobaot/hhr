@@ -4,18 +4,30 @@
     <link rel="stylesheet" href="/css/base.css" type="text/css">
     <link rel="stylesheet" href="/css/admin/admin.css" type="text/css">
     <style type="text/css">
-        table.list-table th, table.list-table td{
+        table.list-table th, table.list-table td {
             padding: 5px !important;
         }
-        .order_head{
+
+        .order_head {
             font-size: 16px;
         }
-        .list-table tr td{
-            border: 2px solid #444444;
+
+        .list-table tr td {
+            border: 2px solid #666666;
         }
-        .list-table thead tr{
-            border: 2px solid #444444;
-            color: #444444;
+
+        .list-table thead tr {
+            border: 2px solid #666666;
+            color: #666666;
+        }
+
+        fieldset {
+            border: 1px solid #666666;
+            padding: .3em 1em 1em;
+        }
+
+        legend {
+            padding: .3em 1em;
         }
     </style>
 </head>
@@ -30,19 +42,20 @@
 <table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
     <tr>
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
-        <th>订单状态: {order_config::$dealer_progress[$order_info.progress]}</th>
+        <th>订单状态: 已付款</th>
         <td>商品总数量/箱: {$order_count}</td>
         <td>收货人: {$order_info.receiver}</td>
         <td>电话: {$order_info.mobile}</td>
     </tr>
     <tr>
-        <td colspan="3">收货地址: {$order_info.dealer_address}</td>
-        <td colspan="2">备注:{$order_info['note']}</td>
+        <td colspan="5">收货地址: {$order_info.dealer_address}</td>
     </tr>
+    {*
     <tr>
         <td>物流公司: {$order_info['express_name']}</td>
         <td colspan="4">物流编号: {$order_info['express_no']}</td>
     </tr>
+    *}
 </table>
 <table class="list-table">
     <tr>
@@ -51,17 +64,17 @@
         <td style="width: 30%">确认签字</td>
     </tr>
     {foreach $order_relation_list as $k => $order_relation_info}
-    {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+    {$goods_info = $order_relation_info.goods_info}
     <tr>
-        <td>{$goods_info['title']}</td>
+        <td>{$goods_info.title}</td>
         <td>{$order_relation_info.goods_num}</td>
         <td></td>
     </tr>
     {/foreach}
     {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
-    {$goods_info = goods_helper::get_goods_info($order_exchange_relation_info['goods_id'])}
+    {$goods_info = $order_exchange_relation_info.goods_info}
     <tr>
-        <td>{$goods_info['title']}</td>
+        <td>{$goods_info.title}</td>
         <td>{$order_exchange_relation_info.goods_num}</td>
         <td></td>
     </tr>
@@ -76,12 +89,19 @@
     </tr>
     {/foreach}
 </table>
+{if $order_info.note}
+<br/>
+<fieldset>
+    <legend>备注</legend>
+    {nl2br($order_info.note)}
+</fieldset>
+{/if}
 <!--end:列表-->
 </body>
 <script src="/js/jquery-1.7.1.min.js?v=f430f760002395c7fbfc5641e90ff77c"></script>
 <script src="/js/jquery/jquery-barcode.min.js"></script>
 <script>
-    $(function(){
+    $(function () {
         var settings = {
             barWidth: 2,
             barHeight: 30,
@@ -89,6 +109,5 @@
         $("#barcode").barcode("{order_helper::order_id_encode($order_info['id'])}", "code39", settings);
         window.print();
     });
-
 </script>
 </html>

@@ -13,7 +13,11 @@
             }, 1500);
         };
 
-        var rePrintOrder = print;
+        var rePrintOrder = function (order_id) {
+            showConfirm('再次打印出库联?', 1, function () {
+                print(order_id);
+            });
+        };
 
         window.order_operation.DEALER_ACTION_PRINT = printOrder;
         console.log('order_operation.DEALER_ACTION_PRINT added! 打印订单');

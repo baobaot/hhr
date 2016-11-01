@@ -105,7 +105,7 @@
     </thead>
     {$relation_count = count($order_relation_list)}
     {foreach $order_relation_list as $k => $order_relation_info}
-    {$goods_info = goods_helper::get_goods_info($order_relation_info['goods_id'])}
+    {$goods_info = $order_relation_info.goods_info}
     <tr>
         <td>{$goods_info['title']}</td>
         <td>{$order_relation_info.goods_price}</td>

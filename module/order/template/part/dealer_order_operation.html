@@ -24,27 +24,27 @@
 {if $order_info.progress == order_config::DEALER_WAIT_PRINT}
 <hr>
 {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY))}
-<a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_PRINT" data-order_id="{$order_info.id}">打印订单</a>
+<a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_PRINT" data-order_id="{$order_info.id}">打印出库联</a>
 {/if}
 {/if}
 {if $order_info.progress == order_config::DEALER_WAIT_PREPARE}
 <hr>
 {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY))}
-<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
 <a class="btn btn-xs btn-danger js_orderProgressBtn" data-action="DEALER_ACTION_PREPARE" data-order_id="{$order_info.id}">开始备货</a>
 {/if}
 {/if}
 {if $order_info.progress == order_config::DEALER_WAIT_SEND}
 <hr>
 {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY))}
-<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
 <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_SEND" data-order_id="{$order_info.id}">确认发货</a>
 {/if}
 {/if}
 {if $order_info.progress == order_config::DEALER_SENDING}
 <hr>
 {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY))}
-<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印</a>
+<a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
 <a class="btn btn-xs btn-info js_orderProgressBtn" data-action="DEALER_ACTION_MODIFY_DELIVERY" data-order_id="{$order_info.id}">货单填写</a>
 {/if}
 {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION))}
