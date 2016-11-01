@@ -88,6 +88,8 @@ class bbcoin_user_money_widget
                     'realname' => array('title' => '用户名'),
                     'store_id' => array('title' => '影院/终端ID'),
                     'user_name' => array('title' => '影院/终端APP账号'),
+                    'agency_id' => array('title' => '所属合伙人ID'),
+                    'agency_name' => array('title' => '所属合伙人'),
                     'title' => array('title' => '影院/终端名称'),
                     'title_branch' => array('title' => '影院/终端二级名称'),
                     'bbcoin' => array('title' => '抱抱币余额'),
@@ -118,17 +120,21 @@ class bbcoin_user_money_widget
                    'u.`user_money`',
                    'u.`realname`',
                    'u.`user_name`',
+                   'u2.`id` \'agency_id\'',
+                   'u2.`realname` \'agency_name\'',
                    'u.`id` \'user_id\'',
                    's.`id` \'store_id\'',
                    's.`title`',
                    's.`title_branch`',
                )) .
-               ' FROM `user` u LEFT JOIN `store` s ON u.`id`=s.`user_id`' .
+               ' FROM `store` s' .
+               ' LEFT JOIN `user` u ON u.`id`=s.`user_id`' .
+               ' LEFT JOIN `user` u2 ON u2.`id`=s.`agency_id`' .
                ' WHERE s.`agency_id`>0' .
                ' AND u.`is_enable`=1' .
                ' AND s.`is_enable`=1';
 
-        $list = run_sql('user', 'getAll', $SQL);
+        $list = run_sql('store', 'getAll', $SQL);
 
         return $list;
     }
