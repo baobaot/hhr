@@ -685,9 +685,15 @@ class order_helper
         }
 
         foreach ($order_relation_list as $k => $v) {
-            $order_relation_list[$k]['goods_info'] = goods_helper::get_goods_info($v['goods_id']);
-            $order_relation_list[$k]['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
-            $order_relation_list[$k]['category'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['title'];
+            $v['goods_info'] = goods_helper::get_goods_info($v['goods_id']);
+            $v['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
+            $v['category'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['title'];
+            $v['category_id'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['id'];
+
+            // TODO 方数, 体积
+            $v['cube'] = $v['goods_info']['cube'] * $v['goods_num'];
+
+            $order_relation_list[$k] = $v;
         }
 
         return $order_relation_list;
@@ -1660,42 +1666,47 @@ class order_helper
      * @throws AnException
      */
     public static function decorator_order_model($order_list = array()) {
+
         foreach ($order_list as $k => $v) {
             // 货品明细
-            $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
-                'order_id' => $v['id'],
-                'status' => 1
-            ));
-            $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+            $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
+            $v['order_relation_count'] = count($v['order_relation']);
+            $v['order_relation_cube'] = array_sum(array_column($v['order_relation'], 'cube'));
 
             // 兑换明细
-            $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
-                'order_id' => $v['id'],
-                'status' => 1
-            ));
-            $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+            $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
+            $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
+            $v['order_exchange_relation_cube'] = array_sum(array_column($v['order_exchange_relation'], 'cube'));
+
+            $v['order_cube'] = $v['order_relation_cube'] + $v['order_exchange_relation_cube'];
 
             // 送货单明细
-            if (isset($order_list[$k]['delivery_note_status']) && $order_list[$k]['delivery_note_status'] >= 0) {
-                $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+            if (isset($v['delivery_note_status']) && $v['delivery_note_status'] >= 0) {
+                $v['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
             }
 
-            // 合伙人
-            $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
-
             // 掌柜门店
-            $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
+            $v['store_info'] = store_helper::get_store($v['store_id']);
 
             // 掌柜明细
-            $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
+            $v['store_user_info'] = user_helper::get_user_info($v['user_id']);
 
             // 掌柜所属群组
-            $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+            $v['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+
+            // 合伙人
+            if ($v['type'] == 1) {
+                $v['dealer_info'] = $v['store_user_info'];
+            } else {
+                $v['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+            }
 
             // 原始合伙人
             if ($v['original_agency_id'] > 0) {
-                $order_list[$k]['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
+                $v['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
             }
+
+            $order_list[$k] = $v;
         }
 
         return $order_list;

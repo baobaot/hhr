@@ -42,13 +42,14 @@
 <table style="width: 100%;font-size: 12px;line-height: 22px;margin: 5px 0">
     <tr>
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
-        <th>订单状态: 已付款</th>
+        <td>订单状态: 已付款</td>
         <td>商品总数量/箱: {$order_count}</td>
+        <td>体积/m³: {$order_cube}</td>
         <td>收货人: {$order_info.receiver}</td>
         <td>电话: {$order_info.mobile}</td>
     </tr>
     <tr>
-        <td colspan="5">收货地址: {$order_info.dealer_address}</td>
+        <td colspan="6">收货地址: {$order_info.dealer_address}</td>
     </tr>
     {*
     <tr>
@@ -63,7 +64,7 @@
         <td style="width: 10%">商品数量</td>
         <td style="width: 30%">确认签字</td>
     </tr>
-    {foreach $order_relation_list as $k => $order_relation_info}
+    {foreach $order_info.order_relation as $k => $order_relation_info}
     {$goods_info = $order_relation_info.goods_info}
     <tr>
         <td>{$goods_info.title}</td>
@@ -71,7 +72,7 @@
         <td></td>
     </tr>
     {/foreach}
-    {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
+    {foreach $order_info.order_exchange_relation as $k => $order_exchange_relation_info}
     {$goods_info = $order_exchange_relation_info.goods_info}
     <tr>
         <td>{$goods_info.title}</td>

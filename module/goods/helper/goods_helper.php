@@ -14,6 +14,14 @@
  */
 class goods_helper
 {
+
+    /**
+     * 获取ID索引的商品列表
+     */
+    public static function get_all_goods_list() {
+        return array_to_filelds_assoc('id', _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC'));
+    }
+    
     /**
      * 获取所有的商品sku列表
      */

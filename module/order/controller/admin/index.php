@@ -369,24 +369,17 @@ class Action
             }
         }
 
-        $order_relation_list = order_helper::get_order_X_relation_by_order_id($id);
-        $order_exchange_relation = order_helper::get_order_X_relation_by_order_id($id, 'exchange');
-        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
+        $order_info = order_helper::decorator_order_model(array($order_info))[0];
+
+        $order_count = $order_info['order_relation_count'] + $order_info['order_exchange_relation_count'];
+        $order_cube = $order_info['order_relation_cube'] + $order_info['order_exchange_relation_cube'];
 
         // 杯型信息
-        $cup_list_info = cup_helper::get_order_cup_data($id);
-
-        // $progress = $order_info['progress'];
-
-        // Response::assign('status', $status);
-        // Response::assign('progress', $progress);
-        // Response::assign('order_id', $id);
-        Response::assign('cup_list_info', $cup_list_info);
+        Response::assign('cup_list_info', cup_helper::get_order_cup_data($id));
         Response::assign('order_info', $order_info);
         Response::assign('order_count', $order_count);
+        Response::assign('order_cube', $order_cube);
         Response::assign('print_type', $print_type);
-        Response::assign('order_relation_list', $order_relation_list);
-        Response::assign('order_exchange_relation', $order_exchange_relation);
 
         if ($print_type == 2) { //仓库联
             Response::display('admin/print_storehouse.html');

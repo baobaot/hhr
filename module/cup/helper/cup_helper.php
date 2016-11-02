@@ -536,11 +536,11 @@ class cup_helper
      */
     public static function get_order_cup_data($order_id) {
         $order_cup_list = _model('order_cup')->getList(array('order_id' => $order_id));
-        $new_order_cup_list = array();
+        $cup_index_map = array();
         foreach ($order_cup_list as $key => $value) {
-            $new_order_cup_list[$value['cup_type']] = $order_cup_list[$key];
+            $cup_index_map[$value['cup_type']] = $order_cup_list[$key];
         }
-        return $new_order_cup_list;
+        return $cup_index_map;
     }
 
     /**
