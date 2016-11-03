@@ -1671,14 +1671,25 @@ class order_helper
             // 货品明细
             $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
             $v['order_relation_count'] = count($v['order_relation']);
-            $v['order_relation_cube'] = array_sum(array_column($v['order_relation'], 'cube'));
+            $cubes = array_column($v['order_relation'], 'cube');
+            $cube_sum = 0;
+            foreach ($cubes as $c) {
+                $cube_sum += intval($c * 1e6);
+            }
+            $v['order_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
 
             // 兑换明细
             $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
             $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
-            $v['order_exchange_relation_cube'] = array_sum(array_column($v['order_exchange_relation'], 'cube'));
+            // $v['order_exchange_relation_cube'] = array_sum(array_column($v['order_exchange_relation'], 'cube'));
+            $cubes = array_column($v['order_exchange_relation'], 'cube');
+            $cube_sum = 0;
+            foreach ($cubes as $c) {
+                $cube_sum += intval($c * 1e6);
+            }
+            $v['order_exchange_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
 
-            $v['order_cube'] = $v['order_relation_cube'] + $v['order_exchange_relation_cube'];
+            $v['order_cube'] = num_keep_two_round($v['order_relation_cube'] + $v['order_exchange_relation_cube']);
 
             // 送货单明细
             if (isset($v['delivery_note_status']) && $v['delivery_note_status'] >= 0) {
