@@ -371,7 +371,7 @@ class Action
 
         $order_info = order_helper::decorator_order_model(array($order_info))[0];
 
-        $order_count = $order_info['order_relation_count'] + $order_info['order_exchange_relation_count'];
+        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
         $order_cube = $order_info['order_relation_cube'] + $order_info['order_exchange_relation_cube'];
 
         // 杯型信息
