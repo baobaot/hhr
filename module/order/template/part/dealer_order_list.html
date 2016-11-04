@@ -128,6 +128,12 @@
                 {$v.reason}
             </fieldset>
             {/if}
+            {if $v.confirm_money_note}
+            <fieldset>
+                <legend style="color: #e64350;">[旧]收款备注</legend>
+                {$v.confirm_money_note}
+            </fieldset>
+            {/if}
         </td>
         <td rowspan="{$v.sku_count}" class="js_order_operation">
             {if $v.progress == order_config::DEALER_CANCEL}
