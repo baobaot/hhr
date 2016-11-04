@@ -55,6 +55,9 @@
     <tbody>
       {foreach $user_money_list as $k => $v}
         <tr id="dataList{$v.id}" {if $k%2 == 1} class="bg-gray"{/if} data-id="{$v.id}">
+          {if $status == 1}
+          <td><input type="checkbox" style="padding:6px;border:1px solid #999;background-color:white;border-radius:2px;" class="js_listSelect" /></td>
+          {/if}
           <td>{$v.user_name}</td>
           <td>{$v.realname}</td>
           <td>{$v.user_money}</td>
