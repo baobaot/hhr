@@ -1842,6 +1842,12 @@ select {
     margin-top: -.2em;
 }
 
+.add-f-tag {
+    line-height: 34px;
+    color: #f00;
+    margin-right: 10px;
+}
+
 .add-f-label {
     display: inline-block;
     line-height: 28px;
