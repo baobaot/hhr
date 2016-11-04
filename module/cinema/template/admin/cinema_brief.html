@@ -1,7 +1,7 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院简报"}
   <div class="page-header border-bottom clearfix">
-    <h2 class="left">影院月简报</h2>
+    <h2 class="left">影院简报</h2>
       <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
   </div>
 
@@ -14,7 +14,7 @@
         <p style="height: auto;">
             <label class="search-f-label">选择省份：</label>
             {foreach $provinceList as $k => $v}
-            <label class="label label-default"><input value="{$k}" name="search_filter[province_id][]" {if isset($search_filter['province_id']) && in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
+            <label><input value="{$k}" name="search_filter[province_id][]" {if !empty($search_filter['province_id']) && in_array($k, $search_filter['province_id'])}checked="checked"{/if} type="checkbox">{$v}</label>&nbsp;&nbsp;
             {/foreach}
         </p>
         <p>
@@ -29,29 +29,25 @@
     </form>
 </div>
 
-<section style="height:auto;line-height:auto;">
-    <p>
-        专资办:
-        <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href='{get_url()}&include_zzb_code=1' {if $include_zzb_code > 0} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
-        <a href='{get_url()}&include_zzb_code=0' {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
-    </p>
-    <p>
-        排序：
-        <a href='{get_url()}&order_type=-1' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-        <a href='{get_url()}&order_type=1' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
-        <a href='{get_url()}&order_type=2' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
-        <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
-        <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
-    </p>
-
-</section>
-
-<section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
-<p style="text-align: center;margin-bottom: 20px">近半年省份订单总金额</p>
-
   <!--start:列表-->
   <table class="list-table">
+    <caption style="height:auto;line-height:auto;">
+        <p>
+            专资办:
+            <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{get_url()}&include_zzb_code=1' {if $include_zzb_code > 0} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+            <a href='{get_url()}&include_zzb_code=0' {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+        </p>
+        <p>
+            排序：
+            <a href='{get_url()}&order_type=-1' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+            <a href='{get_url()}&order_type=1' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
+            <a href='{get_url()}&order_type=2' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
+            <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
+            <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
+        </p>
+
+    </caption>
     <thead><tr>
       <!-- {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
@@ -116,7 +112,6 @@
 <!--end:列表-->
 {load_js file='zclip/jquery.zclip.min.js'}
 {load_js file='zclip/ZeroClipboard.js'}
-{load_js file='echarts/echarts.min.js'}
 <script type="text/javascript">
     $(function () {
         var temp = '<div class="linkpop list_detail_pop" style="display: none;">\
@@ -219,73 +214,26 @@
             );
         });
 
-        // 基于准备好的dom，初始化echarts实例
-        var myChart = echarts.init(document.getElementById('month_map'));
-        // 指定图表的配置项和数据
-        var option = {
-            title: {
-                text: ''
-            },
-            tooltip: {
-                trigger: 'axis'
-            },
-            legend: {
-                data:[]
-            },
-            toolbox: {
-                feature: {
-                    saveAsImage: {}
-                }
-            },
-            grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                boundaryGap: false,
-                data: []
-            },
-            yAxis: {
-                type: 'value'
-            },
-            series: []
-        };
-        $.ajax({
-                    url : '{AnUrl("cinema/admin/cinema_brief/chart?province_ids=")}'+'{join(',',$search_filter['province_id'])}',
-                    type : 'get',
-                    dataType : 'json',
-        {literal}
-                    success : function(cinema_money) {
-                        if(cinema_money.flag == 1){
-                            option.xAxis.data = cinema_money.message.recent_years;
-                            option.legend.data = cinema_money.message.line_name;
-                            var money_list = cinema_money.message.money_list;
-                            for(var i = 0; i < money_list.length; i++){
-                                option.series.push({ 
-                                            name:cinema_money.message.line_name[i],
-                                            type:'line', 
-                                            stack: '总计',
-                                            label: {
-                                                normal: {
-                                                    show: true,
-                                                    position: 'top'
-                                                } 
-                                            },
-                                            data:money_list[i]
-                                         });
-                            }
-
-                            setTimeout(function(){
-                                myChart.setOption(option);
-                            }, 1000);
-                        }
-                    }
-                }
-        {/literal}
-        );
+//        $('.cinema_list').on('mouseout', function(e){
+//            var tar = e.target;
+//            while (true){
+//                console.log(tar);
+//                if (tar.nodeName == 'TR') {
+//                    break;
+//                }
+//                if (tar.nodeName == "BODY"){
+//                    layerDetail.hide();
+//                    return;
+//                }
+//                tar = tar.parentNode;
+//            }
+//
+//            if($(tar).attr('data_id') == data_id){
+//                return;
+//            } else {
+//                layerDetail.hide();
+//            }
+//        });
     });
 </script>
 {include_core file="admin/lib/footer.html"}

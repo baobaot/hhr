@@ -17,6 +17,15 @@ class user_money_config
     // 取消订单返还
     const RES_TYPE_CANCEL_ORDER_SENDBACK = 11;
 
+    // 合伙人订单余额扣减
+    const RES_TYPE_MINUS = 13;
+
+    // 充值
+    const RES_TYPE_RECHARGE = 14;
+
+    // 合伙人充值
+    const RES_TYPE_DEALER_RECHARGE = 15;
+
     // 涉及相关钱的类型
     public static $money_type = array(
         '0' => '余额',

@@ -231,7 +231,7 @@ class Action
 
         api_helper::return_data(0, 'success', array('verification_record' => $res), $this->api_stat_id);
     }
-
+    
     /**
      * 核销码验证
      * @author xiaolin

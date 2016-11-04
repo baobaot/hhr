@@ -115,6 +115,25 @@ class URLTracker extends Request
         return $value;
     }
 
+    public static function form_val() {
+        $args = func_get_args();
+        $len = count($args);
+        if ($len > 0) {
+            if ($len == 1) {
+                $name = $args[0];
+            } else {
+                $name = $args[0] . '[' . join('][', array_slice($args, 1)) . ']';
+            }
+
+            $value = call_user_func_array(array(self, 'val'), $args);
+
+            if (!is_null($value)) {
+                return '<input type="hidden" name="' . $name . '" value="' . $value . '"/>';
+            }
+        }
+        return '';
+    }
+
     /**
      * set current value to default, if it is exist
      */

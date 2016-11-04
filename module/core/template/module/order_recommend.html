@@ -8,12 +8,6 @@
                 <tr>
                     <td><span style="color:red;">*</span>物流公司：</td>
                     <td style="min-width:400px;">
-                        {*<select class="js_express_code">
-                        <option value="0">请选物流递公司</option>
-                        {foreach $express_list as $v}
-                        <option value="{$v.id}">{$v.title}</option>
-                        {/foreach}
-                    </select>*}
                         <input type="text" name="express_name" class="js_express_name">
                     </td>
                 </tr>
@@ -79,19 +73,6 @@
                     'json'
             );
         });
-
-        function showConfirmDiv(obj, id) {
-            var width = $(window).width();
-            var height = $(window).height();
-            var divWidth = parseInt(obj.css('width'));
-            var divHeight = parseInt(obj.css('height'));
-            var leftWidth = (width - divWidth) / 2;
-            var topHeight = $(window).scrollTop() + (height - divHeight) / 2;
-            obj.css({
-                left: leftWidth + 'px',
-                top: topHeight + 'px'
-            }).attr('data-id', id).show();
-        }
     })(jQuery);
 </script>
 <!-- /发货 -->

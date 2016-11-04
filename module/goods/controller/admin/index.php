@@ -432,6 +432,9 @@ class Action
         if (!isset($info['unit']) || !$info['unit']) {
             return '请填写商品单位';
         }
+        if (!isset($info['cost']) || !$info['cost']) {
+            return '请填写商品成本';
+        }
         if (!isset($info['price']) || !$info['price']) {
             return '请填写商品价格';
         }
@@ -799,6 +802,7 @@ class Action
                 }
             }
         }
+
         return array('保存成功', 'success', AnUrl('goods/admin'));
     }
 

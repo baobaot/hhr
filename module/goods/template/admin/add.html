@@ -233,6 +233,13 @@
                     </td>
                 </tr>
                 <tr>
+                    <th><label class="add-f-label">成本：</label></th>
+                    <td>
+                        <input name="info[cost]" style="width:100px;" type="number" step="0.01" class="add-f-ipt1 js_cost" value="{$goods_info.cost}">
+                        <div class="tips"><span style="line-height: 34px;color: #f00;margin-right: 10px;">*</span>生产成本</div>
+                    </td>
+                </tr>
+                <tr>
                     <th><label class="add-f-label">出厂价格：</label></th>
                     <td>
                         <input name="info[price]" style="width:100px;" type="number" step="0.01" class="add-f-ipt1 js_price" value="{$goods_info.price}">
@@ -907,6 +914,7 @@
             e.preventDefault();
             var category = $('.js_category').val();
             var title = $.trim($('.js_title').val());
+            var cost = $.trim($('.js_cost').val());
             var price = $.trim($('.js_price').val());
             var stock = $.trim($('.js_stock').val());
             //var bbcoin       = $.trim($('.js_bbcoin').val());
@@ -914,6 +922,10 @@
 
             if (category == '' || category < 0) {
                 showMsg('请选择分类');
+                return;
+            }
+            if (!cost) {
+                showMsg('价格不能为空');
                 return;
             }
             if (!title) {

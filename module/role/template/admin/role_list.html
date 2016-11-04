@@ -30,7 +30,7 @@
       {if $status == 1}
       <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
       {/if}
-      <th style="min-width:80px;">角色组名称</th>
+      <th style="min-width:120px;">角色组名称</th>
       <th style="min-width:80px;">角色父级</th>
       <th style="width:60px;">角色类型</th>
       <th style="min-width:230px;">角色拥有权限</th>
@@ -46,7 +46,7 @@
           <td><input type="checkbox" class="listSelect"></td>
           {/if}
           {/if}
-          <td>{$v.title}</td>
+          <td>({$v.id}) {$v.title}</td>
           <td>
             {if role_helper::get_role_title($v.parent_id)}
               {role_helper::get_role_title($v.parent_id)}
