@@ -18,7 +18,7 @@ class Action
 
     private function dealer_order_list(array $params = array()) {
 
-        $page_no = $status = $progress = $task_user_id = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = null;
+        $page_no = $status = $progress = $task_user_id = $search_filter = $is_excel = $status = $exchange_type = $is_payoff = $extra = null;
 
         extract(URLTracker::init(parse_param(array(
             'search_filter' => array(),
@@ -29,10 +29,15 @@ class Action
             'is_excel' => 0,
             'status' => 1,
             'exchange_type' => '',
+            'extra' => -1,
         ), $params)));
 
         // 拼装搜索条件
         $filter = array();
+
+        if ($extra == 1) {
+            $filter['confirm_money_note !='] = '';
+        }
 
         if (isset($search_filter['id']) && $search_filter['id']) {
             $filter['id'] = $search_filter['id'];
