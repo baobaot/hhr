@@ -2720,6 +2720,7 @@ END;
             user_config::FINANCIAL_MANAGEMENT,
             user_config::OPERATOR,
             user_config::DIRECTOR,
+            user_config::FACTORY,
         );
         return in_array(intval($role_id), $list);
     }
