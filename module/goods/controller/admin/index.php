@@ -407,8 +407,8 @@ class Action
                 }
             } elseif (!is_numeric($v)) {
                 //过滤掉content里面的embed和object标签
-                if ($k == 'content') {
-                    $v = preg_match('/<(embed|object) (.*?)>/i', '', $v);
+                if ($k == 'content') {preg_match(, )
+                    $v = preg_replace('/<(embed|object) (.*?)>/i', '', $v);
                 }
                 $info[$k] = trim(AnFilter::filter_string($v));
             }
