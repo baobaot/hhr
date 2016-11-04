@@ -177,16 +177,18 @@
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
                 <!--发票状态-->
+                <br/>
                 {if $v.make_invoice_status}
                     {$invoice = invoice_helper::get_invoice_by_order_id($v.id)}
                     <span class="label label-success">发票：已开票({invoice_config::$status[$invoice.status]})</span>
                     {if $invoice.actual_price > 0}<span class="label label-success">实开金额:{$invoice.actual_price}</span>{/if}
-                 {else}
+                {else}
                     <span class="label label-default">发票：未开票</span>
                 {/if}
                 <!-- 送货单状态 -->
                 {$delivery_status = $v.order_delivery_note.status}
                 {if isset($delivery_status)}
+                  <br/>
                   <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
                   <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
                   <span{if $delivery_status != 2} style="display:none"{/if} class="label label-info js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
