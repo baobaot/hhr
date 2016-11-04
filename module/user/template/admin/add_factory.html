@@ -26,7 +26,7 @@
             var password = $.trim($('input[name="info[password]"]').val());
             var email = $.trim($('.js_email').val());
             var mobile = $.trim($('.js_mobile').val());
-            var nickname = $.trim($('input[name="info[nickname]"]').val());
+            //var nickname = $.trim($('input[name="info[nickname]"]').val());
             var realname = $.trim($('input[name="info[realname]"]').val());
 
             // 真实姓名不能为空
@@ -36,10 +36,10 @@
             }
 
             // 真实姓名不能为空
-            if (nickname == '') {
-                showMsg('昵称不能为空!');
-                return false;
-            }
+//            if (nickname == '') {
+//                showMsg('昵称不能为空!');
+//                return false;
+//            }
 
             if (is_pwd_null(password)) {
                 showMsg('密码内不能存在空字符!');
