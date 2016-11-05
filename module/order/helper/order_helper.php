@@ -1736,7 +1736,7 @@ class order_helper
             $order[$key]['order_time'] = $value['add_time'];
             $order[$key]['id'] = $value['id'];
             //订单状态
-            $order[$key]['order_status'] = order_config::$progress[$value['progress']];
+            $order[$key]['order_status'] = order_config::$store_progress[$value['progress']];
             //订单类型
             $order[$key]['order_type'] = order_config::$order_type[$value['type']];
             //订单总价
