@@ -243,25 +243,27 @@ class action
 
         $info = array();
 
-        if ($order_info['progress'] == order_config::DEALER_WAIT_SEND) {
+        if ($order_info['progress'] == order_config::DEALER_WAIT_SEND ||
+            $order_info['progress'] == order_config::DEALER_WAIT_SEND_OLD
+        ) {
             // 发货
             $info['progress'] = order_config::DEALER_SENDING;
             $info['deliver_time'] = datetime();
             $action = order_config::DEALER_ACTION_SEND;
             $extra = [$name, $no, $note];
             $message = '发货成功';
-        } elseif ($order_info['progress'] > order_config::DEALER_WAIT_SEND &&
-                  $order_info['progress'] < order_config::DEALER_DONE
+        } elseif ($order_info['progress'] == order_config::DEALER_SENDING ||
+                  $order_info['progress'] == order_config::DEALER_SENDING_OLD
         ) {
             // 修改运单
-            $action = order_config::DEALER_ACTION_SEND;
+            $action = order_config::DEALER_ACTION_MODIFY_DELIVERY;
             $extra = [
                 $order_info['express_name'],
                 $order_info['express_no'],
                 $order_info['express_note'],
                 $name,
                 $no,
-                $note
+                $note,
             ];
             $message = '运单更新成功';
         }
