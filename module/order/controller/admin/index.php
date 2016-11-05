@@ -217,7 +217,9 @@ class Action
                     ? $dealer_money_list[$v['user_id']]['user_money'] : 0;
 
                 // 够不够扣的
-                $v['enough_to_pay'] = $v['need_to_pay'] > $v['user_money'] ? false : true;
+                // 用格式比较
+                $v['enough_to_pay'] = num_keep_two_not_round($v['need_to_pay']) >
+                                      num_keep_two_not_round($v['user_money']) ? false : true;
 
                 $v['operation'] = order_helper::get_dealer_order_operation($v['id']);
 
