@@ -240,20 +240,19 @@
                   {if $v.progress == 1 && $v.assigned_id == 0}
                     <!-- 服务合伙人派单 -->
                     {if $v.original_agency_id > 0}
-                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" data-original_agency_id="{$v.original_agency_id}" href="{AnUrl("order/admin/ajax_set_service_dealers")}" class="btn btn-success btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派变更</a>
+                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" data-original_agency_id="{$v.original_agency_id}" href="{AnUrl("order/admin/store_order/ajax_get_service_dealers_list")}" class="btn btn-success btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派变更</a>
                     {else}
-                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" href="{AnUrl("order/admin/ajax_set_service_dealers")}" class="btn btn-info btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派订单</a>
+                      <a data-order_id="{$v.id}" data-agency_id="{$v.agency_id}" href="{AnUrl("order/admin/store_order/ajax_get_service_dealers_list")}" class="btn btn-info btn-xs js-set-service-agency"><i class="icon-trash icon-white"></i>委派订单</a>
                     {/if}
                     <!-- /服务合伙人派单 -->
                   {/if}
                   {if in_array($role_id, array(user_config::ADMIN, user_config::MULTIPLE_DIVISION, user_config::FINANCIAL_MANAGEMENT))}
                     <!-- 送货单操作 -->
-                    <a{if $delivery_status != 1} style="display:none"{/if} data-id="{$v.id}" data-status="1" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-preview-btn"><i class="icon-trash icon-white"></i>送货单预审</a>
-                    <a{if $delivery_status != 5} style="display:none"{/if} data-id="{$v.id}" data-status="5" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>送货单审核</a>
-                    <a{if $delivery_status != 2} style="display:none"{/if} data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-btn js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
+                    <a{if $delivery_status != 1} style="display:none"{/if} data-id="{$v.id}" data-status="1" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-preview-btn"><i class="icon-trash icon-white"></i>送货单预审</a>
+                    <a{if $delivery_status != 5} style="display:none"{/if} data-id="{$v.id}" data-status="5" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>送货单审核</a>
+                    <a{if $delivery_status != 2} style="display:none"{/if} data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-btn js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
                     <!-- /送货单操作 -->
                   {/if}
-                  <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
                 </td>
               {/if}
             </tr>
