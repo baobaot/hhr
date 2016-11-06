@@ -331,14 +331,14 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
-           if ($is_excel) {
-               if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
-                   $order_export = order_helper::decorator_order_export($order_list);
-                   $this->export_excel($order_export, '送货单预审信息');
-               } else {
-                   Response::flush();
-               }
-           }
+            if ($is_excel) {
+                if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
+                    $order_export = order_helper::decorator_order_export($order_list);
+                    $this->export_excel($order_export, '送货单预审信息');
+                } else {
+                    Response::flush();
+                }
+            }
             Response::assign('count', $order_count);
         }
 
@@ -476,14 +476,14 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
-           if ($is_excel) {
-               if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
-                   $order_export = order_helper::decorator_order_export($order_list);
-                   $this->export_excel($order_export, '送货单审核信息');
-               } else {
-                   Response::flush();
-               }
-           }
+            if ($is_excel) {
+                if (isset($filter['add_time >=']) && isset($filter['add_time <='])) {
+                    $order_export = order_helper::decorator_order_export($order_list);
+                    $this->export_excel($order_export, '送货单审核信息');
+                } else {
+                    Response::flush();
+                }
+            }
             Response::assign('count', $order_count);
         }
 
@@ -681,13 +681,13 @@ class Action
             return array('$result["info"]', 'error', AnUrl('order/admin/store_order/index'));
         }
     }
+
     /**
      * [Excel 报表导出]
      * @param  [array] $table_data [description]
      * @return [type]             [description]
      */
-    private function export_excel($table_data, $filename)
-    {
+    private function export_excel($table_data, $filename) {
         //获取Excel对象
         list($excelObj, $excelWriter) = _widget('tools.excel')->getExcelObj();
 
@@ -712,7 +712,7 @@ class Action
 
             //设置string类型
             $excelObj->getStyle($column_title_name)->getNumberFormat()->setFormatCode("@");
-            $excelObj->setCellValue($column_title_name.'1', $title_value);
+            $excelObj->setCellValue($column_title_name . '1', $title_value);
             $excelObj->getStyle($column_title_name)->getAlignment()->setWrapText(true);
             $titleFlag++;
         }
@@ -727,40 +727,40 @@ class Action
 
             if ($merge_cnt > 1) {
                 foreach ($cellIndex as $cell) {
-                    $cell_merge_flag = $cell . $cell_merge_index .":$cell". ($cell_merge_index + $merge_cnt- 1);
+                    $cell_merge_flag = $cell . $cell_merge_index . ":$cell" . ($cell_merge_index + $merge_cnt - 1);
                     $excelObj->mergeCells($cell_merge_flag);
                 }
             }
 
             //填充数据
-            $excelObj->setCellValue('A'.$cell_merge_index, $order['order_id']);
-            $excelObj->setCellValue('B'.$cell_merge_index, $order['id']);
-            $excelObj->setCellValue('C'.$cell_merge_index, $order['order_time']);
-            $excelObj->setCellValue('D'.$cell_merge_index, $order['order_status']);
-            $excelObj->setCellValue('E'.$cell_merge_index, $order['order_type']);
-            $excelObj->setCellValue('L'.$cell_merge_index, $order['total_amount']);
-            $excelObj->setCellValue('M'.$cell_merge_index, $order['order_price']);
-            $excelObj->setCellValue('N'.$cell_merge_index, $order['pay_price']);
-            $excelObj->setCellValue('O'.$cell_merge_index, $order['order_pay_type']);
-            $excelObj->setCellValue('P'.$cell_merge_index, $order['order_pay_time']);
-            $excelObj->setCellValue('Q'.$cell_merge_index, $order['partner_name']);
-            $excelObj->setCellValue('R'.$cell_merge_index, $order['partner_phone']);
-            $excelObj->setCellValue('S'.$cell_merge_index, $order['store_id']);
-            $excelObj->setCellValue('T'.$cell_merge_index, $order['store_name']);
-            $excelObj->setCellValue('U'.$cell_merge_index, $order['store_addr']);
-            $excelObj->setCellValue('V'.$cell_merge_index, $order['store_owner']);
-            $excelObj->setCellValue('W'.$cell_merge_index, $order['receiver']);
-            $excelObj->setCellValue('X'.$cell_merge_index, $order['order_delivery_status']);
+            $excelObj->setCellValue('A' . $cell_merge_index, $order['order_id']);
+            $excelObj->setCellValue('B' . $cell_merge_index, $order['id']);
+            $excelObj->setCellValue('C' . $cell_merge_index, $order['order_time']);
+            $excelObj->setCellValue('D' . $cell_merge_index, $order['order_status']);
+            $excelObj->setCellValue('E' . $cell_merge_index, $order['order_type']);
+            $excelObj->setCellValue('L' . $cell_merge_index, $order['total_amount']);
+            $excelObj->setCellValue('M' . $cell_merge_index, $order['order_price']);
+            $excelObj->setCellValue('N' . $cell_merge_index, $order['pay_price']);
+            $excelObj->setCellValue('O' . $cell_merge_index, $order['order_pay_type']);
+            $excelObj->setCellValue('P' . $cell_merge_index, $order['order_pay_time']);
+            $excelObj->setCellValue('Q' . $cell_merge_index, $order['partner_name']);
+            $excelObj->setCellValue('R' . $cell_merge_index, $order['partner_phone']);
+            $excelObj->setCellValue('S' . $cell_merge_index, $order['store_id']);
+            $excelObj->setCellValue('T' . $cell_merge_index, $order['store_name']);
+            $excelObj->setCellValue('U' . $cell_merge_index, $order['store_addr']);
+            $excelObj->setCellValue('V' . $cell_merge_index, $order['store_owner']);
+            $excelObj->setCellValue('W' . $cell_merge_index, $order['receiver']);
+            $excelObj->setCellValue('X' . $cell_merge_index, $order['order_delivery_status']);
 
             //填充商品信息
             foreach ($order['goods_info'] as $goods_key => $goods) {
                 $goods_index = $cell_merge_index + $goods_key;
-                $excelObj->setCellValue('F'.$goods_index, $goods['goods_name']);
-                $excelObj->setCellValue('G'.$goods_index, $goods['cup_type']);
-                $excelObj->setCellValue('H'.$goods_index, $goods['exchange_amount']);
-                $excelObj->setCellValue('I'.$goods_index, $goods['exchange_total_price']);
-                $excelObj->setCellValue('J'.$goods_index, $goods['amount']);
-                $excelObj->setCellValue('K'.$goods_index, $goods['price']);
+                $excelObj->setCellValue('F' . $goods_index, $goods['goods_name']);
+                $excelObj->setCellValue('G' . $goods_index, $goods['cup_type']);
+                $excelObj->setCellValue('H' . $goods_index, $goods['exchange_amount']);
+                $excelObj->setCellValue('I' . $goods_index, $goods['exchange_total_price']);
+                $excelObj->setCellValue('J' . $goods_index, $goods['amount']);
+                $excelObj->setCellValue('K' . $goods_index, $goods['price']);
             }
             $cell_merge_index += $merge_cnt;
         }
@@ -978,6 +978,214 @@ class Action
 
         return_data(1, '操作失败' . (string)$ret);
     }
+
+    public function ajax_get_order_detail() {
+        $order_id = an_request('order_id', 0);
+        if ($order_id == 0) {
+            return_data(1, '未知的订单');
+        }
+
+        $order_info = order_helper::get_order_detail($order_id);
+
+        $order_info = order_helper::decorator_order_model(array($order_info))[0];
+
+        return_data(0, 'success', $order_info);
+    }
+
+
+    /**
+     * 送货单审批
+     *
+     * @throws AnException
+     */
+    public function ajax_delivery_note_verify() {
+
+        $P = array();
+
+        $P['order_id'] = an_request('order_id', 0);
+        $P['delivery_status'] = an_request('delivery_status');
+        $P['reject_reason'] = an_request('reject_reason');
+        $P['action'] = an_request('action');
+        $P['changed_bbcoin'] = an_request('changed_bbcoin');
+        $P['changed_reason'] = trim(an_request('changed_reason'));
+
+        if (!$P['action']) {
+            return_data(1, '无任何操作!');
+        }
+
+        if (!$P['order_id']) {
+            return_data(1, '订单编号错误');
+        }
+
+        $order_detail = _model('order')->getList(array('id' => $P['order_id']));
+        if (count($order_detail)) {
+            $order_detail = array_shift($order_detail);
+        }
+        $order_delivery_note = order_helper::get_order_delivery_note_info_by_order_id($P['order_id']);
+
+        if ($P['delivery_status'] != $order_delivery_note['status']) {
+            return_data(1, '送货单状态已变更，请刷新页面');
+        }
+
+        $set_delivery = array();
+        $set_order = array();
+
+        switch ($P['action']) {
+            case 'preview':
+                // 预审
+                if ($order_delivery_note['status'] === '1') {
+                    $set_delivery['status'] = 5;
+                    _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if ($ret) {
+                        return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                    }
+                }
+                break;
+            case 'accept':
+                // 审核
+
+                // 白条支付
+                if ($order_detail['is_ious'] === '1') {
+                    //获取店铺名称
+                    $store_title = store_helper::get_store_title($order_detail['store_id']);
+
+                    // 已上传, 未回款, 已预审, 返还余额
+                    if ($order_delivery_note['status'] === '5') {
+
+                        // 置 => 送货单状态为已审核
+                        $set_delivery['status'] = '2';
+
+                        // 下发余额
+                        if ($order_delivery_note['is_return_cash'] != 1) {
+                            $return_cash = $order_delivery_note['return_cash'];
+
+                            //$extra = '白条支付返还，金额 ' . $return_cash . ';';
+                            //修改备注文案 author:xiaolin date:2016-10-31
+                            $extra = $store_title . '回款返还，金额 ' . $return_cash . ';';
+
+                            // user_id: 合伙人
+                            $res = user_money_helper::change_user_money(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'user_money' => $return_cash,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => user_money_config::RES_TYPE_IOUS_RETURN,
+                                'admin_id' => user_helper::get_user_id(),
+                                'extra' => $extra,
+                            ));
+
+                            if (!$res) {
+                                return_data(1, '余额下发失败，请稍后重试');
+                            }
+
+                            $set_delivery['return_cash_time'] = datetime(); // 下发余额时间
+                            $set_delivery['is_return_cash'] = 1; // 标识已下发余额
+                        }
+                    }
+
+                    // 已上传, 已回(影院)/付(普通门店)款, 已审过(影院), 返还抱抱币
+                    if ($order_delivery_note['status'] === '2' ||
+                        ($order_delivery_note['status'] === '5' && $order_detail['is_pay'] === '1')
+                    ) {
+                        // 置 => 送货单状态为完成
+                        $set_delivery['status'] = '4';
+
+                        // 下发抱抱币
+                        if ($order_delivery_note['is_return_bbcoin'] != 1) {
+                            $return_bbcoin = $order_delivery_note['return_bbcoin'];
+                            //$extra = '白条自动返还，数量 ' . $return_bbcoin . ';';
+                            //修改备注文案 author:xiaolin date:2016-10-31
+                            $extra = $store_title . '回款返还，数量 ' . $return_bbcoin . ';';
+
+                            if (is_numeric($P['changed_bbcoin'])) {
+                                if (trim($P['changed_reason']) == '') {
+                                    return_data(1, '抱抱币更改理由不能为空');
+                                }
+                                $return_bbcoin = $P['changed_bbcoin'];
+                                $extra .= ' 变更为: ' . $return_bbcoin . '; 变更备注: ' . $P['changed_reason'];
+                            }
+
+                            // user_id: 合伙人
+                            $res = bbcoin_helper::change_bbcoin(array(
+                                'user_id' => $order_detail['agency_id'],
+                                'bbcoin' => $return_bbcoin,
+                                'order_id' => $order_detail['id'],
+                                'store_id' => $order_detail['store_id'],
+                                'res_id' => bbcoin_config::RES_TYPE_IOUS_RETURN,
+                                'admin_id' => user_helper::get_user_id(),
+                                'extra' => $extra,
+                            ));
+
+                            if (!$res) {
+                                return_data(1, '抱抱币下发失败，请稍后重试');
+                            }
+                            $set_delivery['return_bbcoin'] = $return_bbcoin; // 实际下发的抱抱币
+                            $set_delivery['return_bbcoin_time'] = datetime(); // 下发的抱抱币时间
+                            $set_delivery['is_return_bbcoin'] = 1; // 标识已下发抱抱币
+                        }
+
+                    }
+
+                    if ($order_delivery_note['status'] === '5') {
+                        // 置 => 送货单状态为已审核
+                        // $set_delivery['status'] = '2';
+                        // 审核时间
+                        $set_delivery['verify_time'] = datetime();
+                    }
+
+                    if ($order_delivery_note['status'] === '2') {
+                        // 置 => 状态为已支付
+                        $set_order['is_pay'] = '1';
+                        $set_order['pay_time'] = datetime();
+                        $ret = _model('order')->update(array('id' => $P['order_id']), $set_order);
+                        if (!$ret) {
+                            return_data(1, '操作失败，无法设置支付状态');
+                        }
+                    }
+                } else { // 影院的, 单独审核, 直接过
+                    $set_delivery['status'] = '4';
+                    $set_delivery['verify_time'] = datetime();
+                }
+
+                if (count($set_delivery)) {
+                    _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                    $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                    if ($ret) {
+                        return_data(0, '操作成功', array('delivery_status' => $set_delivery['status']));
+                        // TODO 发送短信
+                    }
+                    return_data(1, '操作失败，请稍后重试');
+                }
+
+                break;
+
+            case 'reject':
+                $P['reject_reason'] = trim($P['reject_reason']);
+                if (!$P['reject_reason']) {
+                    return_data(1, '驳回理由不能为空');
+                }
+                // 驳回
+                $set_delivery['reject_reason'] = $P['reject_reason'];
+                $set_delivery['status'] = '3';
+                $set_delivery['verify_time'] = datetime();
+
+                _model('order')->update(array('id' => $P['order_id']), array('delivery_note_status' => $set_delivery['status']));
+                $ret = _model('order_delivery_note')->update(array('order_id' => $P['order_id']), $set_delivery);
+                if ($ret) {
+                    return_data(0, '驳回送货单成功', array('delivery_status' => $set_delivery['status']));
+                    // TODO 发送短信
+                }
+
+                return_data(1, '驳回失败，请稍后重试');
+                break;
+        }
+
+        return_data(1, '无效的操作');
+
+        // 未审核
+    }
+
 }
 
 ?>

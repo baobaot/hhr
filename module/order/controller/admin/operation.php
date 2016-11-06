@@ -42,10 +42,10 @@ class action
 
         $user_info = _uri('user', $order_info['user_id']);
 
-        $price = $order_info['price'];
-        $paied = $order_info['pay_user_money'];
+        $price = num_keep_two_not_round($order_info['price']);
+        $paied = num_keep_two_not_round($order_info['pay_user_money']);
         $need_to_pay = $price - $paied;
-        $money = $user_info['user_money'];
+        $money = num_keep_two_not_round($user_info['user_money']);
 
         if ($money < $need_to_pay) {
             return_data(2, "用户余额不足, 请充值");
