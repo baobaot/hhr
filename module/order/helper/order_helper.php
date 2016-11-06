@@ -1520,12 +1520,12 @@ class order_helper
             $agency_info = user_helper::get_user_info($order_info['agency_id']);
 
             // 扣到0为止
-            $bbcoin = $agency_info['order_total_bbcoin'] >= $order_branch['bbcoin']
-                ? $agency_info['order_total_bbcoin'] - $order_branch['bbcoin'] : $agency_info['order_total_bbcoin'];
+            $bbcoin = $agency_info['order_total_bbcoin'] >= $order_branch['bbcoin'] ? $order_branch['bbcoin']
+                : $agency_info['order_total_bbcoin'];
 
             // 从进货奖励总额度中扣除
             _model('user')->update(array('id' => $order_info['agency_id']), array(
-                'order_total_bbcoin' => $agency_info['order_total_bbcoin'] - $bbcoin
+                'order_total_bbcoin' => $agency_info['order_total_bbcoin'] - $bbcoin,
             ));
 
             if ($order_branch['store_type'] == store_config::TYPE_CINEMA) { // 如果是影院, 返还给合伙人
