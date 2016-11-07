@@ -4,14 +4,15 @@ class Action
 {
     private $per_page = 10;
 
-    public function index(){
-        $page_no  = $search_filter = $is_excel = null;
+    public function index() {
+        $page_no = $search_filter = $is_excel = null;
 
         extract(URLTracker::init(array(
             'page_no' => 1,
             'search_filter' => array(),
             'is_excel' => 0,
         )));
+
         $relation = array();
         $relation['date !='] = "";
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
@@ -22,6 +23,8 @@ class Action
             $relation['date <='] = $search_filter['end_date'];
         }
         $relation_count = _model('admin_app_order_device_bulletin_day')->getTotal($relation);
+
+        $relation_info = array();
         if($relation_count){
             $pager = new Pager($this->per_page);
             if ($pager->generate($relation_count)) {
@@ -33,7 +36,7 @@ class Action
             }
 
             $relation_info = _model('admin_app_order_device_bulletin_day')->getList($relation, $device_by);
-            foreach($relation_info as $k => $v){
+            foreach ($relation_info as $k => $v) {
                 $relation_info[$k]['partner_order_data'] = json_decode($v['partner_order_data'], true);
                 $relation_info[$k]['manager_order_data'] = json_decode($v['manager_order_data'], true);
             }
@@ -41,9 +44,6 @@ class Action
                 $this->export_excel($relation_info);
             }
             Response::assign('count', $relation_count);
-        }
-        if (empty($relation_info)) {
-            $relation_info = array();
         }
 
         Response::assign('relation_info', $relation_info);
@@ -59,6 +59,7 @@ class Action
         $lines = array();
         foreach ($list as $k => $v) {
             array_push($lines, array(
+                $v['date'],
                 $v['partner_order_data']['partner_order_num'],
                 $v['partner_order_data']['partner_new_order_num'],
                 $v['partner_order_data']['partner_prepare_pay_order_num'],
@@ -69,7 +70,6 @@ class Action
                 $v['manager_order_data']['manager_order_num'],
                 $v['manager_order_data']['manager_new_order_num'],
                 $v['manager_order_data']['manager_dealer_cancel_order_num'],
-                $v['date'],
             ));
         }
         //初始化excel对象
@@ -79,12 +79,24 @@ class Action
         $objPHPExcel->setActiveSheetIndex(0);
         $objActSheet = $objPHPExcel->getActiveSheet();
         // 哪几列
-        $col_arr1 = array('A', 'H');
+        $col_arr1 = array('A', 'I');
         $col_arr2 = array('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K');
         // 第一排的标题
         $col_title_arr1 = array('合伙人订单数据', '掌柜端订单数据');
         // 第二排的标题
-        $col_title_arr2 = array('订单总数', '新增订单', '待收款', '待配送', '配送中', '配送完成', '撤销', '订单总数', '新增订单', '撤销', '日期');
+        $col_title_arr2 = array(
+            '日期',
+            '订单总数',
+            '当日新增',
+            '待收款(总)',
+            '待配送(总)',
+            '配送中(总)',
+            '配送完成(总)',
+            '撤销(总)',
+            '订单总数',
+            '当日订单',
+            '撤销(总)',
+        );
 
         foreach ($col_arr1 as $k => $v) {
             //设置单位格内容A1,B1,C1,D1
@@ -112,7 +124,7 @@ class Action
         header("Content-Type: application/octet-stream");
 
         //$title = trim($catebirthday_gift_recordry_name."表").".xls";
-        $title = '截至'.date("Y-m-d")."订单简报信息.xls";
+        $title = '截至' . date("Y-m-d") . "订单简报信息.xls";
         // ff正常，ie不正常，下面是从网站找到的解决方案
         if (preg_match('/MSIE/', $_SERVER['HTTP_USER_AGENT'])) {
             $title = rawurlencode($title);

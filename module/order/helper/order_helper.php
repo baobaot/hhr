@@ -56,21 +56,31 @@ class order_helper
         return _model('order_branch')->create($data_order_branch);
     }
 
-    // 保存状态变化
-    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra){
-        if(!$order_id){
+    /**
+     * 保存订单操作
+     *
+     * @param $order_id
+     * @param $order_cur_progress
+     * @param $action
+     * @param string $extra
+     * @return bool
+     * @throws AnException
+     */
+    public static function record_dealer_order_operation($order_id, $order_cur_progress, $action, $extra = '') {
+        if (!$order_id) {
             return false;
         }
         $info = array(
             'order_id' => $order_id,
+            'admin_id' => user_helper::get_user_id(),
             'order_cur_progress' => $order_cur_progress,
             'action' => $action,
             'extra' => $extra,
-            'add_time' => date('Y-m-d H:i:s', time()),
+            'add_time' => datetime(),
         );
 
-        $order = _model('order')->read(array('id' => $order_id));
-        if($order){
+        $order = _model('order')->read(array('id' => $order_id), ' ORDER BY `id` DESC');
+        if ($order) {
             $info['order_pre_progress'] = $order['progress'];
         }
 
@@ -96,14 +106,37 @@ class order_helper
     }
 
 
+    public static function get_dealer_order_operation($order_id) {
+        if (empty($order_id)) {
+            return null;
+        }
+        $ret = _model('order_operation')->getList(array('order_id' => $order_id));
+
+        if (!empty($ret)) {
+            $operation_list = array();
+            foreach ($ret as $item) {
+                $operation_list[] = array(
+                    order_config::$dealer_order_action[$item['action']],
+                    user_helper::get_realname_by_id($item['admin_id']),
+                    $item['add_time']
+                );
+            }
+
+            return $operation_list;
+        }
+
+        return null;
+    }
+
     /**
      * 获取当前经销商下门店的所有订单
-     * @param unknown_type $agency_id
-     * @return unknown
+     *
+     * @param $agency_id
+     * @return array
+     * @throws AnException
      */
     public static function get_dealers_store_order_list($agency_id) {
 
-        $order_list = array();
         $order_filter['type'] = 5;
         $order_filter['agency_id'] = $agency_id;
         $order_filter['status'] = 1;
@@ -616,15 +649,53 @@ class order_helper
         }
 
         foreach ($order_relation_list as $k => $v) {
-            // $snapshot_info = goods_helper::get_snapshot_info($v['id']);
-            // $order_relation_list[$k]['goods_title'] = $snapshot_info['goods_title'];
-            // if (!isset($snapshot_info['sku_cover']) || $snapshot_info['sku_cover'] == '' || strlen($snapshot_info['sku_cover']) == 0) {
             $order_relation_list[$k]['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
-            // } else {
-            //     $order_relation_list[$k]['goods_cover'] = $snapshot_info['sku_cover'];
-            // }
-
         }
+        return $order_relation_list;
+    }
+
+    /**
+     * 获取商品关系模型
+     *
+     * @param $order_id
+     * @param string $relation_type
+     * @return array
+     * @throws AnException
+     */
+    public static function get_order_X_relation_by_order_id($order_id, $relation_type = '') {
+
+        if (!$order_id) {
+            return array();
+        }
+
+        $filter['order_id'] = $order_id;
+
+        if ($relation_type && in_array($relation_type, array('exchange'))) {
+            $relation_type = '_' . $relation_type;
+        } else {
+            $relation_type = '';
+        }
+
+        $table = 'order' . $relation_type . '_relation';
+
+        $order_relation_list = _model($table)->getList($filter);
+
+        if (!$order_relation_list) {
+            return array();
+        }
+
+        foreach ($order_relation_list as $k => $v) {
+            $v['goods_info'] = goods_helper::get_goods_info($v['goods_id']);
+            $v['goods_cover'] = goods_helper::sku_cover($v['sku_id']);
+            $v['category'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['title'];
+            $v['category_id'] = goods_helper::get_goods_category_by_goods_id($v['goods_id'])['id'];
+
+            // TODO 方数, 体积
+            $v['cube'] = $v['goods_info']['cube'] * $v['goods_num'];
+
+            $order_relation_list[$k] = $v;
+        }
+
         return $order_relation_list;
     }
 
@@ -1392,6 +1463,7 @@ class order_helper
                 'user_money' => 1 * $order_info['pay_user_money'],
                 'extra' => $reason,
                 'order_id' => $order_id,
+                'admin_id' => user_helper::get_user_id(),
             ));
         }
 
@@ -1402,6 +1474,7 @@ class order_helper
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
                 'order_id' => $order_id,
+                'admin_id' => user_helper::get_user_id(),
             ));
         }
 
@@ -1444,7 +1517,18 @@ class order_helper
         // 散装进货 - 返给合伙人或者门店抱抱币
         if ($order_branch && $order_branch['is_bbcoin_enable'] == 1 && $order_branch['bbcoin'] > 0) {
 
-            if ($order_branch['store_type'] == '100') { // 如果是影院, 返还给合伙人
+            $agency_info = user_helper::get_user_info($order_info['agency_id']);
+
+            // 扣到0为止
+            $bbcoin = $agency_info['order_total_bbcoin'] >= $order_branch['bbcoin'] ? $order_branch['bbcoin']
+                : $agency_info['order_total_bbcoin'];
+
+            // 从进货奖励总额度中扣除
+            _model('user')->update(array('id' => $order_info['agency_id']), array(
+                'order_total_bbcoin' => $agency_info['order_total_bbcoin'] - $bbcoin,
+            ));
+
+            if ($order_branch['store_type'] == store_config::TYPE_CINEMA) { // 如果是影院, 返还给合伙人
                 $target = $order_info['agency_id'];
                 $res_id = bbcoin_config::RES_TYPE_BULK_REWARD_SEND_DEALER;
             } else { // 其他的返还门店
@@ -1455,7 +1539,7 @@ class order_helper
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $target,
                 'res_id' => $res_id, // 终端进货支付至经销商
-                'bbcoin' => 1 * $order_branch['bbcoin'],
+                'bbcoin' => 1 * $bbcoin,
                 'extra' => $reason,
                 'order_id' => $order_id,
             ));
@@ -1582,45 +1666,289 @@ class order_helper
      * @throws AnException
      */
     public static function decorator_order_model($order_list = array()) {
+
         foreach ($order_list as $k => $v) {
             // 货品明细
-            $order_list[$k]['order_relation'] = _model('order_relation')->getList(array(
-                'order_id' => $v['id'],
-                'status' => 1
-            ));
-            $order_list[$k]['order_relation_count'] = count($order_list[$k]['order_relation']);
+            $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
+            $v['order_relation_count'] = count($v['order_relation']);
+            $cubes = array_column($v['order_relation'], 'cube');
+            $cube_sum = 0;
+            foreach ($cubes as $c) {
+                $cube_sum += intval($c * 1e6);
+            }
+            $v['order_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
 
             // 兑换明细
-            $order_list[$k]['order_exchange_relation'] = _model('order_exchange_relation')->getList(array(
-                'order_id' => $v['id'],
-                'status' => 1
-            ));
-            $order_list[$k]['order_exchange_relation_count'] = count($order_list[$k]['order_exchange_relation']);
+            $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
+            $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
+            // $v['order_exchange_relation_cube'] = array_sum(array_column($v['order_exchange_relation'], 'cube'));
+            $cubes = array_column($v['order_exchange_relation'], 'cube');
+            $cube_sum = 0;
+            foreach ($cubes as $c) {
+                $cube_sum += intval($c * 1e6);
+            }
+            $v['order_exchange_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
+
+            $v['order_cube'] = num_keep_two_round($v['order_relation_cube'] + $v['order_exchange_relation_cube']);
 
             // 送货单明细
-            if (isset($order_list[$k]['delivery_note_status']) && $order_list[$k]['delivery_note_status'] >= 0) {
-                $order_list[$k]['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
+            if (isset($v['delivery_note_status']) && $v['delivery_note_status'] >= 0) {
+                $v['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
             }
 
-            // 合伙人
-            $order_list[$k]['dealer_info'] = user_helper::get_user_info($v['agency_id']);
-
             // 掌柜门店
-            $order_list[$k]['store_info'] = store_helper::get_store($v['store_id']);
+            $v['store_info'] = store_helper::get_store($v['store_id']);
 
             // 掌柜明细
-            $order_list[$k]['store_user_info'] = user_helper::get_user_info($v['user_id']);
+            $v['store_user_info'] = user_helper::get_user_info($v['user_id']);
 
             // 掌柜所属群组
-            $order_list[$k]['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+            $v['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
+
+            // 合伙人
+            if ($v['type'] == 1) {
+                $v['dealer_info'] = $v['store_user_info'];
+            } else {
+                $v['dealer_info'] = user_helper::get_user_info($v['agency_id']);
+            }
 
             // 原始合伙人
             if ($v['original_agency_id'] > 0) {
-                $order_list[$k]['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
+                $v['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
             }
+
+            $order_list[$k] = $v;
         }
 
         return $order_list;
+    }
+
+    /**
+     * [订单导出模板]
+     * @param  array $data [description]
+     * @return [type]       [description]
+     */
+    public static function decorator_order_export($data = array()) {
+        $order = array();
+        foreach ($data as $key => $value) {
+            //订单编号(流水号)
+            $order[$key]['order_id'] = " " . order_helper::order_id_encode($value['id']);
+            $order[$key]['order_time'] = $value['add_time'];
+            $order[$key]['id'] = $value['id'];
+            //订单状态
+            $order[$key]['order_status'] = order_config::$store_progress[$value['progress']];
+            //订单类型
+            $order[$key]['order_type'] = order_config::$order_type[$value['type']];
+            //订单总价
+            $order[$key]['order_price'] = " " . $value['price'];
+            //订单类型
+            $order[$key]['order_pay_type'] = order_config::$pay_type[$value['pay_type']];
+            //支付时间
+            $pay_time = strtotime($value['pay_time']) ? '未支付' : $value['pay_time'];
+            $order[$key]['order_pay_time'] = $pay_time;
+            //合伙人信息
+            $order[$key]['partner_name'] = $value['dealer_info']['realname'];
+            $order[$key]['partner_phone'] = $value['dealer_info']['mobile'];
+            //店铺信息
+            $order[$key]['store_id'] = $value['store_info']['id'];
+            $order[$key]['store_name'] = $value['store_info']['title'] . ' - ' . $value['store_info']['title_branch'];
+            $order[$key]['store_addr'] = $value['store_info']['address'];
+            $order[$key]['store_owner'] = user_helper::get_realname_by_id($value['user_id']);
+            //收货人信息
+            $address = "收货人:" . $value['receiver'] . "(" . $value['mobile'] . ")" . " \r收货地址:" . $value['address'];
+            $order[$key]['receiver'] = $address;
+
+            //送货单状态
+            $delivery_status = order_config::$delivery_status[$value['delivery_note_status']];
+            $order[$key]['order_delivery_status'] = $delivery_status;
+
+            $order[$key]['goods_info'] = array();
+            $price = 0;
+            //现付商品信息
+            foreach ($value['order_relation'] as $goodsKey => $relation) {
+                $goods_info = goods_helper::get_goods_info($relation['goods_id']);
+                $order[$key]['goods_info'][$goodsKey]['goods_name'] = $goods_info['title'];
+                $order[$key]['goods_info'][$goodsKey]['amount'] = $relation['goods_num'];
+                $order[$key]['goods_info'][$goodsKey]['price'] = " " . $relation['real_price'];
+                $cup_type = ($relation['cup_type'] == 0) ? '没有散装商品' : '散装商品';
+                $order[$key]['goods_info'][$goodsKey]['cup_type'] = $cup_type;
+                $order[$key]['goods_info'][$goodsKey]['exchange_amount'] = 0;
+                $order[$key]['goods_info'][$goodsKey]['exchange_total_price'] = 0;
+
+                $price += $relation['real_price']; //实际支付
+            }
+            //兑换商品
+            foreach ($value['order_exchange_relation'] as $exchange) {
+                $exchange_goods_info = goods_helper::get_goods_info($relation['goods_id']);
+                $exchange_goods = array(
+                    'goods_name' => $exchange_goods_info['title'],
+                    'amount' => 0,
+                    'price' => 0,
+                    'cup_type' => '没有散装商品',
+                    'exchange_amount' => $exchange['goods_num'],
+                    'exchange_total_price' => " " . $exchange['real_price']
+                );
+                array_push($order[$key]['goods_info'], $exchange_goods);
+            }
+            //订单中的商品数量
+            $order[$key]['total_amount'] = $value['goods_num'] + $value['exchange_num'];
+            $order[$key]['pay_price'] = " " . $price; //实际支付
+        }
+        return $order;
+    }
+
+    public static function cup_list($cup_type) {
+        if ($cup_type == 'small') {
+        }
+    }
+
+    /**
+     * 合伙人的抱抱币奖励额度上限
+     * 合伙人确认收货时, 根据订单进行添加
+     *
+     * @param $order_id
+     * @return bool
+     * @throws AnException
+     */
+    public static function add_dealer_order_total_bbcoin($order_id) {
+        if (!$order_id) {
+            return false;
+        }
+
+        $user_id = _uri('order', $order_id, 'user_id');
+        $goods_ids = goods_helper::get_goods_ids_by_category_ids(goods_config::CATEGORY_BULK);
+
+        if (!$user_id || empty($goods_ids)) {
+            return false;
+        }
+
+        $filter = array();
+        // 获取散装商品ID
+        $filter['goods_id'] = $goods_ids;
+
+        $goods = order_helper::get_order_relation_by_order_id($order_id, '', $filter);
+        $goods_sum_num = array_sum(array_column($goods, 'goods_num'));
+
+        $bbcoin = order_config::$reward['bulk_bbcoin'] * $goods_sum_num;
+
+        $origin_bbcoin = _uri('user', $user_id, 'order_total_bbcoin');
+
+        $ret = _model('user')->update(array('id' => $user_id), array(
+            'order_total_bbcoin' => $origin_bbcoin + $bbcoin
+        ));
+
+        return $ret ? true : false;
+    }
+
+    /**
+     * 合伙人订单到货操作
+     * APP 后台公用
+     *
+     * @param $order_id
+     * @param string $extra
+     * @return array
+     * @throws AnException
+     */
+    public static function DEALER_ACTION_DONE($order_id, $extra = '') {
+
+        if (!$order_id) {
+            return array(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (!$order_info ||
+            ($order_info['progress'] != order_config::DEALER_SENDING &&
+             $order_info['progress'] != order_config::DEALER_SENDING_OLD)
+        ) {
+            return array(1, '现在还不能做这样的操作');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_DONE,
+            'receiver_time' => datetime(),
+        );
+
+        if ($extra) {
+            $info_branch = array(
+                'receiver_type' => 2,
+                'receiver_extra' => $extra,
+            );
+        } else {
+            $info_branch = array(
+                'receiver_type' => 1,
+            );
+        }
+
+        // TODO TS事物改造
+        $ret = _model('order')->update(array('id' => $order_info['id']), $info);
+
+        if ($ret) {
+
+            _model('order_branch')->update($order_info['id'], $info_branch);
+
+            // 增加开票额度
+            invoice_helper::change_user_invoice_amount($order_info['user_id'], $order_info['price'], 1, 1);
+
+            order_helper::add_dealer_order_total_bbcoin($order_info['id']);
+
+            // TODO 等积分改完了, 就改这个
+            $user_info = _uri('user', $order_info['user_id']);
+            $store_info = _uri('store', $order_info['store_id']);
+            _widget('dealers')->confirm_order_arrival($user_info, $order_info['store_id'], $store_info, $order_info, $order_id);
+
+            // 创建记录
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_DONE, order_config::DEALER_ACTION_DONE);
+
+            return array(0, '确认到货成功');
+        }
+
+        return array(1, '操作失败, 请稍后重试');
+    }
+
+    /**
+     * 合伙人订单取消操作
+     * APP 后台公用
+     *
+     * @param $order_id
+     * @param string $extra
+     * @throws AnException
+     */
+    public static function DEALER_ACTION_CANCEL($order_id, $extra = '') {
+
+        if (!$order_id) {
+            return array(1, '无效的订单');
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        if (!$order_info ||
+            ($order_info['progress'] != order_config::DEALER_WAIT_PAY &&
+             $order_info['progress'] != order_config::DEALER_WAIT_PAY_OLD &&
+             $order_info['progress'] != order_config::DEALER_WAIT_CONFIRM)
+        ) {
+            return array(1, '现在还不能做这样的操作');
+        }
+
+        $info = array(
+            'progress' => order_config::DEALER_CANCEL,
+            'reason' => $extra,
+            'cancel_order_time' => datetime(),
+            'cancel_order_user_id' => user_helper::get_user_id(),
+        );
+
+        $ret = _model('order')->update($order_id, $info);
+
+        if ($ret) {
+            order_helper::cancel_order_send_back($order_id, $extra);
+            // 记录流水
+            order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_CANCEL, order_config::DEALER_ACTION_CANCEL, json_encode(array($extra)));
+
+            return array(0, '取消订单成功');
+        }
+
+        return array(1, '操作失败, 请稍后重试');
+
     }
 }
 

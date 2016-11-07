@@ -55,7 +55,7 @@ class Action
             'is_pay' => $is_pay, // 是否收款
         );
         // 验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $decode_order_id = order_helper::order_id_decode($order_id);
 
@@ -72,6 +72,7 @@ class Action
 
     //获取订单列表
     public function get_store_order_list() {
+
         $store_id = an_request('store_id');
 
         $page_no = an_request('page_no');
@@ -84,8 +85,9 @@ class Action
             'store_id' => $store_id,
             'progress' => $progress
         );
+
         // 验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         $store_info = _uri('store', $store_id);
 
@@ -101,68 +103,51 @@ class Action
             'store_id' => $store_id,
             'status' => 1
         );
-        $progress_list = order_config::$progress;
+
+        // 最大兼容
+        $progress_list = array_merge(order_config::$dealer_progress, order_config::$dealer_progress_old, order_config::$store_progress);
         if ($progress) {
-            $progress_arr = explode(',', $progress);
-            foreach ($progress_arr as $key => $value) {
-                if (!$progress_list[$value]) {
+            $progress = explode(',', $progress);
+            $progress_arr = array();
+            foreach ($progress as $item) {
+                if (!array_key_exists($item, $progress_list)) {
                     api_helper::return_data(1, '没有此订单状态');
                 }
-                $progress_arr[$key] = (int)$value;
+                $progress_arr = array_merge($progress_arr, order_config::dealer_progress_o2n_filter($item));
             }
             $filter['progress'] = $progress_arr;
         } else {
-            $filter['progress !='] = '15';
+            $filter['progress !='] = order_config::DEALER_CANCEL;
         }
 
-        //统计几种订单数量
-        $count_filter = $filter;
-
-        //正在进行中的
-        $count_filter['progress'] = array(1, 5);
-        $count_order_ing = _model('order')->getTotal($count_filter);
-
-        //配送完成
-        $count_filter['progress'] = 10;
-        $count_order_finish = _model('order')->getTotal($count_filter);
-
-        $curr_order_count = _model('order')->getTotal($filter);
-        if ($curr_order_count) {
-            $pager = new Pager($this->per_page);
-            $curr_order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
-            foreach ($curr_order_list as $key => $value) {
-                $curr_order_list[$key]['id'] = order_helper::order_id_encode($value['id']);
-                $curr_order_list[$key]['price'] = (string)$value['price'];
-                // $curr_order_list[$key]['goods_num'] = order_helper::get_goods_num_by_id($value['id']);
-                $curr_order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($value['id']);
-
-                // 处理支付凭证信息
-                if (!$value['payoff_person']) {
-                    $curr_order_list[$key]['payoff_person'] = '暂无';
-                }
-                if (!$value['payoff_time'] || $value['payoff_time'] == '0000-00-00 00:00:00') {
-                    $curr_order_list[$key]['payoff_time'] = '暂无';
-                }
-                if (!$value['payoff_extra']) {
-                    $curr_order_list[$key]['payoff_extra'] = '暂无';
-                }
-
-                $cur_order_info = order_helper::get_order_info($value['id']);
-                $curr_order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
-                $curr_order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
-            }
-            api_helper::return_data(0, 'success', array(
-                'order_list' => $curr_order_list,
-                'count_order_ing' => $count_order_ing,
-                'count_order_finish' => $count_order_finish
-            ), $this->api_stat_id);
-        } else {
-            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
+        $order_count = _model('order')->getTotal($filter);
+        if (empty($order_count)) {
+            api_helper::return_data(0, 'success', array('order_list' => array()));
         }
+
+        $pager = new Pager($this->per_page);
+        $order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+        foreach ($order_list as $key => $item) {
+            $order_list[$key]['id'] = order_helper::order_id_encode($item['id']);
+            $order_list[$key]['price'] = num_keep_two_round($item['price']);
+            $order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($item['id']);
+
+            $cur_order_info = order_helper::get_order_info($item['id']);
+            $order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
+            $order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
+
+            $order_list[$key]['progress'] = order_config::dealer_progress_n2o($item['progress']);
+
+        }
+
+        api_helper::return_data(0, 'success', array(
+            'order_list' => $order_list,
+        ));
     }
 
     //获取订单详情
     public function get_order_detail() {
+
         $store_id = an_request('store_id');
         $order_id = an_request('order_id');
 
@@ -172,7 +157,7 @@ class Action
             'order_id' => $order_id
         );
         // 验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$store_id) {
             api_helper::return_data(1, '商户ID无效');
@@ -221,52 +206,15 @@ class Action
             api_helper::return_data(1, '此订单您无权限操作');
         }
 
-        // if($order_info['store_id'] != $store_id || $order_info['user_id'] != $this->user_id) {
-        //     api_helper::return_data(1, '订单不属于您的商户');
-        // }
-
-        // if($order_info['progress'] == 15) {
-        //     api_helper::return_data(1, '订单已经取消，无法查看详情');
-        // }
-
-        if ($order_info['type'] == 5) {
+        if ($order_info['type'] == 1) {
             //查询合伙人信息
-            $agency_store_info = store_helper::get_agency_store($store_id);
+            $order_info['progress'] = order_config::dealer_progress_n2o($order_info['progress']);
         }
-
-        //         $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_info['id'], 'status' => 1));
-        //         if(!$order_relation_list) {
-        //             api_helper::return_data(1, '订单信息有误');
-        //         }
-        //         foreach ($order_relation_list as $key => $value) {
-        //             $goods_info = _uri('goods', $value['goods_id']);
-        //             if($goods_info['cover']) {
-        //                 $cover_path = _uri('attachment', $goods_info['cover'], 'path');
-        //                 $goods_info['cover'] = _image($cover_path, 'list');
-        //             }
-        //             $order_relation_list[$key]['goods_info'] = $goods_info;
-        //             if($order_info['type'] == 5) {
-        //                 $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::get_store_sku_list($store_info['id'], $goods_info['id'], $user_store_info['addon_price']);
-        //             } else {
-        //                 $order_relation_list[$key]['goods_info']['sku_list'] = goods_helper::get_sku_list($goods_info['id'], $user_store_info['addon_price']);
-        //             }
-
-        //         }
 
         $order_info = _widget('order')->get_order_detail($order_info, $store_info['id'], $user_store_info['addon_price']);
         if (!$order_info) {
             api_helper::return_data(1, '订单信息有误');
         }
-        //         $order_info['order_relation_list'] = $order_relation_list;
-        //         //添加杯型数据
-        //         $order_cup_list = _model('order_cup')->getList(array('order_id' => $order_info['id']));
-        //         $order_info['order_cup_list'] = $order_cup_list;
-
-        //         //订单的积分
-        //         // $order_info['score'] = score_record_helper::get_order_score($store_info['user_id'], $order_info['id']);
-
-        //         //对订单ID进行编码
-        //         $order_info['id'] = order_helper::order_id_encode($order_info['id']);
 
         // TODO pay 计算实际支付金额
         $order_info['actual_payment'] = array(
@@ -294,7 +242,7 @@ class Action
         // 返回服务器时间
         $order_info['server_time'] = datetime();
 
-        api_helper::return_data(0, 'success', $order_info, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $order_info);
     }
 
     //检查订单是否有正在进行中的
@@ -306,7 +254,7 @@ class Action
             'store_id' => $store_id
         );
         // 验证接口
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$store_id) {
             api_helper::return_data(1, '商户ID无效');
@@ -321,16 +269,16 @@ class Action
             api_helper::return_data(1, '商户所属用户与登录用户不符');
         }
 
-        return api_helper::return_data(0, 'success', array('is_order_ing' => 0), $this->api_stat_id);
+        return api_helper::return_data(0, 'success', array('is_order_ing' => 0));
 
         $order_id = order_helper::check_order_ing($store_id);
         if ($order_id) {
             api_helper::return_data(0, 'success', array(
                 'is_order_ing' => 1,
                 'order_id' => order_helper::order_id_encode($order_id)
-            ), $this->api_stat_id);
+            ));
         } else {
-            api_helper::return_data(0, 'success', array('is_order_ing' => 0), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array('is_order_ing' => 0));
         }
     }
 
@@ -409,7 +357,7 @@ class Action
         );
 
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$order_goods_list) {
             api_helper::return_data(1, '请传递商品具体信息参数');
@@ -527,7 +475,7 @@ class Action
             );
 
             //判断是否有散装商品，计算杯的数量
-            if ($goods_info['category_id'] == 1) {
+            if ($goods_info['category_id'] == goods_config::CATEGORY_BULK) {
                 $order_bulk_goods_num = $order_bulk_goods_num + $v['goods_num'];
             }
             $order_goods_num = $order_goods_num + $v['goods_num'];
@@ -810,13 +758,19 @@ class Action
                 'order_id' => $order_id_encode,
                 'user_money' => $user_info['user_money'],
                 'bbcoin' => $user_info['bbcoin'],
-            ), $this->api_stat_id);
+            ));
         } else {
             api_helper::return_data(1, '网络原因，提交订单失败');
         }
     }
 
-    // 更改订单状态
+    /**
+     * 更改订单状态
+     * 仅作用于终端订单!
+     * 代码未剥离
+     *
+     * @throws AnException
+     */
     public function update_order_progress() {
         $store_id = an_request('store_id');
         $order_id = an_request('order_id');
@@ -832,7 +786,13 @@ class Action
         );
 
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
+
+        $order_info = _uri('order', order_helper::order_id_decode($order_id));
+
+        if ($order_info['type'] == 1) {
+            api_helper::return_data(1, '无法处理此类订单');
+        }
 
         $result = _widget('order')->update_order_progress($order_id, $progress, $reason, $this->user_info);
 
@@ -852,7 +812,7 @@ class Action
             'store_id' => $store_id
         );
         //验证密钥
-        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+        api_helper::check_sign($sign_param, 1);
 
         if (!$store_id) {
             api_helper::return_data(1, '商户ID无效');
@@ -878,7 +838,7 @@ class Action
 
         //如果没有进过货  则返回空数组
         if (!$order_info_desc) {
-            api_helper::return_data(0, 'success', array(), $this->api_stat_id);
+            api_helper::return_data(0, 'success', array());
         }
 
         $order_relation_list = _model('order_relation')->getList(array('order_id' => $order_info_desc['id']));
@@ -908,7 +868,7 @@ class Action
         $order_info_desc['order_cup_list'] = $order_cup_list;
         //对订单ID进行编码
         $order_info_desc['id'] = order_helper::order_id_encode($order_info_desc['id']);
-        api_helper::return_data(0, 'success', $order_info_desc, $this->api_stat_id);
+        api_helper::return_data(0, 'success', $order_info_desc);
 
     }
 

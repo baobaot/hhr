@@ -1,3 +1,25 @@
+## 2016-11-04
+
+- 合伙人订单流程变更
+	- 合伙人的付款方式全部统一为余额扣款方式
+	- 财务 +余额
+	- 综合 扣减
+	- 仓库 打印、备货（预留状态，未开启）、发货
+	- 综合/合伙人本人 确认到货
+- 门店进散装货品抱抱币奖励，依据合伙人进货量（额度池）发放。【防刷币】
+
+**For 技术**
+
+- 原确认订单的流程，widget里面的合伙人部分，全部迁移到dealer_helper里，废旧代码择日清理
+- 合伙人系列页面调用private的公用方法，在同一action种
+- 合伙人前端逻辑全部移动到模板碎片中，core/template/module，order/template/part
+- 增加多个公共方法
+	- 订单模型拼装 order_helper::decorator_order_model
+	- 新旧订单状态转换
+		- 旧->新（用于展示）order_config::dealer_progress_o2n
+		- 旧->新（用于查询筛选） order_config::dealer_progress_o2n_filter
+		- 新->旧（用于兼容合伙人APP） order_config::dealer_progress_n2o
+
 ## 2016-10-08
 
 - 后台

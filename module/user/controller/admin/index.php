@@ -49,7 +49,8 @@ class Action
                         $dealer_level .
                         '&assistant_user_id=' .
                         $assistant_user_id;
-
+        // 过滤提交的参数
+        $search_filter = array_map('trim', $search_filter);
         if (isset($search_filter['start_date']) && $search_filter['start_date']) {
             $filter['add_time >='] = $search_filter['start_date'] . ' 00:00:00';
             $query_string .= '&search_filter[start_date]=' . $search_filter['start_date'];
@@ -60,7 +61,7 @@ class Action
         }
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $filter['realname'] = $search_filter['realname'];
+            $filter['`realname` LIKE '] = '%' . $search_filter['realname'] . '%';
             $query_string .= '&search_filter[realname]=' . $search_filter['realname'];
         }
 

@@ -52,10 +52,11 @@ class bbcoin_user_money_widget
     private $dir = '';
     private $path = '';
     private $time_to_run = '';
+
     /*
      * 生成合伙人剩余抱抱币和余额的excel
      * */
-    public function generate_excel($is_export = ""){
+    public function generate_excel($is_export = 0) {
         $file_name = Request::getParam('file_name', 'bbcoin_user_monry_' . date('Y-m-d') . '_');
         $worksheet_list = array(
             '合伙人抱抱币、余额',
@@ -85,8 +86,10 @@ class bbcoin_user_money_widget
                     ),
                     'user_id' => array('title' => '用户ID'),
                     'realname' => array('title' => '用户名'),
-                    'id' => array('title' => '影院/终端ID'),
+                    'store_id' => array('title' => '影院/终端ID'),
                     'user_name' => array('title' => '影院/终端APP账号'),
+                    'agency_id' => array('title' => '所属合伙人ID'),
+                    'agency_name' => array('title' => '所属合伙人'),
                     'title' => array('title' => '影院/终端名称'),
                     'title_branch' => array('title' => '影院/终端二级名称'),
                     'bbcoin' => array('title' => '抱抱币余额'),
@@ -105,37 +108,43 @@ class bbcoin_user_money_widget
                 'data' => $this->get_store_bbcoin_user_money(),
             ),
         );
+
         // 执行导出execl
         return $this->exec_export($file_name, $worksheet_list, $title_list, $data_list, $is_export);
     }
 
-    private function get_store_bbcoin_user_money(){
-        $store_filter = array();
-        $store_filter['agency_id > '] = 0;
-        $store_filter['is_enable'] = 1;
-        $store_information = _model('store')->getList($store_filter);
-        foreach($store_information as $k => $v){
-            $user_information = _model('user')->getList(array('id' => $v['user_id']));
-            $store_information[$k]['bbcoin'] = $user_information[0]['bbcoin'];
-            $store_information[$k]['user_money'] = $user_information[0]['user_money'];
-            $store_information[$k]['realname'] = $user_information[0]['realname'];
-            $store_information[$k]['user_name'] = $user_information[0]['user_name'];
-            $store_information[$k]['user_id'] = $user_information[0]['id'];
-        }
+    private function get_store_bbcoin_user_money() {
+        $SQL = 'SELECT ' .
+               join(',', array(
+                   'u.`bbcoin`',
+                   'u.`user_money`',
+                   'u.`realname`',
+                   'u.`user_name`',
+                   'u2.`id` \'agency_id\'',
+                   'u2.`realname` \'agency_name\'',
+                   'u.`id` \'user_id\'',
+                   's.`id` \'store_id\'',
+                   's.`title`',
+                   's.`title_branch`',
+               )) .
+               ' FROM `store` s' .
+               ' LEFT JOIN `user` u ON u.`id`=s.`user_id`' .
+               ' LEFT JOIN `user` u2 ON u2.`id`=s.`agency_id`' .
+               ' WHERE s.`agency_id`>0' .
+               ' AND u.`is_enable`=1' .
+               ' AND s.`is_enable`=1';
 
-        return $store_information;
+        $list = run_sql('store', 'getAll', $SQL);
+
+        return $list;
     }
 
-    private function get_user_bbcoin_user_money_list(){
+    private function get_user_bbcoin_user_money_list() {
         // 获取所有有效的经销商
-        $partner_ids = user_helper::get_role_user_ids(user_config::AGENCY, '', array('is_enable' => 1, 'status' => 1));
-        if (!$partner_ids) {
-            return array();
-        }
-        $cur_dealer_info = array();
-        foreach ($partner_ids as $k => $v) {
-            $cur_dealer_info[] = user_helper::get_user_info($v);
-        }
+        $cur_dealer_info = user_helper::get_all_dealers_info(array(
+            'is_enable' => 1,
+            'status' => 1,
+        ));
 
         return $cur_dealer_info;
     }
@@ -329,21 +338,21 @@ class bbcoin_user_money_widget
                 //设置对齐方式
                 $objPHPExcel->getSheet($k)->getStyle($val)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val .
-                    $start_row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+                                                     $start_row)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
                 $objPHPExcel->getSheet($k)->getStyle($val .
-                    $start_row)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                                                     $start_row)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
                 // 设置边框
                 if ($k == 0) {
                     $objPHPExcel->getSheet($k)->getStyle($val .
-                        $start_row)->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
+                                                         $start_row)->getBorders()->getTop()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                     $objPHPExcel->getSheet($k)->getStyle($val .
-                        $start_row)->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
+                                                         $start_row)->getBorders()->getBottom()->setBorderStyle(PHPExcel_Style_Border::BORDER_THICK);
                     $objPHPExcel->getSheet($k)->getStyle($val .
-                        $start_row)->getBorders()->getLeft()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
+                                                         $start_row)->getBorders()->getLeft()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                     $objPHPExcel->getSheet($k)->getStyle($val .
-                        $start_row)->getBorders()->getRight()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
+                                                         $start_row)->getBorders()->getRight()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
                 }
 
                 $i++;
@@ -427,9 +436,9 @@ class bbcoin_user_money_widget
     /**
      * 导出excel发送邮件
      */
-    public function export_list_email() {
+    public function export_list_email($is_export = 0) {
         // 导出
-        _widget('admin_data.bbcoin_user_money')->generate_excel(0);
+        $this->generate_excel($is_export);
         $url = STATIC_URL . '/images/data/' . basename($this->path);
         // 给客户发一封
 
@@ -437,4 +446,5 @@ class bbcoin_user_money_widget
 
     }
 }
+
 ?>

@@ -1,0 +1,10 @@
+{* $Id$ *}
+{include_core file="admin/lib/header.html" title="合伙人订单管理{if URLTracker::val('status') == 0}(回收站){/if}"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">合伙人订单管理{if URLTracker::val('status') == 0}(回收站){/if}</h2>
+    <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
+</div>
+{include_core file="module/order_search_form.html"}
+{include file="part/dealer_order_filter.html"}
+{include file="part/dealer_order_list.html"}
+{include_core file="admin/lib/footer.html"}

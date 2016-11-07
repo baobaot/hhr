@@ -1,4 +1,5 @@
 <?php
+
 /**
  * alltosun.com  cup_helper.php
  * ============================================================================
@@ -20,7 +21,7 @@ class cup_helper
      * @param unknown_type $box_num 散装进货的数量(箱)
      * @param unknown_type $arr_scale 杯型比例 array(1=>10, 2=>20, 3=>24, 4=>10, 5=>10, 6=>20); 6纸袋子，纸袋子前三次超发，但是不减库存
      * @param unknown_type $is_double 是否超发  * 3
-     * @param unknown_type $is_store  店铺ID
+     * @param unknown_type $is_store 店铺ID
      *
      * @example
      *     box_num       爆米花箱数
@@ -37,17 +38,16 @@ class cup_helper
      *     less_cup_num 否扣掉之前超发杯子数量
      *     store_excess_num 用户超发杯子的数量
      */
-    public static function get_app_dealer_cup_num($store_id, $box_num, $arr_scale = array(), $is_double = 0, $is_store = 0)
-    {
+    public static function get_app_dealer_cup_num($store_id, $box_num, $arr_scale = array(), $is_double = 0, $is_store = 0) {
 
         if (!$arr_scale) {
             $arr_scale = self::get_order_default_cup_num($box_num);
         }
 
         // 客户所选杯型和数据
-        $data = self::get_dealer_data($arr_scale,$is_double);
+        $data = self::get_dealer_data($arr_scale, $is_double);
 
-        if($is_store) {
+        if ($is_store) {
             // zhangyh update 20151230 终端获取经销商的杯子库存
             $store_info = store_helper::get_agency_store($store_id);
             if (!isset($store_info['id'])) {
@@ -57,7 +57,9 @@ class cup_helper
         }
 
         // 先使用超发的数据
-        if (!$is_double) $data = self::get_true_dealer_data($store_id, $data);
+        if (!$is_double) {
+            $data = self::get_true_dealer_data($store_id, $data);
+        }
 
         return $data;
     }
@@ -85,25 +87,28 @@ class cup_helper
      *     less_cup_num 否扣掉之前超发杯子数量
      *     store_excess_num 用户超发杯子的数量
      */
-    public static function get_dealer_cup_num($store_id, $box_num, $arr_scale = array(), $is_double = 0, $is_store = 0)
-    {
+    public static function get_dealer_cup_num($store_id, $box_num, $arr_scale = array(), $is_double = 0, $is_store = 0) {
 
         if (!$arr_scale) {
             $arr_scale = self::get_order_default_cup_num($box_num);
         }
 
         if (!self::check_num($box_num, $arr_scale)) {
-            return array('info'=>'比例分配和订单总箱数不匹配!');
+            return array('info' => '比例分配和订单总箱数不匹配!');
         }
 
         // 客户所选杯型和数据
-        $data = self::get_dealer_data($arr_scale,$is_double);
+        $data = self::get_dealer_data($arr_scale, $is_double);
 
         // zhangyh update 20151230 经销商不需要返回自己的库存
-        if ($is_store) $data = self::format_num($data, $store_id);
+        if ($is_store) {
+            $data = self::format_num($data, $store_id);
+        }
 
         // 先使用超发的数据
-        if (!$is_double) $data = self::get_true_dealer_data($store_id, $data);
+        if (!$is_double) {
+            $data = self::get_true_dealer_data($store_id, $data);
+        }
 
         return $data;
     }
@@ -114,8 +119,7 @@ class cup_helper
      * @param unknown_type $store_id
      * @return unknown
      */
-    private static function format_num($data, $store_id)
-    {
+    private static function format_num($data, $store_id) {
         $excess_list = self::get_user_excess_num($store_id);
         // 当前用户未有之前未有超发库存
         if (!$excess_list) {
@@ -129,7 +133,7 @@ class cup_helper
                 continue;
             }
 
-            $data[$cup_type]['store_cup_num']    = $v['cup_num'];
+            $data[$cup_type]['store_cup_num'] = $v['cup_num'];
         }
         return $data;
     }
@@ -140,8 +144,7 @@ class cup_helper
      * @param unknown_type $data
      * @return unknown
      */
-    private static function get_true_dealer_data($store_id, $data)
-    {
+    private static function get_true_dealer_data($store_id, $data) {
         if (!$data) {
             return false;
         }
@@ -162,7 +165,7 @@ class cup_helper
             if (!isset($data[$cup_type])) {
                 continue;
             }
-            $info     = $data[$cup_type];
+            $info = $data[$cup_type];
 
             $data[$cup_type]['less_cup_num'] = 0;
             $data[$cup_type]['store_excess_num'] = $v['excess_num'];
@@ -174,10 +177,10 @@ class cup_helper
                 $less_num = $info['cup_num'] % $info['box2cup_num'];
                 if ($less_num < $v['excess_num']) {
                     // 舍去整箱的零头
-                    $data[$cup_type]['less_cup_num']       = $less_num;
-                    $data[$cup_type]['true_cup_num']       = $data[$cup_type]['cup_num'] - $less_num;
-                    $data[$cup_type]['true_cup2box_num']   = $data[$cup_type]['true_cup_num'] / $info['box2cup_num'];
-                    $data[$cup_type]['excess_num']         = 0;
+                    $data[$cup_type]['less_cup_num'] = $less_num;
+                    $data[$cup_type]['true_cup_num'] = $data[$cup_type]['cup_num'] - $less_num;
+                    $data[$cup_type]['true_cup2box_num'] = $data[$cup_type]['true_cup_num'] / $info['box2cup_num'];
+                    $data[$cup_type]['excess_num'] = 0;
                 }
             }
         }
@@ -191,10 +194,9 @@ class cup_helper
      * 前3次订单都会固定超发，三次以后按照超发的补货
      * @param unknown_type $user_id
      */
-    public  static function get_user_excess_num($store_id)
-    {
+    public static function get_user_excess_num($store_id) {
         $table = 'user_cup';
-        $filter = array('store_id'=>$store_id);
+        $filter = array('store_id' => $store_id);
 
         $cup_type_list = _model($table)->getList($filter);
         if (!$cup_type_list) {
@@ -210,8 +212,7 @@ class cup_helper
      * @param unknown_type $arr_scale
      * @return boolean
      */
-    private static function check_num($box_num, $arr_scale)
-    {
+    private static function check_num($box_num, $arr_scale) {
         return $box_num == array_sum($arr_scale);
     }
 
@@ -220,9 +221,10 @@ class cup_helper
      * @param unknown_type $box_num
      * @return boolean|multitype:number
      */
-    public static function get_order_default_cup_num($box_num)
-    {
-        if (!$box_num) return false;
+    public static function get_order_default_cup_num($box_num) {
+        if (!$box_num) {
+            return false;
+        }
 
         // 1、根据进货箱数量和每种杯型的比例，获取每种杯型是多少箱货
         $box2cup_scale = cup_config::$box2cup_scale;
@@ -235,7 +237,9 @@ class cup_helper
         }
 
         // 分配不均衡的情况下都给自动加到超小杯
-        if (isset($arr[1])) $arr[1] = $arr[1] + ($box_num - array_sum($arr));
+        if (isset($arr[1])) {
+            $arr[1] = $arr[1] + ($box_num - array_sum($arr));
+        }
 
         return $arr;
     }
@@ -247,8 +251,7 @@ class cup_helper
      * @param unknown_type $is_doblue 是否超发
      * @return multitype:number
      */
-    private static function get_dealer_data($arr_scale, $is_doblue)
-    {
+    private static function get_dealer_data($arr_scale, $is_doblue) {
         $data = array();
 
         // 杯子类型对应的每箱杯子的数量
@@ -278,7 +281,7 @@ class cup_helper
             $info['true_cup2box_num'] = ceil($info['cup_num'] / $cup2box_num[$key]);
 
             // 经销商的杯子的库存
-            $info['store_cup_num']    = 0;
+            $info['store_cup_num'] = 0;
 
             // 超发,纸袋子没有超发
             if ($is_doblue && $key != 6) {
@@ -288,7 +291,7 @@ class cup_helper
                 // 真实发货的箱子数量
                 $info['true_cup2box_num'] = ceil($info['cup_num'] * $is_doblue_num / $cup2box_num[$key]);
                 // 真实发货(杯子)的数量
-                $info['true_cup_num']     = $info['true_cup2box_num'] * $cup2box_num[$key];
+                $info['true_cup_num'] = $info['true_cup2box_num'] * $cup2box_num[$key];
 
             } else {
                 // 真实发货(杯子)的数量
@@ -296,7 +299,7 @@ class cup_helper
             }
 
             // 超发的数量
-            $info['excess_num']       =  $info['true_cup_num'] -  $info['cup_num'];
+            $info['excess_num'] = $info['true_cup_num'] - $info['cup_num'];
 
             $info['less_cup_num'] = 0;
             $info['store_excess_num'] = 0;
@@ -314,21 +317,22 @@ class cup_helper
      * @param unknown_type $data
      * @return boolean
      */
-    public static function init_store_cup($store_id, $data)
-    {
-        $table       = 'user_cup';
+    public static function init_store_cup($store_id, $data) {
+        $table = 'user_cup';
         $cup2box_num = cup_config::$cup2box_num;
 
-        if (!$data) return false;
+        if (!$data) {
+            return false;
+        }
 
         // 已经有杯子库存，更新
         $filter['store_id'] = $store_id;
-        $info['store_id']   = $store_id;
+        $info['store_id'] = $store_id;
         foreach ($data as $k => $v) {
-            $info['cup_type']  = $k;
+            $info['cup_type'] = $k;
 
             if (isset($cup2box_num[$k])) {
-                $info['cup_num']  = $v * $cup2box_num[$k];
+                $info['cup_num'] = $v * $cup2box_num[$k];
 
                 $filter['cup_type'] = $k;
                 $cup_info = _model($table)->read($filter);
@@ -338,7 +342,7 @@ class cup_helper
                     _model('user_cup')->create($info);
 
                 } else {
-                    _model($table)->update($cup_info['id'], array('cup_num'=> $info['cup_num']));
+                    _model($table)->update($cup_info['id'], array('cup_num' => $info['cup_num']));
                 }
             }
         }
@@ -353,12 +357,13 @@ class cup_helper
      * @return boolean
      * @wangdk 2016-01-29 下午更新，已废弃
      */
-    public static function init_store_cup_more($store_id, $data)
-    {
-        $table       = 'user_cup';
+    public static function init_store_cup_more($store_id, $data) {
+        $table = 'user_cup';
         $cup2box_num = cup_config::$cup2box_num;
 
-        if (!$data) return false;
+        if (!$data) {
+            return false;
+        }
 
         // 已经有杯子库存，更新
         $filter['store_id'] = $store_id;
@@ -377,10 +382,10 @@ class cup_helper
             // 未有老数据，直接保存杯子数据
             $info['store_id'] = $store_id;
             foreach ($data as $key => $val) {
-                $info['cup_type']  = $key;
+                $info['cup_type'] = $key;
 
                 if (isset($cup2box_num[$key])) {
-                    $info['cup_num']  = $val * $cup2box_num[$key];
+                    $info['cup_num'] = $val * $cup2box_num[$key];
                 }
 
                 _model('user_cup')->create($info);
@@ -397,8 +402,7 @@ class cup_helper
      * @param unknown_type $is_store
      * @return boolean
      */
-    public static function save_cup_record($order_id, $store_id, $data, $is_store = 0)
-    {
+    public static function save_cup_record($order_id, $store_id, $data, $is_store = 0) {
 
         $info['store_id'] = $store_id;
         $info['order_id'] = $order_id;
@@ -427,9 +431,10 @@ class cup_helper
      * @param unknown_type $data
      * @return boolean
      */
-    public static function save_cup_data($store_id, $data)
-    {
-        if (!$data || !$store_id) return false;
+    public static function save_cup_data($store_id, $data) {
+        if (!$data || !$store_id) {
+            return false;
+        }
 
         $filter['store_id'] = $store_id;
 
@@ -439,7 +444,7 @@ class cup_helper
             if ($val['less_cup_num']) {
                 // 超发补货，只要保存即可
                 self::add_user_cup($filter, 0 - $val['less_cup_num'], $val['true_cup_num']);
-            } else if ($val['excess_num']) {
+            } elseif ($val['excess_num']) {
                 // 超发的要累加
                 self::add_user_cup($filter, $val['excess_num'], $val['true_cup_num']);
             }
@@ -455,21 +460,20 @@ class cup_helper
      * @param unknown_type 经销商的实际收到的杯子
      * @return boolean
      */
-    private static function add_user_cup($filter, $excess_num, $cup_num)
-    {
+    private static function add_user_cup($filter, $excess_num, $cup_num) {
         $table = 'user_cup';
         $info = _model($table)->read($filter);
         if (!$info) {
 
-             $filter['excess_num']  = $excess_num;
-             $filter['cup_num']     = $cup_num;
+            $filter['excess_num'] = $excess_num;
+            $filter['cup_num'] = $cup_num;
             return _model($table)->create($filter);
 
         } else {
-           // 超发数量
-           $excess_num = $info['excess_num'] + $excess_num;
-           $cup_num    = $info['cup_num']   + $cup_num;
-           return  _model($table)->update($filter, array('excess_num'=>$excess_num, 'cup_num'=>$cup_num));
+            // 超发数量
+            $excess_num = $info['excess_num'] + $excess_num;
+            $cup_num = $info['cup_num'] + $cup_num;
+            return _model($table)->update($filter, array('excess_num' => $excess_num, 'cup_num' => $cup_num));
         }
 
         return false;
@@ -481,28 +485,31 @@ class cup_helper
      * @param unknown_type $dealer_id 经销商store_id
      * @return boolean
      */
-    public static function less_cup_num($order_id, $dealer_id)
-    {
-        if (!$order_id) return false;
+    public static function less_cup_num($order_id, $dealer_id) {
+        if (!$order_id) {
+            return false;
+        }
 
         $filter = array(
-                'order_id' => $order_id
-            );
+            'order_id' => $order_id
+        );
 
         $order_cup_list = _model('order_cup')->getList($filter);
-        if(!$order_cup_list) return false;
+        if (!$order_cup_list) {
+            return false;
+        }
 
         $table = 'user_cup';
 
-        foreach($order_cup_list as $k => $v) {
+        foreach ($order_cup_list as $k => $v) {
             $order_cup_filter = array(
-                        'store_id' => $dealer_id,
-                        'cup_type' => $v['cup_type']
-                );
+                'store_id' => $dealer_id,
+                'cup_type' => $v['cup_type']
+            );
             $cup_info = _model($table)->read($order_cup_filter);
             if ($cup_info) {
                 $num = $cup_info['cup_num'] - $v['cup_num'];
-                _model($table)->update($order_cup_filter, array('cup_num'=>$num));
+                _model($table)->update($order_cup_filter, array('cup_num' => $num));
             }
         }
         return true;
@@ -513,10 +520,9 @@ class cup_helper
      * @param  [type] $cup_list [description]
      * @return [type]           [description]
      */
-    public static function filter_cup_empty_arr($cup_list)
-    {
+    public static function filter_cup_empty_arr($cup_list) {
         foreach ($cup_list as $key => $value) {
-            if(!$value) {
+            if (!$value) {
                 unset($cup_list[$key]);
             }
         }
@@ -528,14 +534,13 @@ class cup_helper
      * @param  [type] $order_id [description]
      * @return [type]           [description]
      */
-    public static function get_order_cup_data($order_id)
-    {
+    public static function get_order_cup_data($order_id) {
         $order_cup_list = _model('order_cup')->getList(array('order_id' => $order_id));
-        $new_order_cup_list = array();
+        $cup_index_map = array();
         foreach ($order_cup_list as $key => $value) {
-            $new_order_cup_list[$value['cup_type']] = $order_cup_list[$key];
+            $cup_index_map[$value['cup_type']] = $order_cup_list[$key];
         }
-        return $new_order_cup_list;
+        return $cup_index_map;
     }
 
     /**
@@ -543,9 +548,10 @@ class cup_helper
      * @param unknown_type $data
      * @return boolean|string
      */
-    public static function format_cup_num($data)
-    {
-        if (!$data) return false;
+    public static function format_cup_num($data) {
+        if (!$data) {
+            return false;
+        }
         foreach ($data as $k => $v) {
             if (isset($v['store_cup_num'])) {
                 if ($v['store_cup_num'] > 200) {

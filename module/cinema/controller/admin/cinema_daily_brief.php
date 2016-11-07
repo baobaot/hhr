@@ -11,7 +11,7 @@ class Action
      * 显示列表
      */
     public function index() {
-        $page_no = $order_type = $search_filter = $include_zzb_code = $is_excel = null;
+        $page_no = $order_type = $search_filter = $include_zzb_code = $is_excel = $province_ids= null;
 
         //给变量初始化一个值,如果获取到了其get值则重新赋值
         extract(URLTracker::init(array(
@@ -40,6 +40,7 @@ class Action
 
         if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
+            $province_ids = join(',', $search_filter['province_id']);
         }
 
         //筛选商店数据
@@ -121,10 +122,17 @@ class Action
         Response::assign('order_type', $order_type);
         Response::assign('provinceList', $provinceList);
         Response::assign('include_zzb_code', $include_zzb_code);
+        Response::assign('province_ids', $province_ids);
         Response::display('admin/cinema_daily_brief.html');
     }
 
     public function chart() {
+        $province_ids = an_request('province_ids');
+        $province_query = array();
+        if($province_ids){
+            $province_query = explode(',', $province_ids);
+        }
+
         //获取近6周的起始日期和结束日期
         $numweek = 6;
         $numweekdata = $this->get_weeks_by_before_numweek($numweek);
@@ -135,7 +143,7 @@ class Action
         }
 
         //获取所有省
-        $area = _model('area')->getList(array('status' => 1, 'depth' => 1));
+        $area = _model('area')->getList(array('status' => 1, 'depth' => 1, 'area_code' => $province_query));
         $province_code_list = array();
         $province_name_list = array();
         foreach($area as $k => $v) {

@@ -44,6 +44,7 @@ class Action
         }
 
         $search_filter = Request::Get('search_filter', array());
+        $is_excel = Request::Get('is_excel', 0);
 
         foreach ($search_filter as $key => $value) {
             $search_filter[$key] = AnFilter::filter_string($value);
@@ -102,14 +103,15 @@ class Action
                             $sku_list[$k]['diff2_price'] = $dealers_diff_price;
                             $sku_list[$k]['price'] = (string)($value['price'] + $dealers_diff_price);
                         }
-                    } else {
-                        unset($sku_list[$k]);
+                        $goods_list[$key]['sku_list'] = $sku_list;
                     }
-
-                    $goods_list[$key]['sku_list'] = $sku_list;
                 }
             }
         }
+        //EXCEL导出
+        // if ($is_excel) {
+        //     $this->export_excel($goods_list);
+        // }
 
         Response::assign('search_filter', $search_filter);
         Response::assign('goods_list', $goods_list);
@@ -442,7 +444,7 @@ class Action
         if($order_id) {
             // 增加到订单的分支表中
             $user_info = user_helper::get_user_info($store_info['user_id']);
-            
+
             //构架order_relation 关联表
             foreach ($order_goods_list as $k => $v) {
                 $tmp_str = 'order_relation_info_'.$k;
@@ -450,9 +452,9 @@ class Action
                 $tmp_param['order_id'] = $order_id;
                 _model('order_relation')->create($tmp_param);
             }
-            
+
             order_helper::create_order_branch($order_id, $user_info);
-            
+
             if($order_bulk_goods_num) {
                 // 创建杯型数据
                 foreach ($cup_num_data as $k => $v) {
@@ -467,7 +469,15 @@ class Action
         } else {
             return array('网络原因，提交订单失败', 'error', AnUrl('order/admin/trade/trade_order'));
         }
-
-
+    }
+    private function export_excel($table_data)
+    {
+        $title = array('序号', '商品信息', 'SKU信息', '单价', '数量');
+        $file_name = date('Y-m-d') . '合伙人代理下单信息';
+        $data = array(array(
+            'name' => $file_name,
+            'data' => array('title' => $title, 'data' => $table_data)
+        ));
+        return _widget('tools.excel')->export($file_name, $data);
     }
 }

@@ -200,8 +200,15 @@ class device_helper
 
         // 老设备 ZX
         if (!$device_id) {
-            if ($type === 'ZX') {
-                $device_id = _model('device')->create(array("code" => $device_no, 'status' => $status));
+            //必须为ZX1开头才可进行添加
+            if ($type === 'ZX' && substr($device_no, 0, 3) === 'ZX1') {
+                $device_id = _model('device')->create(array(
+                    'code' => $device_no,
+                    'type' => $type,
+                    'status' => $status
+                ));
+            } else {
+                return array('flag' => 'error', 'info' => '无法绑定, 请输入正确串码');
             }
         }
 

@@ -323,7 +323,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$store_progress;
             $store_info = store_helper::get_store($v['store_id']);
             $zzb_info = array();
 
@@ -431,7 +431,6 @@ class Action
                 }
 
                 $objActSheet->setCellValue($place, $value);
-                usleep(100);
             }
 
 
@@ -456,11 +455,7 @@ class Action
                     $objActSheet->setCellValue($row_id . $key, $one_goods_price[$kt]);
                 }
             }
-
-
             $key++;
-
-            usleep(100);
         }
 
         //设置页面类型
@@ -545,7 +540,7 @@ class Action
             $order_type_list = order_config::$order_type;
             $cup_name_list = cup_config::$cup_type;
             $pay_type_list = order_config::$pay_type;
-            $order_progress = order_config::$progress;
+            $order_progress = order_config::$store_progress;
             $store_info = store_helper::get_store($v['store_id']);
             // 先将合并的信息填入excl
             foreach ($col_arr as $k2=>$v2) {
@@ -656,8 +651,6 @@ class Action
             } else {
                 $key++;
             }
-
-            usleep(1000);
         }
 
         //设置页面类型

@@ -57,23 +57,24 @@ class bulletin_helper
             if($v['marketing_num'] != 0)  $marketing_num[] = $v['marketing_num'];
         }
 
+        $marketing_cnt = _model('user')->get_total_marketing_cnt();
         // 合伙人总员工：多少人 (市场人员的总数量)
-        $store_list = store_helper::get_store_list_by_dealer_id($enable_user_ids, array('is_enable'=>1, 'is_delete'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' ));
-        $marketing_ids = array();
-        if ($store_list) {
-            foreach ($store_list as $k=>$v) {
-                if (!in_array($v['marketing_id'], $marketing_ids) && $v['marketing_id'] != $v['agency_id'] && $v['marketing_id'] != 0) {
-                    array_push($marketing_ids, $v['marketing_id']);
-                }
-            }
-        }
-
+        // $store_list = store_helper::get_store_list_by_dealer_id($enable_user_ids, array('is_enable'=>1, 'is_delete'=>1, '`add_time` <= '=>date('Y-m-d', $time).' 23:59:59' ));
+        // $marketing_ids = array();
+        // if ($store_list) {
+        //     foreach ($store_list as $k=>$v) {
+        //         if (!in_array($v['marketing_id'], $marketing_ids) && $v['marketing_id'] != $v['agency_id'] && $v['marketing_id'] != 0) {
+        //             array_push($marketing_ids, $v['marketing_id']);
+        //         }
+        //     }
+        // }
         //今日下单人数
         $partner_app_list['today_order_partner_num'] = count(order_helper::get_order_list_by_progress(array(1, 3, 5, 10, 15) , 1, array( 'is_enable' => 1, 'status' => 1, 'add_time >=' => date('Y-m-d', $time).' 00:00:00', 'add_time <=' => date('Y-m-d', $time).' 23:59:59')));
         $partner_app_list['place_an_order'] = count($place_an_order);
         $partner_app_list['un_place_an_order'] = count($un_place_an_order);
         $partner_app_list['is_sign_store'] = count($is_sign_store);
-        $partner_app_list['marketing_num'] = count(array_unique($marketing_ids));
+        // $partner_app_list['marketing_num'] = count(array_unique($marketing_ids));
+        $partner_app_list['marketing_num'] = $marketing_cnt;
 
         return $partner_app_list;
     }
@@ -195,5 +196,33 @@ class bulletin_helper
 
         return $device_data;
     }
-
+    /**
+     * [App订单简报导出]
+     * 数据格式严格按照bulletin_config设定
+     * @param  array  $app_bulletin [description]
+     * @return [array]               [description]
+     */
+    public static function decorator_app_bulletin_export($app_bulletin = array())
+    {
+        $lines = array();
+        foreach ($app_bulletin as $k => $v) {
+            if (! isset($v['partner_dealer_data']['today_order_partner_num'])) {
+                $v['partner_dealer_data']['today_order_partner_num'] = 0;
+            }
+            array_push($lines, array(
+                'date' => $v['date'],
+                'partner_cnt' => $v['partner_dealer_data']['partner_num'],
+                'partner_order_day_cnt' => $v['partner_dealer_data']['today_order_partner_num'],
+                'partner_order_cnt' => $v['partner_dealer_data']['place_an_order'],
+                'partner_no_order_cnt' => $v['partner_dealer_data']['un_place_an_order'],
+                'store_sign_cnt' => $v['partner_dealer_data']['is_sign_store'],
+                'marketing_cnt' => $v['partner_dealer_data']['marketing_num'],
+                'store_cnt' => $v['manager_dealer_data']['store_num'],
+                'store_stock_cnt' => $v['manager_dealer_data']['stock_manage_num'],
+                'store_unstock_cnt' => $v['manager_dealer_data']['unstock_manage_num'],
+                'unbound_device_cnt' => $v['manager_dealer_data']['unstock_device_num'],
+            ));
+        }
+        return $lines;
+    }
 }

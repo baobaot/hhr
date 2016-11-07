@@ -136,7 +136,7 @@
             {/if}
             订单来源: {if $origin == 'm'}手机端{else}PC端{/if}<br />
             {$order_status = order_helper::get_order_status($v.order_id)}
-            订单状态: {order_config::$progress.$order_status}
+            订单状态: {order_config::$dealer_progress.$order_status}
           </td>
           <td class="js_refundTotalPrice_{$v.id}">
             {if $v.is_modify_price}{$v.real_price}{else}{$v.refund_price}{/if}

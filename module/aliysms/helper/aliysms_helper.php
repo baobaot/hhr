@@ -26,6 +26,11 @@ class aliysms_helper
      */
     public static function sms_send($sign_name, $sms_param, $phone_num, $sms_res_name)
     {
+        //已禁用的用户不发送短信 author:xiaolin date:2016-10-24
+        $user_ids = user_helper::get_user_ids_by_mobile($phone_num, array('status !=' => 1));
+        if ($user_ids) {
+            return false;
+        }
 
         $conf = aliysms_config::$conf;
         $c = new TopClient;

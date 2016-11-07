@@ -12,6 +12,7 @@
 </style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">{$page_title}</h2>
+     <a  style="margin-top:5px; display:block; float:right;" data-url="{get_url()}&is_excel=1"  class="btn btn-xs btn-success js_downList export_excel">导出EXCEL</a>
   </div>
   <div class="search-form js_advancedForm">
     <form action="{AnUrl("$page_url")}" method="get" class="js_orderSearchForm">
@@ -22,14 +23,26 @@
         <input type="text" class="search-f-ipt1" name="search_filter[order_code]" value="{$search_filter.order_code}">
       </p>
       <p>
+        <label for="" class="search-f-label">合伙人姓名：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[agency_name]" value="{$search_filter.agency_name}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">合伙人手机：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[agency_mobile]" value="{$search_filter.agency_mobile}">
+      </p>
+      <p>
+        <label for="" class="search-f-label">店铺名称：</label>
+        <input type="text" class="search-f-ipt1" name="search_filter[store_name]" value="{$search_filter.store_name}">
+      </p>
+      <p>
         <label for="" class="search-f-label">掌柜手机：</label>
-        <input type="text" class="search-f-ipt1" name="search_filter[user_name]" value="{$search_filter.user_name}">
+        <input type="text" class="search-f-ipt1" name="search_filter[user_mobile]" value="{$search_filter.user_mobile}">
       </p>
       <p>
       <label for="" class="search-f-label">添加时间：</label>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date]" value="{$search_filter.start_date}" id="startDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[start_date_add]" value="{$search_filter.start_date}" id="startDate">
         <span class="search-f-line"></span>
-        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date]" value="{$search_filter.end_date}" id="stopDate">
+        <input type="text" class="search-f-ipt1 search-f-ipt2" name="search_filter[end_date_add]" value="{$search_filter.end_date}" id="stopDate">
       </p>
       <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
@@ -163,9 +176,19 @@
                 {else}
                   <span class="label label-info">{$order_progress_list[$v.progress]}</span>
                 {/if}
+                <!--发票状态-->
+                <br/>
+                {if $v.make_invoice_status}
+                    {$invoice = invoice_helper::get_invoice_by_order_id($v.id)}
+                    <span class="label label-success">发票：已开票({invoice_config::$status[$invoice.status]})</span>
+                    {if $invoice.actual_price > 0}<span class="label label-success">实开金额:{$invoice.actual_price}</span>{/if}
+                {else}
+                    <span class="label label-default">发票：未开票</span>
+                {/if}
                 <!-- 送货单状态 -->
                 {$delivery_status = $v.order_delivery_note.status}
                 {if isset($delivery_status)}
+                  <br/>
                   <span{if $delivery_status != 0} style="display:none"{/if} class="label label-default js-delivery-status js-delivery-status-0">{order_config::$delivery_status[0]}</span>
                   <span{if $delivery_status != 1} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-1">{order_config::$delivery_status[1]}</span>
                   <span{if $delivery_status != 2} style="display:none"{/if} class="label label-info js-delivery-status js-delivery-status-2">{order_config::$delivery_status[2]}</span>
@@ -177,14 +200,13 @@
                 <span class="hr"></span>
                 <!-- 送货单操作 -->
                 {if $delivery_status == 1}
-                  <a{if $delivery_status != 1} style="display:none"{/if} data-id="{$v.id}" data-status="1" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-preview-btn"><i class="icon-trash icon-white"></i>送货单预审</a>
+                  <a{if $delivery_status != 1} style="display:none"{/if} data-id="{$v.id}" data-status="1" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-preview-btn"><i class="icon-trash icon-white"></i>送货单预审</a>
                 {elseif $delivery_status == 5}
-                  <a{if $delivery_status != 5} style="display:none"{/if} data-id="{$v.id}" data-status="5" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>送货单审核</a>
+                  <a{if $delivery_status != 5} style="display:none"{/if} data-id="{$v.id}" data-status="5" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-info btn-xs js-delivery-note-btn js-delivery-note-verify-btn"><i class="icon-trash icon-white"></i>送货单审核</a>
                 {elseif $delivery_status == 2}
-                  <a{if $delivery_status != 2} style="display:none"{/if} data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-btn js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
+                  <a{if $delivery_status != 2} style="display:none"{/if} data-id="{$v.id}" data-status="2" href="{AnUrl("order/admin/store_order/ajax_delivery_note_verify")}" class="btn btn-success btn-xs js-delivery-note-btn js-delivery-note-payback-btn"><i class="icon-trash icon-white"></i>确认回款</a>
                 {/if}
                 <!-- /送货单操作 -->
-                <i class="js-order-detail" style="display: none;">{json_encode($v)}</i>
               </td>
             {/if}
           </tr>
@@ -526,3 +548,4 @@ $(function(){
 <div class="float-bg" style="z-index: 19999; display: none"></div>
 {include_core file="module/order_delivery_verify.html"}
 {include_core file="admin/lib/footer.html"}
+{include_core file="module/order_export.html"}

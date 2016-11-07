@@ -23,10 +23,12 @@ class Action
         if ($device_ids) {
             $device_list = explode(PHP_EOL, $device_ids);
             foreach ($device_list as $k => $v) {
-                $code = trim($v);
-                if ($code) {
+                $device_info = explode(',', $v);
+                $code = trim($device_info[0]);
+                $type = device_helper::get_device_type_by_code($code);
+                $info = trim($device_info[1]) ? trim($device_info[1]) : '';
+                if ($code && $type) {
                     $code = strtoupper($code);
-                    $type = device_helper::get_device_type_by_code($code);
                     $device = _model('device')->read(array('code' => $code));
                     if ($device) {
                         _model('device')->update(array('code' => $code), array(
@@ -35,15 +37,18 @@ class Action
                         ));
                         $dev_id = $device['id'];
                     } else {
-                        $dev_id = _model('device')->create(array(
-                            'code' => $code,
-                            'type' => $type,
-                            'status' => $renew_type,
-                            'add_time' => datetime(),
-                        ));
+                        if ($type == 'ZX' && substr($code, 0, 3) == 'ZX1') {
+                            $dev_id = _model('device')->create(array(
+                                'code' => $code,
+                                'type' => $type,
+                                'status' => $renew_type,
+                                'add_time' => datetime(),
+                            ));
+                        }
                     }
-
-                    device_helper::save_user_device_record('', $type, $dev_id, $renew_type);
+                    if ($dev_id) {
+                        device_helper::save_user_device_record('', $type, $dev_id, $renew_type, '', $info);
+                    }
                 }
             }
 

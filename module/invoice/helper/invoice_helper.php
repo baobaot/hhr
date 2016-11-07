@@ -49,23 +49,21 @@ class invoice_helper
      * @date   2016-08-31
      * @param int $user_id 用户ID
      * @param decimal $price 变动金额
-     * @param int $object_type
+     * @param int $object_type 1:合伙人给门店开票
      * @param int $operate 操作(1:增加,2:减少)
      * @param int $is_ts 是否支持事务(0:不支持,1:支持)
      * @return array
      */
-    public static function change_user_invoice_amount($user_id, $price, $object_type = null, $operate = 0, $is_ts = 0) {
+    public static function change_user_invoice_amount($user_id, $price, $object_type = 1, $operate = 0, $is_ts = 0) {
         $price = format_money($price);
         $array_type = array();
-        if ($object_type) {
-            $array_type['object_type'] = $object_type;
-        }
+        $array_type['object_type'] = $object_type;
 
         //增加
         if ($operate == 1) {
             $filter = array(
                 'user_id' => $user_id,
-                'month' => date('Y-m')
+                'month' => date('Y-m'),
             );
             $filter = array_merge($filter, $array_type);
             $data = _model('user_invoice_amount')->field('id', 'amount')->read($filter);
@@ -96,7 +94,7 @@ class invoice_helper
         } elseif ($operate == 2) { //减少
             $filter = array(
                 'user_id' => $user_id,
-                'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m'))
+                'month' => array(date('Y-m', strtotime('-1 month')), date('Y-m')),
             );
             $filter = array_merge($filter, $array_type);
 
@@ -135,7 +133,8 @@ class invoice_helper
                     'update_time' => date('Y-m-d H:i:s')
                 ));
 
-                $log = json_encode(array($data[0]['month']=> format_money($price)), JSON_BIGINT_AS_STRING | JSON_UNESCAPED_UNICODE);
+                $log = json_encode(array($data[0]['month'] => format_money($price)), JSON_BIGINT_AS_STRING |
+                                                                                     JSON_UNESCAPED_UNICODE);
                 return array('flag' => 0, 'data' => $log);
             }
         }
@@ -150,6 +149,30 @@ class invoice_helper
     public static function get_user_by_invoice_id($invoice_id) {
         $invoice = _uri('invoice', $invoice_id);
         return _uri('user', $invoice['user_id']);
+    }
+
+    /**
+     * 根据发票ID获取发票信息
+     * @author xiaolin
+     * @date   2016-10-28
+     * @return array
+     */
+    public static function get_invoice_by_id($id) {
+        return _uri('invoice', $id);
+    }
+
+    /**
+     * 根据订单ID获取发票信息
+     * @author xiaolin
+     * @date   2016-10-28
+     * @return array
+     */
+    public static function get_invoice_by_order_id($order_id) {
+        $invoice_relation = _uri('invoice_relation', array(
+            'order_id' => $order_id,
+            'status' => 1
+        ));
+        return _uri('invoice', $invoice_relation['invoice_id']);
     }
 
     /**

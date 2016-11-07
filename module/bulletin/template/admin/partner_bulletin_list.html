@@ -1,7 +1,7 @@
 {* $Id$ *}
-{include_core file="admin/lib/header.html" title="合伙人简报"}
+{include_core file="admin/lib/header.html" title="合伙人订单简报"}
 <div class="page-header border-bottom clearfix">
-    <h2 class="left">合伙人简报<span>在这里查看合伙人的简报信息并导出</span></h2>
+    <h2 class="left">合伙人订单简报<span>在这里查看合伙人的简报信息并导出</span></h2>
     <a href="{get_url()}&is_excel=1" class="btn btn-success btn-sm right">导出EXCEL</a>
 </div>
 
@@ -10,7 +10,7 @@
         <input type="hidden" name="is_advenced" value="1">
         <input type="hidden" name="status" value="{$status}">
         <p>
-            <label for="" class="search-f-label">合伙人：</label>
+            <label for="" class="search-f-label">合伙人姓名：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[partner_name]" value="{$search_filter.partner_name}">
         </p>
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>

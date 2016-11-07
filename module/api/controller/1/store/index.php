@@ -56,6 +56,8 @@ class Action
      * 删除门店信息
      */
     public function del_user_store() {
+        api_helper::return_data(1, '此功能已关闭');
+
         // 验证接口
         $owner_id = an_request('owner_id', 0, 'post');
 
@@ -402,19 +404,18 @@ class Action
      */
     public function create_store() {
         // 验证接口
-        $owner_id = an_request('owner_id', 0);
-        $mobile = an_request('mobile', '');
-        $name = an_request('name', '');
-        $mobile = trim($mobile);
+        $owner_id = Request::Post('owner_id', 0);
+        $mobile = trim(Request::Post('mobile', ''));
+        $name = Request::Post('name', '');
         //获取分店信息
-        $title = an_request('title', '');
-        $title_branch = an_request('title_branch', '');
-        $type = an_request('type', 0);
-        $address_code = an_request('address_code', -1);
-        $address = an_request('address', '');
-        $longitude = an_request('longitude', '');
-        $latitude = an_request('latitude', '');
-        $cover = an_request('cover', '');
+        $title = Request::Post('title', '');
+        $title_branch = Request::Post('title_branch', '');
+        $type = Request::Post('type', 0);
+        $address_code = Request::Post('address_code', -1);
+        $address = Request::Post('address', '');
+        $longitude = Request::Post('longitude', '');
+        $latitude = Request::Post('latitude', '');
+        $cover = Request::Post('cover', '');
 
         $check_params = array(
             'owner_id' => $owner_id,
@@ -435,7 +436,8 @@ class Action
             unset($check_params['address_code']);
         }
 
-        $api_stat_id = api_helper::check_sign($check_params, 1);
+        api_helper::check_sign($check_params, 1);
+
         $data = _widget('store')->create_store($this->user_id, $owner_id, $mobile, $name, $title, $title_branch, $type, $address_code, $address, $longitude, $latitude, $cover, $this->user_info);
         if (!$data[0]) {
             api_helper::return_data(1, $data[1]);
@@ -450,13 +452,13 @@ class Action
      */
     public function update_store_info() {
         // 验证接口
-        $store_id = an_request('store_id', 0);
-        $name = an_request('name', '');
-        $mobile = an_request('mobile', '');
+        $store_id = Request::Post('store_id', 0);
+        $name = Request::Post('name', '');
+        $mobile = Request::Post('mobile', '');
         $title_branch = Request::Post('title_branch', '');
-        $address = an_request('address', '');
-        $cover = an_request('cover', '');
-        $is_cover = an_request('is_cover', 0);
+        $address = Request::Post('address', '');
+        $cover = Request::Post('cover', '');
+        $is_cover = Request::Post('is_cover', 0);
 
         $check_params = array(
             'store_id' => $store_id,
@@ -483,22 +485,22 @@ class Action
      */
     public function create_new_user_store() {
         // 总店信息
-        $name = an_request('name', '', 'post');
-        $mobile = trim(an_request('mobile', '', 'post'));
-        $title = an_request('title', '', 'post');
-        $type = an_request('type', 0, 'post');
-        $cert_type = an_request('cert_type', 0, 'post');
-        $cert_idcard_front = an_request('cert_idcard_front', '', 'post');
-        $cert_idcard_back = an_request('cert_idcard_back', '', 'post');
-        $cert_company = an_request('cert_company', '', 'post');
+        $name = Request::Post('name', '');
+        $mobile = trim(Request::Post('mobile', ''));
+        $title = Request::Post('title', '');
+        $type = Request::Post('type', 0);
+        $cert_type = Request::Post('cert_type', 0);
+        $cert_idcard_front = Request::Post('cert_idcard_front', '');
+        $cert_idcard_back = Request::Post('cert_idcard_back', '');
+        $cert_company = Request::Post('cert_company', '');
 
         // 分店信息
-        $title_branch = an_request('title_branch', '', 'post');
-        $address_code = an_request('address_code', -1, 'post');
-        $address = an_request('address', '', 'post');
-        $longitude = an_request('longitude', '', 'post');
-        $latitude = an_request('latitude', '', 'post');
-        $cover = an_request('cover', '', 'post');
+        $title_branch = Request::Post('title_branch', '');
+        $address_code = Request::Post('address_code', -1);
+        $address = Request::Post('address', '');
+        $longitude = Request::Post('longitude', '');
+        $latitude = Request::Post('latitude', '');
+        $cover = Request::Post('cover', '');
 
         $check_params = array(
             // 总店店主名
@@ -1689,10 +1691,20 @@ class Action
             $purchase_money = _widget('stat.api_stat')->get_owner_sale_data($arr['user_id'], 'curr_month', 'price');
             $purchase_money = num_keep_two_round($purchase_money);
 
-
-            if ($this->user_info['role_type'] == user_config::MARKETING) {
+            // author:xiaolin date:2016-11-01
+            if ($this->user_info['role_type'] == user_config::AGENCY) {
+                $store_num_filter['agency_id'] = $this->user_id;
+            } elseif ($this->user_info['role_type'] == user_config::MARKETING) {
                 $store_num_filter['sign_user_id'] = $this->user_id;
             }
+
+            // author:xiaolin date:2016-11-01
+            if ($status != -1) {
+                $store_num_filter['status'] = $status;
+            } else {
+                $store_num_filter['status != '] = 0;
+            }
+
             // 同价门店数量
             $arr['store_num'] = _model('store')->getTotal($store_num_filter);
             // 获取撤店数量
@@ -2574,7 +2586,7 @@ class Action
             'extra' => $extra
         );
         api_helper::check_sign($check_params, 1);
-        
+
         $res = device_helper::bind_store_device($store_id, $device_no, $status, $unbind_reason, $extra);
 
         if ($res['flag'] == 'success') {

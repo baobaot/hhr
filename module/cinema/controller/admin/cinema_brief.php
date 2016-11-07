@@ -38,12 +38,13 @@ class Action
         $filter['type'] = '100'; //'100' => '电影院'
 
         if (isset($search_filter['title']) && $search_filter['title']) {
-
             $filter['`title` LIKE '] = '%' . $search_filter['title'] . '%';
         }
 
         if (isset($search_filter['province_id']) && $search_filter['province_id']) {
             $filter['province_id'] = $search_filter['province_id'];
+        } else {
+            $search_filter['province_id'] = array();
         }
 
         if(!isset($search_filter['month'])){
@@ -284,10 +285,10 @@ class Action
     }
 
     public function july(){
-        // 以防万一,先注释掉执行代码
-        $time =  date('2016-09-30');
+//         以防万一,先注释掉执行代码
+        $time =  date('2016-10-31');
         $this->cinema_month_order($time);
-        echo 'done 2016-09-30';
+        echo 'done 2016-10-31';
     }
 
 
@@ -303,10 +304,10 @@ class Action
             $give_month = $this->getTheMonth($give_time);
             $month = array(
                 'store_id' => $v['id'],
-                'receiver_time >=' => $give_month[0],
-                'receiver_time <=' => $give_month[1],
+                'add_time >=' => $give_month[0],
+                'add_time <=' => $give_month[1],
                 'status' => 1,
-                'progress < ' => 15,
+                'deliver_time > ' => '0',
             );
 
             //获取的订单量

@@ -14,6 +14,14 @@
  */
 class goods_helper
 {
+
+    /**
+     * 获取ID索引的商品列表
+     */
+    public static function get_all_goods_list() {
+        return array_to_filelds_assoc('id', _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC'));
+    }
+    
     /**
      * 获取所有的商品sku列表
      */
@@ -1247,17 +1255,38 @@ class goods_helper
         return array();
     }
 
+
+    private static $goods_category_ids;
+
     /**
      * 获取全部商品的分类索引
      */
     public static function get_goods_category_ids() {
-        $goods_list = _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC');
-        $index = array();
-        foreach ($goods_list as $item) {
-            $index[$item['id']] = $item['category_id'];
+        if (!isset(self::$goods_category_ids)) {
+            $goods_list = _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC');
+            $index = array();
+            foreach ($goods_list as $item) {
+                $index[$item['id']] = $item['category_id'];
+            }
+            self::$goods_category_ids = $index;
         }
 
-        return $index;
+        return self::$goods_category_ids;
+    }
+
+    /**
+     * 根据商品id获取分类信息
+     *
+     * @param $goods_id
+     * @return array
+     */
+    public static function get_goods_category_by_goods_id($goods_id) {
+        if (!$goods_id) {
+            return array();
+        }
+        $category_list = goods_config::goods_category();
+        $goods_cat_list = self::get_goods_category_ids();
+        return $category_list[$goods_cat_list[$goods_id]];
     }
 
     /**
