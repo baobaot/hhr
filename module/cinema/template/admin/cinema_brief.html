@@ -25,33 +25,67 @@
                 {/foreach}
             </select>
         </p>
+        <!--<p>-->
+            <!--<label for="" class="search-f-label">院线：</label>-->
+            <!--<select name="search_filter[month]" style="width:120px;">-->
+                <!--<option value="{$v}">{$v}</option>-->
+            <!--</select>-->
+        <!--</p>-->
+        <!--<p>-->
+            <!--<label for="" class="search-f-label">影投公司：</label>-->
+            <!--<select name="search_filter[month]" style="width:120px;">-->
+                <!--<option value="{$v}">{$v}</option>-->
+            <!--</select>-->
+        <!--</p>-->
         <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
     </form>
 </div>
 
+<section style="height:auto;line-height:auto;">
+    <p>
+        专资办:
+        <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{get_url()}&include_zzb_code=1' {if $include_zzb_code > 0} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
+        <a href='{get_url()}&include_zzb_code=0' {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
+    </p>
+    <p>
+        排序：
+        <a href='{get_url()}&order_type=-1' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
+        <a href='{get_url()}&order_type=1' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
+        <a href='{get_url()}&order_type=2' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
+        <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
+        <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
+    </p>
+
+</section>
+
+<section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
+<p style="text-align: center;margin-bottom: 20px">近半年省份订单总金额</p>
+
+<!--<table class="list-table">-->
+    <!--<thead><tr>-->
+        <!--<th>订单总金额</th>-->
+        <!--<th>影院总数</th>-->
+        <!--<th>下单影院数</th>-->
+        <!--<th>订单总笔数</th>-->
+        <!--<th>订单金额Top10的省份</th>-->
+        <!--<th>订单金额Top10的城市</th>-->
+    <!--</tr></thead>-->
+    <!--<tbody>-->
+    <!--<tr>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+    <!--</tr>-->
+    <!--</tbody>-->
+<!--</table>-->
+<div style="height: 20px;"></div>
   <!--start:列表-->
   <table class="list-table">
-    <caption style="height:auto;line-height:auto;">
-        <p>
-            专资办:
-            <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href='{get_url()}&include_zzb_code=1' {if $include_zzb_code > 0} class="label label-primary" {else} class="label label-default" {/if}>有专资办编码</a>
-            <a href='{get_url()}&include_zzb_code=0' {if $include_zzb_code == 0} class="label label-primary" {else} class="label label-default" {/if}>无专资办编码</a>
-        </p>
-        <p>
-            排序：
-            <a href='{get_url()}&order_type=-1' {if $order_type <= 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
-            <a href='{get_url()}&order_type=1' {if $order_type == 1} class="label label-primary" {else} class="label label-default" {/if}>票房</a>
-            <a href='{get_url()}&order_type=2' {if $order_type == 2} class="label label-primary" {else} class="label label-default" {/if}>观影人次</a>
-            <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
-            <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
-        </p>
-
-    </caption>
     <thead><tr>
-      <!-- {if $status == 1}
-      <th style="width:20px;"><input type="checkbox" class="selectAll"></th>
-      {/if} -->
       <th>序号</th>
       <th>后台id</th>
       <th>专资编码</th>
