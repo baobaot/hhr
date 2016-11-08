@@ -855,7 +855,7 @@ class Action
                     $goods_list[$k]['cover'] = _image($cover_path, 'list');
                 }
 
-                $goods_list[$k]['category_name'] = _uri('category', $v['category_id'], 'title');
+                $goods_list[$k]['category_name'] = goods_helper::get_goods_category_by_goods_id($v['id'])['title'];
 
                 // 已包含浮动加价
                 $goods_list[$k]['sku_list'] = goods_helper::get_sku_list($v['id'], $user_store_info['addon_price']);
