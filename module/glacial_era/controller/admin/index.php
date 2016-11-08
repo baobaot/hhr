@@ -175,20 +175,20 @@ class Action
      */
     private function change_status_validation($id, $status) {
         if (!$id) {
-            api_helper::return_data(1, '请选择要更改的记录');
+            return_data(1, '请选择要更改的记录');
         }
         if (!$status) {
-            api_helper::return_data(1, '请选择要更改的状态');
+            return_data(1, '请选择要更改的状态');
         }
         if (!in_array($status, array(1, 2))) {
-            api_helper::return_data(1, '状态不合法');
+            return_data(1, '状态不合法');
         }
         $res = _model('topic_glacial_era')->field('id', 'status')->read($id);
         if (!$res) {
-            api_helper::return_data(1, '该条记录不存在');
+            return_data(1, '该条记录不存在');
         }
         if ($status == $res['status']) {
-            api_helper::return_data(1, '您要修改的状态和当前状态一致');
+            return_data(1, '您要修改的状态和当前状态一致');
         }
     }
 }

@@ -171,7 +171,7 @@ class Action
             'line_name' => $province_name_list,
             'money_list' => $money_list
         );
-        api_helper::return_data(1, $returnArray);
+        return_data(1, $returnArray);
     }
 
     /**
