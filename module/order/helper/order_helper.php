@@ -1519,13 +1519,32 @@ class order_helper
 
             $agency_info = user_helper::get_user_info($order_info['agency_id']);
 
+            // 合伙人剩余额度
+            $new_bbcoin = $agency_info['order_total_bbcoin'] - $order_branch['bbcoin'];
+
             // 扣到0为止
-            $bbcoin = $agency_info['order_total_bbcoin'] >= $order_branch['bbcoin'] ? $order_branch['bbcoin']
-                : $agency_info['order_total_bbcoin'];
+            if ($new_bbcoin < 0) {
+                $new_bbcoin = 0;
+
+                $actual_change = $agency_info['order_total_bbcoin'];
+                // 溢出部分添加到备注
+                $reason .= ($reason ? ', ' : '') .
+                           '应奖励:' .
+                           intval($order_branch['bbcoin']) .
+                           ' 实际奖励:' .
+                           intval($actual_change) .
+                           ' 合伙人进货额度不足:' .
+                           intval($order_branch['bbcoin'] - $actual_change);
+
+                // 实际的变化值
+                $bbcoin = $actual_change;
+            } else {
+                $bbcoin = $order_branch['bbcoin'];
+            }
 
             // 从进货奖励总额度中扣除
             _model('user')->update(array('id' => $order_info['agency_id']), array(
-                'order_total_bbcoin' => $agency_info['order_total_bbcoin'] - $bbcoin,
+                'order_total_bbcoin' => $new_bbcoin,
             ));
 
             if ($order_branch['store_type'] == store_config::TYPE_CINEMA) { // 如果是影院, 返还给合伙人
@@ -1539,7 +1558,7 @@ class order_helper
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $target,
                 'res_id' => $res_id, // 终端进货支付至经销商
-                'bbcoin' => 1 * $bbcoin,
+                'bbcoin' => intval($bbcoin),
                 'extra' => $reason,
                 'order_id' => $order_id,
             ));
