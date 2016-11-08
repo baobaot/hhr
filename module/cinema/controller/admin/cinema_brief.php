@@ -384,6 +384,7 @@ class Action
                 'order_count' => $new_month_cinema_order_count,
                 'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$views)) : -1.0,
                 'province' => $v['province_id'],
+                'city' => $v['city_id'],
             ));
         }
     }

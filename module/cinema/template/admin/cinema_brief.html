@@ -4,20 +4,20 @@
     <h2 class="left">影院月简报</h2>
     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
-<!--<table class="list-table">-->
-    <!--<thead>-->
-    <!--<tr>-->
-        <!--<th>订单金额Top10的省份</th>-->
-        <!--<th>订单金额Top10的城市</th>-->
-    <!--</tr>-->
-    <!--</thead>-->
-    <!--<tbody>-->
-    <!--<tr>-->
-        <!--<td></td>-->
-        <!--<td></td>-->
-    <!--</tr>-->
-    <!--</tbody>-->
-<!--</table>-->
+<table class="list-table">
+    <thead>
+    <tr>
+        <th>订单金额Top10的省份</th>
+        <th>订单金额Top10的城市</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td></td>
+        <td></td>
+    </tr>
+    </tbody>
+</table>
 <div style="height: 20px;"></div>
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
@@ -93,8 +93,8 @@
     <tbody>
         <tr>
             <td>{$cinema_month_money_sum}</td>
-            <td>{$cinema_month_had_order_count}</td>
             <td>{$cinema_month_total}</td>
+            <td>{$cinema_month_had_order_count}</td>
             <td>{$cinema_month_order_count_sum}</td>
         </tr>
     </tbody>
