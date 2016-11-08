@@ -4,7 +4,21 @@
     <h2 class="left">影院月简报</h2>
     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
 </div>
-
+<!--<table class="list-table">-->
+    <!--<thead>-->
+    <!--<tr>-->
+        <!--<th>订单金额Top10的省份</th>-->
+        <!--<th>订单金额Top10的城市</th>-->
+    <!--</tr>-->
+    <!--</thead>-->
+    <!--<tbody>-->
+    <!--<tr>-->
+        <!--<td></td>-->
+        <!--<td></td>-->
+    <!--</tr>-->
+    <!--</tbody>-->
+<!--</table>-->
+<div style="height: 20px;"></div>
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
         <p>
@@ -22,6 +36,24 @@
             <select name="search_filter[month]" style="width:120px;">
                 {foreach $monthList as $k=>$v}
                 <option value="{$v}" {if $v == $search_filter['month']}selected="selected"{/if}>{$v}</option>
+                {/foreach}
+            </select>
+        </p>
+        <p>
+            <label for="" class="search-f-label">院线：</label>
+            <select name="search_filter[circuit]" style="width:120px;">
+                <option value="0">全部</option>
+                {foreach $investment_company as $k=>$v}
+                <option value="{$v['id']}">{$v['name']}</option>
+                {/foreach}
+            </select>
+        </p>
+        <p>
+            <label for="" class="search-f-label">影投公司：</label>
+            <select name="search_filter[investment_company]" style="width:120px;">
+                <option value="0">全部</option>
+                {foreach $circuit as $k=>$v}
+                <option value="{$v['id']}">{$v['name']}</option>
                 {/foreach}
             </select>
         </p>
@@ -49,7 +81,25 @@
 
 <section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
 <p style="text-align: center;margin-bottom: 20px">近半年省份订单总金额</p>
-
+<table class="list-table">
+    <thead>
+        <tr>
+            <th>订单总金额</th>
+            <th>影院总数</th>
+            <th>下单影院数</th>
+            <th>订单总笔数</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>{$cinema_month_money_sum}</td>
+            <td>{$cinema_month_had_order_count}</td>
+            <td>{$cinema_month_total}</td>
+            <td>{$cinema_month_order_count_sum}</td>
+        </tr>
+    </tbody>
+</table>
+<div style="height: 20px;"></div>
 <!--start:列表-->
 <table class="list-table">
     <thead><tr>

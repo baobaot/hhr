@@ -65,12 +65,11 @@ class Action
 
         $filter['is_delete'] = 1;
 
-        //筛选商店数据
+        //筛选商店数据,首先筛选出符合的所有店铺列表
         $store_list = _model('store')->getFields('id', $filter);
         if(!$store_list){
             $store_list = -1;
         }
-
 
         //排序
         $order_string = ' ORDER BY `id` DESC ';
@@ -99,6 +98,28 @@ class Action
             $this->per_page = 3000;
         }
 
+        //获取筛选出来的订单总金额, 获取下单影院数
+        $cinema_month_money_sum_array = _model('cinema_month_report')->getFields('order_money', $last_month);
+        $cinema_month_money_sum = 0; //
+        $cinema_month_had_order_count = 0; //
+        foreach($cinema_month_money_sum_array as $value){
+            $cinema_month_money_sum = $cinema_month_money_sum + (int)$value;
+            if($value > 0){
+                $cinema_month_had_order_count ++;
+            }
+        }
+
+        //获取影院总数
+        $cinema_month_total = _model('cinema_month_report')->getTotal($last_month); //
+
+        // 获取订单总笔数
+        $cinema_month_order_count_array = _model('cinema_month_report')->getFields('order_count', $last_month);
+        $cinema_month_order_count_sum = 0; //
+        foreach($cinema_month_order_count_array as $value){
+            $cinema_month_order_count_sum = $cinema_month_order_count_sum + $value;
+        }
+
+        //获取相关影院所有的汇总数据
         $cinema_month_report = get_data_list('cinema_month_report', $filter = $last_month, $order = $order_string, $page_no = $page, $per_page = $this->per_page);
 
         if($cinema_month_report){
@@ -109,6 +130,7 @@ class Action
                 $all_stores[$v['id']] = $v;
             }
         }
+
         $zzb_cinema_list = _model('cinema_zzb')->getList(array(1 => 1));
         $zzb_cinema_all = array();
         foreach($zzb_cinema_list as $k => $v){
@@ -122,7 +144,7 @@ class Action
 
             $cinema_month_report[$ck]['cinema_name'] = $cinema['title'];
             if($cinema['zzb_id'] && $cinema['zzb_id'] > 0){
-                $zzb_cinema = $zzb_cinema_all[$cinema['zzb_id']];
+                $zzb_cinema = @$zzb_cinema_all[$cinema['zzb_id']];
                 if($zzb_cinema){
                     $cinema_month_report[$ck]['cinema_name'] = $zzb_cinema['cinema_name'];
                     $cinema_month_report[$ck]['circuit'] = $zzb_cinema['circuit'];
@@ -142,12 +164,26 @@ class Action
             $this->export_csv($cinema_month_report);
         }
 
+        //影投公司和院线列表
+        $investment_company = _model('cinema_investment_company')->getList(array('is_enable' => 1));
+        $circuit = _model('cinema_circuit')->getList(array('is_enable' => 1));
+
+        //
+
         Response::assign('store_list', $cinema_month_report);
         Response::assign('search_filter', $search_filter);
         Response::assign('monthList', $this->getMonthList());
         Response::assign('order_type', $order_type);
         Response::assign('provinceList', $provinceList);
         Response::assign('include_zzb_code', $include_zzb_code);
+        Response::assign('investment_company', $investment_company);
+        Response::assign('circuit', $circuit);
+
+        Response::assign('cinema_month_money_sum', $cinema_month_money_sum);
+        Response::assign('cinema_month_had_order_count', $cinema_month_had_order_count);
+        Response::assign('cinema_month_total', $cinema_month_total);
+        Response::assign('cinema_month_order_count_sum', $cinema_month_order_count_sum);
+
         Response::display('admin/cinema_brief.html');
     }
 
@@ -268,20 +304,22 @@ class Action
             'recent_years' => $recent_half_year_date_list,
             'line_name' => $province_name_list,
             'money_list' => $province_money,
+            'top10_province' => $province_money,
+            'top10_city' => $province_money,
             );
-        api_helper::return_data(1, $returnArray);
+        return_data(1, $returnArray);
     }
 
     public function detail(){
         $id = Request::getParam('id', 0);
 
         if(!$id){
-            api_helper::return_data(0, '商铺信息有误');
+            return_data(0, '商铺信息有误');
         }
 
         $returnArray = $this->get_detail($id);
 
-        api_helper::return_data(1, $returnArray);
+        return_data(1, $returnArray);
     }
 
     public function july(){
@@ -314,6 +352,7 @@ class Action
             $month_cinema_order = _model('order')->getList($month);
             //指定月份进货金额
             $month_cinema_order_money_count = 0.0;
+            $new_month_cinema_order_count = count($month_cinema_order);
             foreach($month_cinema_order as $mk => $mv){
                 $month_cinema_order_money_count = $month_cinema_order_money_count + (float)$mv['price'];
             }
@@ -342,6 +381,7 @@ class Action
                 'box_office' => $month_cinema_box_office_count,
                 'viewers' => $views,
                 'order_money' => $month_cinema_order_money_count,
+                'order_count' => $new_month_cinema_order_count,
                 'spp' => ($month_cinema_box_office_count > 0) ? ((float)$month_cinema_order_money_count / ((float)$views)) : -1.0,
                 'province' => $v['province_id'],
             ));
