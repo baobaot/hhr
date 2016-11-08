@@ -42,7 +42,7 @@ class store_helper
      * 分店是否绑定过设备
      * @param unknown_type $store_id
      */
-    private static function is_store_bind_device($store_id) {
+    public static function is_store_bind_device($store_id) {
         $filter['store_id'] = $store_id;
         $filter['status'] = 2;
         return _model('store_device_relation')->getTotal($filter);
@@ -172,7 +172,7 @@ class store_helper
     public static function get_store_ids_by_owner_id($owner_id, $filter = array()) {
         $filter['owner_id'] = $owner_id;
         $filter['is_delete'] = 1;
-        return _model('store')->getFields('id', $filter);
+        return _model('store')->getFields('id', enable_filter($filter));
     }
 
     /**
@@ -711,38 +711,41 @@ class store_helper
         $device_list = _model('store_device_relation')->getList(array('store_id' => $store_id, 'status' => 2));
 
         $store_device_list = array();
-        $store_device_list['MX'] = array('status' => '', 'device_no' => '');
-        $store_device_list['ZX'] = array('status' => '', 'device_no' => '');
-        $store_device_list['FX'] = array('status' => '', 'device_no' => '');
-        $store_device_list['AD'] = array('status' => '', 'device_no' => '');
-        $store_device_list['TA'] = array('status' => '', 'device_no' => '');
-        $store_device_list['OS'] = array('status' => '', 'device_no' => '');
-        $store_device_list['CS'] = array('status' => '', 'device_no' => '');
+        $store_device_list['old_machine'] = array('status' => '', 'device_no' => '');
+        $store_device_list['machine'] = array('status' => '', 'device_no' => '');
+        $store_device_list['adbox'] = array('status' => '', 'device_no' => '');
+        $store_device_list['ibeacon'] = array('status' => '', 'device_no' => '');
+        $store_device_list['game_table'] = array('status' => '', 'device_no' => '');
         $store_device_list['device_list'] = array(
-            'MX' => array(),
-            'ZX' => array(),
-            'FX' => array(),
-            'AD' => array(),
-            'TA' => array(),
-            'OS' => array(),
-            'CS' => array(),
+            'old_machine' => array(),
+            'machine' => array(),
+            'adbox' => array(),
+            'ibeacon' => array(),
+            'game_table' => array(),
+
         );
         if ($device_list) {
             foreach ($device_list as $k => $v) {
-                $device_id = $v['dev_id'];
-                $type = $v['type'];
-                $device_info = _uri('device', $device_id);
+                $device_id = $v['res_id'];
+                $res_name = $v['res_name'];
+                $device_info = _uri($res_name, $device_id);
                 if ($device_info) {
-                    $device_no = $device_info['code'];
+                    $device_no = $device_info[$res_name . '_no'];
                     $status = $device_info['status'] . '';
 
-                    $store_device_list[$type]['status'] = $status;
-                    $store_device_list[$type]['device_no'] = $device_no;
+                    $pre_sign = '';
+                    if ('machine' == $res_name) {
+                        if (machine_helper::is_old_machine($device_no)) {
+                            $pre_sign = 'old_';
+                        }
+                    }
+                    $store_device_list[$pre_sign . $res_name]['status'] = $status;
+                    $store_device_list[$pre_sign . $res_name]['device_no'] = $device_no;
 
                     $store_device_info = array();
                     $store_device_info['status'] = $status;
                     $store_device_info['device_no'] = $device_no;
-                    array_push($store_device_list['device_list'][$type], $store_device_info);
+                    array_push($store_device_list['device_list'][$pre_sign . $res_name], $store_device_info);
                 }
             }
             return $store_device_list;
@@ -794,22 +797,30 @@ class store_helper
 
     /**
      * 查看门店的设备绑定记录
-     *
-     * @param $store_id
-     * @return bool
-     * @throws AnException
      */
     public static function get_store_device_record($store_id) {
         if (!$store_id) {
             return false;
         }
 
+        $store_info = _uri('store', $store_id);
+
+        $record_list = array();
         $record_list = _model('store_device_record')->getList(array('store_id' => $store_id));
         if ($record_list) {
             foreach ($record_list as $k => $v) {
-                $device_info = _uri('device', $v['dev_id']);
-                $record_list[$k]['device_no'] = $device_info['code'];
-                $record_list[$k]['device_name'] = device_config::$TYPES[$v['type']]['name'];
+                $res_name = $v['res_name'];
+                $device_info = _uri($res_name, $v['res_id']);
+                $record_list[$k]['device_no'] = $device_info[$res_name . '_no'];
+                if ('adbox' == $res_name) {
+                    $record_list[$k]['device_name'] = '广告机';
+                } else {
+                    if (machine_helper::is_old_machine($device_info[$res_name . '_no'])) {
+                        $record_list[$k]['device_name'] = '一代保温箱';
+                    } else {
+                        $record_list[$k]['device_name'] = '二代保温箱';
+                    }
+                }
             }
         }
 
@@ -864,10 +875,15 @@ class store_helper
 
         if ($relation_list) {
             foreach ($relation_list as $k => $v) {
-                $device_id = $v['dev_id'];
-                $device_info = _uri('device', $device_id);
-                $device_no = $device_info['code'];
-                device_helper::bind_store_device($store_id, $device_no, 1, '停业撤店', '');
+                $res_name = $v['res_name'];
+                $device_id = $v['res_id'];
+                if ('adbox' == $res_name || 'machine' == $res_name) {
+                    $device_info = _uri($res_name, $device_id);
+                    $device_no = $device_info[$res_name . '_no'];
+                    _widget('machine')->bind_store_device($store_id, $device_no, 1, '停业撤店', '');
+                } else {
+                    continue;
+                }
             }
         }
         return true;

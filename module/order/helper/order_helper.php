@@ -450,9 +450,8 @@ class order_helper
         if (!isset($filter['is_enable'])) {
             $filter['is_enable'] = 1;
         }
-        $filter['status'] = 1;
 
-        return _model('order')->getTotal($filter);
+        return _model('order')->getTotal(enable_filter($filter));
     }
 
     /**
