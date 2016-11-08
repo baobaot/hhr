@@ -32,4 +32,8 @@ class user_money_config
         '1' => '押金',
         '2' => '保证金',
     );
+
+    public static function res_type_index() {
+        return array_to_filelds_assoc('id', _model('user_money_type')->getList(array('status' => 1)));
+    }
 }

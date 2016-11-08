@@ -319,6 +319,14 @@ class user_money_helper
         // 减扣到0不能为负
         if ($new_user_money < 0) {
             $new_user_money = 0;
+            $actual_change = $new_user_money - $user_info['user_money'];
+            // 溢出部分添加到备注
+            $data['extra'] .= ', 实际变化:' .
+                              num_keep_two_round($actual_change) .
+                              ' 无效溢出:' .
+                              num_keep_two_round($data['user_money'] - $actual_change);
+            // 实际的变化值
+            $data['user_money'] = $actual_change;
         }
 
         // if ($data['user_money'] != 0) {
