@@ -132,7 +132,7 @@ class Action
         $reject_remark = an_request('reject_remark', '');
         $status = 2;
 
-        if ($reject_remark) {
+        if (!$reject_remark) {
             return_data(1, '请填写驳回原因');
         }
 

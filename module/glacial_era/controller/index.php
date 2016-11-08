@@ -2,7 +2,7 @@
 /**
  * 冰川时代5海报上传
  */
-class Actionf
+class Action
 {
     /**
      * 处理登陆
