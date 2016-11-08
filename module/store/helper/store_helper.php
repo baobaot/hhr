@@ -273,8 +273,7 @@ class store_helper
         $sku_list = _model('store_goods_sku')->getList(array('store_id' => $store_id));
         if ($sku_list) {
             foreach ($sku_list as $val) {
-                $key = $val['sku_id'];
-                $sku_stock_list[$key] = $val['stock'];
+                $sku_stock_list[$val['goods_id']] = $val['stock'];
             }
         }
 
@@ -1158,7 +1157,7 @@ class store_helper
         $filter['status'] = 1;
         $filter['progress !='] = 15;
         $filter['is_enable'] = 1;
-        foreach($half_year_list as $k => $v) {
+        foreach ($half_year_list as $k => $v) {
             $filter['receiver_time >='] = $v[0];
             $filter['receiver_time <='] = $v[1];
             $amount = _model('order')->getFields('price', enable_filter($filter));
@@ -1179,7 +1178,7 @@ class store_helper
      */
     private static function recent_half_year($givenMonth = null) {
         $now = date('Y-m-d');
-        if($givenMonth){
+        if ($givenMonth) {
             $now = $givenMonth;
         }
         $month_list = array();
@@ -1199,9 +1198,9 @@ class store_helper
      * @param date $date
      * @return array
      */
-    private static function getTheMonth($date){
+    private static function getTheMonth($date) {
         $firstday = date("Y-m-01 00:00:00", strtotime($date));
-        $lastday = date("Y-m-d 23:59:59",strtotime("$firstday +1 month -1 day"));
-        return array($firstday,$lastday);
+        $lastday = date("Y-m-d 23:59:59", strtotime("$firstday +1 month -1 day"));
+        return array($firstday, $lastday);
     }
 }
