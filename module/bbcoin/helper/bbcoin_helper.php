@@ -122,6 +122,17 @@ class bbcoin_helper
 
         if ($new_bbcoin < 0) {
             $new_bbcoin = 0;
+            $actual_change = $new_bbcoin - $user_info['bbcoin'];
+            // 溢出部分添加到备注
+            $data['extra'] .= ($data['extra'] ? ', ' : '') .
+                              '操作值:' .
+                              num_keep_two_round($data['bbcoin']) .
+                              ' 实际变化:' .
+                              num_keep_two_round($actual_change) .
+                              ' 无效溢出:' .
+                              num_keep_two_round($data['bbcoin'] - $actual_change);
+            // 实际的变化值
+            $data['bbcoin'] = $actual_change;
         }
 
         // if ($data['bbcoin'] != 0) {

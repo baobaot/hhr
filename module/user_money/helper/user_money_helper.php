@@ -321,7 +321,8 @@ class user_money_helper
             $new_user_money = 0;
             $actual_change = $new_user_money - $user_info['user_money'];
             // 溢出部分添加到备注
-            $data['extra'] .= ', 操作值:' .
+            $data['extra'] .= ($data['extra'] ? ', ' : '') .
+                              '操作值:' .
                               num_keep_two_round($data['user_money']) .
                               ' 实际变化:' .
                               num_keep_two_round($actual_change) .
