@@ -70,8 +70,84 @@ class Action
 
     }
 
-    //获取订单列表
+    // 获取订单列表
+    // For 合伙人
     public function get_store_order_list() {
+
+        $store_id = an_request('store_id');
+
+        $page_no = an_request('page_no');
+
+        $progress = an_request('progress');
+
+        //加密参数
+        $sign_param = array(
+            'page_no' => $page_no,
+            'store_id' => $store_id,
+            'progress' => $progress
+        );
+
+        // 验证接口
+        api_helper::check_sign($sign_param, 1);
+
+        $store_info = _uri('store', $store_id);
+
+        if (!$store_info || $store_info['status'] == 0) {
+            api_helper::return_data(1, '商户不存在或者已删除');
+        }
+
+        if ($store_info['user_id'] != $this->user_id && $store_info['owner_id'] != $this->user_id) {
+            api_helper::return_data(1, '商户所属用户与登录用户不符');
+        }
+
+        $filter = array(
+            'store_id' => $store_id,
+            'status' => 1
+        );
+
+        // 最大兼容
+        $progress_list = array_merge(order_config::$dealer_progress, order_config::$dealer_progress_old, order_config::$store_progress);
+        if ($progress) {
+            $progress = explode(',', $progress);
+            $progress_arr = array();
+            foreach ($progress as $item) {
+                if (!array_key_exists($item, $progress_list)) {
+                    api_helper::return_data(1, '没有此订单状态');
+                }
+                $progress_arr = array_merge($progress_arr, order_config::dealer_progress_o2n_filter($item));
+            }
+            $filter['progress'] = $progress_arr;
+        } else {
+            $filter['progress !='] = order_config::DEALER_CANCEL;
+        }
+
+        $order_count = _model('order')->getTotal($filter);
+        if (empty($order_count)) {
+            api_helper::return_data(0, 'success', array('order_list' => array()));
+        }
+
+        $pager = new Pager($this->per_page);
+        $order_list = _model('order')->getList($filter, 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+        foreach ($order_list as $key => $item) {
+            $order_list[$key]['id'] = order_helper::order_id_encode($item['id']);
+            $order_list[$key]['price'] = num_keep_two_round($item['price']);
+            $order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($item['id']);
+
+            $cur_order_info = order_helper::get_order_info($item['id']);
+            $order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
+            $order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
+
+            $order_list[$key]['progress'] = order_config::dealer_progress_n2o($item['progress']);
+
+        }
+
+        api_helper::return_data(0, 'success', array(
+            'order_list' => $order_list,
+        ));
+    }
+
+    //获取订单列表
+    public function get_order_list() {
         $store_id = an_request('store_id');
         $page_no = an_request('page_no', 1);
         $progress = an_request('progress');
@@ -100,7 +176,10 @@ class Action
         } else {
 
             if ($this->user_info['role_type'] == user_config::STORE_OWNER) {//总店
-                $store_ids = store_helper::get_store_ids_by_owner_id($this->user_id, array('status !=' => 0, 'is_enable' => 1));
+                $store_ids = store_helper::get_store_ids_by_owner_id($this->user_id, array(
+                    'status !=' => 0,
+                    'is_enable' => 1
+                ));
                 $store_ids = $store_ids ? $store_ids : -1;
             } else {
                 api_helper::return_data(1, '请选择一个店铺');
@@ -150,30 +229,31 @@ class Action
 
         //统计几种订单数量
         $count_filter = $filter;
-/*
-        //正在进行中的
-        $count_filter['progress'] = array(1, 5);
-        $count_order_ing = _model('order')->getTotal($count_filter);
+        /*
+                //正在进行中的
+                $count_filter['progress'] = array(1, 5);
+                $count_order_ing = _model('order')->getTotal($count_filter);
 
-        //配送中
-        $count_filter['progress'] = array(5);
-        $count_order_deliver = _model('order')->getTotal(enable_filter($count_filter));
+                //配送中
+                $count_filter['progress'] = array(5);
+                $count_order_deliver = _model('order')->getTotal(enable_filter($count_filter));
 
-        //配送完成
-        $count_filter['progress'] = 10;
-        $count_order_finish = _model('order')->getTotal(enable_filter($count_filter));
+                //配送完成
+                $count_filter['progress'] = 10;
+                $count_order_finish = _model('order')->getTotal(enable_filter($count_filter));
 
-        //撤单
-        $count_filter['progress'] = 15;
-        $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
-*/
+                //撤单
+                $count_filter['progress'] = 15;
+                $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
+        */
         $curr_order_count = _model('order')->getTotal(enable_filter($filter));
         if (!$curr_order_count) {
             api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
         }
 
         $pager = new Pager($this->per_page);
-        $curr_order_list = _model('order')->getList(enable_filter($filter), 'ORDER BY `id` DESC ' . $pager->getLimit($page_no));
+        $curr_order_list = _model('order')->getList(enable_filter($filter), 'ORDER BY `id` DESC ' .
+                                                                            $pager->getLimit($page_no));
         foreach ($curr_order_list as $key => $value) {
             $curr_order_list[$key]['id'] = order_helper::order_id_encode($value['id']);
             $curr_order_list[$key]['price'] = format_money($value['price']);
