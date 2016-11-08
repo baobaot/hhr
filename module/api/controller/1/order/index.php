@@ -146,7 +146,8 @@ class Action
         ));
     }
 
-    //获取订单列表
+    // 获取订单列表
+    // For 终端
     public function get_order_list() {
         $store_id = an_request('store_id');
         $page_no = an_request('page_no', 1);
@@ -192,7 +193,7 @@ class Action
             'status' => 1,
             'is_enable' => 1
         );
-        $progress_list = order_config::$progress;
+        $progress_list = order_config::$store_progress;
         if ($progress) {
             $progress_arr = explode(',', $progress);
             foreach ($progress_arr as $key => $value) {
