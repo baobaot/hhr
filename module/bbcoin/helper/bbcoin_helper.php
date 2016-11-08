@@ -126,11 +126,11 @@ class bbcoin_helper
             // 溢出部分添加到备注
             $data['extra'] .= ($data['extra'] ? ', ' : '') .
                               '操作值:' .
-                              num_keep_two_round($data['bbcoin']) .
+                              intval($data['bbcoin']) .
                               ' 实际变化:' .
-                              num_keep_two_round($actual_change) .
+                              intval($actual_change) .
                               ' 无效溢出:' .
-                              num_keep_two_round($data['bbcoin'] - $actual_change);
+                              intval($data['bbcoin'] - $actual_change);
             // 实际的变化值
             $data['bbcoin'] = $actual_change;
         }

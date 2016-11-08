@@ -25,4 +25,8 @@ class bbcoin_config
 
     // 核销
     const RES_TYPE_VERIFICATION_REWARD = 6;
+
+    public static function res_type_index() {
+        return array_to_filelds_assoc('id', _model('bbcoin_type')->getList(array('status' => 1)));
+    }
 }
