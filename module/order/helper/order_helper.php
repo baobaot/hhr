@@ -1708,7 +1708,11 @@ class order_helper
             }
             $v['order_exchange_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
 
+            // 总方数
             $v['order_cube'] = num_keep_two_round($v['order_relation_cube'] + $v['order_exchange_relation_cube']);
+
+            // 商品总量
+            $v['order_goods_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
 
             // 送货单明细
             if (isset($v['delivery_note_status']) && $v['delivery_note_status'] >= 0) {
