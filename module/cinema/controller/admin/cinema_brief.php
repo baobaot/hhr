@@ -258,13 +258,19 @@ class Action
     // 影院月报表图表
     public function chart(){
         $province_ids = Request::getParam('province_ids', '0');
+        $month = Request::getParam('month', '0');
         $province_query = array();
         if($province_ids){
             $province_query = explode(',',$province_ids);
         }
+        if(!$month){
+            //近半年
+            $recent_half_year_list = $this->recent_half_year(date('Y-m-d',strtotime(date('Y',time()).'-'.(date('m',time())-1).'-30')));
+        } else {
+            $mlist = $this->getTheMonth(date($month.'-01'));
+            $recent_half_year_list = $this->recent_half_year($mlist[0]);
+        }
 
-        //近半年
-        $recent_half_year_list = $this->recent_half_year(date('Y-m-d',strtotime(date('Y',time()).'-'.(date('m',time())-1).'-30')));
         $recent_half_year_date_list = array();
         $recent_half_year_all_list = array();
         foreach ($recent_half_year_list as $k => $v) {
@@ -276,6 +282,9 @@ class Action
         $area = _model('area')->getList(array('status' => 1, 'area_code' => $province_query));
         $province_code_list = array();
         $province_name_list = array();
+        $city_code_list = array();
+        $city_name_list = array();
+        $area_list = array();
         foreach($area as $k => $v){
             if($v['depth'] == 1){
                 $province_code_list[] = $v['area_code'];
@@ -284,28 +293,66 @@ class Action
                     $recent_half_year_all_list[$k1][$v['area_code']] = 0.0;
                 }
             }
+            if($v['depth'] == 2){
+                $city_code_list[] = $v['area_code'];
+                $city_name_list[] = $v['area'];
+            }
+            $area_list[$v['area_code']] = $v['area'];
         }
 
-        //获取制定月的所有影院的订单情况
-        $recent_half_year_order_counts = _model('cinema_month_report')->getList(array('month >= ' => array_column($recent_half_year_list, 0)[0]));
+        // 获取近半年的所有影院的订单情况
+        $recent_half_year_list_simple = array_column($recent_half_year_list, 1);
+        $recent_half_year_order_counts = _model('cinema_month_report')->getList(array('month <= ' => $recent_half_year_list_simple[count($recent_half_year_list_simple)-1]));
 
         //格式化数据
         foreach($recent_half_year_order_counts as $k => $v){
             $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] = $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] + (float)$v['order_money'];
+            $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['city']] = @$recent_half_year_all_list[substr($v['month'], 0, 7)][$v['city']] + (float)$v['order_money'];
         }
 
-        $province_money = [];
+        $province_money = array();
         foreach ($province_code_list as $k => $v) {
             $province_money[] = array_column($recent_half_year_all_list, (int)$v);
         }
 
-//        var_dump($recent_half_year_all_list);
+        // 计算最近一个月的top10省市
+
+        // 最新月份
+        list($last_key, ) = (end($recent_half_year_list) ? each($recent_half_year_list) : each($recent_half_year_list));
+
+        //最近一个月的 [省, 钱], [市,钱] 对应
+        $province_sum_list = array();
+        $city_sum_list = array();
+        $top10 = $recent_half_year_all_list[$last_key];
+        foreach ($province_code_list as $v) {
+            $province_sum_list[$v] = @$top10[$v] ? $top10[$v] : 0;
+        }
+        foreach ($city_code_list as $v) {
+            $city_sum_list[$v] = @$top10[$v] ? $top10[$v] : 0;
+        }
+
+        arsort($province_sum_list);
+        arsort($city_sum_list);
+
+        $top_province = array();
+        $top_city = array();
+
+        foreach($province_sum_list as $k => $v){
+            $top_province[] = $area_list[$k];
+        }
+        foreach($city_sum_list as $k => $v){
+            $top_city[] = $area_list[$k];
+        }
+
+//        var_dump($top10_province);
+//        var_dump($top10_city);
+
         $returnArray = array(
             'recent_years' => $recent_half_year_date_list,
             'line_name' => $province_name_list,
             'money_list' => $province_money,
-            'top10_province' => $province_money,
-            'top10_city' => $province_money,
+            'top_province' => $top_province,
+            'top_city' => $top_city,
             );
         return_data(1, $returnArray);
     }
@@ -324,9 +371,9 @@ class Action
 
     public function july(){
 //         以防万一,先注释掉执行代码
-        $time =  date('2016-10-31');
+        $time =  date('2016-09-30');
         $this->cinema_month_order($time);
-        echo 'done 2016-10-31';
+        echo 'done 2016-09-30';
     }
 
 
