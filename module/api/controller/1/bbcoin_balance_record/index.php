@@ -43,19 +43,25 @@ class Action
         if ($store_id) {
             $sign_param = array_merge($sign_param, array('store_id' => $store_id, 'time_condition' => $time_condition));
         }
+        /*如果合伙人端要加上时间筛选的话,上面那段代码改成如下代码:(因为time_condition条件是变成必传了)
+        $sign_param['time_condition'] = $time_condition;
+        if ($store_id) {
+            $sign_param['store_id'] = $store_id;
+        }
+        */
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $user_id = -1;
-        if ($store_id) {
+        if ($store_id) {//客户端,这里之所以用store_id,是因为店长也可以查看,但查看的是分店的记录
             $store = store_helper::get_store($store_id);
             $user_id = $store['user_id'];
 
             if ($this->user_id != $store['user_id'] && $this->user_id != $store['owner_id']) {
                 api_helper::return_data(1, '你没有操作权限');
             }
-        } else {
+        } else {//合伙人端,如果合伙人端也传一个店铺id过来的话,这个判断就可以去掉了,直接用store_id获取user_id
             $user_id = $this->user_id;
         }
         $filter['user_id'] = $user_id;
@@ -161,19 +167,25 @@ class Action
         if ($store_id) {
             $sign_param = array_merge($sign_param, array('store_id' => $store_id, 'time_condition' => $time_condition));
         }
+        /*如果合伙人端要加上时间筛选的话,上面那段代码改成如下代码:(因为time_condition条件是变成必传了)
+        $sign_param['time_condition'] = $time_condition;
+        if ($store_id) {
+            $sign_param['store_id'] = $store_id;
+        }
+        */
 
         // 验证接口
         $this->api_stat_id = api_helper::check_sign($sign_param, 1);
 
         $user_id = -1;
-        if ($store_id) {
+        if ($store_id) {//客户端,这里之所以用store_id,是因为店长也可以查看,但查看的是分店的记录
             $store = store_helper::get_store($store_id);
             $user_id = $store['user_id'];
 
             if ($this->user_id != $store['user_id'] && $this->user_id != $store['owner_id']) {
                 api_helper::return_data(1, '你没有操作权限');
             }
-        } else {
+        } else {//合伙人端,如果合伙人端也传一个店铺id过来的话,这个判断就可以去掉了,直接用store_id获取user_id
             $user_id = $this->user_id;
         }
         $filter['user_id'] = $user_id;
