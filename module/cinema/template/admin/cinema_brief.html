@@ -42,7 +42,7 @@
                 {/foreach}
             </select>
         </p>
-        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">搜索</button></p>
+        <p><label for="" class="search-f-label"></label><button type="submit" class="btn btn-success btn-xs js_searchBtn">确定</button></p>
     </form>
 </div>
 
@@ -69,12 +69,16 @@
 <table class="list-table">
     <thead>
         <tr>
-            <th>订单总金额</th>
-            <th>影院总数</th>
-            <th>下单影院数</th>
-            <th>订单总笔数</th>
-            <th>本月订单金额Top10的省份</th>
-            <th>本月订单金额Top10的城市</th>
+            <th>{$search_filter['month']}<br>订单总金额</th>
+            <th>{$search_filter['month']}<br>影院总数</th>
+            <th>{$search_filter['month']}<br>下单影院数</th>
+            <th>{$search_filter['month']}<br>订单总笔数</th>
+            <th>{$search_filter['month']}<br>订单金额Top10的省份
+                <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有省数据</a>
+            </th>
+            <th>{$search_filter['month']}<br>订单金额Top10的城市
+                <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有城市数据</a>
+            </th>
         </tr>
     </thead>
     <tbody>
@@ -313,8 +317,12 @@
 
                 //写入top10
                 var top10 = $('.top10area');
-                var top10province = cinema_money.message.top_province.slice(0, 10);
-                var top10city = cinema_money.message.top_city.slice(0, 10);
+                var top10province = [];
+                var top10city = [];
+                for(var i=0; i<10; i++){
+                    top10province[i] = (i+1) + '. ' + cinema_money.message.top_province[i];
+                    top10city[i] = (i+1) + '. ' + cinema_money.message.top_city[i];
+                }
                 top10[0].innerHTML = top10province.join('<br>');
                 top10[1].innerHTML = top10city.join('<br>');
 

@@ -273,9 +273,11 @@ class Action
 
         $recent_half_year_date_list = array();
         $recent_half_year_all_list = array();
+        $recent_half_year_all_list2 = array();
         foreach ($recent_half_year_list as $k => $v) {
             $recent_half_year_date_list[] = $k;
             $recent_half_year_all_list[$k] = array();
+            $recent_half_year_all_list2[$k] = array();
         }
 
         //获取省
@@ -302,12 +304,14 @@ class Action
 
         // 获取近半年的所有影院的订单情况
         $recent_half_year_list_simple = array_column($recent_half_year_list, 1);
-        $recent_half_year_order_counts = _model('cinema_month_report')->getList(array('month <= ' => $recent_half_year_list_simple[count($recent_half_year_list_simple)-1]));
+        $recent_half_year_list_simple2 = array_column($recent_half_year_list, 0);
+        $recent_half_year_order_counts = _model('cinema_month_report')->getList(array('month <= ' => $recent_half_year_list_simple[count($recent_half_year_list_simple)-1], 'month >= ' => $recent_half_year_list_simple2[0]));
 
         //格式化数据
         foreach($recent_half_year_order_counts as $k => $v){
             $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] = $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] + (float)$v['order_money'];
-            $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['city']] = @$recent_half_year_all_list[substr($v['month'], 0, 7)][$v['city']] + (float)$v['order_money'];
+
+            $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] = $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] + (float)$v['order_money'];
         }
 
         $province_money = array();
@@ -323,12 +327,13 @@ class Action
         //最近一个月的 [省, 钱], [市,钱] 对应
         $province_sum_list = array();
         $city_sum_list = array();
-        $top10 = $recent_half_year_all_list[$last_key];
+        $top10_province = $recent_half_year_all_list[$last_key];
+        $top10_city = $recent_half_year_all_list2[$last_key];
         foreach ($province_code_list as $v) {
-            $province_sum_list[$v] = @$top10[$v] ? $top10[$v] : 0;
+            $province_sum_list[$v] = @$top10_province[$v] ? $top10_province[$v] : 0;
         }
         foreach ($city_code_list as $v) {
-            $city_sum_list[$v] = @$top10[$v] ? $top10[$v] : 0;
+            $city_sum_list[$v] = @$top10_city[$v] ? $top10_city[$v] : 0;
         }
 
         arsort($province_sum_list);
