@@ -214,7 +214,6 @@ class Action
         if ($status == $info['status']) {
             return '已经执行过此操作，不用重复提交';
         }
-
         _model('store')->update($id, array('status' => $status));
 
         return 'ok';
@@ -265,6 +264,7 @@ class Action
         if (!$store_info) {
             return '此门店不存在';
         }
+        $role_id = user_helper::get_admin_role_id();
 
         $user_info = user_helper::get_user_info($store_info['user_id']);
         if (!$user_info) {
@@ -273,7 +273,6 @@ class Action
 
         $store_info['user_name'] = $user_info['realname'] ? $user_info['realname'] : $user_info['nickname'];
         $store_info['mobile'] = $user_info['mobile'];
-
 
         // 获取合伙人列表
         $agency_list = user_helper::get_all_dealers_info();
@@ -296,7 +295,6 @@ class Action
             $cinema_manager_info = _model('user')->getList(array('id' => $cinema_manager_list));
         }
 
-
         if ($store_info['district_id']) {
             $area = _widget('area')->get_area_info_by_area_code($store_info['district_id']);
         } elseif ($store_info['city_id']) {
@@ -316,6 +314,7 @@ class Action
             $store_info['contract'] = $contract['code'];
         }
 
+        Response::assign('role_id', $role_id);
         Response::assign('id', $id);
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);

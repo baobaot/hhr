@@ -348,7 +348,7 @@ class Action
         if (!$store_info) {
             return '此门店不存在';
         }
-
+        $role_id = user_helper::get_admin_role_id();
         $user_info = user_helper::get_user_info($store_info['user_id']);
         if (!$user_info) {
             return '掌柜不存在';
@@ -385,7 +385,8 @@ class Action
         // 市场人员列表
         $marketing_list = dealers_helper::get_marketing_list_by_agency_id($store_info['agency_id']);
         array_unshift($marketing_list, user_helper::get_user_info($store_info['agency_id']));
-
+        
+        Response::assign('role_id', $role_id);
         Response::assign('id', $id);
         Response::assign('area', $area);
         Response::assign('store_type', $store_type);
