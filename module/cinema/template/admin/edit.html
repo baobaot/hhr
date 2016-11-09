@@ -104,6 +104,7 @@
                 <input type="radio" value="105" name="info[type]" {if $store_info.type == 105}checked="checked"{/if} />私人影吧
             </td>
         </tr>
+        {if !in_array($role_id, array(user_config::MULTIPLE_DIVISION))}
         <tr>
             <th><label for="" class="add-f-label">是否允许赊账:</label></th>
             <td>
@@ -111,6 +112,7 @@
                 <input type="radio" name="info[is_allow_credit]" value="0"{if $store_info.is_allow_credit==0} checked{/if}>不允许
             </td>
         </tr>
+        {/if}
         <tr>
             <th><label for="" class="add-f-label">所在地区</label></th>
             <td>
