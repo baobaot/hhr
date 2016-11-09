@@ -174,7 +174,10 @@ class Action
             if (!$is_excel) {
                 $order_by .= $pager->getLimit($page_no);
             }
+
             $order_list = _model('order')->getList(enable_filter($filter), $order_by);
+
+            $order_list = order_helper::decorator_order_model($order_list);
 
             foreach ($order_list as $k => $v) {
                 // 获取订单分支表信息
@@ -194,20 +197,6 @@ class Action
                     $v['receiver_type'] = 0;
                     $v['receiver_extra'] = '此单出现致命问题!请联系管理员';
                 }
-                // 商品
-                $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
-
-                // 商品数量
-                $v['order_relation_count'] = count($v['order_relation']);
-
-                // 兑换
-                $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
-
-                // 兑换数量
-                $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
-
-                //商品总量
-                $v['sku_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
 
                 // 扣完了余额还要付多少
                 $v['need_to_pay'] = $v['price'] - $v['pay_user_money'];

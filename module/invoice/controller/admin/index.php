@@ -98,7 +98,7 @@ class Action
             'update_time' => date('Y-m-d H:i:s')
         ));
 
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
     }
 
     /**
@@ -118,7 +118,7 @@ class Action
             'update_time' => date('Y-m-d H:i:s')
         ));
 
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
     }
 
     /**
@@ -133,7 +133,7 @@ class Action
         $status = 2;
 
         if (!$reject_remark) {
-            api_helper::return_data(1, '请填写驳回原因');
+            return_data(1, '请填写驳回原因');
         }
 
         $this->change_status_validation($invoice_id, $status, array(0, 1));
@@ -199,9 +199,9 @@ class Action
             if (!$sms_res) {
                 $info = '驳回成功,短信下发失败';
             }
-            api_helper::return_data(0, $info);
+            return_data(0, $info);
         } else {
-            api_helper::return_data(1, '驳回失败');
+            return_data(1, '驳回失败');
         }
     }
 
@@ -215,7 +215,7 @@ class Action
         $id = an_request('id');
 
         if (!$id) {
-            api_helper::return_data(1, '请选择一条记录');
+            return_data(1, '请选择一条记录');
         }
 
         $where = '';
@@ -228,7 +228,7 @@ class Action
         $invoice = _model('invoice')->getAll($sql);
 
         if (!$invoice) {
-            api_helper::return_data(1, '当前记录不存在');
+            return_data(1, '当前记录不存在');
         }
         $invoice = $invoice[0];
 
@@ -302,9 +302,9 @@ class Action
 
         $sms_res = aliysms_helper::sms_send('抱抱堂', $msg_arr, $user['mobile'], 'invoice_courier_info');
         if (!$sms_res) {
-            api_helper::return_data(0, '邮寄信息添加成功,短信下发失败');
+            return_data(0, '邮寄信息添加成功,短信下发失败');
         }
-        api_helper::return_data(0, 'success');
+        return_data(0, 'success');
     }
 
     /**
@@ -327,11 +327,11 @@ class Action
 
         $invoice = _model('invoice')->field('id', 'status')->read($invoice_id);
         if (!$invoice) {
-            api_helper::return_data(1, '该条记录不存在');
+            return_data(1, '该条记录不存在');
         }
 
         if (4 != $invoice['status']) {
-            api_helper::return_data(1, '您当前的状态不是已完成,无法修改快递单号');
+            return_data(1, '您当前的状态不是已完成,无法修改快递单号');
         }
 
         _model('invoice_courier')->update(array('invoice_id' => $invoice_id), array(
@@ -339,7 +339,7 @@ class Action
             'update_time' => datetime()
         ));
 
-        api_helper::return_data(0, '修改成功');
+        return_data(0, '修改成功');
     }
 
     /**
@@ -351,19 +351,19 @@ class Action
      */
     private function courier_validation($params) {
         if (!$params['invoice_id']) {
-            api_helper::return_data(1, '请选择一个发票记录');
+            return_data(1, '请选择一个发票记录');
         }
         if (isset($params['courier_company_name']) && !$params['courier_company_name']) {
-            api_helper::return_data(1, '请填写快递公司名称');
+            return_data(1, '请填写快递公司名称');
         }
         if (isset($params['courier_number']) && !$params['courier_number']) {
-            api_helper::return_data(1, '请填写快递单号');
+            return_data(1, '请填写快递单号');
         }
         if (isset($params['courier_number']) && !preg_match('/\d+/', $params['courier_number'])) {
-            api_helper::return_data(1, '快递单号格式不正确');
+            return_data(1, '快递单号格式不正确');
         }
         if (isset($params['mailed_time']) && !$params['mailed_time']) {
-            api_helper::return_data(1, '请填写邮寄时间');
+            return_data(1, '请填写邮寄时间');
         }
     }
 
@@ -378,28 +378,28 @@ class Action
      */
     private function change_status_validation($id, $status, $validate_status = '') {
         if (!$id) {
-            api_helper::return_data(1, '请选择要更改的记录');
+            return_data(1, '请选择要更改的记录');
         }
         if (!$status && $status != 0) {
-            api_helper::return_data(1, '请选择要更改的状态');
+            return_data(1, '请选择要更改的状态');
         }
         if (!array_key_exists($status, invoice_config::$status)) {
-            api_helper::return_data(1, '状态不合法');
+            return_data(1, '状态不合法');
         }
         $invoice = _model('invoice')->field('id', 'status')->read($id);
         if (!$invoice) {
-            api_helper::return_data(1, '该条记录不存在');
+            return_data(1, '该条记录不存在');
         }
         if ($status == $invoice['status']) {
-            api_helper::return_data(1, '您当前的状态已经是' . invoice_config::$status[$status] . '了');
+            return_data(1, '您当前的状态已经是' . invoice_config::$status[$status] . '了');
         }
         if ($validate_status || $validate_status === 0) {
             if (is_array($validate_status)) {
                 if  (!in_array($invoice['status'], $validate_status)) {
-                    api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+                    return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
                 }
             } elseif ($invoice['status'] != $validate_status) {
-                api_helper::return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
+                return_data(1, '您目前状态不是' . invoice_config::$status[$validate_status] . ', 不能执行此操作');
             }
         }
     }
@@ -413,10 +413,10 @@ class Action
      */
     private function actual_price_validation($actual_price) {
         if (!$actual_price || $actual_price <= 0) {
-            api_helper::return_data(1, '实开发票金额必填且大于0');
+            return_data(1, '实开发票金额必填且大于0');
         }
         if (!is_numeric($actual_price)) {
-            api_helper::return_data(1, '实开发票金额格式不正确');
+            return_data(1, '实开发票金额格式不正确');
         }
     }
 }

@@ -10,8 +10,8 @@ class records_center_widget
 
     public function daily_summary_agency_goods_sku_once() {
         return;
-        $oldest = _model('order')->read(array('receiver_time !=' => '0000-00-00 00:00:00'), ' ORDER BY `receiver_time` ASC LIMIT 1');
-        $oldest_time = strtotime($oldest['receiver_time']) - 86400;
+        $oldest = _model('order')->read(array('deliver_time !=' => '0000-00-00 00:00:00'), ' ORDER BY `deliver_time` ASC LIMIT 1');
+        $oldest_time = strtotime($oldest['deliver_time']) - 86400;
         $last_time = strtotime('-1 day');
 
         while ($oldest_time < $last_time) {
@@ -37,8 +37,8 @@ class records_center_widget
 
         $filter['is_enable'] = 1;
         $filter['type'] = 1;
-        $filter['receiver_time >= '] = $start_time;
-        $filter['receiver_time <= '] = $end_time;
+        $filter['deliver_time >= '] = $start_time;
+        $filter['deliver_time <= '] = $end_time;
 
         $goods_category_index = goods_helper::get_goods_category_ids();
 

@@ -25,7 +25,7 @@
     {foreach $v.order_relation as $key => $order_relation_info}
     <tr data-id="{$v.id}" id="dataList{$v.id}">
         {if $key == 0}
-        <td rowspan="{$v.sku_count}">
+        <td rowspan="{$v.order_goods_count}">
             {if $v.is_diff_price > 0}<span class="label label-danger">二</span>{/if}
             {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
             {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
@@ -73,7 +73,11 @@
             <span class="label label-default">{num_keep_two_round($order_relation_info.real_price)}</span>
         </td>
         {if $key == 0}
-        <td style="text-align:right;" rowspan="{$v.sku_count}">{$v.goods_num + $v.exchange_num}</td>
+        <td style="text-align:right;" rowspan="{$v.order_goods_count}">
+            {$v.goods_num + $v.exchange_num}
+            <br/>
+            <span class="label" style="color: #666666;">{$v.order_cube} m³</span>
+        </td>
         <td rowspan="{$v.order_relation_count}" style="text-align:right;">
                 <span class="label label-default" style="text-align: right">
                     {if $v.diff_sum_price * 100 > 100}
@@ -89,7 +93,7 @@
             <hr/>
             <span class="label label-success">合伙人余额 {num_keep_two_round($v.user_money)}</span>
         </td>
-        <td rowspan="{$v.sku_count}">
+        <td rowspan="{$v.order_goods_count}">
             {$user_info = user_helper::get_user_info($v.user_id)}
             <p>合伙人：<span>{$user_info.realname}</span></p>
             <p>合伙人电话：<span>{$user_info.mobile}</span></p>
@@ -97,7 +101,7 @@
             <p>收货人电话：<span>{if $v.mobile} {$v.mobile} {else} {$user_info.mobile} {/if}</span></p>
             <p>收货地址：<span>{if $v.dealer_address}{$v.dealer_address}{else}{$user_info.store_house}{/if}</span></p>
         </td>
-        <td rowspan="{$v.sku_count}">
+        <td rowspan="{$v.order_goods_count}">
             {if $v.note}
             <fieldset>
                 <legend>订单备注</legend>
@@ -135,7 +139,7 @@
             </fieldset>
             {/if}
         </td>
-        <td rowspan="{$v.sku_count}" class="js_order_operation">
+        <td rowspan="{$v.order_goods_count}" class="js_order_operation">
             {if $v.progress == order_config::DEALER_CANCEL}
             <span class="label label-default">{order_config::$dealer_progress[$v.progress]}</span>
             {elseif $v.progress == order_config::DEALER_WAIT_PAY}
