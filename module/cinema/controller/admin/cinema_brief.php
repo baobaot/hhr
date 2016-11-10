@@ -374,6 +374,9 @@ class Action
                     }
                     $export_array[$v['city']] = array();
                     $export_array[$v['city']][0] = $cityList[$v['city']];
+                    if(!$cityList[$v['city']]){
+                        var_dump($v['city']);
+                    }
                     $export_array[$v['city']][1] = $provinceList[$v['province']];
                     $export_array[$v['city']][2] = (float)$v['box_office'];
                     $export_array[$v['city']][3] = $v['viewers'];
@@ -387,7 +390,7 @@ class Action
                 $export_array_final[] = $export_array[$k];
             }
 
-//            var_dump($export_array_final);
+//            var_dump($export_array);
 //            exit();
 
             _widget('tools.excel')->export('抱抱堂APP影院'.$month.'经营数据-市级汇总', array(
@@ -527,9 +530,9 @@ class Action
 
     public function july(){
 //         以防万一,先注释掉执行代码
-        $time =  date('2016-09-30');
+        $time =  date('2016-10-30');
         $this->cinema_month_order($time);
-        echo 'done 2016-09-30';
+        echo 'done 2016-10-30';
     }
 
 
@@ -576,7 +579,7 @@ class Action
                 }
             }
 
-            $views = $month_cinema_audience ? $month_cinema_audience : (int)$month_cinema_box_office_count / 35;
+            $views = $month_cinema_audience ? $month_cinema_audience : (int)($month_cinema_box_office_count / 35);
 
             $cinema_month_report = _model('cinema_month_report')->create(array(
                 'store_id' => $v['id'],
