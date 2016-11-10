@@ -2691,4 +2691,119 @@ class Action
         api_helper::return_data(0, 'success', $list);
     }
 
+    public function get_store_and_user_info() {
+        $store_id = an_request('store_id');
+
+        if (!$store_id) {
+            api_helper::return_data(1, '请选择一个店铺');
+        }
+
+        $check_params = array(
+            'store_id' => $store_id,
+        );
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        $store = store_helper::get_store_info($store_id);
+        $store_user = user_helper::get_user_info($store['user_id']);
+        $agency_user_info = user_helper::get_user_info($store['agency_id']);
+
+        $province_info = area_helper::get_area_info($store['province_id']);
+        $city_info = area_helper::get_area_info($store['city_id']);
+        $district_info = area_helper::get_area_info($store['district_id']);
+
+        $data = array(
+            'cover' => store_helper::cover($store['cover']),
+            'title' => $store['title'],
+            'title_branch' => $store['title_branch'],
+            'realname' => $store_user['realname'],
+            'mobile' => $store_user['mobile'],
+            'weixin' => $store_user['weixin'],
+            'type' => $store['type'],
+            'type_name' => store_config::$type_arr[$store['type']],
+            'is_allow_credit' => $store['is_allow_credit'],
+            'province_code' => $store['province_id'],
+            'city_code' => $store['city_id'],
+            'district_code' => $store['district_id'],
+            'province' => $province_info ? $province_info['area'] : '',
+            'city' => $city_info ? $city_info['area'] : '',
+            'district' => $district_info ? $district_info['area'] : '',
+            'address' => $store['address'],
+            'status' => $store['status'],
+            'bbcoin' => format_money($store_user['bbcoin']),
+            'user_money' => format_money($store_user['user_money']),
+            'store_score' => (string)$store_user['score'],
+            'device_num' => store_helper::is_store_bind_device($store_id),
+            'agency_realname' => $agency_user_info['realname'],
+            'agency_mobile' => $agency_user_info['mobile'],
+        );
+
+        api_helper::return_data(0, 'success', $data, $api_stat_id);
+    }
+
+    public function update_store_and_user_info() {
+        $store_id= an_request('store_id');
+        $realname = an_request('realname');
+        $mobile = an_request('mobile');
+        $weixin = an_request('weixin');
+        $province_id = an_request('province_id');
+        $city_id = an_request('city_id');
+        $district_id = an_request('district_id');
+        $address = an_request('address');
+
+        $user_data = array(
+            'realname' => $realname,
+            'mobile' => $mobile,
+            'weixin' => $weixin,
+        );
+        $store_data = array(
+            'province_id' => $province_id,
+            'city_id' => $city_id,
+            'district_id' => $district_id,
+            'address' => $address,
+        );
+        $check_params = array(
+            'store_id' => $store_id
+        );
+        $check_params = array_merge($check_params, $user_data, $store_data);
+        $this->validation_update_store_and_user_info($check_params);
+
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        $store = store_helper::get_store($store_id);
+        if ($store['user_id'] != $this->user_id && $store['owner_id'] != $this->user_id) {
+            api_helper::return_data(1, '你无权操作');
+        }
+
+        _model('user')->update($store['user_id'], $user_data);
+        _model('store')->update($store_id, $store_data);
+
+        api_helper::return_data(0, 'success', array(), $api_stat_id);
+    }
+
+    private function validation_update_store_and_user_info($params) {
+        if (!$params['store_id']) {
+            api_helper::return_data(1, '请选择一个店铺');
+        }
+        if (!$params['realname']) {
+            api_helper::return_data(1, '姓名必填');
+        }
+        if (!$params['mobile']) {
+            api_helper::return_data(1, '手机号必填');
+        }
+        if (!preg_match('/^1[3|4|5|7|8]\d{9}$/', $params['mobile'])) {
+            api_helper::return_data(1, '手机号格式不正确');
+        }
+        if (!$params['province_id']) {
+            api_helper::return_data(1, '省份必填');
+        }
+        if (!$params['city_id']) {
+            api_helper::return_data(1, '城市必填');
+        }
+        if (!$params['district_id']) {
+            api_helper::return_data(1, '地区必填');
+        }
+        if (!$params['address']) {
+            api_helper::return_data(1, '详情地址必填');
+        }
+    }
 }

@@ -89,6 +89,7 @@ class Action
             'avatar' => $user_info['avatar'],
             'bank_code' => $user_info['bank_code'],
             'bank_name' => $user_info['bank_name'],
+            'user_name' => $user_info['user_name'],
             'mobile' => $user_info['mobile'],
             'qq' => $user_info['qq'],
             'weixin' => $user_info['weixin'],
@@ -411,12 +412,11 @@ class Action
             'store_id' => $store_id
         );
         $api_stat_id = api_helper::check_sign($check_params, 1);
-        api_helper::get_user_info();
 
+        api_helper::get_user_info();
         if (!$this->user_id) {
             api_helper::return_data(1, '请先登录');
         }
-
 
         $store = store_helper::get_store($store_id);
         if (!$store) {
@@ -431,119 +431,212 @@ class Action
             push_helper::save_user_reg_id($this->user_id, $device_id, $source_list[$source]);
         }
 
-        $filter = array();
         if ($this->user_info['role_type'] == user_config::STORE_OWNER) {
             // 如果是总店身份
             if ($store['owner_id'] != $this->user_id) {
                 api_helper::return_data(1, '无权访问');
             }
-            // 获取分店下的所有积分总数来判定店铺的等级
-            $store_user_list = _model('store')->getFields('user_id', array('owner_id' => $this->user_id));
-            $total_score = 0;
-            if ($store_user_list) {
-                foreach ($store_user_list as $key => $store_user_id) {
-                    $user_info = _uri('user', $store_user_id);
-                    if ($user_info) {
-                        $total_score += $user_info['score'];
-                    }
-                }
-                $level = score_record_helper::get_user_score_level($total_score);
-            } else {
-                $level = 1;
-            }
-
         } elseif ($this->user_info['role_type'] == user_config::STORE_MANAGER) {
             //如果是分店是否
             if ($store['user_id'] != $this->user_id) {
                 api_helper::return_data(1, '无权访问');
             }
-
-            $total_score = $this->user_info['score'];
-            $level = score_record_helper::get_user_score_level($this->user_info['score']);
         } else {
             api_helper::return_data(1, '身份不对');
         }
 
-        //累计进货数
-        $all_box_num = _widget('stat.api_stat')->get_store_sale_data($store_id, 'all', 'box');
-
-        //累计进货额度
-        $all_money_num = _widget('stat.api_stat')->get_store_sale_data($store_id, 'all', 'price');
-
-        $goods_category_num = stat_helper::get_manager_goods_category_num($store_id);
-
-        // 核销数量
-        // $vocher_num = stat_helper::get_manager_month_vocher_num($store_id);
-        $vocher_num = store_verify_vocher_record_helper::get_store_verify_vocher_num($store['user_id']);
-
-        // 未读消息数
-        $unread_msg_num = message_center_helper::get_unread_message_num($this->user_id);
+        $res = $this->get_store_common_sum_info(array($store['id']), array($store['user_id']));
 
         // 积分和店铺等级
-        $score = 0;
         $level = 1;
-        $user_info = _uri('user', $store['user_id']);
-        $score = $user_info['score'];
-        $level = score_record_helper::get_user_score_level($score);
+        $level = score_record_helper::get_user_score_level($res['store_score']);
+
         $agency_user_info = user_helper::get_user_info($store['agency_id']);
-        if ($agency_user_info) {
-            $dealer_account_bank = $agency_user_info['account_bank'];
-        } else {
-            $dealer_account_bank = '';
-        }
-
-
         //获取门店市场人员的用户信息
         $marketing_user_info = user_helper::get_user_info($store['marketing_id']);
-        $ret = array(
-            //'stock_money'    => '12.3', //库存总金额
-            //'stock_total'    => '12.3', //库存总箱数
+
+        $other_info = array(
             'agency_realname' => $agency_user_info['realname'],
-            'agency_mobile' => $agency_user_info['mobile'],
-            //合伙人手机号
-            'agency_bank_name' => $agency_user_info['bank_name'],
-            //合伙人银行
-            'agency_bank_code' => $agency_user_info['bank_code'],
-            //合伙人银行号
-            'marketing_realname' => $marketing_user_info['realname'],
-            'marketing_mobile' => $marketing_user_info['mobile'],
+            'agency_mobile' => $agency_user_info['mobile'], //合伙人手机号
+            'agency_bank_name' => $agency_user_info['bank_name'], //合伙人银行
+            'agency_bank_code' => $agency_user_info['bank_code'], //合伙人银行号
+            'account_bank' => $agency_user_info['account_bank'], //开户行
+            'marketing_realname' => $marketing_user_info['realname'], //市场人员姓名
+            'marketing_mobile' => $marketing_user_info['mobile'], //市场人员手机号
+            'store_level' => $level, //店铺等级
+            'store_id' => $store['id'], //店铺ID
+            'title' => $store['title'],
+            'title_branch' => $store['title_branch'],
             'store_address' => $store['address'],
-            'purchase_money' => (string)$all_money_num,
-            //累计进货总金额
-            'purchase_num' => (string)$all_box_num,
-            // 累计进货总箱数
-            'goods_category' => $goods_category_num . '',
-            // 商品种类
-            'vocher_num' => $vocher_num,
-            // 核销数量
-            'unread_msg_num' => $unread_msg_num . '',
-            //消息数
-            'account_bank' => $dealer_account_bank,
-            'store_id' => $store['id'],
-            //店铺ID
-            'store_status' => $store['status'],
-            //店铺状态
-            //             'store_level'    => $store['level'], //店铺等级
-            'store_level' => $level,
-            //店铺等级
-            //             'store_score'    => $store['score'], //积分数
-            'store_score' => $score,
-            //积分数
-            'bbcoin' => bbcoin_helper::get_bbcoin_by_user_id($store['user_id']),
-            // $this->user_info['bbcoin'], // 抱抱币
-            'user_money' => _uri('user', $store['user_id'], 'user_money'),
-            //$this->user_info['user_money'] . '元', //用户余额
-            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id),
-            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'],
-            'is_allow_credit' => $store['is_allow_credit'],  //xdq add 2017-07-12
-            // 门店类型
-            'store_type' => $store['type'],
+            'store_type' => $store['type'], //门店类型
+            'is_allow_credit' => $store['is_allow_credit'],
+            'store_status' => $store['status'], //店铺状态
+            'goods_baobaob_num' => order_config::$reward['bulk_bbcoin'], //下单奖励
         );
+
+        $res = array_merge($other_info, $res);
+        // 添加登陆记录
+        user_helper::create_login_record($this->user_info);
+
+        api_helper::return_data(0, 'success', $res, $api_stat_id);
+    }
+
+    //总店首页
+    public function main_store_index() {
+        // 验证接口
+        $device_id = an_request('device_id');
+        $check_params = array();
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        api_helper::get_user_info();
+        if (!$this->user_id) {
+            api_helper::return_data(1, '请先登录');
+        }
+
+        // 更新用户的设备号
+        if ($device_id) {
+            // 来源
+            $source = an_request('source');
+            $source_list = api_config::$source;
+            push_helper::save_user_reg_id($this->user_id, $device_id, $source_list[$source]);
+        }
+
+        $store_ids = array();
+        $user_ids = array();
+
+        $filter['owner_id'] = $this->user_id;
+        $filter['status !='] = 0;
+        $filter['is_delete'] = 1;
+        $filter['is_enable'] = 1;
+        $store_data = _model('store')->field('id', 'user_id')->getList(enable_filter($filter));
+        $store_ids = array_column($store_data, 'id');
+        $user_ids = array_column($store_data, 'user_id');
+
+        $res = $this->get_store_common_sum_info($store_ids, $user_ids);
+        $res = array_merge(array('store_num' => count($store_data)), $res);
 
         // 添加登陆记录
         user_helper::create_login_record($this->user_info);
 
-        api_helper::return_data(0, 'success', $ret);
+        api_helper::return_data(0, 'success', $res, $api_stat_id);
+    }
+
+    private function get_store_common_sum_info($store_ids, $user_ids) {
+        $goods_category_num = 0;
+        $vocher_num = 0;
+        $bbcoin_num = 0;
+        $user_money_num = 0;
+        $score = 0;
+
+        //累计进货数
+        $all_box_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'box');
+        //累计进货额度
+        $all_money_num = _widget('stat.api_stat')->get_store_sale_data($store_ids, 'all', 'price');
+
+        foreach ($store_ids as $k => $v) {
+            $goods_category_num += stat_helper::get_manager_goods_category_num($v);
+            //$vocher_num = store_verify_vocher_record_helper::get_store_verify_vocher_num($store['user_id']);
+        }
+
+        $user_list = _model('user')->field('user_money', 'bbcoin', 'score')->getList(array('id' => $user_ids));
+        foreach ($user_list as $k => $v) {
+            $bbcoin_num += $v['bbcoin'];
+            $user_money_num += $v['user_money'];
+            $score += $v['score'];
+        }
+
+        $device_num = store_helper::is_store_bind_device($store_ids);
+        $deliver_order_num = order_helper::get_order_num_by_progress(array(5), $type = 5, array('store_id' => $store_ids));
+        $receiver_order_num = order_helper::get_order_num_by_progress(array(10), $type = 5, array('store_id' => $store_ids));
+        $cancel_order_num = order_helper::get_order_num_by_progress(array(15), $type = 5, array('store_id' => $store_ids));
+        $all_order_num = order_helper::get_order_num_by_progress(array(1,3,5,10,15), $type = 5, array('store_id' => $store_ids));
+
+        // 未读消息数
+        $unread_msg_num = message_center_helper::get_unread_message_num($this->user_id);
+
+        $ret = array(
+            'purchase_num' => (string)$all_box_num, //累计进货总箱数
+            'purchase_money' => format_money($all_money_num), //累计进货总金额
+            'goods_category' => (string)$goods_category_num, //商品种类
+            'vocher_num' => (string)$vocher_num, //核销数量
+            'bbcoin' => format_money($bbcoin_num), //抱抱币
+            'user_money' => format_money($user_money_num), //用户余额
+            'unread_msg_num' => (string)$unread_msg_num, //消息数
+            'store_score' => (string)$score, //积分数
+            'is_bbcoin_enable' => bbcoin_helper::is_bbcoin_enable($this->user_id), //是否打开抱抱币
+            'device_num' => $device_num, //设备数量
+            'deliver_order_num' => $deliver_order_num, //配送中订单总数
+            'receiver_order_num' => $receiver_order_num, //已收货订单总数
+            'cancel_order_num' => $cancel_order_num, //撤销订单总数
+            'all_order_num' => $all_order_num, //所有订单总数
+            'store_half_year_order_data' => store_helper::get_half_year_order_by_store_id($store_ids), //近半年的进货金额与订单数量
+        );
+
+        return $ret;
+    }
+
+    //修改用户信息
+    public function update_user_info() {
+        $realname = an_request('realname');
+        $mobile= an_request('mobile');
+        $weixin = an_request('weixin');
+        $password = an_request('password');
+        $confirm_password = an_request('confirm_password');
+
+        $check_params = array(
+            'realname' => $realname,
+            'mobile' => $mobile,
+            'weixin' => $weixin,
+            'password' => $password,
+            'confirm_password' => $confirm_password
+        );
+
+        $this->validation_update_user_info($check_params);
+
+        $api_stat_id = api_helper::check_sign($check_params, 1);
+
+        $info = array(
+            'realname' => $realname,
+            'mobile' => $mobile,
+            'weixin' => $weixin,
+        );
+
+        if ($password) {
+            $new_password = user_helper::md5_password($password, $this->user_info['hash']);
+            if ($this->user_info['password'] == $new_password) {
+                api_helper::return_data(1, '不能和原密码一致');
+            }
+            $info = array_merge($info, array('password' => $new_password));
+        }
+
+        $res = _model('user')->update($this->user_id, $info);
+
+        if ($res && $password) {
+            $new_token = user_helper::create_token($this->user_id, $this->user_info['hash']);
+            update_res_field('user', $this->user_id, array('token' => $new_token));
+        }
+
+        api_helper::return_data(0, 'success', array(), $api_stat_id);
+    }
+
+    private function validation_update_user_info($params) {
+        if (!$params['realname']) {
+            api_helper::return_data(1, '姓名必填');
+        }
+        if (!$params['mobile']) {
+            api_helper::return_data(1, '手机号必填');
+        }
+        if (!preg_match('/^1[3|4|5|7|8]\d{9}$/', $params['mobile'])) {
+            api_helper::return_data(1, '手机号格式不正确');
+        }
+        if ($params['password']) {
+            if (!preg_match('/\d+/', $params['password'])) {
+                api_helper::return_data(1, '密码必须为数字');
+            }
+            if ($params['password'] != $params['confirm_password']) {
+                api_helper::return_data(1, '确认密码不正确');
+            }
+        }
     }
 
     /**

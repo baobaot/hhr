@@ -24,11 +24,11 @@ Response
   "response": {
     "data": {
       "platform_name": "抱抱堂",
-      "good_name": "抱抱堂爆米花1杯(中杯)",
-      "code": "1111",
-      "use_time": "2015.08.22 - 2016.09.08，周一至周五 全天",
-      "use_condition": "无最低消费限制；全场通用，不限品类",
-      "bbcoin": "抱抱币10个"
+      "good_name": "iphone 9",
+      "code": "498832704432",
+      "use_time": "2016-10-01 - 2017-10-31",
+      "use_condition": "<p>奖励个妹子。嘿嘿????</p>",
+      "bbcoin": "98"
     }
   }
 }
@@ -44,7 +44,8 @@ Method
 - post
 
 Request
-- code \[\(必\)\] **核销码**
+- code \[\(必\)\(密\)\] **核销码**
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -68,6 +69,7 @@ Method
 - post
 
 Request
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -95,6 +97,7 @@ Method
 
 Request
 - page_no \[\(必\)\]
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]
@@ -149,6 +152,7 @@ Method
 
 Request
 - id \[\(必\)\] **核销记录ID**
+- store_id \[\(必\)\(密\)\] **店铺id**
 - token \[\(必\)\(密\)\]
 - time \[\(必\)\]
 - source \[\(必\)\]

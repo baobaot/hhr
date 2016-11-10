@@ -70,7 +70,8 @@ class Action
 
     }
 
-    //获取订单列表
+    // 获取订单列表
+    // For 合伙人
     public function get_store_order_list() {
 
         $store_id = an_request('store_id');
@@ -143,6 +144,149 @@ class Action
         api_helper::return_data(0, 'success', array(
             'order_list' => $order_list,
         ));
+    }
+
+    // 获取订单列表
+    // For 终端
+    public function get_order_list() {
+        $store_id = an_request('store_id');
+        $page_no = an_request('page_no', 1);
+        $progress = an_request('progress');
+        $time_condition = an_request('time_condition');
+
+        //加密参数
+        $sign_param = array(
+            'page_no' => $page_no,
+            'store_id' => $store_id,
+            'progress' => $progress,
+            'time_condition' => $time_condition
+        );
+        // 验证接口
+        $this->api_stat_id = api_helper::check_sign($sign_param, 1);
+
+        //如果是总店则查询旗下分店的订单
+        $store_ids = '';
+        if ($store_id) {//分店
+            $store_info = _uri('store', $store_id);
+            if (!$store_info || $store_info['status'] == 0) {
+                api_helper::return_data(1, '商户不存在或者已删除');
+            }
+            if ($store_info['user_id'] != $this->user_id && $store_info['owner_id'] != $this->user_id) {
+                api_helper::return_data(1, '商户所属用户与登录用户不符');
+            }
+        } else {
+
+            if ($this->user_info['role_type'] == user_config::STORE_OWNER) {//总店
+                $store_ids = store_helper::get_store_ids_by_owner_id($this->user_id, array(
+                    'status !=' => 0,
+                    'is_enable' => 1
+                ));
+                $store_ids = $store_ids ? $store_ids : -1;
+            } else {
+                api_helper::return_data(1, '请选择一个店铺');
+            }
+        }
+
+        $store_id = ($store_ids != '' && $store_ids != -1) ? $store_ids : $store_id;
+        $filter = array(
+            'store_id' => $store_id,
+            'status' => 1,
+            'is_enable' => 1
+        );
+        $progress_list = order_config::$store_progress;
+        if ($progress) {
+            $progress_arr = explode(',', $progress);
+            foreach ($progress_arr as $key => $value) {
+                if (!$progress_list[$value]) {
+                    api_helper::return_data(1, '没有此订单状态');
+                }
+                $progress_arr[$key] = (int)$value;
+            }
+            $filter['progress'] = $progress_arr;
+        } else {
+            $filter['progress !='] = '15';
+        }
+
+        if ($time_condition) {
+            switch ($time_condition) {
+                case 1:
+                    $filter['add_time >='] = datetime(strtotime('now -1 month'), 'Y-m-d 00:00:00');
+                    $filter['add_time <='] = datetime();
+                    break;
+                case 2:
+                    $filter['add_time >='] = datetime(strtotime('now -3 month'), 'Y-m-d 00:00:00');
+                    $filter['add_time <='] = datetime();
+                    break;
+                case 3:
+                    $filter['add_time >='] = datetime(strtotime('now -6 month'), 'Y-m-d 00:00:00');
+                    $filter['add_time <='] = datetime();
+                    break;
+                case 4:
+                    $filter['add_time <='] = datetime(strtotime('now -6 month'), 'Y-m-d 00:00:00');
+                    break;
+                default:
+            }
+        }
+
+        //统计几种订单数量
+        $count_filter = $filter;
+        /*
+                //正在进行中的
+                $count_filter['progress'] = array(1, 5);
+                $count_order_ing = _model('order')->getTotal($count_filter);
+
+                //配送中
+                $count_filter['progress'] = array(5);
+                $count_order_deliver = _model('order')->getTotal(enable_filter($count_filter));
+
+                //配送完成
+                $count_filter['progress'] = 10;
+                $count_order_finish = _model('order')->getTotal(enable_filter($count_filter));
+
+                //撤单
+                $count_filter['progress'] = 15;
+                $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
+        */
+        $curr_order_count = _model('order')->getTotal(enable_filter($filter));
+        if (!$curr_order_count) {
+            api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
+        }
+
+        $pager = new Pager($this->per_page);
+        $curr_order_list = _model('order')->getList(enable_filter($filter), 'ORDER BY `id` DESC ' .
+                                                                            $pager->getLimit($page_no));
+        foreach ($curr_order_list as $key => $value) {
+            $curr_order_list[$key]['id'] = order_helper::order_id_encode($value['id']);
+            $curr_order_list[$key]['price'] = format_money($value['price']);
+            $curr_order_list[$key]['goods_type_num'] = order_helper::get_order_goods_total_by_id($value['id']);
+            if (isset($store_info) && $store_info) {
+                $curr_order_list[$key]['store_title'] = $store_info['title'] . $store_info['title_branch'];
+            } else {
+                $curr_order_list[$key]['store_title'] = store_helper::get_store_title($value['store_id']);
+            }
+
+            // 处理支付凭证信息
+            if (!$value['payoff_person']) {
+                $curr_order_list[$key]['payoff_person'] = '暂无';
+            }
+            if (!$value['payoff_time'] || $value['payoff_time'] == '0000-00-00 00:00:00') {
+                $curr_order_list[$key]['payoff_time'] = '暂无';
+            }
+            if (!$value['payoff_extra']) {
+                $curr_order_list[$key]['payoff_extra'] = '暂无';
+            }
+
+            $cur_order_info = order_helper::get_order_info($value['id']);
+            $curr_order_list[$key]['bbcoin'] = $cur_order_info['bbcoin'];
+            $curr_order_list[$key]['is_bbcoin_enable'] = $cur_order_info['is_bbcoin_enable'];
+        }
+        api_helper::return_data(0, 'success', array(
+            'order_list' => $curr_order_list,/*
+            'count_order_ing' => $count_order_ing,
+            'count_order_deliver' => $count_order_deliver,
+            'count_order_finish' => $count_order_finish,
+            'count_order_cancel' => $count_order_cancel*/
+        ), $this->api_stat_id);
     }
 
     //获取订单详情
