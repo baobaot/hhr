@@ -269,6 +269,139 @@ class Action
         return $returnArray;
     }
 
+    // 导出省市合并数据
+    public function combine_export(){
+        $province_combine = Request::get('province_combine', '0');
+        $city_combine = Request::get('city_combine', '0');
+        $is_excel = Request::get('is_excel', '0');
+        $month = Request::getParam('month', '0');
+
+        if($is_excel == '0' || $month == '0'){
+            exit();
+        }
+
+        $filer = array();
+        $filer['month >= '] = $this->getTheMonth(date($month.'-01'))[0];
+        $filer['month <= '] = $this->getTheMonth(date($month.'-01'))[1];
+
+        $recent_half_year_order_counts = _model('cinema_month_report')->getList($filer);
+
+        $export_array = array();
+
+        // 省市数据拿出来
+        $area = _model('region')->getList(array('status' => 1));
+        $provinceList = array();
+        $cityList = array();
+        $provinceCode = array();
+        $cityCode = array();
+        foreach($area as $k => $v){
+            if($v['depth'] == 1){
+                $provinceList[$v['area_code']] = $v['area'];
+                $provinceCode[] = $v['area_code'];
+            }
+            if($v['depth'] == 2){
+                $cityList[$v['area_code']] = $v['area'];
+                $cityCode[] = $v['area_code'];
+            }
+        }
+
+        if($province_combine){
+//                ['province_code']
+//                'province' => '',
+//                'box_office' => 0.0,
+//                'audience' => 0,
+//                'money' => 0.0,
+//                'order_count' => 0.0,
+//                'spp' => -1.0,
+            foreach($recent_half_year_order_counts as $v){
+                if(isset($export_array[$v['province']])){
+                    $export_array[$v['province']][1] += (float)$v['box_office'];
+                    $export_array[$v['province']][2] += $v['viewers'];
+                    $export_array[$v['province']][3] += (float)$v['order_money'];
+                    $export_array[$v['province']][4] += $v['order_count'];
+                } else{
+                    if($v['province'] == 0){
+                        // 省为0的时候忽略
+                        continue;
+                    }
+                    $export_array[$v['province']] = array();
+                    $export_array[$v['province']][0] = $provinceList[$v['province']];
+                    $export_array[$v['province']][1] = (float)$v['box_office'];
+                    $export_array[$v['province']][2] = $v['viewers'];
+                    $export_array[$v['province']][3] = (float)$v['order_money'];
+                    $export_array[$v['province']][4] = $v['order_count'];
+                }
+            }
+            $export_array_final = array(array('省','票房/元','观影人次','进货金额','订单数', 'SPP'));
+            foreach($export_array as $k => $v){
+                $export_array[$k][5] = (float)($v[3] / $v[2]);
+                $export_array_final[] = $export_array[$k];
+            }
+
+//            var_dump($export_array_final);
+//            exit();
+
+            _widget('tools.excel')->export('抱抱堂APP影院'.$month.'经营数据-省级汇总', array(
+                array(
+                    'name' => '抱抱堂APP影院'.$month.'经营数据-省级汇总',
+                    'data' => array(
+                        'data' => $export_array_final,
+                    ),
+                )
+            ));
+            return;
+        }
+
+        if($city_combine){
+//                ['city_code']
+//                'province' => '',
+//                'city' => '',
+//                'box_office' => 0.0,
+//                'audience' => 0,
+//                'money' => 0.0,
+//                'order_count' => 0,
+//                'spp' => -1.0,
+            foreach($recent_half_year_order_counts as $v){
+                if(isset($export_array[$v['city']])){
+                    $export_array[$v['city']][2] += (float)$v['box_office'];
+                    $export_array[$v['city']][3] += $v['viewers'];
+                    $export_array[$v['city']][4] += (float)$v['order_money'];
+                    $export_array[$v['city']][5] += $v['order_count'];
+                } else{
+                    if($v['city'] == 0){
+                        // 省为0的时候忽略
+                        continue;
+                    }
+                    $export_array[$v['city']] = array();
+                    $export_array[$v['city']][0] = $cityList[$v['city']];
+                    $export_array[$v['city']][1] = $provinceList[$v['province']];
+                    $export_array[$v['city']][2] = (float)$v['box_office'];
+                    $export_array[$v['city']][3] = $v['viewers'];
+                    $export_array[$v['city']][4] = (float)$v['order_money'];
+                    $export_array[$v['city']][5] = $v['order_count'];
+                }
+            }
+            $export_array_final = array(array('市','省','票房/元','观影人次','进货金额','订单数', 'SPP'));
+            foreach($export_array as $k => $v){
+                $export_array[$k][6] = (float)($v[4] / $v[3]);
+                $export_array_final[] = $export_array[$k];
+            }
+
+//            var_dump($export_array_final);
+//            exit();
+
+            _widget('tools.excel')->export('抱抱堂APP影院'.$month.'经营数据-市级汇总', array(
+                array(
+                    'name' => '抱抱堂APP影院'.$month.'经营数据-市级汇总',
+                    'data' => array(
+                        'data' => $export_array_final,
+                    ),
+                )
+            ));
+            return;
+        }
+    }
+
     // 影院月报表图表
     public function chart(){
         $province_ids = Request::getParam('province_ids', '0');

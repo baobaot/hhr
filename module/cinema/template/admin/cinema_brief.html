@@ -3,11 +3,11 @@
 <div class="page-header border-bottom clearfix">
     <h2 class="left">影院月简报</h2>
     <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出筛选EXCEL</a>
-    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&province_combine=1&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有省合并数据</a>
-    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&city_combine=1&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有城市合并数据</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{AnUrl("cinema/admin/cinema_brief/combine_export?province_combine=1&month={$search_filter['month']}&is_excel=1")}" class="btn btn-xs btn-primary js_downList">导出所有省合并数据</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{AnUrl("cinema/admin/cinema_brief/combine_export?city_combine=1&month={$search_filter['month']}&is_excel=1")}" class="btn btn-xs btn-primary js_downList">导出所有城市合并数据</a>
 </div>
 <div class="search-form js_advancedForm">
-    <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
+    <form action="{AnUrl("cinema/admin/cinema_brief/brief")}" method="get" class="js_focusSearchForm">
         <p>
             <label for="" class="search-f-label">影院名称：</label>
             <input type="text" class="search-f-ipt1" name="search_filter[title]" value="{$search_filter.title}">
