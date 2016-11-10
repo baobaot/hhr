@@ -855,7 +855,7 @@ class Action
                     $goods_list[$k]['cover'] = _image($cover_path, 'list');
                 }
 
-                $goods_list[$k]['category_name'] = _uri('category', $v['category_id'], 'title');
+                $goods_list[$k]['category_name'] = goods_helper::get_goods_category_by_goods_id($v['id'])['title'];
 
                 // 已包含浮动加价
                 $goods_list[$k]['sku_list'] = goods_helper::get_sku_list($v['id'], $user_store_info['addon_price']);
@@ -1456,7 +1456,7 @@ class Action
         // 用户分派后的订单商品数量 + 当前订单商品的数量 < 当前合伙人的库存量，要提示出来
         $info = order_helper::is_order_enough_stock($order_id);
         if (isset($info['info']) && $info['info'] === false) {
-            api_helper::return_data(1, '您的库存已不足 请核对是否有订单未确认到货占用了库存!');
+            api_helper::return_data(1, $info['message']);
         }
 
         // 市场人员用户信息

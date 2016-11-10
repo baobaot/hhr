@@ -113,21 +113,21 @@ class area_widget
     /**
      * 获取省份列表
      */
-    public static function get_province_list()
+    public function get_province_list()
     {
-        return _model('region')->fields('id,area,area_code')->getList(array('depth'=>1, 'status'=>1));
+        return _model('region')->field('id,area,area_code')->getList(array('depth'=>1, 'status'=>1));
     }
     
     /**
      * 获取该省份下的城市
      * @param $province_code 省份的行政区划编号
      */
-    public static function get_city_list($province_code)
+    public function get_city_list($province_code)
     {
         $province_info = _model('region')->read(array('area_code'=>$province_code));
         
         if ($province_info) {
-        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['area_code']));
+        	return _model('region')->field('id,area,area_code')->getList(array('depth'=>2, 'status'=>1, 'parent_id'=>$province_info['area_code']));
         } else {
             return false;
         }
@@ -138,12 +138,12 @@ class area_widget
      * 获取该城市下的区县列表
      * @param $city_code 城市的行政区划编码
      */
-    public static function get_county_list($city_code)
+    public function get_county_list($city_code)
     {
         $city_info = _model('region')->read(array('area_code'=>$city_code));
         
         if ($city_info) {
-        	return _model('region')->fields('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['area_code']));
+        	return _model('region')->field('id,area,area_code')->getList(array('depth'=>3, 'status'=>1, 'parent_id'=>$city_info['area_code']));
         } else {
             return false;
         }

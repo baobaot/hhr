@@ -172,7 +172,7 @@ class order_helper
         $other_order_sku_list[] = $goods_sku_list;
 
         // 所有订单和当前订单的预计使用的库存
-        $order_sku_stock = self::sum_order_goods_stock($other_order_sku_list);
+        $order_goods_stock_list = self::sum_order_goods_stock($other_order_sku_list);
 
         // 总店信息
         $user_store_info = store_helper::get_user_store($order_info['agency_id']);
@@ -181,13 +181,25 @@ class order_helper
         }
 
         // 当前账号的库存列表
-        $agency_store_stock_info = store_helper::get_agency_store_stock_list($user_store_info['id']);
+        $agency_store_stock_list = store_helper::get_agency_store_stock_list($user_store_info['id']);
 
-        if ($agency_store_stock_info) {
-            foreach ($order_sku_stock as $k => $v) {
-                if ($agency_store_stock_info[$k] < $v) {
+        if ($agency_store_stock_list) {
+            foreach ($order_goods_stock_list as $k => $v) {
+                if ($agency_store_stock_list[$k] < $v) {
                     $result['info'] = false;
-                    $result['sku_id'] = $k;
+                    $result['goods_id'] = $k;
+                    $goods_info = goods_helper::get_goods_info($k);
+                    $result['message'] = '[' .
+                                         $goods_info['title'] .
+                                         ']' .
+                                         ' 库存不足，需要' .
+                                         $v .
+                                         $goods_info['unit'] .
+                                         '，库中还有' .
+                                         $agency_store_stock_list[$k] .
+                                         $goods_info['unit'] .
+                                         '请先盘点库存';
+                    break;
                 }
             }
         }
@@ -199,19 +211,20 @@ class order_helper
     /**
      * 计算当前经销商已分派的订单商品数量
      */
-    private static function sum_order_goods_stock($goods_sku_list) {
-        $goods = array();
-        if (!$goods_sku_list) {
+    private static function sum_order_goods_stock($order_list) {
+
+        if (empty($order_list)) {
             return false;
         }
 
-        foreach ($goods_sku_list as $k => $sku_list) {
-            foreach ($sku_list as $v) {
+        $goods = array();
 
-                $key = $v['sku_id'];
+        foreach ($order_list as $order_goods) {
+            foreach ($order_goods as $v) {
+
+                $key = $v['goods_id'];
                 if (array_key_exists($key, $goods)) {
                     $goods[$key] = $v['goods_num'] + $goods[$key];
-
                 } else {
                     $goods[$key] = $v['goods_num'];
                 }
@@ -450,9 +463,8 @@ class order_helper
         if (!isset($filter['is_enable'])) {
             $filter['is_enable'] = 1;
         }
-        $filter['status'] = 1;
 
-        return _model('order')->getTotal($filter);
+        return _model('order')->getTotal(enable_filter($filter));
     }
 
     /**
