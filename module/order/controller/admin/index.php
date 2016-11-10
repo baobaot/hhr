@@ -36,7 +36,9 @@ class Action
         $filter = array();
 
         if ($extra == 1) {
-            $filter['confirm_money_note !='] = '';
+            $filter['(confirm_money_name != '] = '';
+            $filter['OR confirm_payoff_time > '] = '0000-00-00 00:00:00';
+            $filter[') AND 1'] = 1;
         }
 
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -114,6 +116,7 @@ class Action
             $progress = '-1';
             URLTracker::set('progress', '-1', true);
         }
+
         $filter['status'] = $status;
 
         if (isset($progress) && $progress != '-1') {
@@ -158,12 +161,12 @@ class Action
         // 获取订单
         $order_list = array();
 
-        // 获取所有合伙人余额
-        $dealer_money_list = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
-
         $order_count = _model('order')->getTotal(enable_filter($filter));
 
         if ($order_count) {
+
+            // 所有合伙人信息
+            $dealer_list = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
 
             $pager = new Pager($this->per_page);
             if ($pager->generate($order_count)) {
@@ -180,6 +183,7 @@ class Action
             $order_list = order_helper::decorator_order_model($order_list);
 
             foreach ($order_list as $k => $v) {
+
                 // 获取订单分支表信息
                 $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
                 if (!empty($order_branch_info)) {
@@ -202,8 +206,7 @@ class Action
                 $v['need_to_pay'] = $v['price'] - $v['pay_user_money'];
 
                 // 合伙人余额
-                $v['user_money'] = isset($dealer_money_list[$v['user_id']])
-                    ? $dealer_money_list[$v['user_id']]['user_money'] : 0;
+                $v['user_money'] = isset($dealer_list[$v['user_id']]) ? $dealer_list[$v['user_id']]['user_money'] : 0;
 
                 // 够不够扣的
                 // 用格式比较
@@ -307,23 +310,16 @@ class Action
         if (!$order_info) {
             return '访问的订单不存在';
         }
-        $progress = $order_info['progress'];
 
-        $order_relation_list = order_helper::get_order_relation_by_order_id($id);
-        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
-        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
-
+        $order_info = order_helper::decorator_order_model(array($order_info))[0];
+        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
         Response::assign('status', $order_info['status']);
-        Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
-        Response::assign('order_count', $order_count);
-        Response::assign('order_relation_list', $order_relation_list);
-        Response::assign('order_exchange_relation', $order_exchange_relation);
         Response::display('admin/order_detail.html');
     }
 
@@ -366,15 +362,12 @@ class Action
         }
 
         $order_info = order_helper::decorator_order_model(array($order_info))[0];
-
         $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
-        $order_cube = $order_info['order_relation_cube'] + $order_info['order_exchange_relation_cube'];
 
         // 杯型信息
         Response::assign('cup_list_info', cup_helper::get_order_cup_data($id));
         Response::assign('order_info', $order_info);
         Response::assign('order_count', $order_count);
-        Response::assign('order_cube', $order_cube);
         Response::assign('print_type', $print_type);
 
         if ($print_type == 2) { //仓库联

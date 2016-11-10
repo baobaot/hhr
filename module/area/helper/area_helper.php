@@ -35,13 +35,26 @@ class area_helper
         return _uri('region', array('area_code' => $area_code));
     }
 
+    /**
+     * 解析地区编码, 获得完整的省市县数据
+     * @param string $area_code
+     * @return array
+     */
+    public static function parse_area_code($area_code = '000000') {
+        return array(
+            self::get_area_info(substr($area_code, 0, 2) == '00' ? '000000' : substr($area_code, 0, 2) . '0000'),
+            self::get_area_info(substr($area_code, 2, 2) == '00' ? '000000' : substr($area_code, 0, 4) . '00'),
+            self::get_area_info(substr($area_code, 4, 2) == '00' ? '000000' : $area_code),
+        );
+    }
+
     // 获取所有地区的数据
     // 格式['地区编码' => '地区名']
-    public static function get_code_area_list(){
-        $region_list = _model('region')->getList(array('1'=>1));
+    public static function get_code_area_list() {
+        $region_list = _model('region')->getList(array('1' => 1));
         $region_info = array();
-        foreach($region_list as $v){
-            if($v['area_code'] > 0){
+        foreach ($region_list as $v) {
+            if ($v['area_code'] > 0) {
                 $region_info[$v['area_code']] = $v['area'];
             }
         }

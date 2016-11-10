@@ -2022,7 +2022,7 @@ class Action
             // 订单行为记录
             order_helper::record_dealer_order_operation($order_id, $info['progress'], order_config::DEALER_ACTION_CREATE);
 
-            // 更新合伙人默认仓库地址
+            // 更新订单收获地址与合伙人默认仓库
             store_helper::update_dealer_default_address($dealer_address_id, $order_id);
 
             $order_id_encode = order_helper::order_id_encode($order_id);

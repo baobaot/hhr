@@ -94,12 +94,21 @@
             <span class="label label-success">合伙人余额 {num_keep_two_round($v.user_money)}</span>
         </td>
         <td rowspan="{$v.order_goods_count}">
-            {$user_info = user_helper::get_user_info($v.user_id)}
-            <p>合伙人：<span>{$user_info.realname}</span></p>
-            <p>合伙人电话：<span>{$user_info.mobile}</span></p>
-            <p>收货人：<span>{if $v.receiver} {$v.receiver} {else} {$user_info.realname} {/if}</span></p>
-            <p>收货人电话：<span>{if $v.mobile} {$v.mobile} {else} {$user_info.mobile} {/if}</span></p>
-            <p>收货地址：<span>{if $v.dealer_address}{$v.dealer_address}{else}{$user_info.store_house}{/if}</span></p>
+            <fieldset>
+                <legend>合伙人</legend>
+                {$v.dealer_info.realname}({$v.dealer_info.mobile})
+            </fieldset>
+            <fieldset>
+                <legend>收货人</legend>
+                {$v.receiver}({$v.mobile})
+            </fieldset>
+            <fieldset>
+                <legend>收货地址</legend>
+                {if $v.region}
+                {$v.region}&nbsp;
+                {/if}
+                {$v.dealer_address}
+            </fieldset>
         </td>
         <td rowspan="{$v.order_goods_count}">
             {if $v.note}
@@ -132,10 +141,22 @@
                 {$v.reason}
             </fieldset>
             {/if}
-            {if $v.confirm_money_note}
+            {if $v.confirm_payoff_time > '0000-00-00 00:00:00'}
             <fieldset>
-                <legend style="color: #e64350;">[旧]收款备注</legend>
-                {$v.confirm_money_note}
+                <legend style="color: red;">[旧]订单付款信息</legend>
+                付款人: {$v.payoff_persion}<br/>
+                付款金额: {$v.payoff_money}<br/>
+                付款时间: {$v.payoff_time}<br/>
+                助理确认付款时间: {$v.confirm_payoff_time}<br/>
+                确认付款备注: {$v.payoff_extra}
+            </fieldset>
+            {/if}
+            {if $v.confirm_money_name != ''}
+            <fieldset>
+                <legend style="color: red;">[旧]订单收款信息</legend>
+                确认收款人: {$v.confirm_money_name}<br/>
+                确认收款时间: {$v.confirm_money_time}<br/>
+                确认收款备注: {$v.confirm_money_note}
             </fieldset>
             {/if}
         </td>
@@ -150,12 +171,12 @@
             <span class="label label-success">{order_config::$dealer_progress[$v.progress]}</span>
             {/if}
             {if $v.status}
-                {$order_info = $v}
-                {include file="part/dealer_order_operation.html"}
+            {$order_info = $v}
+            {include file="part/dealer_order_operation.html"}
             {/if}
             {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
-            {if $v.status}
             <hr>
+            {if $v.status}
             <a href="{AnUrl('order/admin/delete')}?id={$v.id}" class="btn btn-danger btn-xs js_deleteOrder"><i class="icon-trash icon-white"></i>删除订单</a>
             {else}
             <a href="{AnUrl('order/admin/change_status')}?id={$v.id}" class="btn btn-warning btn-xs js_changeStatus"><i class="icon-trash icon-white"></i>还原</a>

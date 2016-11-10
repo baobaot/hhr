@@ -1037,20 +1037,28 @@ class store_helper
         }
 
         // 更新用户的默认地址
-        $area_code = '000000';
         if ('000000' != $dealer_address_info['county_code']) {
             $area_code = $dealer_address_info['county_code'];
         } elseif ('000000' != $dealer_address_info['city_code']) {
             $area_code = $dealer_address_info['city_code'];
-        } else {
+        } elseif ('000000' != $dealer_address_info['province_code']) {
             $area_code = $dealer_address_info['province_code'];
+        } else {
+            $area_code = '000000';
         }
+
+        // TODO 准备剥离独立方法
         // 更新订单的收货地址,收货人和收货人电话
         _model('order')->update($order_id, array(
+            // 'dealer_address_id' => $dealer_address_id,
+            'province_code' => $dealer_address_info['province_code'],
+            'city_code' => $dealer_address_info['city_code'],
+            'county_code' => $dealer_address_info['county_code'],
             'dealer_address' => $dealer_address_info['dealer_address'],
             'receiver' => $dealer_address_info['dealer_name'],
             'mobile' => $dealer_address_info['dealer_mobile']
         ));
+
         return _model('user')->update(array('id' => $dealer_address_info['user_id']), array(
             'area_code' => $area_code,
             'store_house' => $dealer_address_info['dealer_address']

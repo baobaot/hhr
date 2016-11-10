@@ -1698,6 +1698,8 @@ class order_helper
      */
     public static function decorator_order_model($order_list = array()) {
 
+        $area_fields = array('province', 'city', 'county');
+
         foreach ($order_list as $k => $v) {
             // 货品明细
             $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
@@ -1726,7 +1728,7 @@ class order_helper
             // 商品总量
             $v['order_goods_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
 
-            // 送货单明细
+            // [终端使用]送货单明细
             if (isset($v['delivery_note_status']) && $v['delivery_note_status'] >= 0) {
                 $v['order_delivery_note'] = order_helper::get_order_delivery_note_info_by_order_id($v['id']);
             }
@@ -1740,16 +1742,47 @@ class order_helper
             // 掌柜所属群组
             $v['store_user_role'] = user_helper::get_user_role_id($v['user_id']);
 
-            // 合伙人
-            if ($v['type'] == 1) {
-                $v['dealer_info'] = $v['store_user_info'];
-            } else {
-                $v['dealer_info'] = user_helper::get_user_info($v['agency_id']);
-            }
-
             // 原始合伙人
             if ($v['original_agency_id'] > 0) {
                 $v['original_dealer_info'] = user_helper::get_user_info($v['original_agency_id']);
+            }
+
+            // [合伙人]
+            if ($v['type'] == 1) {
+                $v['dealer_info'] = $v['store_user_info'];
+
+                // 收货地址处理
+                if (empty($v['dealer_address'])) {
+                    $v['dealer_address'] = $v['dealer_info']['store_house'];
+                }
+                if (empty($v['receiver'])) {
+                    $v['receiver'] = $v['dealer_info']['realname'];
+                }
+                if (empty($v['mobile'])) {
+                    $v['mobile'] = $v['dealer_info']['mobile'];
+                }
+
+                // 处理地区
+                if (!empty($v['county_code']) && $v['county_code'] != '000000') {
+                    $area_code = $v['county_code'];
+                } elseif (!empty($v['city_code']) && $v['city_code'] != '000000') {
+                    $area_code = $v['city_code'];
+                } elseif (!empty($v['province_code']) && $v['province_code'] != '000000') {
+                    $area_code = $v['province_code'];
+                } else {
+                    $area_code = $v['dealer_info']['area_code'];
+                }
+
+                $codes = area_helper::parse_area_code($area_code);
+                foreach ($area_fields as $area_type => $field) {
+                    $v[$field] = isset($codes[$area_type]['area']) ? $codes[$area_type]['area'] : '';
+                    $v[$field . '_code'] = isset($codes[$area_type]['area_code']) ? $codes[$area_type]['area_code']
+                        : '000000';
+                }
+
+                $v['region'] = join(' ', array_filter(array($v['province'], $v['city'], $v['county'])));
+            } else {
+                $v['dealer_info'] = user_helper::get_user_info($v['agency_id']);
             }
 
             $order_list[$k] = $v;
