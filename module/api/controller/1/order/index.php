@@ -175,7 +175,6 @@ class Action
                 api_helper::return_data(1, '商户所属用户与登录用户不符');
             }
         } else {
-
             if ($this->user_info['role_type'] == user_config::STORE_OWNER) {//总店
                 $store_ids = store_helper::get_store_ids_by_owner_id($this->user_id, array(
                     'status !=' => 0,
@@ -203,8 +202,6 @@ class Action
                 $progress_arr[$key] = (int)$value;
             }
             $filter['progress'] = $progress_arr;
-        } else {
-            $filter['progress !='] = '15';
         }
 
         if ($time_condition) {
@@ -229,24 +226,24 @@ class Action
         }
 
         //统计几种订单数量
-        $count_filter = $filter;
         /*
-                //正在进行中的
-                $count_filter['progress'] = array(1, 5);
-                $count_order_ing = _model('order')->getTotal($count_filter);
+             $count_filter = $filter;
+             //正在进行中的
+             $count_filter['progress'] = array(1, 5);
+             $count_order_ing = _model('order')->getTotal($count_filter);
 
-                //配送中
-                $count_filter['progress'] = array(5);
-                $count_order_deliver = _model('order')->getTotal(enable_filter($count_filter));
+             //配送中
+             $count_filter['progress'] = array(5);
+             $count_order_deliver = _model('order')->getTotal(enable_filter($count_filter));
 
-                //配送完成
-                $count_filter['progress'] = 10;
-                $count_order_finish = _model('order')->getTotal(enable_filter($count_filter));
+             //配送完成
+             $count_filter['progress'] = 10;
+             $count_order_finish = _model('order')->getTotal(enable_filter($count_filter));
 
-                //撤单
-                $count_filter['progress'] = 15;
-                $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
-        */
+             //撤单
+             $count_filter['progress'] = 15;
+             $count_order_cancel = _model('order')->getTotal(enable_filter($count_filter));
+         */
         $curr_order_count = _model('order')->getTotal(enable_filter($filter));
         if (!$curr_order_count) {
             api_helper::return_data(0, 'success', array('order_list' => array()), $this->api_stat_id);
