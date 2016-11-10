@@ -27,7 +27,7 @@
     </tr>
     <tr>
         <td>订单类型</td>
-        <td>{order_config::$order_type[$order_info['type']]}</td>
+        <td>{order_config::$order_type[$order_info.type]}</td>
     </tr>
     <tr>
         <td>订单状态</td>
@@ -35,11 +35,15 @@
     </tr>
     <tr>
         <td>订单总金额/元</td>
-        <td>{$order_info['price']}</td>
+        <td>{$order_info.price}</td>
     </tr>
     <tr>
         <td>商品总数量/箱</td>
-        <td>{$order_count}</td>
+        <td>{$order_info.goods_num + $order_info.exchange_num}</td>
+    </tr>
+    <tr>
+        <td>商品总体积(预估)</td>
+        <td>{$order_info.order_cube} m³</td>
     </tr>
     <tr>
         <td>收货人</td>
@@ -49,15 +53,15 @@
     </tr>
     <tr>
         <td>收货人电话</td>
-        <td>{$order_info.mobile}
-        </td>
+        <td>{$order_info.mobile}</td>
     </tr>
     <tr>
         <td>收货地址</td>
         <td>
-            {$order_info.dealer_address}
+            {if $order_info.region}{$order_info.region} {/if}{$order_info.dealer_address}
         </td>
     </tr>
+    {$order_relation_list = $order_info.order_relation}
     {$relation_count = count($order_relation_list)}
     {foreach $order_relation_list as $k => $order_relation_info}
     <tr>
@@ -73,7 +77,7 @@
         </td>
     </tr>
     {/foreach}
-
+    {$order_exchange_relation = $order_info.order_exchange_relation}
     {$exchange_relation_count = count($order_exchange_relation)}
     {foreach $order_exchange_relation as $k => $order_exchange_relation_info}
     <tr>
@@ -106,27 +110,49 @@
     {/foreach}
     <tr>
         <td>订单备注</td>
-        <td>{$order_info['note']}</td>
+        <td>{$order_info.note}</td>
     </tr>
-    {if $order_info['progress'] == 15}
+    {if $order_info['progress'] == order_config::DEALER_CANCEL}
     <tr>
         <td>订单取消理由</td>
         <td>{$order_info['reason']}</td>
     </tr>
     {/if}
-    {if $order_info['progress'] >= 3}
+    {if $order_info['progress'] > order_config::DEALER_WAIT_PAY}
+    {if $order_info.confirm_money_user_id > 0}
     <tr>
-        <td>订单收款人</td>
-        <td>{$order_info['confirm_money_name']}</td>
+        <td rowspan="3">订单扣款信息</td>
+        <td>{user_helper::display_name($order_info.confirm_money_user_id)}</td>
     </tr>
     <tr>
-        <td>订单收款时间</td>
-        <td>{$order_info['confirm_money_time']}</td>
+        <td>{$order_info.confirm_money}</td>
     </tr>
     <tr>
-        <td>订单收款备注</td>
-        <td>{$order_info['confirm_money_note']}</td>
+        <td>{$order_info.confirm_money_time}</td>
     </tr>
+    {/if}
+    {if $order_info.confirm_payoff_time > '0000-00-00 00:00:00'}
+    <tr>
+        <td style="color: red;">[旧]订单付款信息</td>
+        <td>
+            付款人: {$order_info.payoff_persion}<br/>
+            付款金额: {$order_info.payoff_money}<br/>
+            付款时间: {$order_info.payoff_time}<br/>
+            助理确认付款时间: {$order_info.confirm_payoff_time}<br/>
+            确认付款备注: {$order_info.payoff_extra}
+        </td>
+    </tr>
+    {/if}
+    {if $order_info.confirm_money_name != ''}
+    <tr>
+        <td style="color: red;">[旧]订单收款信息</td>
+        <td>
+            确认收款人: {$order_info.confirm_money_name}<br/>
+            确认收款时间: {$order_info.confirm_money_time}<br/>
+            确认收款备注: {$order_info.confirm_money_note}
+        </td>
+    </tr>
+    {/if}
     {/if}
     {if $order_info.task_user_id}
     <tr>
@@ -140,13 +166,13 @@
         <td>{$order_info.task_desc}</td>
     </tr>
     {/if}
-    {if $order_info['progress'] >= 5 && $order_info['progress'] != 15}
+    {if $order_info['progress'] > order_config::DEALER_SENDING}
     <tr>
         <td>订单物流信息</td>
         <td>
             <p>物流公司：{$order_info['express_name']}</p>
             <p>物流编号：{$order_info['express_no']}</p>
-            <p>备注：<br/>{$order_info['confirm_money_note']}</p>
+            <p>备注：<br/>{$order_info['express_note']}</p>
         </td>
     </tr>
     {/if}

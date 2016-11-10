@@ -44,12 +44,12 @@
         <td>订单类型: {order_config::$order_type[$order_info['type']]}</td>
         <td>订单状态: 已付款</td>
         <td>商品总数量/箱: {$order_count}</td>
-        <td>体积/m³: {$order_cube}</td>
+        <td>体积/m³: {$order_info.order_cube}</td>
         <td>收货人: {$order_info.receiver}</td>
         <td>电话: {$order_info.mobile}</td>
     </tr>
     <tr>
-        <td colspan="6">收货地址: {$order_info.dealer_address}</td>
+        <td colspan="6">收货地址: {if $order_info.region}{$order_info.region} {/if}{$order_info.dealer_address}</td>
     </tr>
     {*
     <tr>
