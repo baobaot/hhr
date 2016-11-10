@@ -36,7 +36,9 @@ class Action
         $filter = array();
 
         if ($extra == 1) {
-            $filter['confirm_money_note !='] = '';
+            $filter['(confirm_money_note != '] = '';
+            $filter['OR payoff_extra != '] = '';
+            $filter[') AND 1'] = 1;
         }
 
         if (isset($search_filter['id']) && $search_filter['id']) {
@@ -114,6 +116,7 @@ class Action
             $progress = '-1';
             URLTracker::set('progress', '-1', true);
         }
+
         $filter['status'] = $status;
 
         if (isset($progress) && $progress != '-1') {
@@ -158,12 +161,12 @@ class Action
         // 获取订单
         $order_list = array();
 
-        // 获取所有合伙人余额
-        $dealer_money_list = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
-
         $order_count = _model('order')->getTotal(enable_filter($filter));
 
         if ($order_count) {
+
+            // 所有合伙人信息
+            $dealer_list = array_to_filelds_assoc('id', user_helper::get_all_dealers_info());
 
             $pager = new Pager($this->per_page);
             if ($pager->generate($order_count)) {
@@ -179,7 +182,40 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
+            $area_fields = array('province', 'city', 'county');
             foreach ($order_list as $k => $v) {
+
+                // 收货地址处理
+                if (empty($v['dealer_address'])) {
+                    $v['dealer_address'] = $v['dealer_info']['store_house'];
+                }
+                if (empty($v['receiver'])) {
+                    $v['receiver'] = $v['dealer_info']['realname'];
+                }
+                if (empty($v['mobile'])) {
+                    $v['mobile'] = $v['dealer_info']['mobile'];
+                }
+
+                // 处理地区
+                if (!empty($v['county_code']) && $v['county_code'] != '000000') {
+                    $area_code = $v['county_code'];
+                } elseif (!empty($v['city_code']) && $v['city_code'] != '000000') {
+                    $area_code = $v['city_code'];
+                } elseif (!empty($v['province_code']) && $v['province_code'] != '000000') {
+                    $area_code = $v['province_code'];
+                } else {
+                    $area_code = $v['dealer_info']['area_code'];
+                }
+
+                $codes = area_helper::parse_area_code($area_code);
+                foreach ($area_fields as $area_type => $field) {
+                    $v[$field] = isset($codes[$area_type]['area']) ? $codes[$area_type]['area'] : '';
+                    $v[$field . '_code'] = isset($codes[$area_type]['area_code']) ? $codes[$area_type]['area_code']
+                        : '000000';
+                }
+
+                $v['region'] = join(' ', array_filter(array($v['province'], $v['city'], $v['county'])));
+
                 // 获取订单分支表信息
                 $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
                 if (!empty($order_branch_info)) {
@@ -202,8 +238,7 @@ class Action
                 $v['need_to_pay'] = $v['price'] - $v['pay_user_money'];
 
                 // 合伙人余额
-                $v['user_money'] = isset($dealer_money_list[$v['user_id']])
-                    ? $dealer_money_list[$v['user_id']]['user_money'] : 0;
+                $v['user_money'] = isset($dealer_list[$v['user_id']]) ? $dealer_list[$v['user_id']]['user_money'] : 0;
 
                 // 够不够扣的
                 // 用格式比较
