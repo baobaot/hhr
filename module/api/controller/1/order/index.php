@@ -383,6 +383,9 @@ class Action
         // 返回服务器时间
         $order_info['server_time'] = datetime();
 
+        //店铺信息 author:xiaolin date:2016-10-15
+        $order_info['store_info'] = $store_info;
+
         api_helper::return_data(0, 'success', $order_info);
     }
 
