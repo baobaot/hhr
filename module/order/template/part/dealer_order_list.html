@@ -141,16 +141,22 @@
                 {$v.reason}
             </fieldset>
             {/if}
-            {if $v.payoff_extra}
+            {if $v.confirm_payoff_time > '0000-00-00 00:00:00'}
             <fieldset>
-                <legend style="color: #e64350;">[旧]付款备注</legend>
-                {$v.payoff_extra}
+                <legend style="color: red;">[旧]订单付款信息</legend>
+                付款人: {$v.payoff_persion}<br/>
+                付款金额: {$v.payoff_money}<br/>
+                付款时间: {$v.payoff_time}<br/>
+                助理确认付款时间: {$v.confirm_payoff_time}<br/>
+                确认付款备注: {$v.payoff_extra}
             </fieldset>
             {/if}
-            {if $v.confirm_money_note}
+            {if $v.confirm_money_name != ''}
             <fieldset>
-                <legend style="color: #e64350;">[旧]收款备注</legend>
-                {$v.confirm_money_note}
+                <legend style="color: red;">[旧]订单收款信息</legend>
+                确认收款人: {$v.confirm_money_name}<br/>
+                确认收款时间: {$v.confirm_money_time}<br/>
+                确认收款备注: {$v.confirm_money_note}
             </fieldset>
             {/if}
         </td>

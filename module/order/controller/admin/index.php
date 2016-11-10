@@ -36,8 +36,8 @@ class Action
         $filter = array();
 
         if ($extra == 1) {
-            $filter['(confirm_money_note != '] = '';
-            $filter['OR payoff_extra != '] = '';
+            $filter['(confirm_money_name != '] = '';
+            $filter['OR confirm_payoff_time > '] = '0000-00-00 00:00:00';
             $filter[') AND 1'] = 1;
         }
 
@@ -182,39 +182,7 @@ class Action
 
             $order_list = order_helper::decorator_order_model($order_list);
 
-            $area_fields = array('province', 'city', 'county');
             foreach ($order_list as $k => $v) {
-
-                // 收货地址处理
-                if (empty($v['dealer_address'])) {
-                    $v['dealer_address'] = $v['dealer_info']['store_house'];
-                }
-                if (empty($v['receiver'])) {
-                    $v['receiver'] = $v['dealer_info']['realname'];
-                }
-                if (empty($v['mobile'])) {
-                    $v['mobile'] = $v['dealer_info']['mobile'];
-                }
-
-                // 处理地区
-                if (!empty($v['county_code']) && $v['county_code'] != '000000') {
-                    $area_code = $v['county_code'];
-                } elseif (!empty($v['city_code']) && $v['city_code'] != '000000') {
-                    $area_code = $v['city_code'];
-                } elseif (!empty($v['province_code']) && $v['province_code'] != '000000') {
-                    $area_code = $v['province_code'];
-                } else {
-                    $area_code = $v['dealer_info']['area_code'];
-                }
-
-                $codes = area_helper::parse_area_code($area_code);
-                foreach ($area_fields as $area_type => $field) {
-                    $v[$field] = isset($codes[$area_type]['area']) ? $codes[$area_type]['area'] : '';
-                    $v[$field . '_code'] = isset($codes[$area_type]['area_code']) ? $codes[$area_type]['area_code']
-                        : '000000';
-                }
-
-                $v['region'] = join(' ', array_filter(array($v['province'], $v['city'], $v['county'])));
 
                 // 获取订单分支表信息
                 $order_branch_info = _uri('order_branch', array('order_id' => $v['id']));
@@ -342,23 +310,16 @@ class Action
         if (!$order_info) {
             return '访问的订单不存在';
         }
-        $progress = $order_info['progress'];
 
-        $order_relation_list = order_helper::get_order_relation_by_order_id($id);
-        $order_exchange_relation = _model('order_exchange_relation')->getList(array('order_id' => $id, 'status' => 1));
-        $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
-
+        $order_info = order_helper::decorator_order_model(array($order_info))[0];
+        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
 
         Response::assign('status', $order_info['status']);
-        Response::assign('progress', $progress);
         Response::assign('order_id', $id);
         Response::assign('cup_list_info', $cup_list_info);
         Response::assign('order_info', $order_info);
-        Response::assign('order_count', $order_count);
-        Response::assign('order_relation_list', $order_relation_list);
-        Response::assign('order_exchange_relation', $order_exchange_relation);
         Response::display('admin/order_detail.html');
     }
 
@@ -401,15 +362,12 @@ class Action
         }
 
         $order_info = order_helper::decorator_order_model(array($order_info))[0];
-
         $order_count = $order_info['goods_num'] + $order_info['exchange_num'];
-        $order_cube = $order_info['order_relation_cube'] + $order_info['order_exchange_relation_cube'];
 
         // 杯型信息
         Response::assign('cup_list_info', cup_helper::get_order_cup_data($id));
         Response::assign('order_info', $order_info);
         Response::assign('order_count', $order_count);
-        Response::assign('order_cube', $order_cube);
         Response::assign('print_type', $print_type);
 
         if ($print_type == 2) { //仓库联
