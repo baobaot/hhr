@@ -2,7 +2,9 @@
 {include_core file="admin/lib/header.html" title="影院简报"}
 <div class="page-header border-bottom clearfix">
     <h2 class="left">影院月简报</h2>
-    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出EXCEL</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出筛选EXCEL</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&province_combine=1&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有省合并数据</a>
+    <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&city_combine=1&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有城市合并数据</a>
 </div>
 <div class="search-form js_advancedForm">
     <form action="cinema/admin/cinema_brief/brief" method="get" class="js_focusSearchForm">
@@ -28,8 +30,8 @@
             <label for="" class="search-f-label">院线：</label>
             <select name="search_filter[circuit]" style="width:120px;">
                 <option value="0">全部</option>
-                {foreach $investment_company as $k=>$v}
-                <option value="{$v['id']}">{$v['name']}</option>
+                {foreach $circuit as $k=>$v}
+                <option value="{$v['name']}" {if $search_filter['circuit'] == $v['name']}selected="selected"{/if}>{$v['name']}</option>
                 {/foreach}
             </select>
         </p>
@@ -37,8 +39,8 @@
             <label for="" class="search-f-label">影投公司：</label>
             <select name="search_filter[investment_company]" style="width:120px;">
                 <option value="0">全部</option>
-                {foreach $circuit as $k=>$v}
-                <option value="{$v['id']}">{$v['name']}</option>
+                {foreach $investment_company as $k=>$v}
+                <option value="{$v['name']}" {if $search_filter['investment_company'] == $v['name']}selected="selected"{/if}>{$v['name']}</option>
                 {/foreach}
             </select>
         </p>
@@ -46,7 +48,56 @@
     </form>
 </div>
 
-<section style="height:auto;line-height:auto;">
+<h1 style="margin-top: 25px;line-height: 2em;font-size: 1.4em;background: #eee;border-top:1px solid #ddd">省/月筛选订单总金额(不包含院线\影投公司筛选条件)</h1>
+<section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
+<table class="list-table">
+    <thead>
+    <tr>
+        <th>排序</th>
+        <th>1</th>
+        <th>2</th>
+        <th>3</th>
+        <th>4</th>
+        <th>5</th>
+        <th>6</th>
+        <th>7</th>
+        <th>8</th>
+        <th>9</th>
+        <th>10</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>{$search_filter['month']} 订单Top10的省份</td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+        <td class="top10province"></td>
+    </tr>
+    <tr>
+        <td>{$search_filter['month']} 订单Top10的城市</td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+        <td class="top10city"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h1 style="margin-top: 20px;line-height: 2em;font-size: 1.4em;background: #eee;border-top:1px solid #ddd">筛选结果</h1>
+<section style="height:auto;line-height:auto;margin-top: 10px;">
     <p>
         专资办:
         <a href='{get_url()}&include_zzb_code=-1' {if $include_zzb_code < 0} class="label label-primary" {else} class="label label-default" {/if}>全部</a>
@@ -61,11 +112,8 @@
         <a href='{get_url()}&order_type=3' {if $order_type == 3} class="label label-primary" {else} class="label label-default" {/if}>进货金额</a>
         <a href='{get_url()}&order_type=4' {if $order_type == 4} class="label label-primary" {else} class="label label-default" {/if}>SPP</a>
     </p>
-
 </section>
 
-<section id="month_map" style="height: 600px;margin: 20px 0 0 0;"></section>
-<p style="text-align: center;margin-bottom: 20px">近半年省份订单总金额</p>
 <table class="list-table">
     <thead>
         <tr>
@@ -73,12 +121,6 @@
             <th>{$search_filter['month']}<br>影院总数</th>
             <th>{$search_filter['month']}<br>下单影院数</th>
             <th>{$search_filter['month']}<br>订单总笔数</th>
-            <th>{$search_filter['month']}<br>订单金额Top10的省份
-                <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有省数据</a>
-            </th>
-            <th>{$search_filter['month']}<br>订单金额Top10的城市
-                <a style="margin-top:5px; display:block; float:right;" href="{get_url()}&is_excel=1" class="btn btn-xs btn-primary js_downList">导出所有城市数据</a>
-            </th>
         </tr>
     </thead>
     <tbody>
@@ -87,12 +129,10 @@
             <td>{$cinema_month_total}</td>
             <td>{$cinema_month_had_order_count}</td>
             <td>{$cinema_month_order_count_sum}</td>
-            <td class="top10area"></td>
-            <td class="top10area"></td>
         </tr>
     </tbody>
 </table>
-<div style="height: 20px;"></div>
+<div style="height: 10px;"></div>
 <!--start:列表-->
 <table class="list-table">
     <thead><tr>
@@ -316,19 +356,18 @@
                 }
 
                 //写入top10
-                var top10 = $('.top10area');
-                var top10province = [];
-                var top10city = [];
+                var top10province = $('.top10province');
+                var top10city = $('.top10city');
+
                 var provinceCount = (cinema_money.message.top_province.length > 10)?10:cinema_money.message.top_province.length;
                 var cityCount = (cinema_money.message.top_city.length > 10)?10:cinema_money.message.top_city.length;
+
                 for(var i=0; i<provinceCount; i++){
-                    top10province[i] = (i+1) + '. ' + cinema_money.message.top_province[i];
+                    top10province[i].innerHTML = cinema_money.message.top_province[i];
                 }
                 for(var i=0; i<cityCount; i++){
-                    top10city[i] = (i+1) + '. ' + cinema_money.message.top_city[i];
+                    top10city[i].innerHTML = cinema_money.message.top_city[i];
                 }
-                top10[0].innerHTML = top10province.join('<br>');
-                top10[1].innerHTML = top10city.join('<br>');
 
                 setTimeout(function(){
                     myChart.setOption(option);

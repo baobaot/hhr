@@ -16,7 +16,6 @@ class Action
     public function brief() {
         $page = Request::getParam('page_no', 1);
         $search_filter = Request::getParam('search_filter', array());
-//        $province_id = Request::getParam('province_id', array());
         $order_type = Request::getParam('order_type', -1);
         $include_zzb_code = Request::getParam('include_zzb_code', -1);
         $is_excel = Request::getParam('is_excel', 0);
@@ -53,7 +52,7 @@ class Action
         }
 
         //获取省市
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('region')->getList(array('status' => 1));
         $areaList = array();
         $provinceList = array();
         foreach($area as $k => $v){
@@ -63,7 +62,28 @@ class Action
             $areaList[$v['area_code']] = $v['area'];
         }
 
+        //获取院线, 影投公司的影院
+        $cinema_zzb_filter = array('1'=>'1');
+        if(isset($search_filter['circuit']) && $search_filter['circuit']){
+            $cinema_zzb_filter['`circuit` LIKE '] = '%'.$search_filter['circuit'].'%';
+        }
+        if(isset($search_filter['investment_company'])&&$search_filter['investment_company']){
+            $cinema_zzb_filter['`investment_company` LIKE '] = '%'.$search_filter['investment_company'].'%';
+        }
+
+        // 获取所有专资办数据, 配合搜索
+        $zzb_cinema_list = _model('cinema_zzb')->getList($cinema_zzb_filter);
+        $zzb_cinema_all = array();
+        foreach($zzb_cinema_list as $k => $v){
+            $zzb_cinema_all[$v['zzb_code']] = $v;
+        }
+
         $filter['is_delete'] = 1;
+        // 专资办筛选影院
+        if(isset($search_filter['circuit']) && $search_filter['circuit'] || isset($search_filter['investment_company'])&&$search_filter['investment_company']){
+            $zzb_id_list = array_keys($zzb_cinema_all) ?array_keys($zzb_cinema_all):1;
+            $filter['zzb_id'] = $zzb_id_list;
+        }
 
         //筛选商店数据,首先筛选出符合的所有店铺列表
         $store_list = _model('store')->getFields('id', $filter);
@@ -131,12 +151,6 @@ class Action
             }
         }
 
-        $zzb_cinema_list = _model('cinema_zzb')->getList(array(1 => 1));
-        $zzb_cinema_all = array();
-        foreach($zzb_cinema_list as $k => $v){
-            $zzb_cinema_all[$v['zzb_code']] = $v;
-        }
-
         foreach($cinema_month_report as $ck => $cv){
             $cinema = $all_stores[$cv['store_id']];
             $cinema_month_report[$ck]['id'] = $cv['store_id'];
@@ -152,9 +166,9 @@ class Action
                 }
             }
 
-            $cinema_month_report[$ck]['province'] = $areaList[$cinema['province_id']];
-            $cinema_month_report[$ck]['city'] = $areaList[$cinema['city_id']];
-            $cinema_month_report[$ck]['county'] = $areaList[$cinema['district_id']];
+            $cinema_month_report[$ck]['province'] = @$areaList[$cinema['province_id']];
+            $cinema_month_report[$ck]['city'] = @$areaList[$cinema['city_id']];
+            $cinema_month_report[$ck]['county'] = @$areaList[$cinema['district_id']];
 
             $cinema_month_report[$ck]['add_time'] = $cinema['add_time'];
             $cinema_month_report[$ck]['type_name'] = $cinema['type'];
@@ -281,7 +295,7 @@ class Action
         }
 
         //获取省
-        $area = _model('area')->getList(array('status' => 1, 'area_code' => $province_query));
+        $area = _model('region')->getList(array('status' => 1, 'area_code' => $province_query));
         $province_code_list = array();
         $province_name_list = array();
         $city_code_list = array();
@@ -312,7 +326,7 @@ class Action
 
         //格式化数据
         foreach($recent_half_year_order_counts as $k => $v){
-            if(in_array($v['city'], $province_code_list)) {
+            if(in_array($v['province'], $province_code_list)) {
                 $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] = $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] + (float)$v['order_money'];
             }
 
@@ -328,14 +342,11 @@ class Action
 
         // 计算最近一个月的top10省市
 
-        // 最新月份
-        list($last_key, ) = (end($recent_half_year_list) ? each($recent_half_year_list) : each($recent_half_year_list));
-
         //最近一个月的 [省, 钱], [市,钱] 对应
         $province_sum_list = array();
         $city_sum_list = array();
-        $top10_province = $recent_half_year_all_list[$last_key];
-        $top10_city = $recent_half_year_all_list2[$last_key];
+        $top10_province = $recent_half_year_all_list[$month];
+        $top10_city = $recent_half_year_all_list2[$month];
         foreach ($province_code_list as $v) {
             $province_sum_list[$v] = @$top10_province[$v] ? $top10_province[$v] : 0;
         }

@@ -50,7 +50,7 @@ class Action
         }
 
         //获取省市
-        $area = _model('area')->getList(array('status' => 1));
+        $area = _model('region')->getList(array('status' => 1));
         $areaList = array();
         $provinceList = array();
         foreach($area as $k => $v){
@@ -143,7 +143,7 @@ class Action
         }
 
         //获取所有省
-        $area = _model('area')->getList(array('status' => 1, 'depth' => 1, 'area_code' => $province_query));
+        $area = _model('region')->getList(array('status' => 1, 'depth' => 1, 'area_code' => $province_query));
         $province_code_list = array();
         $province_name_list = array();
         foreach($area as $k => $v) {
