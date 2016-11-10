@@ -319,8 +319,12 @@
                 var top10 = $('.top10area');
                 var top10province = [];
                 var top10city = [];
-                for(var i=0; i<10; i++){
+                var provinceCount = (cinema_money.message.top_province.length > 10)?10:cinema_money.message.top_province.length;
+                var cityCount = (cinema_money.message.top_city.length > 10)?10:cinema_money.message.top_city.length;
+                for(var i=0; i<provinceCount; i++){
                     top10province[i] = (i+1) + '. ' + cinema_money.message.top_province[i];
+                }
+                for(var i=0; i<cityCount; i++){
                     top10city[i] = (i+1) + '. ' + cinema_money.message.top_city[i];
                 }
                 top10[0].innerHTML = top10province.join('<br>');

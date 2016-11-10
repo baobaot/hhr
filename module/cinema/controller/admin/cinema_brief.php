@@ -298,6 +298,9 @@ class Action
             if($v['depth'] == 2){
                 $city_code_list[] = $v['area_code'];
                 $city_name_list[] = $v['area'];
+                foreach($recent_half_year_all_list2 as $k1 => $k2){
+                    $recent_half_year_all_list2[$k1][$v['area_code']] = 0.0;
+                }
             }
             $area_list[$v['area_code']] = $v['area'];
         }
@@ -309,9 +312,13 @@ class Action
 
         //格式化数据
         foreach($recent_half_year_order_counts as $k => $v){
-            $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] = $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] + (float)$v['order_money'];
+            if(in_array($v['city'], $province_code_list)) {
+                $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] = $recent_half_year_all_list[substr($v['month'], 0, 7)][$v['province']] + (float)$v['order_money'];
+            }
 
-            $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] = $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] + (float)$v['order_money'];
+            if(in_array($v['city'], $city_code_list)){
+                $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] = $recent_half_year_all_list2[substr($v['month'], 0, 7)][$v['city']] + (float)$v['order_money'];
+            }
         }
 
         $province_money = array();
