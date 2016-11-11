@@ -28,7 +28,19 @@
             </tr>
             <tr>
                 <td style="text-align: right" valign="top">
-                    <label class="add-f-label">充值金额：</label>
+                    <label class="add-f-label">类型：</label>
+                </td>
+                <td>
+                    <select name="user_money[res_id]">
+                        {foreach $RES_TYPE as $k => $v}
+                        <option value="{$v.id}">{$v.res_name}</option>
+                        {/foreach}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td style="text-align: right" valign="top">
+                    <label class="add-f-label">金额：</label>
                 </td>
                 <td>
                     <input name="user_money[user_money]" style="width:450px;" type="number"
