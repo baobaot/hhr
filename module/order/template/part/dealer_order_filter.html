@@ -5,7 +5,7 @@
     {if !in_array('progress', $exclude)}
     <p>
         <span class="label label-info">按流程</span>
-        {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::DIRECTOR, user_config::ASSISTANT))}
+        {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::DIRECTOR, user_config::ASSISTANT, user_config::MULTIPLE_DIVISION_MANAGER))}
         <a href="{AnUrl("{$action}?{URLTracker::set('progress', '-1')}")}"{if URLTracker::val('progress') == -1} class="label label-primary"{else} class="label label-default"{/if}>全部</a>
         {/if}
         {if !isset($dealer_progress)}
@@ -14,7 +14,7 @@
         {foreach $dealer_progress as $k => $v}
         <a href="{AnUrl("{$action}?{URLTracker::set('progress', $k)}")}"{if URLTracker::val('progress') == $k} class="label label-primary"{else} class="label label-default"{/if}>{$v}</a>
         {/foreach}
-        {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::DIRECTOR, user_config::ASSISTANT))}
+        {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::DIRECTOR, user_config::ASSISTANT, user_config::MULTIPLE_DIVISION_MANAGER))}
         <a href="{AnUrl("{$action}?{URLTracker::set('progress', '24')}")}"{if URLTracker::val('progress') == "24"} class="label label-primary"{else} class="label label-default"{/if}>超24小时订单</a>
         <a href="{AnUrl("{$action}?{URLTracker::set('progress', '48')}")}"{if URLTracker::val('progress') == "48"} class="label label-primary"{else} class="label label-default"{/if}>超48小时订单</a>
         {/if}
