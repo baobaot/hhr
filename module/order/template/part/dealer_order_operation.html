@@ -29,7 +29,7 @@
 {/if}
 {if $order_info.progress == order_config::DEALER_WAIT_PREPARE}
     <hr>
-    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION_MANAGER))}
+    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}
         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
     {/if}
     {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}
@@ -38,7 +38,7 @@
 {/if}
 {if $order_info.progress == order_config::DEALER_WAIT_SEND}
     <hr>
-    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION_MANAGER))}
+    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}
         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
     {/if}
     {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}
@@ -47,7 +47,7 @@
 {/if}
 {if $order_info.progress == order_config::DEALER_SENDING}
     <hr>
-    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION_MANAGER))}
+    {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}
         <a class="btn btn-xs btn-warning js_orderProgressBtn" data-action="DEALER_ACTION_REPRINT" data-order_id="{$order_info.id}">再次打印出库联</a>
     {/if}
     {if in_array($role_id, array(user_config::ADMIN, user_config::OPERATOR, user_config::FACTORY, user_config::MULTIPLE_DIVISION, user_config::MULTIPLE_DIVISION_MANAGER))}

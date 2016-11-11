@@ -1709,7 +1709,7 @@ class Action
         $order_data = array();
 
         foreach ($order_goods_list as $k => $v) {
-            // $goods_info = _uri('goods', $v['goods_id']);
+
             $goods_info = goods_helper::get_goods_info($v['goods_id']);
 
             if (!$goods_info || !$goods_info['status']) {
@@ -1755,7 +1755,7 @@ class Action
             );
 
             // 判断是否有散装商品，计算杯的数量
-            if ($goods_info['category_id'] == 1) {
+            if ($goods_info['category_id'] == goods_config::CATEGORY_BULK) {
                 $order_bulk_goods_num = $order_bulk_goods_num + $v['goods_num'];
             }
             // 计算商品总数
@@ -1777,7 +1777,6 @@ class Action
         if (!$price) {
             api_helper::return_data(1, '订单总价格无效');
         }
-        // api_helper::return_data(1, $order_price_sum);
 
         if ($order_price_sum != num_keep_two_round($price)) {
             api_helper::return_data(1, '订单总价格不正确');
@@ -1792,15 +1791,6 @@ class Action
         if (!$deliver_type || !$deliver_type_list[$deliver_type]) {
             api_helper::return_data(1, '配送方式无效');
         }
-
-        // if(!$mobile || !user_helper::is_mobile($mobile)) {
-        //     api_helper::return_data(1, '手机号无效或者手机号格式不正确');
-        // }
-
-        // $order_type_list = order_config::$order_type;
-        // if(!$order_type || !$order_type_list[$order_type]) {
-        //     api_helper::return_data(1, '订单类型无效');
-        // }
 
         if ($order_type != 1) {
             api_helper::return_data(1, '订单类型无效');
@@ -2012,7 +2002,7 @@ class Action
             }
 
             // 增加到订单的分支表中
-            $order_branch_id = order_helper::create_order_branch($order_id, $this->user_info);
+            order_helper::create_order_branch($order_id, $this->user_info);
 
             // 保存订单杯型数据
             if ($order_bulk_goods_num) {
