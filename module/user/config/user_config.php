@@ -90,6 +90,11 @@ class user_config
      */
     const CINEMA_INVESTMENT_MANAGER = 36;
 
+    /**
+     * 综合事业部主管
+     * @var unknown_type
+     */
+    const MULTIPLE_DIVISION_MANAGER = 37;
 
     /**
      * 工厂/仓库
