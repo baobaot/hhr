@@ -26,6 +26,9 @@ class user_money_config
     // 合伙人充值
     const RES_TYPE_DEALER_RECHARGE = 15;
 
+    // 设备绑定返还
+    const RES_TYPE_DEVICE_BIND_RETURN = 16;
+
     // 涉及相关钱的类型
     public static $money_type = array(
         '0' => '余额',
