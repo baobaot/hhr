@@ -1500,7 +1500,7 @@ class order_helper
      * @param string $reason
      * @return bool
      */
-    public static function confirm_order_send_addition($order_id = null, $reason = '') {
+    public static function confirm_store_order_send_addition($order_id = null, $reason = '') {
 
         if (empty($order_id)) {
             return false;
@@ -1508,8 +1508,8 @@ class order_helper
 
         $order_info = _uri('order', $order_id);
 
-        // 确认必须到货状态
-        if (empty($order_info) || $order_info['type'] != 5) {
+        // 必须是门店(终端)订单
+        if (empty($order_info) || $order_info['type'] != order_config::ORDER_TYPE_STORE) {
             return false;
         }
 
@@ -1517,7 +1517,7 @@ class order_helper
         if ($order_info['pay_bbcoin'] > 0) {
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $order_info['agency_id'],
-                'res_id' => bbcoin_config::RES_TYPE_EXCHANGE_SEND_DEALER, // 终端进货支付至经销商
+                'res_id' => bbcoin_config::RES_TYPE_EXCHANGE_SEND_DEALER,
                 'bbcoin' => 1 * $order_info['pay_bbcoin'],
                 'extra' => $reason,
                 'order_id' => $order_id,
@@ -1569,7 +1569,7 @@ class order_helper
 
             bbcoin_helper::change_bbcoin(array(
                 'user_id' => $target,
-                'res_id' => $res_id, // 终端进货支付至经销商
+                'res_id' => $res_id,
                 'bbcoin' => intval($bbcoin),
                 'extra' => $reason,
                 'order_id' => $order_id,
@@ -1577,6 +1577,38 @@ class order_helper
         }
 
         return true;
+    }
+
+    public static function confirm_dealer_order_send_addition($order_id) {
+        if (empty($order_id)) {
+            return false;
+        }
+
+        $order_info = _uri('order', $order_id);
+
+        // 确认必须到货状态
+        if (empty($order_info) || $order_info['type'] != order_config::ORDER_TYPE_DEALER) {
+            return false;
+        }
+
+        // 如果当前订单含有二级差价
+        if ($order_info['is_diff_price'] == 1) {
+            $dealer_info = user_helper::get_user_info($order_info['user_id']);
+            $parent_dealer_info = user_helper::get_user_info($dealer_info['parent_id']);
+            // 二级合伙人允许返还
+            if ($dealer_info['is_return_diff'] == 1) {
+                $ret = _model('order')->update(array('id' => $order_info['id']), array('return_diff_time' => datetime()));
+                api_helper::_p('返还二级余额');
+                if ($ret) {
+                    user_money_helper::change_user_money(array(
+                        'user_id' => $parent_dealer_info['id'],
+                        'user_money' => $order_info['diff_sum_price'],
+                        'res_id' => user_money_config::RES_TYPE_SUB_DEALER_RETURN_DIFF,
+                        'order_id' => $order_info['id'],
+                    ));
+                }
+            }
+        }
     }
 
     /**
@@ -1958,12 +1990,16 @@ class order_helper
             // 增加开票额度
             invoice_helper::change_user_invoice_amount($order_info['user_id'], $order_info['price'], 1, 1);
 
+            // 增加合伙人抱抱币奖励池额度
             order_helper::add_dealer_order_total_bbcoin($order_info['id']);
 
             // TODO 等积分改完了, 就改这个
             $user_info = _uri('user', $order_info['user_id']);
             $store_info = _uri('store', $order_info['store_id']);
             _widget('dealers')->confirm_order_arrival($user_info, $order_info['store_id'], $store_info, $order_info, $order_id);
+
+            // 订单完成下发项目
+            order_helper::confirm_dealer_order_send_addition($order_info['id']);
 
             // 创建记录
             order_helper::record_dealer_order_operation($order_info['id'], order_config::DEALER_DONE, order_config::DEALER_ACTION_DONE);

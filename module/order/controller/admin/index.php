@@ -524,6 +524,8 @@ class Action
 
     /**
      * 取消订单
+     * 门店还在用, 不可删除
+     *
      * @return string
      */
     public function cancel_order() {

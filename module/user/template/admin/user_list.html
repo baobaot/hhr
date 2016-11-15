@@ -145,7 +145,10 @@
               {/if}
               {if $v.role_id == user_config::AGENCY}
                 {if $v.is_bbcoin_enable > 0}
-                   <span class="label label-success">抱币奖</span><br />
+                  <span class="label label-success">抱币奖</span><br />
+                {/if}
+                {if $v.dealer_level == 2 && $v.is_return_diff == 1}
+                  <span class="label label-success">二级返</span><br />
                 {/if}
               {/if}
               {if $v.is_invoice == 1}

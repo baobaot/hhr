@@ -476,6 +476,8 @@ class order_widget
 
     /**
      * 处理订单，确认收货
+     * 门店终端专用
+     *
      * @param unknown_type $store_id 店铺ID
      * @param unknown_type $store_info 店铺的信息
      * @param unknown_type $order_info 店铺的订单信息
@@ -516,7 +518,7 @@ class order_widget
         order_helper::update_order_time($order_info['id'], 'receiver_time');
 
         // TODO pay 返还除了现金以外的其他支付种类, 兑换/积分等
-        order_helper::confirm_order_send_addition($order_info['id']);
+        order_helper::confirm_store_order_send_addition($order_info['id']);
 
         _widget('order.message')->confirm_finished_message($user_info, $store_info, $marketing_user_info, $agency_user_info, $person_info, $order_id);
     }
@@ -698,6 +700,7 @@ class order_widget
 
 
     /**
+     * TODO 无用! 即将废弃
      * 自动更新订单状态
      * @param  array $params [参数]
      * @return [type]         [更新状态，无返回]
