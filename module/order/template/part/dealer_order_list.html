@@ -27,11 +27,12 @@
         {if $key == 0}
         <td rowspan="{$v.order_goods_count}">
             {if $v.is_diff_price > 0}<span class="label label-danger">二</span>{/if}
+            {if $v.dealer_info.is_return_diff > 0}<span class="label label-success icon-dealer-2-return"></span>{/if}
             {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
             {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
             {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
             {if $v.task_user_id}<span class="label label-default">代</span>{/if}
-            {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0 || $v.task_user_id}<br/>{/if}
+            {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0 || $v.task_user_id || $v.dealer_info.is_return_diff > 0}<br/>{/if}
             订单号：<br/>{order_helper::order_id_encode($v.id)}<br/>
             下单时间：<br/>{$v.add_time}<br/><br/>
             {if $v.task_user_id}
@@ -81,7 +82,7 @@
         <td rowspan="{$v.order_relation_count}" style="text-align:right;">
                 <span class="label label-default" style="text-align: right">
                     {if $v.diff_sum_price * 100 > 100}
-                    <span style="color: #cccccc;">含二级差价 {$v.diff_sum_price}</span><br/>
+                    <span style="color: #cccccc;">含二差 {$v.diff_sum_price}</span><br/>
                     {/if}
                     总价 {num_keep_two_round($v.price)}
                 </span>
@@ -90,8 +91,9 @@
             {/if}
             <hr/>
             <span class="label label-info">需付 {num_keep_two_round($v.need_to_pay)}</span>
+            <br/>
             <hr/>
-            <span class="label label-success">合伙人余额 {num_keep_two_round($v.user_money)}</span>
+            <span class="label label-success">当前余额 {num_keep_two_round($v.user_money)}</span>
         </td>
         <td rowspan="{$v.order_goods_count}">
             <fieldset>
