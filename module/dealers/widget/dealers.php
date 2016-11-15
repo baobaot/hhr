@@ -236,6 +236,7 @@ class dealers_widget
     }
 
     /**
+     * TODO 即将废弃
      * 支付凭证
      * @param unknown $user_id
      * @param unknown $order_id
