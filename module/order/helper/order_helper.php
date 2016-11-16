@@ -641,7 +641,7 @@ class order_helper
     }
 
     /**
-     *通过订单表id，查询该订单的详细信息
+     * 通过订单表id，查询该订单的详细信息
      * @param  int 订单id号
      * @return array()
      */
@@ -674,7 +674,7 @@ class order_helper
      * @return array
      * @throws AnException
      */
-    public static function get_order_X_relation_by_order_id($order_id, $relation_type = '') {
+    public static function decorator_order_relation_model($order_id, $relation_type = '') {
 
         if (!$order_id) {
             return array();
@@ -1737,13 +1737,13 @@ class order_helper
 
         foreach ($order_list as $k => $v) {
             // 货品明细
-            $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
+            $v['order_relation'] = order_helper::decorator_order_relation_model($v['id']);
             $v['order_relation_count'] = count($v['order_relation']);
             $v['order_relation_cube'] = num_keep_two_round(array_sum(array_column($v['order_relation'], 'cube')));
             $v['order_relation_weight'] = num_keep_two_round(array_sum(array_column($v['order_relation'], 'weight')));
 
             // 兑换明细
-            $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
+            $v['order_exchange_relation'] = order_helper::decorator_order_relation_model($v['id'], 'exchange');
             $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
             $v['order_exchange_relation_cube'] = num_keep_two_round(array_sum(array_column($v['order_exchange_relation'], 'cube')));
             $v['order_exchange_relation_weight'] = num_keep_two_round(array_sum(array_column($v['order_exchange_relation'], 'weight')));
