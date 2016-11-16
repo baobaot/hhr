@@ -78,6 +78,8 @@
             {$v.goods_num + $v.exchange_num}
             <br/>
             <span class="label" style="color: #666666;">{$v.order_cube} m³</span>
+            <br/>
+            <span class="label" style="color: #666666;">{$v.order_weight} kg</span>
         </td>
         <td rowspan="{$v.order_relation_count}" style="text-align:right;">
                 <span class="label label-default" style="text-align: right">
@@ -91,18 +93,17 @@
             {/if}
             <hr/>
             <span class="label label-info">需付 {num_keep_two_round($v.need_to_pay)}</span>
-            <br/>
             <hr/>
             <span class="label label-success">当前余额 {num_keep_two_round($v.user_money)}</span>
         </td>
         <td rowspan="{$v.order_goods_count}">
             <fieldset>
                 <legend>合伙人</legend>
-                {$v.dealer_info.realname}({$v.dealer_info.mobile})
+                {$v.dealer_info.realname}<br/>{$v.dealer_info.mobile}
             </fieldset>
             <fieldset>
                 <legend>收货人</legend>
-                {$v.receiver}({$v.mobile})
+                {$v.receiver}<br/>{$v.mobile}
             </fieldset>
             <fieldset>
                 <legend>收货地址</legend>

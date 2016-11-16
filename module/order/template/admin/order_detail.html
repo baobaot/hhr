@@ -1,5 +1,4 @@
-{* $Id$ *}
-{include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
+{* $Id$ *}{include_core file="admin/lib/header.html" title="{if $status == 0}回收{/if}订单详情"}
 <style>
     .js_order_operation hr {
         display: none;
@@ -44,6 +43,10 @@
     <tr>
         <td>商品总体积(预估)</td>
         <td>{$order_info.order_cube} m³</td>
+    </tr>
+    <tr>
+        <td>商品总重量(预估)</td>
+        <td>{$order_info.order_weight} kg</td>
     </tr>
     <tr>
         <td>收货人</td>
@@ -129,6 +132,18 @@
     </tr>
     <tr>
         <td>{$order_info.confirm_money_time}</td>
+    </tr>
+    {/if}
+    {if $order_info.deliver_time > '0000-00-00 00:00:00'}
+    <tr>
+        <td rowspan="3">订单发货信息</td>
+        <td>{$order_info.express_name}</td>
+    </tr>
+    <tr>
+        <td>{$order_info.express_no}</td>
+    </tr>
+    <tr>
+        <td>{$order_info.express_note}</td>
     </tr>
     {/if}
     {if $order_info.confirm_payoff_time > '0000-00-00 00:00:00'}

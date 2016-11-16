@@ -705,6 +705,9 @@ class order_helper
             // TODO 方数, 体积
             $v['cube'] = $v['goods_info']['cube'] * $v['goods_num'];
 
+            // TODO 重量
+            $v['weight'] = $v['goods_info']['weight'] * $v['goods_num'];
+
             $order_relation_list[$k] = $v;
         }
 
@@ -1736,26 +1739,20 @@ class order_helper
             // 货品明细
             $v['order_relation'] = order_helper::get_order_X_relation_by_order_id($v['id']);
             $v['order_relation_count'] = count($v['order_relation']);
-            $cubes = array_column($v['order_relation'], 'cube');
-            $cube_sum = 0;
-            foreach ($cubes as $c) {
-                $cube_sum += intval($c * 1e6);
-            }
-            $v['order_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
+            $v['order_relation_cube'] = num_keep_two_round(array_sum(array_column($v['order_relation'], 'cube')));
+            $v['order_relation_weight'] = num_keep_two_round(array_sum(array_column($v['order_relation'], 'weight')));
 
             // 兑换明细
             $v['order_exchange_relation'] = order_helper::get_order_X_relation_by_order_id($v['id'], 'exchange');
             $v['order_exchange_relation_count'] = count($v['order_exchange_relation']);
-            // $v['order_exchange_relation_cube'] = array_sum(array_column($v['order_exchange_relation'], 'cube'));
-            $cubes = array_column($v['order_exchange_relation'], 'cube');
-            $cube_sum = 0;
-            foreach ($cubes as $c) {
-                $cube_sum += intval($c * 1e6);
-            }
-            $v['order_exchange_relation_cube'] = num_keep_two_round($cube_sum / 1e6);
+            $v['order_exchange_relation_cube'] = num_keep_two_round(array_sum(array_column($v['order_exchange_relation'], 'cube')));
+            $v['order_exchange_relation_weight'] = num_keep_two_round(array_sum(array_column($v['order_exchange_relation'], 'weight')));
 
             // 总方数
             $v['order_cube'] = num_keep_two_round($v['order_relation_cube'] + $v['order_exchange_relation_cube']);
+
+            // 总重量
+            $v['order_weight'] = num_keep_two_round($v['order_relation_weight'] + $v['order_exchange_relation_weight']);
 
             // 商品总量
             $v['order_goods_count'] = $v['order_relation_count'] + $v['order_exchange_relation_count'];
