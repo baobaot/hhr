@@ -54,9 +54,9 @@ class Action
                     'm.`goods_id`',
                     'SUM(m.`real_price`) sum_price',
                     'SUM(m.`goods_num`) sum_num',
-                )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`date`, m.`goods_id`';
+                )) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $filter . ' GROUP BY m.`date`, m.`goods_id`';
 
-            $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+            $sums = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
             $tree = goods_helper::get_category_goods_tree();
             $category_list = goods_config::goods_category();

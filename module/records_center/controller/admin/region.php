@@ -48,18 +48,18 @@ class Action
                    'SUM(m.`real_price`) sum_price',
                    'SUM(m.`goods_num`) sum_num',
                )) .
-               ' FROM `metadata_goods_sku_daily` m' .
+               ' FROM `metadata_dealer_order_goods_sku_daily` m' .
                $filter .
                (!empty($province_id) ? ' GROUP BY m.`province_code`' : '') .
                ' ORDER BY m.`province_code`';
 
-        $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+        $sums = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
         // 地区订单数
         $P_SQL = '(SELECT ' . join(',', array(
                 'm.`province_code`',
                 'm.`order_id`',
-            )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`order_id`) d';
+            )) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $filter . ' GROUP BY m.`order_id`) d';
 
         $SQL = 'SELECT ' .
                join(',', array(
@@ -71,13 +71,13 @@ class Action
                (!empty($province_id) ? ' GROUP BY d.`province_code`' : '') .
                ' ORDER BY d.`province_code`';
 
-        $count_order = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+        $count_order = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
         // 地区下单合伙人数
         $P_SQL = '(SELECT ' . join(',', array(
                 'm.`province_code`',
                 'm.`agency_id`',
-            )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`agency_id`) d';
+            )) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $filter . ' GROUP BY m.`agency_id`) d';
 
         $SQL = 'SELECT ' .
                join(',', array(
@@ -89,7 +89,7 @@ class Action
                (!empty($province_id) ? ' GROUP BY d.`province_code`' : '') .
                ' ORDER BY d.`province_code`';
 
-        $count_agency = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+        $count_agency = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
         $data = array();
         if (count($sums)) {
@@ -171,15 +171,15 @@ class Action
                     'm.`province_code`',
                     'SUM(m.`real_price`) sum_price',
                     'SUM(m.`goods_num`) sum_num',
-                )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`agency_id`';
+                )) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $filter . ' GROUP BY m.`agency_id`';
 
-            $sums = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+            $sums = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
             // 地区订单数
             $P_SQL = '(SELECT ' . join(',', array(
                     'm.`agency_id`',
                     'm.`order_id`',
-                )) . ' FROM `metadata_goods_sku_daily` m' . $filter . ' GROUP BY m.`order_id`) d';
+                )) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $filter . ' GROUP BY m.`order_id`) d';
 
             $SQL = 'SELECT ' .
                    join(',', array(
@@ -191,7 +191,7 @@ class Action
                    (!empty($province_id) ? ' GROUP BY d.`agency_id`' : '') .
                    ' ORDER BY d.`agency_id`';
 
-            $count_order = run_sql('metadata_goods_sku_daily', 'getAll', $SQL);
+            $count_order = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 
             $data = array();
 

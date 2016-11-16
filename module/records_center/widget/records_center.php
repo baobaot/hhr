@@ -43,7 +43,7 @@ class records_center_widget
 
         $goods_category_index = goods_config::get_goods_category_ids();
 
-        $sum = _model('metadata_goods_sku_daily')->getTotal(array('type' => 1, 'date' => $date));
+        $sum = _model('metadata_dealer_order_goods_sku_daily')->getTotal(array('type' => 1, 'date' => $date));
 
         if ($sum) {
             echo 'EXISTS    ::' . $date . "\n";
@@ -82,7 +82,7 @@ class records_center_widget
                     'add_time' => datetime(),
                 );
 
-                _model('metadata_goods_sku_daily')->create($data);
+                _model('metadata_dealer_order_goods_sku_daily')->create($data);
             }
         }
 
