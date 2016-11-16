@@ -1880,6 +1880,16 @@ select {
     border: 1px solid #cecece;
 }
 
+.add-f-area.textarea_box {
+    width: 300px;
+    height: 100px;
+    resize: none;
+}
+
+.add-f-area.textarea_box:read-only {
+    background-color: #e9e9e9;
+}
+
 .add-f-radio {
     vertical-align: middle;
     margin-right: 5px;
@@ -6200,10 +6210,4 @@ a:hover {
 .label-btn-group .btn:last-child {
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
-}
-
-.textarea_box {
-    width: 300px;
-    height: 100px;
-    resize: none;
 }

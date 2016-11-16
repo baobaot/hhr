@@ -22,7 +22,7 @@
                     <td>备注：</td>
                     <td>
                         <textarea style="min-width:400px;"
-                                  class="textarea_box add-f-area js_express_note"></textarea>
+                                  class="add-f-area textarea_box js_express_note"></textarea>
                     </td>
                 </tr>
             </table>
@@ -80,14 +80,8 @@
                             nodes.note.val(order_info.express_note);
                             if (is_modify) {
                                 nodes.note.attr('readonly', 'readonly');
-                                nodes.note.css({
-                                    'background-color': '#e9e9e9'
-                                })
                             } else {
                                 nodes.note.removeAttr('readonly');
-                                nodes.note.css({
-                                    'background-color': ''
-                                })
                             }
                             return;
                         }
