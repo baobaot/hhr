@@ -1,5 +1,20 @@
 <!-- 列表 -->
 {include_core file="admin/lib/pager.html"}
+<style>
+    .sign-buy {
+        color: #bbbbbb;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #f8f8f8;
+    }
+
+    .sign-exchange {
+        color: #b7ab40;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #fffdbf;
+    }
+</style>
 <table class="list-table goods-table">
     <thead>
     <tr>
@@ -57,7 +72,7 @@
         </td>
         {/if}
         {if $key == 0}
-        <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
+        <td class="abs-center sign-buy" rowspan="{$v.order_relation_count}"> 现 付</td>
         {/if}
         {$goods_info = $order_relation_info.goods_info}
         <td style="overflow:hidden;">
@@ -196,7 +211,7 @@
     {$goods_info = $order_exchange_relation_info.goods_info}
     <tr style="background-color:#fffeec">
         {if $key == 0}
-        <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}">兑 换</td>
+        <td class="abs-center sign-exchange" rowspan="{$v.order_exchange_relation_count}">兑 换</td>
         {/if}
         <td style="overflow:hidden;">
             <span class="label label-warning">{$goods_info.title}</span><br/>
