@@ -17,3 +17,9 @@ ALTER TABLE `order` CHANGE `deliver_time` `deliver_time` DATETIME NOT NULL DEFAU
 ```
 ALTER TABLE `user` ADD `is_return_diff` TINYINT(1) NOT NULL DEFAULT '0' COMMENT '[合伙人]是否二级合伙人返还差价给一级' AFTER `is_invoice`;
 ```
+
+### goods
+
+```
+ALTER TABLE `goods` ADD `weight` DECIMAL(6,3) UNSIGNED NOT NULL DEFAULT '0' COMMENT '重量（kg）' AFTER `cube`;
+```
