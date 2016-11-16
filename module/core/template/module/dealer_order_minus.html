@@ -1,8 +1,9 @@
 <!-- 确认扣款 -->
 <div class="float-confirm float-confirm-dialog js_minusDealerOrderDiv" style="display: none; width:auto;">
     <div class="float-confirm-con">
-        <h2 class="fs22 blue2 line">确认扣款<span style="font-size: .7em; color: #000; margin-left: 1em;"
-                                              class="js_order_number"></span></h2>
+        <h2 class="fs22 blue2 line">确认扣款
+            <span style="font-size: .7em; color: #000; margin-left: .5em;" class="js_order_user"></span><span style="font-size: .7em; color: #000; margin-left: .5em;">的订单</span><span style="font-size: .7em; color: #000; margin-left: .5em;" class="js_order_number"></span>
+        </h2>
         <div class="line" style="width: 440px;">
             <table style="width:100%;">
                 <tr>
@@ -17,7 +18,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="5" align="right"><span style="font-size:2em; color:#999999">-</span></td>
+                    <td colspan="5" align="right"><span style="line-height:24px; font-size:3em; color:#999999">-</span></td>
                 </tr>
                 <tr>
                     <td align="right">
@@ -25,13 +26,13 @@
                         <br/>
                         <span style="font-size:1.5em; color:#999999" class="js_price"></span>
                     </td>
-                    <td align="right"><span style="font-size:2em; color:#999999">-</span></td>
+                    <td align="right"><span style="line-height:24px; font-size:3em; color:#999999">-</span></td>
                     <td align="right">
                         <label class="label label-success">已付</label>
                         <br/>
                         <span style="font-size:1.5em; color:#009600" class="js_paied"></span>
                     </td>
-                    <td align="right"><span style="font-size:2em; color:#999999">=</span></td>
+                    <td align="right"><span style="line-height:24px; font-size:3em; color:#999999">=</span></td>
                     <td align="right">
                         <label class="label label-danger">应扣</label>
                         <br/>
@@ -57,8 +58,8 @@
             </p>
         </div>
         <div class="float-confirm-btns" style="padding-bottom:30px;">
-            <a class="btn btn-success btn-sm left js_confirm" href="javascript:void(0);">确定</a>
-            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-default btn-sm right js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-success btn-sm right js_confirm" href="javascript:void(0);">确定</a>
         </div>
     </div>
 </div>
@@ -70,6 +71,7 @@
             price: el.find('.js_price'),
             paied: el.find('.js_paied'),
             order_number: el.find('.js_order_number'),
+            order_user: el.find('.js_order_user'),
             need_to_pay: el.find('.js_need_to_pay'),
             user_money: el.find('.js_user_money'),
             user_overage: el.find('.js_user_overage')
@@ -79,6 +81,7 @@
 
         var dealerMinus = function (order_id) {
             showConfirmDiv(el, order_id);
+            $.pageMask.show();
             for (var i in nodes) {
                 if (nodes.hasOwnProperty(i)) {
                     nodes[i].empty();
@@ -101,6 +104,7 @@
                             nodes.price.show().html(order_info.price);
                             nodes.paied.show().html(order_info.pay_user_money);
                             nodes.order_number.show().html(order_info.no);
+                            nodes.order_user.show().html(order_info.user_info.realname);
                             nodes.need_to_pay.show().html(order_info.need_to_pay);
                             nodes.user_money.show().html(order_info.user_info.user_money);
                             nodes.user_overage.show().html(order_info.overage);
@@ -109,6 +113,7 @@
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
                         el.hide();
+                        $.pageMask.hide();
                     }
             )
         }
@@ -141,6 +146,7 @@
                             }
                             showMsg(ret.message || "接口请求失败, 请稍后重试");
                             el.hide();
+                            $.pageMask.hide();
                         }
                 );
             });

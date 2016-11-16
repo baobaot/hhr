@@ -28,8 +28,8 @@
             </table>
         </div>
         <div class="float-confirm-btns" style="padding-bottom:30px;">
-            <a class="btn btn-success btn-sm left js_confirm" href="javascript:void(0);">确定</a>
-            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-default btn-sm right js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-success btn-sm right js_confirm" href="javascript:void(0);">确定</a>
         </div>
     </div>
 </div>
@@ -50,6 +50,7 @@
             nodes.no.val('');
             nodes.note.val('');
             showConfirmDiv(el, order_id);
+            $.pageMask.show();
             getRTData();
         };
 
@@ -58,6 +59,7 @@
             nodes.no.val('');
             nodes.note.val('');
             showConfirmDiv(el, order_id);
+            $.pageMask.show();
             getRTData();
         };
 
@@ -85,6 +87,7 @@
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
                         el.hide();
+                        $.pageMask.hide();
                     }
             )
         }
@@ -120,6 +123,7 @@
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
                         el.hide();
+                        $.pageMask.hide();
                     }
             );
         });
