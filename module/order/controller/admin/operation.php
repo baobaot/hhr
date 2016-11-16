@@ -153,6 +153,8 @@ class action
 
         $info = array(
             'progress' => order_config::DEALER_WAIT_PRINT,
+            'confirm_order_user_id' => user_helper::get_user_id(),
+            'confirm_order_time' => datetime(),
         );
 
         $ret = _model('order')->update(array('id' => $order_info['id']), $info);
