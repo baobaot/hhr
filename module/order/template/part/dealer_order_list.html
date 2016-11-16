@@ -1,5 +1,3 @@
-<!-- 列表 -->
-{include_core file="admin/lib/pager.html"}
 <style>
     .sign-buy {
         color: #bbbbbb;
@@ -15,6 +13,20 @@
         background-color: #fffdbf;
     }
 </style>
+<!--start:横表-->
+<table class="column-table">
+    <tbody>
+    <tr>
+        <td>
+            <span>总数: </span><span>{$order_count}</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<!--end:横表-->
+<p>&nbsp;</p>
+<!-- 列表 -->
+{include_core file="admin/lib/pager.html"}
 <table class="list-table goods-table">
     <thead>
     <tr>

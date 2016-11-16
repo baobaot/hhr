@@ -230,6 +230,7 @@ class Action
 
         Response::assign('role_id', $role_id);
         Response::assign('order_list', $order_list);
+        Response::assign('order_count', $order_count);
     }
 
     /**

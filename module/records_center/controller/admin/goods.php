@@ -74,7 +74,7 @@ class Action
             $filter_radius_name = $filter_radius = null;
 
             $table_column_title = array(
-                '品类/卖品',
+                array('品类/卖品', 0),
                 '出货量',
                 '销售额',
             );

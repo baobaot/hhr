@@ -122,7 +122,11 @@
     <thead>
     <tr>
         {foreach $table_column_title as $title}
+        {if is_array($title)}
+        <th{if $title[1]==0} class="no-sort"{/if}>{$title[0]}</th>
+        {else}
         <th>{$title}</th>
+        {/if}
         {/foreach}
     </tr>
     </thead>
@@ -141,9 +145,10 @@
     </tbody>
 </table>
 <!--end:列表-->
+{load_js file="module/search_f_map.js"}
 {include_core file="module/search_form_tabs.html"}
 {include_core file="module/suggestion.html" id="suggest_agency"}
 {include_core file="module/search_form_check.html"}
+{include_core file="module/list_table_sort.html"}
 {include_core file="admin/lib/footer.html"}
 <!--全选js-->
-{load_js file="module/search_f_map.js"}

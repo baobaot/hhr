@@ -39,8 +39,9 @@ class records_center_widget
         $filter['type'] = 1;
         $filter['deliver_time >= '] = $start_time;
         $filter['deliver_time <= '] = $end_time;
+        $filter['progress != '] = order_config::DEALER_CANCEL;
 
-        $goods_category_index = goods_helper::get_goods_category_ids();
+        $goods_category_index = goods_config::get_goods_category_ids();
 
         $sum = _model('metadata_goods_sku_daily')->getTotal(array('type' => 1, 'date' => $date));
 
@@ -55,6 +56,7 @@ class records_center_widget
             echo 'NO RECORD ::' . $date . "\n";
             return;
         }
+
         foreach ($order_list as $order) {
             $location = dealers_helper::get_dealers_location($order['user_id'])[$order['user_id']];
             $detail = order_helper::get_order_relation_by_order_id($order['id']);

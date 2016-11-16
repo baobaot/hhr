@@ -67,13 +67,42 @@ class goods_config
         return self::$category;
     }
 
+
+    /**
+     * 商品列表
+     * @var
+     */
+    private static $goods;
+
     /**
      * 商品列表
      * @return array
      * @throws AnException
      */
     public static function goods_list() {
-        return array_to_filelds_assoc('id', _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC'));
+        if (!isset(self::$goods)) {
+            self::$goods = array_to_filelds_assoc('id', _model('goods')->getList(array('status' => 1), ' ORDER BY `id` ASC'));
+        }
+        return self::$goods;
+    }
+
+
+    private static $goods_category_ids;
+
+    /**
+     * 获取全部商品的分类索引
+     */
+    public static function get_goods_category_ids() {
+        if (!isset(self::$goods_category_ids)) {
+            $goods_list = self::goods_list();
+            $index = array();
+            foreach ($goods_list as $item) {
+                $index[$item['id']] = $item['category_id'];
+            }
+            self::$goods_category_ids = $index;
+        }
+
+        return self::$goods_category_ids;
     }
 }
 

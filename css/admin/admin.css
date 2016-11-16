@@ -6217,6 +6217,17 @@ a:hover {
 }
 
 /**
+ * 表格排序
+ */
+th.sorted.ascending:after {
+    content: "  \2191";
+}
+
+th.sorted.descending:after {
+    content: "  \2193";
+}
+
+/**
  * 进度条
  */
 
