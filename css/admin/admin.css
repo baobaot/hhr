@@ -552,7 +552,7 @@ a.username:hover {
 }
 
 .sidebar {
-    width: 185px;
+    width: 156px;
     min-height: 600px;
     height: auto;
     position: absolute;
@@ -574,8 +574,9 @@ a.username:hover {
     color: #444;
     height: 18px;
     line-height: 18px;
-    padding: 13px 0 12px 38px;
+    padding: 12px 0 13px 25px;
     border-bottom: 1px solid #e9e9e9;
+    border-right: 1px solid #e9e9e9;
     background: #f0f3f7;
     position: relative;
 }
@@ -625,16 +626,17 @@ a.username:hover {
 
 .sidenav li em {
     display: inline-block;
-    width: 15px;
-    height: 15px;
-    background: url(../../images/admin/icons.png) -209px -37px no-repeat;
+    width: 16px;
+    height: 16px;
+    background: url(../../images/admin/icons.png) -204px -35px no-repeat;
     position: absolute;
-    right: 38px;
-    top: 16px;
+    right: 8px;
+    top: 50%;
+    margin-top: -8px;
 }
 
 .sidenav li.curr em {
-    background-position: -155px -37px;
+    background-position: -152px -34px;
 }
 
 .sidenav li a:hover .n-icon {
@@ -653,9 +655,10 @@ a.username:hover {
 
 .sidenav2 li a {
     height: 18px;
-    padding: 9px 0 9px 70px;
+    padding: 9px 0 9px 33px;
     font-size: 12px;
     background: #f6f8fb;
+    border-right: 1px solid #e9e9e9;
 }
 
 .sidenav2 li.curr {
@@ -663,26 +666,22 @@ a.username:hover {
 }
 
 .sidenav2 li.curr a {
-    width: 116px;
     background: #fff;
     color: #23a18b;
-    padding-left: 65px;
-    position: absolute;
-    left: 0px;
-    top: 0px;
+    padding-left: 28px;
+    border-right: 0 none;
 }
 
 /**/
 .center {
     width: auto;
     background: #fff;
-    margin-left: 185px;
+    margin-left: 156px;
     height: auto;
-    border-left: 1px solid #e8e8e8;
 }
 
 .inner-center {
-    padding: 35px;
+    padding: 20px;
     position: relative;
     min-height: 450px;
 }
@@ -1796,6 +1795,10 @@ fieldset[disabled] .btn-link:focus {
     border: 1px solid #e0e0e0;
 }
 
+.list-table tr td.full-fill {
+    padding: 0;
+}
+
 select {
     font-family: Arial, Helvetica, sans-serif;
     border: 1px solid #d9d9d9;
@@ -1879,6 +1882,16 @@ select {
     padding: 5px;
     background: #fff;
     border: 1px solid #cecece;
+}
+
+.add-f-area.textarea_box {
+    width: 300px;
+    height: 100px;
+    resize: none;
+}
+
+.add-f-area.textarea_box:read-only {
+    background-color: #e9e9e9;
 }
 
 .add-f-radio {
@@ -6203,8 +6216,46 @@ a:hover {
     border-bottom-right-radius: 3px;
 }
 
-.textarea_box {
-    width: 300px;
-    height: 100px;
-    resize: none;
+/**
+ * 表格排序
+ */
+th.sorted.ascending:after {
+    content: "  \2191";
+}
+
+th.sorted.descending:after {
+    content: "  \2193";
+}
+
+/**
+ * 进度条
+ */
+
+.progress-bar {
+
+}
+
+.progress-bar table {
+    width: 100%;
+}
+
+.progress-bar table tbody tr {
+}
+
+.progress-bar table tbody tr td {
+    border: 0 none;
+    overflow: visible;
+    position: relative;
+    height: 18px;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0;
+    background-color: #f8f8f8;
+    z-index: 0;
+}
+
+.progress-bar table tbody tr td:nth-child(even) {
+    background-color: #b0b0b0;
+    color: #ffffff;
+    width: 6em;
 }

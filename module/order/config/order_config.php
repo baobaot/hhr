@@ -5,6 +5,20 @@
  */
 class order_config
 {
+    /**
+     * 订单类型
+     * =================================================
+     */
+
+    /**
+     * 合伙人订单
+     */
+    const ORDER_TYPE_DEALER = 1;
+
+    /**
+     * 门店(终端)订单
+     */
+    const ORDER_TYPE_STORE = 5;
 
 
     // 合伙人订单状态, 旧流程
@@ -82,6 +96,9 @@ class order_config
         '10' => '配送完成',
         '15' => '订单取消',
     );
+
+    const STORE_SENDING = 5; //'配送中'
+    const STORE_DONE = 10; //'配送完成'
 
     //BTCP 订单状态
     public static $erp_order_status = array(

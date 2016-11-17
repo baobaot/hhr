@@ -1,0 +1,15 @@
+.icon-dealer-2-return {
+    background-image: url(../../images/icon/dealer-2-return.png);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: 50%;
+}
+
+.icon-dealer-2-return:empty {
+    display: inline-block;
+}
+
+.icon-dealer-2-return:after {
+    content: "返";
+    color: rgba(0, 0, 0, 0);
+}

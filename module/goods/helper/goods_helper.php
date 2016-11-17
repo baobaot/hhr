@@ -19,9 +19,9 @@ class goods_helper
      * 获取ID索引的商品列表
      */
     public static function get_all_goods_list() {
-        return array_to_filelds_assoc('id', _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC'));
+        return array_to_filelds_assoc('id', _model('goods')->getList(array('status' => 1), ' ORDER BY `id` ASC'));
     }
-    
+
     /**
      * 获取所有的商品sku列表
      */
@@ -1246,32 +1246,13 @@ class goods_helper
     }
 
     /**
-     *
+     * 根据渠道id获取商品id列表
      */
     public static function get_goods_by_channel_id($channel_id) {
         if ($channel_id) {
             return _model('channel_goods_sku_relation')->getFields('goods_id', array('channel_id' => $channel_id));
         }
         return array();
-    }
-
-
-    private static $goods_category_ids;
-
-    /**
-     * 获取全部商品的分类索引
-     */
-    public static function get_goods_category_ids() {
-        if (!isset(self::$goods_category_ids)) {
-            $goods_list = _model('goods')->getList(array('1' => 1), ' ORDER BY `id` ASC');
-            $index = array();
-            foreach ($goods_list as $item) {
-                $index[$item['id']] = $item['category_id'];
-            }
-            self::$goods_category_ids = $index;
-        }
-
-        return self::$goods_category_ids;
     }
 
     /**
@@ -1285,7 +1266,7 @@ class goods_helper
             return array();
         }
         $category_list = goods_config::goods_category();
-        $goods_cat_list = self::get_goods_category_ids();
+        $goods_cat_list = goods_config::get_goods_category_ids();
         return $category_list[$goods_cat_list[$goods_id]];
     }
 
@@ -1295,7 +1276,7 @@ class goods_helper
      * @return array
      */
     public static function get_category_goods_tree() {
-        $index = self::get_goods_category_ids();
+        $index = goods_config::get_goods_category_ids();
         $tree = array();
         foreach ($index as $k => $v) {
             if (!isset($tree[$v])) {

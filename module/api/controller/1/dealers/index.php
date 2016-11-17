@@ -2270,7 +2270,7 @@ class Action
         $filter_order['status'] = 1;
         $filter_order['type'] = 5;
         $filter_order['agency_id'] = $this->user_id;
-        $filter_order['progress'] = order_config::DEALER_DONE_OLD;
+        $filter_order['progress'] = order_config::STORE_DONE;
         $filter_order['make_invoice_status'] = 0;
         $filter_order['add_time >='] = (date('d') <= 10) ? $last_tow_month_date : $last_month_date;
         $filter_order['add_time <='] = date('Y-m-d H:i:s');

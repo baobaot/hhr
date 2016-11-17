@@ -1,3 +1,30 @@
+<style>
+    .sign-buy {
+        color: #bbbbbb;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #f8f8f8;
+    }
+
+    .sign-exchange {
+        color: #b7ab40;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #fffdbf;
+    }
+</style>
+<!--start:横表-->
+<table class="column-table">
+    <tbody>
+    <tr>
+        <td>
+            <span>总数: </span><span>{$order_count}</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<!--end:横表-->
+<p>&nbsp;</p>
 <!-- 列表 -->
 {include_core file="admin/lib/pager.html"}
 <table class="list-table goods-table">
@@ -27,11 +54,12 @@
         {if $key == 0}
         <td rowspan="{$v.order_goods_count}">
             {if $v.is_diff_price > 0}<span class="label label-danger">二</span>{/if}
+            {if $v.dealer_info.is_return_diff > 0}<span class="label label-success icon-dealer-2-return"></span>{/if}
             {if $v.is_ious == 1}<span class="label label-success">白</span>{/if}
             {if $v.pay_user_money > 0}<span class="label label-info">余</span>{/if}
             {if $v.exchange_num > 0}<span class="label label-warning">兑</span>{/if}
             {if $v.task_user_id}<span class="label label-default">代</span>{/if}
-            {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0 || $v.task_user_id}<br/>{/if}
+            {if $v.is_ious || $v.pay_user_money > 0 || $v.exchange_num > 0 || $v.diff_sum_price > 0 || $v.task_user_id || $v.dealer_info.is_return_diff > 0}<br/>{/if}
             订单号：<br/>{order_helper::order_id_encode($v.id)}<br/>
             下单时间：<br/>{$v.add_time}<br/><br/>
             {if $v.task_user_id}
@@ -56,7 +84,7 @@
         </td>
         {/if}
         {if $key == 0}
-        <td class="abs-center" style="color:#bbbbbb;font-size:14px;font-weight:bold;background-color:#f8f8f8;" rowspan="{$v.order_relation_count}"> 现 付</td>
+        <td class="abs-center sign-buy" rowspan="{$v.order_relation_count}"> 现 付</td>
         {/if}
         {$goods_info = $order_relation_info.goods_info}
         <td style="overflow:hidden;">
@@ -77,11 +105,13 @@
             {$v.goods_num + $v.exchange_num}
             <br/>
             <span class="label" style="color: #666666;">{$v.order_cube} m³</span>
+            <br/>
+            <span class="label" style="color: #666666;">{$v.order_weight} kg</span>
         </td>
         <td rowspan="{$v.order_relation_count}" style="text-align:right;">
                 <span class="label label-default" style="text-align: right">
                     {if $v.diff_sum_price * 100 > 100}
-                    <span style="color: #cccccc;">含二级差价 {$v.diff_sum_price}</span><br/>
+                    <span style="color: #cccccc;">含二差 {$v.diff_sum_price}</span><br/>
                     {/if}
                     总价 {num_keep_two_round($v.price)}
                 </span>
@@ -91,16 +121,16 @@
             <hr/>
             <span class="label label-info">需付 {num_keep_two_round($v.need_to_pay)}</span>
             <hr/>
-            <span class="label label-success">合伙人余额 {num_keep_two_round($v.user_money)}</span>
+            <span class="label label-success">当前余额 {num_keep_two_round($v.user_money)}</span>
         </td>
         <td rowspan="{$v.order_goods_count}">
             <fieldset>
                 <legend>合伙人</legend>
-                {$v.dealer_info.realname}({$v.dealer_info.mobile})
+                {$v.dealer_info.realname}<br/>{$v.dealer_info.mobile}
             </fieldset>
             <fieldset>
                 <legend>收货人</legend>
-                {$v.receiver}({$v.mobile})
+                {$v.receiver}<br/>{$v.mobile}
             </fieldset>
             <fieldset>
                 <legend>收货地址</legend>
@@ -193,7 +223,7 @@
     {$goods_info = $order_exchange_relation_info.goods_info}
     <tr style="background-color:#fffeec">
         {if $key == 0}
-        <td class="abs-center" style="color:#b7ab40;font-size:14px;font-weight:bold;background-color:#fffdbf;" rowspan="{$v.order_exchange_relation_count}">兑 换</td>
+        <td class="abs-center sign-exchange" rowspan="{$v.order_exchange_relation_count}">兑 换</td>
         {/if}
         <td style="overflow:hidden;">
             <span class="label label-warning">{$goods_info.title}</span><br/>

@@ -1603,6 +1603,7 @@ var showConfirmDiv = (function ($) {
 
     $(document).on('click', '.js_cancel', function () {
         $('.float-confirm').hide();
+        $.pageMask.hide();
     });
 
     return function (obj, id) {

@@ -285,6 +285,16 @@
                     </td>
                 </tr>
                 <tr>
+                    <th><label class="add-f-label">重量：</label></th>
+                    <td>
+                        <input name="info[weight]" style="width:100px;" type="number" step="0.001" class="add-f-ipt1 stock-input" value="{$goods_info.weight}">
+                        <div class="tips">
+                            <span style="line-height: 34px;color: #f00;margin-right: 10px;">单位:kg</span>
+                            商品重量, 用于估算运输重量
+                        </div>
+                    </td>
+                </tr>
+                <tr>
                     <th><label class="add-f-label">商品数量：</label></th>
                     <td>
                         <input name="info[stock]" style="width:100px;" value="{$goods_info.stock}" type="text" class="add-f-ipt1 stock-input js_stock">

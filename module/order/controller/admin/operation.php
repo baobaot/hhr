@@ -42,16 +42,19 @@ class action
 
         $user_info = _uri('user', $order_info['user_id']);
 
-        $price = num_keep_two_not_round($order_info['price']);
-        $paied = num_keep_two_not_round($order_info['pay_user_money']);
+        $price = intval(round($order_info['price'] * 100));
+        $paied = intval(round($order_info['pay_user_money'] * 100));
         $need_to_pay = $price - $paied;
-        $money = num_keep_two_not_round($user_info['user_money']);
+        $money = intval(round($user_info['user_money'] * 100));
 
         if ($money < $need_to_pay) {
             return_data(2, "用户余额不足, 请充值");
         }
 
         $admin_id = user_helper::get_user_id();
+
+        $need_to_pay *= 0.01;
+        $price *= 0.01;
 
         $info = array(
             'pay_user_money' => $price,
@@ -150,6 +153,8 @@ class action
 
         $info = array(
             'progress' => order_config::DEALER_WAIT_PRINT,
+            'confirm_order_user_id' => user_helper::get_user_id(),
+            'confirm_order_time' => datetime(),
         );
 
         $ret = _model('order')->update(array('id' => $order_info['id']), $info);

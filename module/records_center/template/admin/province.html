@@ -62,8 +62,8 @@
 <table class="list-table">
     <thead>
     <tr>
-        <th>合伙人</th>
-        <th>地区</th>
+        <th class="no-sort">合伙人</th>
+        <th class="no-sort">地区</th>
         <th style="text-align: right">订单数</th>
         <th style="text-align: right">出货量</th>
         <th style="text-align: right">销售额</th>
@@ -90,7 +90,8 @@
     </tbody>
 </table>
 <!--end:列表-->
+{load_js file="module/search_f_map.js"}
+{include_core file="module/list_table_sort.html"}
 {include_core file="module/search_form_check.html"}
 {include_core file="admin/lib/footer.html"}
 <!--全选js-->
-{load_js file="module/search_f_map.js"}

@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 /**
  * alltosun.com email_config.php
  * ============================================================================
@@ -11,7 +12,6 @@
  * $Date: 2016-4-9 下午5:16:53 $
  * $Id: $
  */
-
 class email_config
 {
     public static $coder_email_list = array(
@@ -23,7 +23,7 @@ class email_config
         //'2598347459@qq.com',
         // '858860660@qq.com',
     );
-    
+
     public static $user_email_list = array(
         //'374804706@qq.com',
         //'2598347459@qq.com',
@@ -33,7 +33,9 @@ class email_config
         //'jaysonmeng@chamerfood.com',
         //'tianpeng@chamerfood.com',
         //'wangrunshi@chamerfood.com',
-	    'sujunzhe@chamerfood.com',
+        //'sujunzhe@chamerfood.com',
+        'liqunsu@chamerfood.com',
+        'wangzhiwei@chamerfood.com',
         'wangrunshi@chamerfood.com',
     );
 

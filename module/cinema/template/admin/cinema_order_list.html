@@ -1,18 +1,10 @@
 {* $Id$ *}
 {include_core file="admin/lib/header.html" title="影院订单列表"}
 <style type="text/css">
-  .textarea_box{
-    width: 300px;
-    height: 100px;
-    resize: none;
-  }
   .list-table tbody p{
       word-break: break-all;
       word-wrap: break-word;
   }
-  /*.list-table tbody tr td .btn{*/
-      /*font-size: 14px;*/
-  /*}*/
 </style>
   <div class="page-header border-bottom clearfix">
     <h2 class="left">影院订单管理<span>影院订单管理</span></h2>
@@ -628,7 +620,7 @@ $(function(){
         <tr>
           <td>备注：</td>
           <td style="min-width:400px;">
-            <textarea name="express_note" class="textarea_box add-f-area js_express_note"></textarea>
+            <textarea name="express_note" class="add-f-area textarea_box js_express_note"></textarea>
           </td>
         </tr>
       </table>
@@ -661,7 +653,7 @@ $(function(){
         <tr>
           <td>备注：</td>
           <td style="min-width:400px;">
-            <textarea name="confirm_money_note" class="textarea_box add-f-area js_confirm_money_note"></textarea>
+            <textarea name="confirm_money_note" class="add-f-area textarea_box js_confirm_money_note"></textarea>
           </td>
         </tr>
       </table>
@@ -682,7 +674,7 @@ $(function(){
         <tr>
           <td>理由：</td>
           <td style="min-width:400px;">
-            <textarea name="reason" class="textarea_box add-f-area js_cancelOrderReason"></textarea>
+            <textarea name="reason" class="add-f-area textarea_box js_cancelOrderReason"></textarea>
           </td>
         </tr>
       </table>

@@ -69,10 +69,10 @@
     {/if}
     <th>ID</th>
     <th style="width:60px;">封面</th>
-    <th style="min-width:150px;">商品信息</th>
+    <th>商品信息</th>
     <th style="min-width:100px;">价格</th>
     <th style="min-width:100px;">二级差价</th>
-    <th style="width:60px;">体积</th>
+    <th style="min-width:90px;">规格</th>
     <th style="min-width:80px;">创建时间</th>
     <th style="min-width:60px;">操作</th>
   </tr></thead>
@@ -112,8 +112,11 @@
           <span class="label label-info">抱币兑 +{$v.diff_bbcoin}</span><br/>
           {/if}
         </td>
-        <td>{$v['cube']}</td>
-        <td>{time_format($v.add_time)}</td>
+        <td style="text-align: right">
+          {$v.cube} m³<br/>
+          {$v.weight} kg
+        </td>
+        <td>{$v.add_time}</td>
         <td>
           {if $status == 1}
             {* <span style="display:none;" id="js_text_{$v.id}">{$smarty.const.SITE_URL}/{$module}/{$v.id}.html</span>

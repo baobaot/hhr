@@ -29,6 +29,9 @@ class user_money_config
     // 设备绑定返还
     const RES_TYPE_DEVICE_BIND_RETURN = 16;
 
+    // 二级合伙人进货返还差价给一级合伙人
+    const RES_TYPE_SUB_DEALER_RETURN_DIFF = 17;
+
     // 涉及相关钱的类型
     public static $money_type = array(
         '0' => '余额',

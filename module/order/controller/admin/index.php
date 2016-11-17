@@ -78,9 +78,11 @@ class Action
         }
 
         if (isset($search_filter['realname']) && $search_filter['realname']) {
-            $user_info = user_helper::get_user_info_by_relname($search_filter['realname']);
-            if ($user_info) {
-                $filter['user_id'] = $user_info['id'];
+            $user_ids = _model('user')->getFields('id', array(
+                'realname LIKE ' => '%' . $search_filter['realname'] . '%'
+            ));
+            if (count($user_ids)) {
+                $filter['user_id'] = $user_ids;
             }
         }
 
@@ -228,6 +230,7 @@ class Action
 
         Response::assign('role_id', $role_id);
         Response::assign('order_list', $order_list);
+        Response::assign('order_count', $order_count);
     }
 
     /**
@@ -312,9 +315,43 @@ class Action
         }
 
         $order_info = order_helper::decorator_order_model(array($order_info))[0];
-        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
+
         // 杯型信息
         $cup_list_info = cup_helper::get_order_cup_data($id);
+
+        // 获取订单分支表信息
+        $order_branch_info = _uri('order_branch', array('order_id' => $order_info['id']));
+        if (!empty($order_branch_info)) {
+            $order_info['receiver_type'] = $order_branch_info['receiver_type'];
+            if (1 == $order_branch_info['receiver_type']) {
+                $order_info['receiver_extra'] = '合伙人确认到货';
+            } elseif (3 == $order_branch_info['receiver_type']) {
+                $order_info['receiver_extra'] = '超过七天系统自动确认到货';
+            } elseif (2 == $order_branch_info['receiver_type']) {
+                $order_info['receiver_extra'] = $order_branch_info['receiver_extra'];
+            } else {
+                $order_info['receiver_extra'] = '';
+            }
+        } else {
+            $order_info['receiver_type'] = 0;
+            $order_info['receiver_extra'] = '此单出现致命问题!请联系管理员';
+        }
+
+        // 扣完了余额还要付多少
+        $order_info['need_to_pay'] = $order_info['price'] - $order_info['pay_user_money'];
+
+        // 合伙人余额
+        $order_info['user_money'] = $order_info['dealer_info']['user_money'];
+
+        // 够不够扣的
+        // 用格式比较
+        $order_info['enough_to_pay'] = num_keep_two_not_round($order_info['need_to_pay']) >
+                                       num_keep_two_not_round($order_info['user_money']) ? false : true;
+
+        $order_info['operation'] = order_helper::get_dealer_order_operation($order_info['id']);
+
+        // 转换状态
+        $order_info['progress'] = order_config::dealer_progress_o2n($order_info['progress']);
 
         Response::assign('status', $order_info['status']);
         Response::assign('order_id', $id);
@@ -524,6 +561,8 @@ class Action
 
     /**
      * 取消订单
+     * 门店还在用, 不可删除
+     *
      * @return string
      */
     public function cancel_order() {

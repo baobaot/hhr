@@ -10,14 +10,14 @@
                 <tr>
                     <td>
                         <textarea style="min-width:400px;" name="comments"
-                                  class="textarea_box add-f-area js_input_comments"></textarea>
+                                  class="add-f-area textarea_box js_input_comments"></textarea>
                     </td>
                 </tr>
             </table>
         </div>
         <div class="float-confirm-btns" style="padding-bottom:30px;">
-            <a class="btn btn-success btn-sm left js_confirm" href="javascript:void(0);">确定</a>
-            <a class="btn btn-default btn-sm left js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-default btn-sm right js_cancel" href="javascript:void(0);">取消</a>
+            <a class="btn btn-success btn-sm right js_confirm" href="javascript:void(0);">确定</a>
         </div>
     </div>
 </div>
@@ -28,6 +28,7 @@
 
         var addComments = function (order_id) {
             showConfirmDiv(el, order_id);
+            $.pageMask.show();
             getRTData();
         };
 
@@ -46,6 +47,7 @@
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
                         el.hide();
+                        $.pageMask.hide();
                     }
             )
         }
@@ -82,6 +84,7 @@
                         }
                         showMsg(ret.message || "接口请求失败, 请稍后重试");
                         el.hide();
+                        $.pageMask.hide();
                     }
             );
         });

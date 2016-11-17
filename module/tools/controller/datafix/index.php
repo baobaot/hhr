@@ -25,6 +25,8 @@ class Action
 
         $dealers_bbcoin_sum = array_to_filelds_assoc('user_id', run_sql('bbcoin_record', 'getAll', $SQL));
 
+        echo 'ID : 姓名 : 当前抱抱币 : 流水汇总抱抱币<br/>';
+
         foreach ($dealers as $dealer_id => $dealer_info) {
             $bbcoin_sum = isset($dealers_bbcoin_sum[$dealer_id]) ? $dealers_bbcoin_sum[$dealer_id]['bbcoin_sum'] : 0;
 
@@ -36,6 +38,12 @@ class Action
                      $dealer_info['bbcoin'] .
                      ' : ' .
                      $bbcoin_sum .
+                     ' : ' .
+                     '<a href="' .
+                     AnUrl('tools/datafix/list_dealer_bbcoin_orders_and_records') .
+                     '?user_id=' .
+                     $dealer_info['id'] .
+                     '">流水列表</a>' .
                      '<br/>';
             }
         }
@@ -200,6 +208,8 @@ class Action
 
         $dealers_user_money_sum = array_to_filelds_assoc('user_id', run_sql('user_money_record', 'getAll', $SQL));
 
+        echo 'ID : 姓名 : 当前余额 : 流水汇总余额<br/>';
+
         foreach ($dealers as $dealer_id => $dealer_info) {
             $user_money_sum = isset($dealers_user_money_sum[$dealer_id])
                 ? $dealers_user_money_sum[$dealer_id]['user_money_sum'] : 0;
@@ -212,6 +222,11 @@ class Action
                      $dealer_info['user_money'] .
                      ' : ' .
                      $user_money_sum .
+                     '<a href="' .
+                     AnUrl('tools/datafix/list_dealer_user_money_orders_and_records') .
+                     '?user_id=' .
+                     $dealer_info['id'] .
+                     '">流水列表</a>' .
                      '<br/>';
             }
         }

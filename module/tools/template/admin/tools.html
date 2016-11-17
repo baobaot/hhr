@@ -1,0 +1,26 @@
+{* $Id$ *}{include_core file="admin/lib/header.html" title="{if $is_delete==0}回收{/if}掌柜门店展示"}
+<div class="page-header border-bottom clearfix">
+    <h2 class="left">工具</h2>
+</div>
+<table class="list-table">
+    <thead>
+    <tr>
+        <th>功能</th>
+        <th>描述</th>
+        <th>入口</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>合伙人抱抱币对账</td>
+        <td>当前抱抱币与流水对账 - 如果没记录表示全部吻合</td>
+        <td><a target="_blank" href="{AnUrl('tools/datafix/check_all_dealer_bbcoin')}">进入</a></td>
+    </tr>
+    <tr>
+        <td>合伙人余额对账</td>
+        <td>当前余额与流水对账 - 如果没记录表示全部吻合</td>
+        <td><a target="_blank" href="{AnUrl('tools/datafix/check_all_dealer_user_money')}">进入</a></td>
+    </tr>
+    </tbody>
+</table>
+{include_core file="admin/lib/footer.html"}

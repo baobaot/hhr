@@ -444,10 +444,15 @@ class Action
         if (!isset($info['content']) || !$info['content']) {
             return '请填写商品介绍';
         }
+        if (!isset($info['cube']) || !$info['cube']) {
+            return '请填写商品体积';
+        }
+        if (!isset($info['weight']) || !$info['weight']) {
+            return '请填写商品重量';
+        }
 
         $tmp_sku['price'] = $info['price'];
         $tmp_sku['stock'] = $info['stock'];
-
 
         if (trim($info['bbcoin']) == '') {
             // TODO bbcoin 如果未设置抱抱币, 则设置为同出厂价, 忽略小数位, 向上取整
