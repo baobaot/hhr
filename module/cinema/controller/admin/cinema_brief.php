@@ -210,7 +210,7 @@ class Action
         $returnArray = [];
 
         //总进货金额
-        $all_order = _model('order')->getList(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `receiver_time` DESC ');
+        $all_order = _model('order')->getList(array('store_id' =>$id, 'is_enable' => '1', 'status' => '1'), ' order BY `deliver_time` DESC ');
 
         $returnArray['last_order_time'] = '';
         $returnArray['all_order_money'] = 0;
@@ -224,7 +224,7 @@ class Action
         }
 
         $new_month = array(
-            'receiver_time >=' => $this->getTheMonth(date("Y-m-d")),
+            'deliver_time >= ' => $this->getTheMonth(date("Y-m-d")),
             'status' => 1,
             'is_enable' => 1);
 
@@ -250,11 +250,12 @@ class Action
 
         $owner = _model('user')->read(array('id' => $cinema['owner_id']));
         $agency = _model('user')->read(array('id' => $cinema['agency_id']));
-        $cinema_assistant = _model('user')->read(array('id' => $cinema['cinema_assistant_id']));
+
+        $cinema_assistants = _model('multiple_area')->getFields('user_id',array('province_code' => $cinema['province_id'], 'status' => '1'));
 
         $returnArray['owner'] = '';
         $returnArray['agency'] = '';
-        $returnArray['cinema_assistant'] = '';
+        $returnArray['cinema_assistant'] = array();
 
         if($owner){
             $returnArray['owner'] = $owner['realname'].' / '.$owner['mobile'];
@@ -262,8 +263,9 @@ class Action
         if($agency){
             $returnArray['agency'] = $agency['realname'].' / '.$agency['mobile'];
         }
-        if($cinema_assistant){
-            $returnArray['cinema_assistant'] = $cinema_assistant['realname'].' / '.$cinema_assistant['mobile'];
+        foreach($cinema_assistants as $v){
+            $assistant = _model('user')->read(array('id' => $v));
+            $returnArray['cinema_assistant'][] = $assistant['realname'].' / '.$assistant['mobile'];
         }
 
         return $returnArray;
@@ -544,6 +546,9 @@ class Action
             'is_enable' => 1,
             'is_delete' => 1
         ));
+        //事务开始
+        ts_helper::begin();
+
         foreach($all_cinema_list as $k=>$v){
             $give_month = $this->getTheMonth($give_time);
             $month = array(
@@ -581,7 +586,8 @@ class Action
 
             $views = $month_cinema_audience ? $month_cinema_audience : (int)($month_cinema_box_office_count / 35);
 
-            $cinema_month_report = _model('cinema_month_report')->create(array(
+
+            ts_helper::_model('cinema_month_report')->create(array(
                 'store_id' => $v['id'],
                 'month' => $give_month[1],
                 'box_office' => $month_cinema_box_office_count,
@@ -593,6 +599,9 @@ class Action
                 'city' => $v['city_id'],
             ));
         }
+
+        ts_helper::commit();
+
     }
 
     public function wash_store_province(){
