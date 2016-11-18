@@ -1,3 +1,42 @@
+<style>
+    /**
+     * 表格排序
+     */
+    .list-table-sort {
+
+    }
+
+    .list-table-sort th {
+        cursor: pointer;
+    }
+
+    .list-table-sort th:after {
+        content: '';
+        display: block;
+        float: right;
+        width: 16px;
+        height: 16px;
+        background-image: url(/images/icon/list-table-sort.png);
+        background-repeat: no-repeat;
+        background-position: 50% 1px;
+    }
+
+    .list-table-sort th.no-sort {
+        cursor: default;
+    }
+
+    .list-table-sort th.no-sort:after {
+        background: none;
+    }
+
+    .list-table-sort th.sorted.ascending:after {
+        background-position: 50% -15px;
+    }
+
+    .list-table-sort th.sorted.descending:after {
+        background-position: 50% -31px;
+    }
+</style>
 {load_js file="jquery/jquery.tablesort.js"}
 <script>
     (function () {
