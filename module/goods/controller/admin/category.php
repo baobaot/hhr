@@ -47,7 +47,7 @@ class action
         $data = array();
         $data['title'] = $param['title'];
 
-        $info = _uri('topic_job', $param['id']);
+        $info = _uri('goods_category', $param['id']);
         if ($info) {
             $data['update_time'] = datetime();
             $ret = _model('goods_category')->update($info['id'], $data);
