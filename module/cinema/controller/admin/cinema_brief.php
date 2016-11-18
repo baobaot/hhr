@@ -569,7 +569,7 @@ class Action
                 'add_time >=' => $give_month[0],
                 'add_time <=' => $give_month[1],
                 'status' => 1,
-                'deliver_time > ' => '0',
+                'deliver_time > ' => '0000-00-00 00:00:00',
             );
 
             //获取的订单量
