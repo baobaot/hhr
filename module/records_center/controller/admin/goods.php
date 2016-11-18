@@ -74,9 +74,9 @@ class Action
             $filter_radius_name = $filter_radius = null;
 
             $table_column_title = array(
-                array('品类/卖品', 0),
-                '出货量',
-                '销售额',
+                '品类/卖品',
+                array('出货量', 1, 'int'),
+                array('销售额', 1, 'float'),
             );
             $table_column = array(
                 'basis_name',
@@ -131,7 +131,11 @@ class Action
             }
 
             // 地区出货,销售额汇总
-            $SQL = 'SELECT ' . join(',', $SELECT) . ' FROM `metadata_dealer_order_goods_sku_daily` m' . $WHERE . $FILTER;
+            $SQL = 'SELECT ' .
+                   join(',', $SELECT) .
+                   ' FROM `metadata_dealer_order_goods_sku_daily` m' .
+                   $WHERE .
+                   $FILTER;
 
             $sums = run_sql('metadata_dealer_order_goods_sku_daily', 'getAll', $SQL);
 

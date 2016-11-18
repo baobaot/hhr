@@ -123,9 +123,9 @@
     <tr>
         {foreach $table_column_title as $title}
         {if is_array($title)}
-        <th{if $title[1]==0} class="no-sort"{/if}>{$title[0]}</th>
+        <th{if isset($title[1]) && $title[1]==0} class="no-sort"{/if}{if isset($title[2])} data-sort-type="{$title[2]}"{/if}>{$title[0]}</th>
         {else}
-        <th>{$title}</th>
+        <th class="no-sort">{$title}</th>
         {/if}
         {/foreach}
     </tr>

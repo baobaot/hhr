@@ -219,6 +219,11 @@
                     <span{if $delivery_status != 5} style="display:none"{/if} class="label label-warning js-delivery-status js-delivery-status-5">{order_config::$delivery_status[5]}</span>
                   {/if}
                   <!-- /送货单状态 -->
+                  <!-- 发票状态 -->
+                  {if $v.make_invoice_status == 1}
+                    <span class="label label-success">已开发票</span>
+                  {/if}
+                  <!-- /发票状态 -->
                   <span class="hr"></span>
                   {if $role_id == user_config::ADMIN || $role_id == user_config::OPERATOR}
                     {if $status}

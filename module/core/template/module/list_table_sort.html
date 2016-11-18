@@ -1,4 +1,25 @@
 {load_js file="jquery/jquery.tablesort.js"}
 <script>
-    $('.list-table').tablesort();
+    (function () {
+        var table = $('.list-table');
+        table.tablesort();
+        var tablesort = table.data('tablesort');
+
+        table.find('thead th[data-sort-type]').each(function () {
+            var el = $(this);
+            switch (el.data('sort-type')) {
+                case 'int':
+                    console.log('int');
+                    el.data('sortBy', function (th, td, tablesort) {
+                        return parseInt(td.text());
+                    });
+                    break;
+                case 'float':
+                    el.data('sortBy', function (th, td, tablesort) {
+                        return parseFloat(td.text());
+                    });
+                    break;
+            }
+        });
+    })();
 </script>
